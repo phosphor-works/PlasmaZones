@@ -11,17 +11,9 @@
 # Usage:
 #   scripts/nested-kwin/run-nested.sh [output-count] [width height] [scale]
 #
-# width/height apply to EVERY output (kwin_wayland's flags are global).
-# scale is passed only to the visible window (PZ_NESTED_VISIBLE). The headless
-# --virtual backend does not take --scale as an output scale: it multiplies
-# the mode by it and keeps scale 1 (1600x900 at 1.25 comes up 2000x1125 at
-# scale 1), so the script does not pass it there and warns instead. To scale
-# a headless output, change it once the session is up, from a shell that
-# sourced env.sh:
-#   kscreen-doctor output.Virtual-0.scale.1.25
-# (the regression probe fscale-fixed-device-pixels does this). The same
-# command per output gives mixed scales, and so does a seeded
-# kwinoutputconfig.json in the nested config home.
+# width/height/scale apply to EVERY virtual output (kwin_wayland's flags
+# are global). Genuinely MIXED per-output scale needs a seeded
+# kwinoutputconfig.json in the nested config home instead.
 #
 # Set PZ_NESTED_XWAYLAND to any value to start Xwayland in the nested
 # session (X11 test clients; see the flag site below for how to point a
@@ -44,15 +36,6 @@
 # then start the daemon with daemon.sh, and inspect with dump-windows.sh
 # and capture-output.py. Set PZ_NESTED_BUILD to use a configure dir other
 # than build/ (daemon.sh honours the same variable via env.sh).
-#
-# Every run wipes the XDG homes for a clean slate. PZ_NESTED_KEEP_STATE
-# (any value) keeps them, which is the only way to probe session restore:
-# daemon.sh restarts the daemon but not the effect, so a login-shaped restore
-# needs a full nested restart with the session.json the daemon reads still on
-# disk. No PZ_NESTED_FORCE is needed after a clean exit: kwin unlinks its
-# wayland socket and dbus-run-session removes its bus socket, so neither
-# live-session guard fires. FORCE also skips the liveness probe, so use it
-# only if a guard refuses a session you know has been stopped.
 #
 # PZ_NESTED_SOCKET (default pznested) names the wayland socket. Two nested
 # sessions cannot share one — kwin locks on the name and the second dies with
@@ -229,37 +212,7 @@ case "$NEST" in
         ;;
 esac
 
-# PZ_NESTED_KEEP_STATE keeps the previous run's XDG homes. Any non-empty
-# value, like every other toggle in this script (FORCE, XWAYLAND, VISIBLE):
-# a probe that sets it to "yes" and has its state wiped reads exactly like a
-# broken restore. The default wipe gives every session a clean slate, which
-# is what nearly every probe wants — but it also destroys the one thing a
-# session-restore probe needs, the session.json the daemon reads at start.
-# Restarting only the daemon does not exercise the effect's own startup, so a
-# login-shaped restore test has to go through a full nested restart, and that
-# is only possible if the state home survives it. Control files under $NEST
-# are still reset below either way.
-KEEP_STATE=0
-if [ -n "${PZ_NESTED_KEEP_STATE:-}" ] && [ -d "$HOME_N" ]; then
-    KEEP_STATE=1
-    echo "keeping previous state home $HOME_N (PZ_NESTED_KEEP_STATE set)" >&2
-else
-    # A home that cannot be deleted is renamed aside rather than ending the
-    # run: a directory something else has mounted over (a sandbox masking a
-    # credential-store path such as data/kwalletd) refuses rmdir, but its
-    # parent can still be renamed, and the next session needs only a fresh
-    # path. Earlier leftovers are retried quietly; one that still refuses
-    # stays until the runtime dir is cleared at logout.
-    if ! rm -rf "$HOME_N" 2>/dev/null; then
-        mv "$HOME_N" "$NEST/stale-home.$(date +%s).$$"
-        echo "state home could not be deleted; renamed it aside" >&2
-    fi
-    for stale in "$NEST"/stale-home.*; do
-        if [ -e "$stale" ]; then
-            rm -rf "$stale" 2>/dev/null || true
-        fi
-    done
-fi
+rm -rf "$HOME_N"
 # Stale control files must not survive into the new run: a daemon.sh run
 # against a previous session's env.sh would target a dead bus.
 #
@@ -282,34 +235,16 @@ if [ -f "$NEST/daemon.pid" ]; then
         [ -d "/proc/$OLDPID" ] && kill -9 "$OLDPID" 2>/dev/null || true
     fi
 fi
-rm -f "$NEST/env.sh" "$NEST/daemon.pid"
-# The previous daemon's log is the record of what it persisted, which is the
-# evidence a restore probe compares the new session against; under keep-state
-# it is rotated rather than deleted.
-if [ "$KEEP_STATE" = "1" ] && [ -f "$NEST/daemon.log" ]; then
-    mv -f "$NEST/daemon.log" "$NEST/daemon.log.prev"
-else
-    rm -f "$NEST/daemon.log" "$NEST/daemon.log.prev"
-fi
+rm -f "$NEST/env.sh" "$NEST/daemon.pid" "$NEST/daemon.log"
 mkdir -p "$HOME_N/config" "$HOME_N/data" "$HOME_N/cache" "$HOME_N/state"
 # env.sh carries the session bus address; keep the tree private even when
 # PZ_NESTED_DIR points somewhere world-traversable.
 chmod 700 "$NEST"
 
-# KWin keeps the virtual-desktop count and names in this same kwinrc
-# ([Desktops] Number= / Id_N=), and it preserves the [Plugins] group across
-# its own writes. Rewriting the file under keep-state would restart the
-# session with one desktop, which is precisely what a per-desktop restore
-# probe cannot survive: every membership on desktop 2 and up would land on a
-# desktop that no longer exists. Only a fresh home gets the seed file.
-if [ "$KEEP_STATE" = "1" ] && [ -f "$HOME_N/config/kwinrc" ]; then
-    echo "keeping previous kwinrc (desktop count and names)" >&2
-else
-    cat > "$HOME_N/config/kwinrc" <<KWINRC
+cat > "$HOME_N/config/kwinrc" <<KWINRC
 [Plugins]
 kwin_effect_plasmazonesEnabled=true
 KWINRC
-fi
 
 export XDG_CONFIG_HOME="$HOME_N/config"
 export XDG_DATA_HOME="$HOME_N/data"
@@ -347,9 +282,9 @@ export QT_FORCE_STDERR_LOGGING=1
 
 # D-BUS ACTIVATION, redirected to the build tree.
 #
-# The system ships /usr/share/dbus-1/services/org.phosphor_works.Placement.service, so the
+# The system ships /usr/share/dbus-1/services/org.plasmazones.service, so the
 # nested bus activates the INSTALLED daemon the moment the effect first calls
-# org.phosphor_works.Placement. That daemon inherits the bus's environment — which names the
+# org.plasmazones. That daemon inherits the bus's environment — which names the
 # HOST compositor, not this session — so it connects to the wrong Wayland
 # display, answers queries with the host's screens, and outlives the nested bus
 # when it dies. They accumulate across runs, compete for the bus name, and
@@ -375,37 +310,25 @@ set -eu
 exec "$REPO/$BUILD/bin/plasmazonesd"
 ACTIVATE
 chmod +x "$NEST/activate-daemon.sh"
-cat > "$SVC_DIR/org.phosphor_works.Placement.service" <<SVC
+cat > "$SVC_DIR/org.plasmazones.service" <<SVC
 [D-BUS Service]
-Name=org.phosphor_works.Placement
+Name=org.plasmazones
 Exec=$NEST/activate-daemon.sh
 SVC
-# No wallet in a nested session. A GTK test client starts xdg-desktop-portal,
-# which activates the portal's KWallet backend (ksecretd), and that creates
-# \$XDG_DATA_HOME/kwalletd and outlives the compositor: it wrote into the next
-# run's wiped home and left a credential-store path that a sandbox masks. The
-# shadows resolve those names to a command that exits at once, so activation
-# fails cleanly and the portal carries on without a secret backend.
-for wallet_service in org.freedesktop.impl.portal.desktop.kwallet org.kde.kwalletd6 org.kde.kwalletd5 \
-    org.freedesktop.secrets; do
-    printf '[D-BUS Service]\nName=%s\nExec=/bin/false\n' "$wallet_service" > "$SVC_DIR/$wallet_service.service"
-done
 export XDG_DATA_DIRS="$NEST/dbus-services:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 
 EXTRA_FLAGS=""
 [ -n "$WIDTH" ] && EXTRA_FLAGS="$EXTRA_FLAGS --width $WIDTH"
 [ -n "$HEIGHT" ] && EXTRA_FLAGS="$EXTRA_FLAGS --height $HEIGHT"
-# --scale goes to the visible backend only (see the backend selection below).
+[ -n "$SCALE" ] && EXTRA_FLAGS="$EXTRA_FLAGS --scale $SCALE"
 # Opt-in Xwayland: X11 clients (Proton games are the ones that matter) take
 # different KWin paths for fullscreen geometry, so X11-specific bugs cannot
 # reproduce in a Wayland-only nested session. env.sh cannot carry the X11
 # DISPLAY — it is written before kwin_wayland execs, and the nested
-# Xwayland picks its display number at startup. Read it from the Xwayland
-# process the nested kwin_wayland started, whose first argument is the
-# display (`ps -o args= --ppid <kwin_wayland pid>`). Failing that, KWin
-# opens two new sockets under /tmp/.X11-unix and serves the display on the
-# LOWER-numbered one, and a client sent to the other never maps. To run an
-# X11 test client: source env.sh, find the display number, then
+# Xwayland picks its display number at startup (kwin_wayland usually
+# prints it on this terminal; if not, `ls /tmp/.X11-unix` and pick the
+# socket that appeared). To run an X11 test client: source env.sh, find
+# the display number, then
 #   DISPLAY=:<n> QT_QPA_PLATFORM=xcb <client>
 # (QT_QPA_PLATFORM=xcb alone would connect to the HOST X server and
 # silently test the wrong compositor).
@@ -428,10 +351,6 @@ if [ -n "${PZ_NESTED_VISIBLE:-}" ]; then
     if [ -z "$WIDTH" ]; then
         EXTRA_FLAGS="$EXTRA_FLAGS --width 1600 --height 900"
     fi
-    [ -n "$SCALE" ] && EXTRA_FLAGS="$EXTRA_FLAGS --scale $SCALE"
-elif [ -n "$SCALE" ]; then
-    echo "scale $SCALE is not passed to the headless --virtual backend, which would grow the mode by it and keep scale 1." >&2
-    echo "Set it once the session is up with kscreen-doctor output.Virtual-N.scale.$SCALE (see the header)." >&2
 fi
 
 exec dbus-run-session -- sh -c "

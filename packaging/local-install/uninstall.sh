@@ -108,13 +108,8 @@ while IFS= read -r line; do
     FILE_PATH="$PREFIX/$line"
     # Remove both regular files and symlinks
     if [ -f "$FILE_PATH" ] || [ -L "$FILE_PATH" ]; then
-        # Count only what was actually removed: an unconditional increment
-        # reported failures as successes in the summary below.
-        if rm -f "$FILE_PATH"; then
-            REMOVED_COUNT=$((REMOVED_COUNT + 1))
-        else
-            echo "Warning: Failed to remove $FILE_PATH"
-        fi
+        rm -f "$FILE_PATH" || echo "Warning: Failed to remove $FILE_PATH"
+        REMOVED_COUNT=$((REMOVED_COUNT + 1))
     fi
 done < "$MANIFEST_FILE"
 
@@ -133,19 +128,9 @@ done
 if [ "$REMOVE_CONFIG" = true ]; then
     echo "Removing configuration and layouts..."
     rm -rf "$PREFIX/share/plasmazones"
-    # The user's own layouts live under XDG data, not under $PREFIX.
-    # Those coincide only when PREFIX is the default $HOME/.local, so
-    # with a --prefix elsewhere this prompt used to delete the config
-    # directory while leaving every saved layout behind.
-    rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/plasmazones"
+    rm -f "$HOME/.config/plasmazonesrc"
+    rm -f "$HOME/.config/plasmazonesrc.bak"
     rm -rf "$HOME/.config/plasmazones"
-    # The record of which placement host last ran, which plasmazonesd writes
-    # under the XDG state directory. Only that file goes: the phosphor-works
-    # directory is shared with the suite's other apps, so it is removed only
-    # when nothing else is left in it.
-    PHOSPHOR_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/phosphor-works"
-    rm -f "$PHOSPHOR_STATE_DIR/placement-host.json"
-    rmdir "$PHOSPHOR_STATE_DIR" 2>/dev/null || true  # Only removes if empty
     echo "Configuration removed."
 else
     # Remove manifest and uninstall script but keep user data

@@ -13,6 +13,140 @@
             ]
         },
         {
+            "version": "3.4.11",
+            "date": "2026-09-04",
+            "highlights": [
+                "New: scrolling window heights have the same four shortcuts column widths have. Maximize Window Height, Grow Window into Empty Space and Minimize Window Height are their width chord with Ctrl added, and Reset Window Heights is now Equalize Window Heights (#1060)",
+                "Changed: the shortcut cheatsheet has a filter field that matches actions, categories and key sequences, and each category stays whole under one heading instead of being split across columns (#1059)",
+                "Changed: the new shortcut and cheatsheet text is translated in all seven languages (#1061)",
+                "Fixed: restoring a maximized window on a scrolling screen plays the Released animation instead of Placed (#1058)"
+            ]
+        },
+        {
+            "version": "3.4.10",
+            "date": "2026-09-04",
+            "highlights": [
+                "New: animation shader packs play a live preview in Animations → Shaders, on a stand-in subject matched to what the pack animates, and the parameter editor drives it as you adjust values (#1046)",
+                "New: the scrolling width and height preset cycle goes on to three quarters and full size (#1050)",
+                "Changed: gaps go up to 200 pixels, the corner radius to 50 and the border width to 20 (#1050)",
+                "Changed: the window motion events are now Placed and Released, the separate Maximized event is gone, and your assignments carry over (#1052)",
+                "Fixed: the mouse pointer no longer wobbles along with a strip animation such as Jelly (#1049)",
+                "Fixed: focusing a column on another desktop's strip lands all of its neighbours, and a service restart no longer comes up with an empty strip (#1047, #1053)",
+                "Fixed: letting go of the insert key mid-drag leaves the window in your hand alone, and focus-follows-mouse no longer leaks onto desktops without a placement mode (#1028)"
+            ]
+        },
+        {
+            "version": "3.4.9",
+            "date": "2026-09-02",
+            "highlights": [
+                "New: a scroll key under Settings → Scrolling → Window can now be a single mouse button as well as a modifier combination, so a spare button plus the wheel moves you along the strip (#1042)",
+                "Fixed: clicking a taskbar entry for a window on another desktop's scrolling strip now centers the strip on it instead of leaving it off screen (#1040)",
+                "Fixed: closing a scrolling window moves the neighbours in immediately, with the closing window's animation drawn above the settling strip the way niri does (#1041)"
+            ]
+        },
+        {
+            "version": "3.4.8",
+            "date": "2026-09-02",
+            "highlights": [
+                "Removed: Put windows back on their virtual desktop, and the setting for it, since it moved windows around unpredictably while you were still logging in. Rules that route a window to a desktop are unaffected (#1034)",
+                "Fixed: dropping a dragged window into the scrolling strip lands its column where the drop indicator promised, instead of stranding a wide window alone on the screen with the rest of the strip scrolled out of sight (#1037)",
+                "Fixed: snapping a maximized window into a zone clears the compositor's maximize first, so it stops re-inflating over the zone and no longer teleports to the other monitor when maximized again (#1036)",
+                "Fixed: the last window on a tiled monitor grows into the whole screen instead of sitting centered with dead margins where focus follows mouse went numb (#1035)",
+                "Fixed: with drag-to-float and focus follows mouse on, focus no longer sticks to a dropped floating window, and floating windows are focused by clicking (#1035)",
+                "Fixed: a window minimized while the service was restarting frees its tile instead of holding it for the whole session (#1035)",
+                "Fixed: a rule moving a window to another desktop, or closing a floating window, no longer costs another window of the same app its remembered monitor (#1034)",
+                "Fixed: wobbly windows stop jittering during a drag, and the default wobble now feels like KWin's own (#1038)",
+                "Fixed: resizing an X11 window that draws no shadow, Steam among them, no longer smears its edge pixels across the resize animation (#1039)"
+            ]
+        },
+        {
+            "version": "3.4.6",
+            "date": "2026-09-01",
+            "highlights": [
+                "Changed: this release changes the message the daemon and the KWin effect speak, so both must be rebuilt and installed together (#1029, #1030)",
+                "Fixed: maximizing a window on a scrolling monitor fills the screen and stays filled, instead of shrinking back a moment later or hanging a gap's width off the edge (#1031, #1033)",
+                "Fixed: a window snapped into a zone on a second monitor is no longer recomputed onto the primary one (#1032)",
+                "Fixed: floating a window puts it back where that window itself was, on the monitor it is on, rather than borrowing a position from another window or another monitor (#1030, #1031)",
+                "Fixed: windows opened past a tiling layout's window limit now float as the overflow setting says, and no longer break focus follows mouse for the rest of the session (#1030, #1031)",
+                "Fixed: scrolling the strip from the keyboard leaves a fullscreen video first, the same way the wheel already did (#1029)",
+                "Fixed: switching virtual desktops quickly no longer has the KWin effect act on an answer meant for the desktop it just left (#1030)",
+                "Fixed: a closing window in a scrolling strip gets to finish its animation before the other columns move in (#1027)",
+                "Fixed: the support report keeps the compositor log it was discarding, records KWin's own window rules, redacts rule names and paths outside your home directory, and the archive is created readable only by you (#1030, #1031)"
+            ]
+        },
+        {
+            "version": "3.4.5",
+            "date": "2026-08-31",
+            "highlights": [
+                "New: windows come back on the virtual desktop they were on when you logged out, instead of all landing on whichever desktop is showing. Put windows back on their virtual desktop, under General \u2192 Session restore, turns it off (#1019)",
+                "New: the support report summarizes your session state rather than dumping session.json, and a new Placement Modes section says which mode each screen resolves to (#1022)",
+                "Changed: this release changes the message the daemon and the KWin effect speak, so both must be rebuilt and installed together (#1019)",
+                "Fixed: a detached browser tab or a new window no longer opens on the monitor the last window of that application closed on, and moving a tiled window to another monitor now sticks (#1020)",
+                "Fixed: moving windows between desktops or monitors during a session no longer costs other windows their login restore (#1024)",
+                "Fixed: dropping a window into a zone on a second monitor keeps the snap instead of losing it the moment the drag ends (#1023)",
+                "Fixed: dragging a window out of a scrolling strip no longer leaves it following you onto every desktop (#1021)",
+                "Fixed: focusing a window that lives on another desktop brings its column into view instead of leaving the strip where it was (#1021)",
+                "Fixed: Maximize to Screen Edges fills the screen for a window given a fixed or preset height, rather than only widening it (#1021)",
+                "Fixed: a video going fullscreen in a window on a scrolling strip covers the monitor instead of showing as a black band where its column was (#1026)",
+                "Fixed: the Session restore settings text is translated in German, Georgian, Dutch, Polish, Brazilian Portuguese, Russian and Swedish (#1025)"
+            ]
+        },
+        {
+            "version": "3.4.4",
+            "date": "2026-08-30",
+            "highlights": [
+                "New: Maximize to Screen Edges gives a scrolling column the whole work area with no gaps, and the maximize button, Meta+PgUp and an application's own maximize request all do that on a scrolling monitor. The new shortcut is Meta+Alt+M, and Meta+Alt+F is a width verb again (#1007)",
+                "New: Center short columns, under Scrolling → Window → Window handling, centers the windows of a column that does not fill the screen instead of leaving the space at the end. It is off by default and a window rule can set it per monitor, desktop or activity (#1010)",
+                "New: the support archive records which KWin effects your configuration enables and which ones KWin has actually loaded (#1008)",
+                "Changed: this release changes the message the daemon and the KWin effect speak, so both must be rebuilt and installed together (#1007, #1013)",
+                "Fixed: with more than one virtual desktop on a scrolling monitor, the first click on a window on a desktop you had switched away from works instead of being swallowed (#1005)",
+                "Fixed: coming back to a desktop leaves the strip working, so the first scroll after a return moves it (#1013)",
+                "Fixed: a window that says it is a dialog, stays above others or is skipped by the task switcher a moment after it opens is no longer placed into a column first. Yakuake's dropdown terminal is the case that showed it (#1009, #1011)",
+                "Fixed: Steam's game-launch dialog and its other fixed-size windows are kept out of placement by the built-in Steam rule (#1014)",
+                "Fixed: scrolling past a maximized column moves it once rather than running a second animation on top of the strip's own (#1012)",
+                "Fixed: an expanded rule on the Rules page shows the rule you just edited without collapsing the row (#1016)"
+            ]
+        },
+        {
+            "version": "3.4.3",
+            "date": "2026-08-29",
+            "highlights": [
+                "New: Debian testing and unstable have an apt repository, published through the openSUSE Build Service and rebuilt whenever KWin moves. The install lines are in the README (#1000)",
+                "New: a window moved to another desktop from the pager or the Overview is placed on the desktop it arrives on instead of sitting on top of the stack until you leave and come back (#996)",
+                "New: Default height under Scrolling → New columns offers Window decides, so a window joining a column can keep the height the application asked for (#995)",
+                "Changed: maximizing a window on a scrolling monitor maximizes its column along the strip instead of handing the window to the compositor's maximize. Pressing it again gives the column its width back, and the button lights up whenever a column fills the monitor (#994)",
+                "Changed: this release changes the message the daemon and the KWin effect speak, so both must be rebuilt and installed together (#994)",
+                "Fixed: closing a window in the middle of a panned scrolling strip no longer sends it sliding off the bottom of the screen, and the strip settles once afterwards instead of bouncing between two focus picks (#1003)",
+                "Fixed: restoring a maximized scrolling column no longer snaps out to full width first, a maximize animates from where the window actually was, and a fast double-click does both presses (#1001)",
+                "Fixed: zone shader previews number their zones again, decoration previews show the wallpaper behind the window, and a pack looks the same on its browser card as in its detail preview (#998)",
+                "Fixed: turning a column into tabs keeps every window's height, and the tab in front of you decides the column's height (#995)",
+                "Fixed: clicking the window that already has focus brings it back into view on a strip you had scrolled away from (#992)",
+                "Fixed: the shortcut cheatsheet lists a mode that is actually switched on, and follows the enable switches while it is open (#993)",
+                "Fixed: 345 strings across the German, Georgian, Dutch, Polish, Brazilian Portuguese, Russian and Swedish translations said the wrong thing and have been corrected (#1004)"
+            ]
+        },
+        {
+            "version": "3.4.2",
+            "date": "2026-08-27",
+            "highlights": [
+                "Fixed: on a scrolling screen, windows opened long after login land in the strip with focus instead of off screen. The loose match to a remembered slot now only applies right after the strip is restored (#991)",
+                "Fixed: stepping quickly between scrolling columns no longer stutters. A column's drawing resources are freed once the strip has been still for a few seconds rather than while you are still scrolling (#991)",
+                "Fixed: columns parked off screen stop being nudged a few pixels on every scroll step (#991)"
+            ]
+        },
+        {
+            "version": "3.4.1",
+            "date": "2026-08-26",
+            "highlights": [
+                "Added: decoration packs now have live previews. Every card in the decoration browser renders the pack over a stand-in window, and opening one gives a large preview with the pack's parameters beside it (#984)",
+                "Changed: the eight glass-family decoration packs start at 70% content opacity so the blur or refraction has something to show through. Set it back to 1.0 on the pack for the old look (#984)",
+                "Fixed: multi-pass decoration packs render as glass on the OSD and pop-ups instead of a flat tint, packs react to focus again, and effects with an outer margin are centred in it instead of clipped (#984)",
+                "Fixed: the glass-family packs clip the window to their rounded corners, so square corners no longer show past the pane (#988)",
+                "Fixed: Phosphor Vortex tracks the cursor for the whole drag instead of snapping to the window centre when the pointer leaves the frame (#986)",
+                "Fixed: zones hold still while Plasma's floating panels dock and undock mid-drag, and panel space is charged to the edge that actually reserves it (#985, #987)"
+            ]
+        },
+        {
             "version": "3.4.0",
             "date": "2026-08-25",
             "highlights": [

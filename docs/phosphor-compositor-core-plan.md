@@ -82,9 +82,9 @@ src/compositor/    — The compositor binary (main(), wiring)
 - Atomic modesetting only (no legacy path — all modern HW supports it)
 - `GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING` for primary plane buffers
 - Page-flip fd integrated into wayland event loop via `wl_event_loop_add_fd`
-- `DrmScreenProvider : PhosphorScreens::IPhysicalScreenSource` translates DRM connectors → PhysicalScreen objects
+- `DrmScreenProvider : PhosphorScreens::IScreenProvider` translates DRM connectors → PhysicalScreen objects
 
-**Integrates:** `phosphor-screens` (IPhysicalScreenSource, PhysicalScreen, ScreenManager)
+**Integrates:** `phosphor-screens` (IScreenProvider, PhysicalScreen, ScreenManager)
 
 **Verify:** Compositor launches on TTY, outputs enumerated, VT switch works, monitor hotplug detected
 
@@ -219,7 +219,7 @@ src/compositor/    — The compositor binary (main(), wiring)
 - Tier 3: New `ICompositorPlugin` interface loaded via QPluginLoader. Hooks: render pass insertion, protocol global registration, input filters, event subscriptions.
 - Security: Luau sandboxed (memory + CPU), QML in shell process (isolated), C++ trusted (same address space)
 
-**Integrates:** `phosphor-scripting` (LuauEngine, LuauWatchdog), `phosphor-registry` (PluginCatalog, PluginLoader, Registry), `phosphor-shell` (ShellEngine), `phosphor-ipc` (plugin IPC channel)
+**Integrates:** `phosphor-scripting` (LuauEngine, LuauWatchdog), `phosphor-registry` (PluginLoader, Registry, Manifest), `phosphor-shell` (ShellEngine), `phosphor-ipc` (plugin IPC channel)
 
 **Verify:** Luau script auto-centers new windows, QML clock applet loads in panel, C++ wobbly-windows effect renders, hot-reload works
 
@@ -248,14 +248,14 @@ Phases 7, 8, and 9 are largely independent once Phase 6 lands.
 
 ## Critical Integration Files (existing)
 
-- `phosphor/libs/phosphor-compositor/include/PhosphorCompositor/ICompositorBridge.h` — The 23-method interface to implement
-- `plasmazones/kwin-effect/compositor/compositorbridge.h` — Reference bridge implementation (KWin)
-- `phosphor/libs/phosphor-compositor/include/PhosphorCompositor/DecorationManager.h` — Decoration state (reuse directly)
-- `phosphor/libs/phosphor-rendering/include/PhosphorRendering/ShaderNodeRhi.h` — Qt RHI rendering (effects build on this)
-- `phosphor/libs/phosphor-screens/include/PhosphorScreens/IPhysicalScreenSource.h` — DRM backend implements this
-- `phosphor/libs/phosphor-shortcuts/include/PhosphorShortcuts/IBackend.h` — Compositor shortcut backend
-- `phosphor/libs/phosphor-scripting/include/PhosphorScripting/LuauEngine.h` — Plugin tier 1
-- `phosphor/libs/phosphor-registry/include/PhosphorRegistry/PluginLoader.h` — Plugin tier 2/3
+- `libs/phosphor-compositor/include/PhosphorCompositor/ICompositorBridge.h` — The 23-method interface to implement
+- `kwin-effect/kwin_compositor_bridge.h` — Reference bridge implementation (KWin)
+- `libs/phosphor-compositor/include/PhosphorCompositor/DecorationManager.h` — Decoration state (reuse directly)
+- `libs/phosphor-rendering/include/PhosphorRendering/ShaderNodeRhi.h` — Qt RHI rendering (effects build on this)
+- `libs/phosphor-screens/include/PhosphorScreens/IScreenProvider.h` — DRM backend implements this
+- `libs/phosphor-shortcuts/include/PhosphorShortcuts/IBackend.h` — Compositor shortcut backend
+- `libs/phosphor-scripting/include/PhosphorScripting/LuauEngine.h` — Plugin tier 1
+- `libs/phosphor-registry/include/PhosphorRegistry/PluginLoader.h` — Plugin tier 2/3
 
 ---
 

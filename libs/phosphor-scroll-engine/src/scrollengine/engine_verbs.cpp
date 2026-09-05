@@ -113,13 +113,44 @@ QStringList ScrollEngine::focusedColumnWindows(const QString& screenId) const
 // tail note explains why P_SCROLL_RESOLVE deliberately is not.
 // The hand-expanded verbs are the ones the macro cannot express:
 // consumeOrExpelWindow (two ops, one feedback), resetStripToDefaults (the
-// override map resolved once for two defaults), scrollViewByPercent (params
+// override map resolved once for three defaults), scrollViewByPercent (params
 // needed before the op), the windowed-fullscreen trio (background-context
 // guards) and the float-layer verbs at the tail (feedback branches differ per
 // arm, not just per outcome).
 void ScrollEngine::consumeWindowIntoColumn(const QString& screenId)
 {
-    P_SCROLL_VERB(screenId, state->strip().consumeWindowIntoColumn(params), "consume", true, QString());
+    // Hand-expanded from P_SCROLL_VERB for the SOURCE slot, the way
+    // consumeOrExpelWindow below is hand-expanded for its action token.
+    //
+    // The macro captures the source before the op, as the active column's
+    // focused window. For every other verb that IS the window acted upon; for
+    // this one it is the wrong window on every invocation, because the tile
+    // that moves comes from the NEIGHBOUR column. The OSD named the window
+    // that stayed put.
+    //
+    // Resolved AFTER the op instead: the consume focuses what it pulls in, so
+    // the post-op active window is exactly the tile that moved. Reading it
+    // back beats predicting it, because the strip walks past minimized tiles
+    // to choose which one to take and duplicating that walk here would be a
+    // second copy of a rule that has already changed once.
+    P_SCROLL_RESOLVE(screenId);
+    if (!state || state->strip().isEmpty()) {
+        Q_EMIT navigationFeedback(false, QStringLiteral("consume"), QStringLiteral("no_windows"), QString(), QString(),
+                                  screen);
+        return;
+    }
+    const QString beforeWindow = state->strip().activeWindowId();
+    const bool changed = state->strip().consumeWindowIntoColumn(params);
+    if (changed) {
+        applyLayout(screen, true);
+        Q_EMIT placementChanged(screen);
+    }
+    // On a refusal nothing moved, so the active window is the honest subject —
+    // that is the macro's own behaviour and the right answer for "there was
+    // nothing to consume".
+    const QString moved = changed ? state->strip().activeWindowId() : beforeWindow;
+    Q_EMIT navigationFeedback(changed, QStringLiteral("consume"), changed ? QString() : QStringLiteral("no_target"),
+                              moved, changed ? state->strip().activeWindowId() : QString(), screen);
 }
 
 void ScrollEngine::expelWindowFromColumn(const QString& screenId)
@@ -174,9 +205,207 @@ void ScrollEngine::adjustColumnWidth(qreal deltaPercent, const QString& screenId
     P_SCROLL_VERB(screenId, state->strip().adjustActiveColumnWidth(deltaPercent, params), "resize", false, QString());
 }
 
-void ScrollEngine::toggleMaximizeColumn(const QString& screenId)
+bool ScrollEngine::toggleMaximizeColumn(const QString& screenId, const QString& windowId)
 {
-    P_SCROLL_VERB(screenId, state->strip().toggleMaximizeActiveColumn(params), "resize", false, QString());
+    // An empty windowId means "the active column", which is what the keyboard
+    // shortcut wants: it acts on whatever the user is looking at. A NAMED
+    // window aims at the column owning it, which is the addressing an external
+    // request needs: it arrives for one specific window and the active column
+    // is often a different one. The compositor's maximize interception is the
+    // in-tree case of that shape, and it dispatches the twin below rather than
+    // this verb, but the two spellings are kept identical here anyway.
+    //
+    // CANONICALIZE the named id first, the way every other window-keyed entry
+    // point on this engine does (clearWindowedFullscreen and
+    // reapplyWindowGeometry below, windowMinSizeUpdated, the navigation and
+    // reopen paths). The strip keys on the id frozen at first contact, so a
+    // re-reported id compares unequal, columnOfWindow answers -1 and the verb
+    // refuses. The compositor's own maximize bit stays where the user's click
+    // put it and no batch follows, so the click leaves the window in a state
+    // the strip never agreed to until the effect's reply handler puts the bit
+    // back. Empty in, empty out, so the active-column spelling above is
+    // untouched.
+    const QString canonicalId = canonicalizeForLookup(windowId);
+    // RESOLVE FROM THE WINDOW when one is named, not from the caller's screen,
+    // and resolve the whole CONTEXT rather than just the screen id. The
+    // compositor names the window it got the request for, and its idea of
+    // which output that window is on can lag the engine's after a migration.
+    //
+    // P_SCROLL_RESOLVE keys on the screen's CURRENT desktop and activity, so
+    // correcting only the screen still resolves a strip that does not hold a
+    // window tracked on a BACKGROUND context of it: columnOfWindow answers -1
+    // and the verb refuses. So the named path takes the state and the key
+    // straight from stateForWindow and mutates that state, exactly the shape
+    // clearWindowedFullscreen below uses, background-context guard included:
+    // the model write lands on the window's own strip, and only a strip that
+    // IS the screen's current context is relayouted. The flag still reaches
+    // the compositor on that context's next activation via applyLayout's
+    // emit-on-change gate, and placementChanged fires either way because the
+    // model did change.
+    //
+    // The named path is also QUIET. The macro raises the navigation OSD
+    // unconditionally, which was right while the keyboard shortcut was this
+    // verb's only producer: the user pressed a key, so they get told what it
+    // did. The compositor's maximize interception is a second producer with
+    // the opposite requirement. That request arrives from a titlebar click or
+    // from a client maximizing itself, and a background application doing so
+    // would pop "Resized" over whatever the user is actually working on.
+    // Suppressing the emit rather than passing a quiet flag into the OSD also
+    // sidesteps the macro's source/target slots, which report the ACTIVE
+    // window; on the named path that is frequently the wrong window entirely.
+    //
+    // BOTH paths answer whether the strip CHANGED, never merely whether the
+    // call arrived. Nothing in tree dispatches this verb from the compositor
+    // any more (that is toggleMaximizeToEdges below), but the answer is the
+    // same question a scripted caller has to ask, and the twins are kept
+    // identical on purpose, with ONE deliberate exception. The twin logs its
+    // refusal and this verb does not, because the twin's refusal answers a
+    // button press the user watched do nothing while this one answers a
+    // scripted D-Bus call that reads the false it gets back. See the note at
+    // that log.
+    if (!canonicalId.isEmpty()) {
+        PhosphorEngine::PlacementStateKey key;
+        ScrollState* state = stateForWindow(canonicalId, &key);
+        if (!state || state->strip().isEmpty() || key.screenId.isEmpty()) {
+            return false;
+        }
+        // Resolved from the window's SCREEN: layoutParamsForScreen has no
+        // context parameter and answers for that screen's current desktop and
+        // activity. The gaps and per-screen overrides of a background context
+        // can differ, and this is the same approximation every other
+        // window-keyed strip mutation on this engine lives with; the values
+        // that matter to the toggle (work area, axis) are per-screen.
+        const ScrollLayoutParams params = layoutParamsForScreen(key.screenId);
+        const bool changed = state->strip().toggleMaximizeColumnForWindow(canonicalId, params);
+        if (changed) {
+            if (key == currentKeyForScreen(key.screenId)) {
+                applyLayout(key.screenId, false);
+            }
+            Q_EMIT placementChanged(key.screenId);
+        }
+        return changed;
+    }
+    // The active-column spelling is the user's own key press about the column
+    // in front of them, so it is an ordinary screen-resolved verb and speaks.
+    // Hand-expanded from P_SCROLL_VERB rather than calling it: the macro's
+    // empty-strip bail-out is a bare `return`, which no longer compiles in a
+    // verb that answers a bool. Everything else below is the macro's body
+    // verbatim with the answer added.
+    P_SCROLL_RESOLVE(screenId);
+    if (!state || state->strip().isEmpty()) {
+        Q_EMIT navigationFeedback(false, QStringLiteral("resize"), QStringLiteral("no_windows"), QString(), QString(),
+                                  screen);
+        return false;
+    }
+    const QString sourceWindow = state->strip().activeWindowId();
+    const bool changed = state->strip().toggleMaximizeActiveColumn(params);
+    if (changed) {
+        applyLayout(screen, false);
+        Q_EMIT placementChanged(screen);
+    }
+    Q_EMIT navigationFeedback(changed, QStringLiteral("resize"), changed ? QString() : QStringLiteral("no_target"),
+                              sourceWindow, changed ? state->strip().activeWindowId() : QString(), screen);
+    return changed;
+}
+
+bool ScrollEngine::toggleMaximizeToEdges(const QString& screenId, const QString& windowId)
+{
+    // The maximize-to-edges twin of toggleMaximizeColumn above, and every
+    // structural choice is inherited from it verbatim — the canonicalize, the
+    // resolve-of-the-whole-CONTEXT from the window with its background guard,
+    // and the quiet named path (this verb IS the compositor interception's
+    // dispatch target, so a background client maximizing itself must not pop
+    // an OSD over the user's work). The comments there carry the reasons; the
+    // only difference below is which strip op runs. The two bodies were left
+    // separate rather than folded into one helper because the shared prologue
+    // would have to live on ScrollEngine's private interface to reach
+    // stateForWindow and applyLayout, and it earns less than it costs at two
+    // call sites. They must stay in step by hand, with the one recorded
+    // exception below: the refusal here is LOGGED and the twin's is not, for
+    // the reason the log itself gives.
+    //
+    // The changed-reporting answer matters MOST here: this verb is what the
+    // maximize interception dispatches, and the effect no longer writes KWin's
+    // maximize bit before dispatching. A request the strip does nothing with
+    // leaves the window holding the state the user's click asked for with no
+    // batch coming to impose the strip's own, so false is the effect's cue to
+    // put the bit back where the engine last had it.
+    const QString canonicalId = canonicalizeForLookup(windowId);
+    if (!canonicalId.isEmpty()) {
+        PhosphorEngine::PlacementStateKey key;
+        ScrollState* state = stateForWindow(canonicalId, &key);
+        if (!state || state->strip().isEmpty() || key.screenId.isEmpty()) {
+            // Logged, unlike the sibling verbs' equivalent bail. This verb is
+            // the compositor interception's dispatch target and answers a
+            // BUTTON PRESS the user watched do nothing, and false here is what
+            // makes the effect put KWin's bit back — so a refusal is a visible
+            // event with no other trace. Every other step of a maximize (the
+            // interception, the dispatch, the strip flip) was likewise silent,
+            // which is why a support report covering a live reproduction could
+            // show no maximize activity at all.
+            qCInfo(lcScrollEngine) << "toggleMaximizeToEdges: refusing" << canonicalId << "(raw" << windowId
+                                   << ", caller screen" << screenId << ")"
+                                   << "— tracked:" << (state != nullptr)
+                                   << "stripEmpty:" << (state && state->strip().isEmpty())
+                                   << "trackedScreen:" << key.screenId;
+            return false;
+        }
+        const ScrollLayoutParams params = layoutParamsForScreen(key.screenId);
+        const bool changed = state->strip().toggleMaximizeToEdgesForWindow(canonicalId, params);
+        // The RESOLVED rect, not just the flag: "did the column end up covering
+        // the raw work area" is the question a maximize report actually needs
+        // answered, and it is the one the flag alone cannot settle — the effect
+        // can still commit something narrower downstream.
+        //
+        // Explicitly gated rather than left to qCInfo's own lazy evaluation:
+        // the relayout below is a real walk and sits OUTSIDE the macro, so
+        // without the check it would run on every toggle with the category
+        // off. The category is info-enabled by default, so this walk DOES run
+        // in a stock session — it is bounded by the gesture rate, and paying
+        // it is the point, because a maximize that leaves no trace is the
+        // thing this diagnostic exists to end. The walk is skipped again when
+        // the window owns no column, where it could not match anything.
+        if (lcScrollEngine().isInfoEnabled()) {
+            const int columnIdx = state->strip().columnOfWindow(canonicalId);
+            QRect resolvedRect;
+            bool resolvedToEdges = false;
+            if (columnIdx >= 0) {
+                for (const ResolvedColumn& rc : state->strip().relayout(params).columns) {
+                    if (rc.columnIndex == columnIdx) {
+                        resolvedRect = rc.rect;
+                        resolvedToEdges = rc.maximizedToEdges;
+                        break;
+                    }
+                }
+            }
+            qCInfo(lcScrollEngine) << "toggleMaximizeToEdges:" << canonicalId << "column" << columnIdx
+                                   << "changed=" << changed << "nowMaximized=" << resolvedToEdges << "resolvedRect"
+                                   << resolvedRect << "rawWorkArea" << params.rawWorkArea << "workArea"
+                                   << params.workArea;
+        }
+        if (changed) {
+            if (key == currentKeyForScreen(key.screenId)) {
+                applyLayout(key.screenId, false);
+            }
+            Q_EMIT placementChanged(key.screenId);
+        }
+        return changed;
+    }
+    P_SCROLL_RESOLVE(screenId);
+    if (!state || state->strip().isEmpty()) {
+        Q_EMIT navigationFeedback(false, QStringLiteral("resize"), QStringLiteral("no_windows"), QString(), QString(),
+                                  screen);
+        return false;
+    }
+    const QString sourceWindow = state->strip().activeWindowId();
+    const bool changed = state->strip().toggleMaximizeToEdgesActiveColumn(params);
+    if (changed) {
+        applyLayout(screen, false);
+        Q_EMIT placementChanged(screen);
+    }
+    Q_EMIT navigationFeedback(changed, QStringLiteral("resize"), changed ? QString() : QStringLiteral("no_target"),
+                              sourceWindow, changed ? state->strip().activeWindowId() : QString(), screen);
+    return changed;
 }
 
 void ScrollEngine::expandColumnToAvailableWidth(const QString& screenId)
@@ -202,11 +431,12 @@ void ScrollEngine::resetStripToDefaults(const QString& screenId)
 {
     // "retile" rather than "resize": this is the scrolling arm of the
     // mode-neutral Retile shortcut, and the OSD's retile copy is what the
-    // user pressed for. Both defaults are resolved here because the strip
-    // does not carry the display in params, and the width may be "the
-    // client decides", which has no value to hand down (see
-    // resetDefaultColumnWidthFor and resetToDefaults). Hand-expanded so the
-    // per-context override map is resolved ONCE for both of them, the
+    // user pressed for. All three defaults are resolved here because the
+    // strip does not carry the display in params, and either extent may be
+    // "the client decides", which has no value to hand down (see
+    // resetDefaultColumnWidthFor, resetDefaultWindowHeightFor and
+    // resetToDefaults). Hand-expanded so the
+    // per-context override map is resolved ONCE for all of them, the
     // file's resolve-once discipline; P_SCROLL_VERB's op expression would
     // have each default re-fetch it.
     P_SCROLL_RESOLVE(screenId);
@@ -218,6 +448,7 @@ void ScrollEngine::resetStripToDefaults(const QString& screenId)
     const QString sourceWindow = state->strip().activeWindowId();
     const QVariantMap overrides = overridesForScreen(screen);
     const bool changed = state->strip().resetToDefaults(resetDefaultColumnWidthFor(overrides, params),
+                                                        resetDefaultWindowHeightFor(overrides),
                                                         effectiveDefaultColumnDisplay(overrides), params);
     if (changed) {
         applyLayout(screen, false);
@@ -237,9 +468,32 @@ void ScrollEngine::adjustWindowHeight(qreal deltaPercent, const QString& screenI
     P_SCROLL_VERB(screenId, state->strip().adjustActiveWindowHeight(deltaPercent, params), "resize", false, QString());
 }
 
-void ScrollEngine::resetWindowHeights(const QString& screenId)
+void ScrollEngine::maximizeWindowHeight(const QString& screenId)
 {
-    P_SCROLL_VERB(screenId, state->strip().resetActiveColumnHeights(), "resize", false, QString());
+    P_SCROLL_VERB(screenId, state->strip().toggleMaximizeActiveWindowHeight(params), "resize", false, QString());
+}
+
+void ScrollEngine::minimizeWindowHeight(const QString& screenId)
+{
+    P_SCROLL_VERB(screenId, state->strip().minimizeActiveWindowHeight(params), "resize", false, QString());
+}
+
+void ScrollEngine::expandWindowToAvailableHeight(const QString& screenId)
+{
+    P_SCROLL_VERB(screenId, state->strip().expandActiveWindowToAvailableHeight(params), "resize", false, QString());
+}
+
+void ScrollEngine::equalizeWindowHeights(const QString& screenId)
+{
+    // "equalize_heights" in the reason slot, the height sibling of
+    // equalizeVisibleColumnWidths' "equalize": the OSD's generic resize copy
+    // names one window, and this verb rewrote a whole column's worth. The two
+    // tokens must stay DISTINCT — the OSD renders each by name, so borrowing
+    // the width verb's token announced "Column widths equalized" for a verb
+    // that changed no column's width. The failure token stays the shared
+    // no_target.
+    P_SCROLL_VERB(screenId, state->strip().equalizeActiveColumnHeights(), "resize", false,
+                  QStringLiteral("equalize_heights"));
 }
 
 void ScrollEngine::centerVisibleColumns(const QString& screenId)
@@ -340,20 +594,42 @@ void ScrollEngine::setColumnWidth(const ColumnWidth& width, const QString& scree
     // a 1px column for a non-positive one. ONLY the Proportion kind needs
     // this: Fixed goes through relayout's own qBound(1, px, workW) and a
     // Preset anchor is snapped to the vocabulary by nearestPresetValue, so
-    // both are safe for any value (the height twin below is safe on all
-    // three kinds for the same reasons). The in-tree D-Bus caller clamps
-    // already; this keeps any embedder inside the same envelope the
+    // both are safe for any value. The height twin below needs a guard of its
+    // own, for a different reason spelled out there. The in-tree D-Bus caller
+    // clamps already; this keeps any embedder inside the same envelope the
     // library's other entry points (serialize, open rules) enforce.
+    //
+    // Non-finite is handled explicitly rather than left to qBound. It happens
+    // to land on the floor today, because qBound expands to
+    // qMax(min, qMin(max, v)) and both comparisons answer false against a NaN,
+    // but that is an accident of the expansion order and would invert silently
+    // if the expression were ever rewritten as qMin(qMax(...)).
     ColumnWidth clamped = width;
     if (clamped.kind == ColumnWidth::Proportion) {
-        clamped.proportion = qBound<qreal>(MinColumnWidthFraction, clamped.proportion, 1.0);
+        clamped.proportion = std::isfinite(clamped.proportion)
+            ? qBound<qreal>(MinColumnWidthFraction, clamped.proportion, 1.0)
+            : MinColumnWidthFraction;
     }
     P_SCROLL_VERB(screenId, state->strip().setActiveColumnWidth(clamped), "resize", false, QString());
 }
 
 void ScrollEngine::setWindowHeight(const WindowHeight& height, const QString& screenId)
 {
-    P_SCROLL_VERB(screenId, state->strip().setActiveWindowHeight(height), "resize", false, QString());
+    // Same exported-boundary reasoning as setColumnWidth, and only the Auto
+    // kind needs anything. Fixed and Preset are safe on any value (relayout's
+    // qBound(1, fixedPx, availH) and nearestPresetValue snap both to the
+    // envelope), and a non-positive Auto weight is already floored downstream
+    // by relayout's qMax<qreal>(0.01, weight) at each of its weight sites.
+    // What that floor does not survive is a NON-FINITE weight: an infinity
+    // makes the auto-weight total infinite and the per-tile share
+    // qRound(inf / inf), which is UB, and a NaN propagates through the same
+    // division. So the guard is finiteness, not a range — a large finite
+    // weight is only ever a ratio and needs no ceiling.
+    WindowHeight clamped = height;
+    if (clamped.kind == WindowHeight::Auto && !std::isfinite(clamped.weight)) {
+        clamped.weight = 1.0;
+    }
+    P_SCROLL_VERB(screenId, state->strip().setActiveWindowHeight(clamped), "resize", false, QString());
 }
 
 void ScrollEngine::moveFocusedToFloating(const QString& screenId)
@@ -510,26 +786,60 @@ void ScrollEngine::toggleWindowedFullscreen(const QString& screenId)
     const QString screen = resolveOperationScreen(screenId);
     ScrollState* state = screen.isEmpty() ? nullptr : stateForKey(currentKeyForScreen(screen), false);
     if (!state || state->strip().isEmpty()) {
+        // Logged for toggleMaximizeToEdges' reason: this answers a KEYPRESS,
+        // and both refusal arms are otherwise silent. The OSD feedback below
+        // is not a substitute — it is suppressed on some surfaces and never
+        // reaches a support report either way, so a user reporting "the
+        // windowed-fullscreen shortcut does nothing" left no trace to read.
+        qCInfo(lcScrollEngine) << "toggleWindowedFullscreen: refusing on" << screen
+                               << "— no scrolling state or the strip is empty";
         Q_EMIT navigationFeedback(false, QStringLiteral("fullscreen"), QStringLiteral("no_windows"), QString(),
                                   QString(), screen);
         return;
     }
+    // The float layer holds focus, so the focused window is already floating
+    // and this per-window verb must not answer by acting on the strip's stale
+    // active tile. Same guard and same token as moveFocusedToFloating, whose
+    // mirror in moveFocusedToTiling inverts the identical test; the source
+    // slot names the floating window that actually holds focus, so the OSD
+    // refers to what the user is looking at.
+    if (state->floatingHasFocus()) {
+        // The likeliest reason a user reports that this shortcut "does
+        // nothing": focus is on a FLOATING window, which owns no column, so
+        // the verb declines rather than acting on the strip's stale active
+        // tile. Nothing about the screen says so, and the refusal is
+        // indistinguishable from a dead keybinding.
+        qCInfo(lcScrollEngine) << "toggleWindowedFullscreen: refusing on" << screen << "— the float layer holds focus ("
+                               << state->lastFloatingFocus() << "), which owns no column";
+        Q_EMIT navigationFeedback(false, QStringLiteral("fullscreen"), QStringLiteral("no_target"),
+                                  state->lastFloatingFocus(), QString(), screen);
+        return;
+    }
     const QString sourceWindow = state->strip().activeWindowId();
     const bool changed = state->strip().toggleActiveWindowedFullscreen();
+    // Read once and reused by the success reason below, so the log and the
+    // reported state cannot drift apart if one of them is ever edited.
+    const bool nowFullscreen = state->strip().isWindowedFullscreen(sourceWindow);
+    qCInfo(lcScrollEngine) << "toggleWindowedFullscreen:" << sourceWindow << "on" << screen << "changed=" << changed
+                           << "nowFullscreen=" << nowFullscreen;
     if (changed) {
         // The flag never moves a rect; applyLayout's emit-on-change gate has
         // its own windowed-fullscreen leg (m_lastAppliedWindowedFs) so the
         // flip reaches the compositor on an otherwise motionless strip.
-        applyLayout(screen, true);
+        //
+        // focusAfter FALSE, per the doctrine at the head of this file: a
+        // display verb has no business yanking focus, and applyLayout's focus
+        // arm also clears floatingHasFocus, so passing true would rewrite the
+        // float layer's focus memory. Nothing is lost by declining it — the
+        // op targets activeWindowId(), which is already the active tile.
+        applyLayout(screen, false);
         Q_EMIT placementChanged(screen);
     }
     // The success reason carries the RESULTING state, read back from the
     // strip, so the OSD can say which way the toggle went (the float verb's
     // state-token convention; an empty reason could only render a generic
     // "toggled").
-    const QString resultingState = !changed                 ? QString()
-        : state->strip().isWindowedFullscreen(sourceWindow) ? QStringLiteral("on")
-                                                            : QStringLiteral("off");
+    const QString resultingState = !changed ? QString() : nowFullscreen ? QStringLiteral("on") : QStringLiteral("off");
     Q_EMIT navigationFeedback(changed, QStringLiteral("fullscreen"),
                               changed ? resultingState : QStringLiteral("no_target"), sourceWindow,
                               changed ? state->strip().activeWindowId() : QString(), screen);

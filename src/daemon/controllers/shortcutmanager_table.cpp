@@ -38,6 +38,11 @@ using namespace ShortcutIds;
 // can decay to a function pointer for storage in the table.
 const StaticEntry kStaticEntries[] = {
     // ─── Dynamic workspaces ────────────────────────────────────────────────
+    {kIdOverviewToggle, &ConfigDefaults::overviewToggleShortcut, &Settings::overviewToggleShortcut,
+     QT_TRANSLATE_NOOP("plasmazones", "Toggle Workspace Overview"),
+     [](ShortcutManager* sm) {
+         Q_EMIT sm->overviewToggleRequested();
+     }},
     {kIdWorkspaceFocusUp, &ConfigDefaults::workspaceFocusUpShortcut, &Settings::workspaceFocusUpShortcut,
      QT_TRANSLATE_NOOP("plasmazones", "Focus Workspace Above"),
      [](ShortcutManager* sm) {
@@ -440,6 +445,11 @@ const StaticEntry kStaticEntries[] = {
      [](ShortcutManager* sm) {
          Q_EMIT sm->scrollMaximizeColumnRequested();
      }},
+    {kIdScrollMaximizeToEdges, &ConfigDefaults::scrollingMaximizeToEdgesShortcut,
+     &Settings::scrollingMaximizeToEdgesShortcut, QT_TRANSLATE_NOOP("plasmazones", "Maximize to Screen Edges"),
+     [](ShortcutManager* sm) {
+         Q_EMIT sm->scrollMaximizeToEdgesRequested();
+     }},
     // "Grow into empty space", not "expand to available width": the old
     // wording was indistinguishable from Maximize Column in the System
     // Settings list. This one names what the op actually does — claim the
@@ -470,10 +480,18 @@ const StaticEntry kStaticEntries[] = {
      [](ShortcutManager* sm) {
          Q_EMIT sm->scrollAdjustWindowHeightRequested(-sm->scrollWindowHeightStepPercent());
      }},
-    {kIdScrollResetWindowHeights, &ConfigDefaults::scrollingResetWindowHeightsShortcut,
-     &Settings::scrollingResetWindowHeightsShortcut, QT_TRANSLATE_NOOP("plasmazones", "Reset Window Heights"),
+    {kIdScrollMaximizeWindowHeight, &ConfigDefaults::scrollingMaximizeWindowHeightShortcut,
+     &Settings::scrollingMaximizeWindowHeightShortcut, QT_TRANSLATE_NOOP("plasmazones", "Maximize Window Height"),
      [](ShortcutManager* sm) {
-         Q_EMIT sm->scrollResetWindowHeightsRequested();
+         Q_EMIT sm->scrollMaximizeWindowHeightRequested();
+     }},
+    // "Grow window into empty space", the wording its width twin settled on
+    // (see kIdScrollExpandColumn): it names what the op does rather than
+    // reading as another spelling of Maximize Window Height.
+    {kIdScrollExpandWindow, &ConfigDefaults::scrollingExpandWindowShortcut, &Settings::scrollingExpandWindowShortcut,
+     QT_TRANSLATE_NOOP("plasmazones", "Grow Window into Empty Space"),
+     [](ShortcutManager* sm) {
+         Q_EMIT sm->scrollExpandWindowRequested();
      }},
     {kIdScrollCenterVisibleColumns, &ConfigDefaults::scrollingCenterVisibleColumnsShortcut,
      &Settings::scrollingCenterVisibleColumnsShortcut, QT_TRANSLATE_NOOP("plasmazones", "Center Visible Columns"),
@@ -549,6 +567,16 @@ const StaticEntry kStaticEntries[] = {
      &Settings::scrollingMinimizeColumnWidthShortcut, QT_TRANSLATE_NOOP("plasmazones", "Minimize Column Width"),
      [](ShortcutManager* sm) {
          Q_EMIT sm->scrollMinimizeColumnWidthRequested();
+     }},
+    {kIdScrollEqualizeWindowHeights, &ConfigDefaults::scrollingEqualizeWindowHeightsShortcut,
+     &Settings::scrollingEqualizeWindowHeightsShortcut, QT_TRANSLATE_NOOP("plasmazones", "Equalize Window Heights"),
+     [](ShortcutManager* sm) {
+         Q_EMIT sm->scrollEqualizeWindowHeightsRequested();
+     }},
+    {kIdScrollMinimizeWindowHeight, &ConfigDefaults::scrollingMinimizeWindowHeightShortcut,
+     &Settings::scrollingMinimizeWindowHeightShortcut, QT_TRANSLATE_NOOP("plasmazones", "Minimize Window Height"),
+     [](ShortcutManager* sm) {
+         Q_EMIT sm->scrollMinimizeWindowHeightRequested();
      }},
 
     // ─── Cheatsheet ────────────────────────────────────────────────────────

@@ -105,14 +105,18 @@ void appendWorkspacesSchema(PhosphorConfig::Schema& schema)
                         "walk the whole shared desktop pool rather than one monitor's list. Restored on disable.")},
     };
     schema.groups[CD::workspacesNamedGroup()] = {
-        {CD::entriesKey(), CD::workspacesNamedEntries(), QMetaType::QVariantList, {}, canonicalNamedEntries},
+        {CD::entriesKey(), CD::workspacesNamedEntries(), QMetaType::QVariantList,
+         QStringLiteral("The named workspaces, each of which persists while empty and may be pinned to a monitor."),
+         canonicalNamedEntries},
     };
     // Quick-slot targets: the named workspace each move slot sends the
     // active window to; empty = unassigned (the slot's chord does nothing).
     auto& slots = schema.groups[CD::workspacesSlotsGroup()];
     slots.reserve(CD::WorkspaceSlotCount);
     for (int slot = 1; slot <= CD::WorkspaceSlotCount; ++slot) {
-        slots.append({CD::workspaceSlotTargetKey(slot), CD::workspaceSlotTarget(), QMetaType::QString});
+        slots.append(
+            {CD::workspaceSlotTargetKey(slot), CD::workspaceSlotTarget(), QMetaType::QString,
+             QStringLiteral("The named workspace quick slot %1 targets. Empty leaves the slot unassigned.").arg(slot)});
     }
 }
 
@@ -146,6 +150,8 @@ void appendWorkspacesShortcutKeys(QVector<PhosphorConfig::KeyDef>& globals)
                 QStringLiteral("Hands the current workspace to the monitor to the left."));
     addShortcut(globals, CD::workspaceMoveToMonitorRightKey(), CD::workspaceMoveToMonitorRightShortcut(),
                 QStringLiteral("Hands the current workspace to the monitor to the right."));
+    addShortcut(globals, CD::overviewToggleKey(), CD::overviewToggleShortcut(),
+                QStringLiteral("Opens or closes the workspace overview on every monitor."));
     // Workspace quick-shortcut slots. Both families ship unbound: a slot's
     // target workspace is unassigned until the user picks one, so a factory
     // chord would claim a global binding that resolves to nothing on a fresh

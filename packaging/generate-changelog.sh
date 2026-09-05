@@ -1,16 +1,14 @@
 #!/bin/bash
-# SPDX-FileCopyrightText: 2026 fuddlesworth
-# SPDX-License-Identifier: GPL-3.0-or-later
 # Generate packaging changelogs from CHANGELOG.md
 #
 # Usage:
-#   ./generate-changelog.sh debian   [version] [revision]  - Generate packaging/debian/changelog
-#   ./generate-changelog.sh rpm      [version] [revision]  - Update %changelog in RPM spec
-#   ./generate-changelog.sh notes    <version>             - Print GitHub release notes to stdout
-#   ./generate-changelog.sh all      [version] [revision]  - Generate both debian and rpm
+#   ./generate-changelog.sh debian   [version]  - Generate packaging/debian/changelog
+#   ./generate-changelog.sh rpm      [version]  - Update %changelog in RPM spec
+#   ./generate-changelog.sh notes    <version>  - Print GitHub release notes to stdout
+#   ./generate-changelog.sh all      [version]  - Generate both debian and rpm
 #
 # If version is omitted for debian/rpm/all, all versions are included.
-# Revision defaults to 1 and is the packaging revision (-r<N>) for a rebuild.
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 set -euo pipefail
 
@@ -68,7 +66,7 @@ parse_changelog() {
 
 # Convert ISO date (2026-02-05) to RFC 2822 (Wed, 05 Feb 2026 00:00:00 +0000)
 iso_to_rfc2822() {
-    LC_ALL=C date -d "$1" -u '+%a, %d %b %Y %H:%M:%S +0000' 2>/dev/null || \
+    date -d "$1" -u '+%a, %d %b %Y %H:%M:%S +0000' 2>/dev/null || \
     python3 -c "
 from datetime import datetime
 d = datetime.strptime('$1', '%Y-%m-%d')
@@ -79,7 +77,7 @@ print(d.strftime('%a, %d %b %Y 00:00:00 +0000'))
 
 # Convert ISO date (2026-02-05) to RPM format (Wed Feb  5 2026)
 iso_to_rpm() {
-    LC_ALL=C date -d "$1" -u '+%a %b %e %Y' 2>/dev/null || \
+    date -d "$1" -u '+%a %b %e %Y' 2>/dev/null || \
     python3 -c "
 from datetime import datetime
 d = datetime.strptime('$1', '%Y-%m-%d')
@@ -93,8 +91,10 @@ generate_debian() {
     local filter_version="${1:-}"
     local revision="${2:-1}"
     local outfile="$SCRIPT_DIR/debian/changelog"
-    local current_version="" current_date=""
+    local current_version="" current_date="" first_entry=1
     local current_version_seen=""
+    local tmpfile
+    tmpfile=$(mktemp)
 
     while IFS='|' read -r version date bullet; do
         if [[ -n "$filter_version" && "$version" != "$filter_version" ]]; then
@@ -197,9 +197,8 @@ generate_rpm() {
     done < <(parse_changelog) > "$tmpfile"
 
     # Replace everything after %changelog in the spec. Without the
-    # marker `sed /^%changelog/q` would copy the whole file then append,
-    # silently adding the entries with no directive, and doubling them on
-    # the next run. The grep guard below makes both unreachable.
+    # marker `sed /%changelog/q` would copy the whole file then append,
+    # silently producing duplicate sections.
     if [[ -f "$specfile" ]]; then
         if ! grep -q '^%changelog' "$specfile"; then
             echo "Error: $specfile is missing a %changelog marker — refusing to splice" >&2
@@ -208,18 +207,13 @@ generate_rpm() {
         fi
         local headfile
         headfile=$(mktemp)
-        sed '/^%changelog/q' "$specfile" > "$headfile"
+        sed '/%changelog/q' "$specfile" > "$headfile"
         cat "$headfile" "$tmpfile" > "$specfile"
         rm -f "$headfile"
         echo "Updated %changelog in $specfile" >&2
     else
-        # Hard-fail, matching the missing-%changelog-marker branch above.
-        # Warning and returning success meant .copr/Makefile saw a clean
-        # exit and went on to rpmbuild with the spec's 1970 placeholder
-        # changelog still in place.
-        echo "Error: $specfile not found" >&2
-        rm -f "$tmpfile"
-        exit 1
+        echo "Warning: $specfile not found, printing to stdout" >&2
+        cat "$tmpfile"
     fi
 
     rm -f "$tmpfile"
@@ -260,31 +254,22 @@ generate_notes() {
 # Without a revision bump apt/dnf/zypper see the same NEVR and offer no
 # upgrade, so the rebuild never reaches anyone. Mirrors Arch's pkgrel.
 REVISION="${3:-1}"
-# Validated inside the arms that USE it, not before the case. `notes` documents itself
-# as taking no revision and ignores $3, so validating up front rejected
-# `generate-changelog.sh notes 3.3.8 x` with an error about a revision that command does
-# not have.
-require_revision() {
-    if [[ ! "$REVISION" =~ ^[1-9][0-9]*$ ]]; then
-        echo "Error: revision must be a positive integer, got: $REVISION" >&2
-        exit 1
-    fi
-}
+if [[ ! "$REVISION" =~ ^[0-9]+$ ]]; then
+    echo "Error: revision must be a positive integer, got: $REVISION" >&2
+    exit 1
+fi
 
 case "${1:-}" in
     debian)
-        require_revision
         generate_debian "${2:-}" "$REVISION"
         ;;
     rpm)
-        require_revision
         generate_rpm "${2:-}" "$REVISION"
         ;;
     notes)
         generate_notes "${2:-}"
         ;;
     all)
-        require_revision
         generate_debian "${2:-}" "$REVISION"
         generate_rpm "${2:-}" "$REVISION"
         ;;
