@@ -623,6 +623,12 @@ public:
     /// diagonal touchpad drift feeds both at once.
     bool handleWheelChord(qreal delta, qint32 deltaV120, Qt::Orientation orientation, Qt::KeyboardModifiers mods,
                           Qt::MouseButtons buttons);
+    /// Whether a wheel chord can use @p button as its modifier with @p mods
+    /// held now: the chords are on, a strip runs, and a focus or view trigger
+    /// names the button with exactly these keyboard modifiers (the match
+    /// handleWheelChord makes). The input filter holds such a press back so
+    /// the window under the pointer does not act on it (#1334).
+    bool wheelChordUsesButton(Qt::MouseButton button, Qt::KeyboardModifiers mods) const;
 
     // Screen accessors (for gating drag/snap/overlay behavior per-screen)
     bool isManagedScreen(const QString& screenId) const;

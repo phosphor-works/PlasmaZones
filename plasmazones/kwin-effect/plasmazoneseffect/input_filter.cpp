@@ -8,6 +8,10 @@
 
 #include <input_event.h>
 #include <pointer_input.h>
+#include <chrono>
+#include <QTimer>
+#include <QScopedValueRollback>
+#include <QPointer>
 #include <window.h>
 #include <workspace.h>
 
@@ -17,6 +21,13 @@
 #include <optional>
 
 namespace PlasmaZones {
+
+namespace {
+/// How far, in logical pixels (Manhattan), a held chord button may travel
+/// before it counts as a drag and its press goes to the window. A hand on a
+/// wheel moves the pointer a little, and a drag goes much farther.
+constexpr qreal kChordButtonDragThreshold = 8.0;
+} // namespace
 
 ScrollOverhangInputFilter::ScrollOverhangInputFilter(PlasmaZonesEffect* effect)
     : KWin::InputEventFilter(KWin::InputFilterOrder::Popup)
@@ -96,6 +107,18 @@ bool ScrollOverhangInputFilter::pointerMotion(KWin::PointerMotionEvent* event)
     if (TilingHandler* tiling = m_effect->tilingHandler()) {
         tiling->updateScrollTabHover(event->position);
     }
+    // A held chord button that travels with no chord is a drag: the window
+    // gets its press now, and the motion and the release that follow.
+    if (m_chordButtonHold.held()) {
+        const Qt::MouseButtons dragged = m_chordButtonHold.motion(event->position, kChordButtonDragThreshold);
+        const auto bits = static_cast<unsigned>(dragged.toInt());
+        for (int i = 0; (bits >> i) != 0; ++i) {
+            const auto button = static_cast<Qt::MouseButton>(1u << i);
+            if (bits & (1u << i)) {
+                replayHeldButton(m_chordButtonHold.nativeButton(button), event->device, /*release=*/false);
+            }
+        }
+    }
     return false;
 }
 
@@ -103,6 +126,32 @@ bool ScrollOverhangInputFilter::pointerButton(KWin::PointerButtonEvent* event)
 {
     if (!event) {
         return false;
+    }
+    // A replay of a held chord button goes through untouched: it is the
+    // click the window should have had.
+    if (m_replayingHeldButton) {
+        return false;
+    }
+    // A mouse button a wheel chord uses as its modifier (the side Back button
+    // held to scroll the strip) is held back from the window under the
+    // pointer, or a browser goes back a page on every chord (#1334). Ahead of
+    // the pill and the overhang: a held press is not a click on either yet.
+    if (event->state == KWin::PointerButtonState::Pressed) {
+        TilingHandler* tiling = m_effect->tilingHandler();
+        const bool chordable = tiling && tiling->wheelChordUsesButton(event->button, event->modifiers);
+        if (m_chordButtonHold.press(event->button, chordable, event->position, event->nativeButton)) {
+            return true;
+        }
+    } else {
+        switch (m_chordButtonHold.release(event->button)) {
+        case ChordButtonHold::Release::Swallow:
+            return true;
+        case ChordButtonHold::Release::Replay:
+            replayHeldButton(event->nativeButton, event->device, /*release=*/true);
+            return true;
+        case ChordButtonHold::Release::PassThrough:
+            break;
+        }
     }
     if (event->state == KWin::PointerButtonState::Released) {
         // Pair with the consumed press regardless of where the cursor is now
@@ -149,6 +198,35 @@ bool ScrollOverhangInputFilter::pointerButton(KWin::PointerButtonEvent* event)
     return true;
 }
 
+void ScrollOverhangInputFilter::replayHeldButton(quint32 nativeButton, KWin::InputDevice* device, bool release)
+{
+    QPointer<KWin::InputDevice> safeDevice(device);
+    const auto send = [this, nativeButton, safeDevice](KWin::PointerButtonState state) {
+        KWin::PointerInputRedirection* pointer = KWin::input() ? KWin::input()->pointer() : nullptr;
+        if (!pointer) {
+            return;
+        }
+        const auto now =
+            std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch());
+        const QScopedValueRollback<bool> replaying(m_replayingHeldButton, true);
+        pointer->processButton(nativeButton, state, now, safeDevice.data());
+        // A device ends each event with a frame, and a Wayland client acts
+        // on the buttons of a frame only when the frame arrives.
+        pointer->processFrame(safeDevice.data());
+    };
+    // The effect is the context: this filter is no QObject, and the effect
+    // owns it, so a queued call cannot outlive it. The press and the release
+    // go on two turns of the event loop, as a real click arrives.
+    QTimer::singleShot(0, m_effect, [send]() {
+        send(KWin::PointerButtonState::Pressed);
+    });
+    if (release) {
+        QTimer::singleShot(0, m_effect, [send]() {
+            send(KWin::PointerButtonState::Released);
+        });
+    }
+}
+
 bool ScrollOverhangInputFilter::pointerAxis(KWin::PointerAxisEvent* event)
 {
     if (!event) {
@@ -175,6 +253,9 @@ bool ScrollOverhangInputFilter::pointerAxis(KWin::PointerAxisEvent* event)
     if (TilingHandler* tiling = m_effect->tilingHandler(); tiling
         && tiling->handleWheelChord(event->delta, event->deltaV120, event->orientation, event->modifiers,
                                     event->buttons)) {
+        // A held chord button served as the chord's modifier, so its release
+        // is swallowed rather than replayed as a click.
+        m_chordButtonHold.chordFired(event->buttons);
         // A claimed chord ends whatever ScrollFactor stream was running: the
         // client never sees this tick, so its fractional remainder must not
         // survive to be applied to the next tick it does see.
