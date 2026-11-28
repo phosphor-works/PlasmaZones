@@ -1803,6 +1803,15 @@ target_link_libraries(test_wta_routing PRIVATE Qt6::Test Qt6::Core Qt6::DBus pla
                                                PhosphorScrollEngine::PhosphorScrollEngine)
 add_test(NAME test_wta_routing COMMAND test_wta_routing)
 
+# The reopen size restore follows each mode's own floated-restore setting, for
+# the scrolling and tiling engines (test_wta_routing has the snapping case).
+add_executable(test_wta_size_restore_gate dbus/test_wta_size_restore_gate.cpp)
+target_link_libraries(test_wta_size_restore_gate PRIVATE pz_test_fake_screens)
+target_link_libraries(test_wta_size_restore_gate PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core
+                                                         PhosphorScrollEngine::PhosphorScrollEngine
+                                                         PhosphorTileEngine::PhosphorTileEngine)
+add_test(NAME test_wta_size_restore_gate COMMAND test_wta_size_restore_gate)
+
 # WindowTrackingAdaptor rule-context tests — the screen-derived context fields
 # buildContextualRuleQuery stamps and the consumers that read them. Split out of
 # test_wta_convenience, which had outgrown the file-size ceiling. Same

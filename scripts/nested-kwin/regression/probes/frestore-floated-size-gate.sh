@@ -23,7 +23,12 @@ openapp a org.pz.sizerestore 800 600
 sleep 2
 AG=$(geo a)
 echo "a: $AG"
-[ "$(size "$AG")" = "800x600" ] || stage_fail "a never sat at the size it asked for ($AG)"
+# The frame adds the title bar to the size the client asked for, so every expected size below adds
+# the height it measures on a.
+read -r _ _ AW AH _ <<< "$AG"
+DEC=$((${AH%.*} - 600))
+[ "${AW%.*}" = 800 ] && [ "$DEC" -ge 0 ] && [ "$DEC" -lt 80 ] \
+    || stage_fail "a never sat at the size it asked for ($AG)"
 on a 'w[i].closeWindow();'
 sleep 2
 dmark
@@ -32,7 +37,7 @@ sleep 3
 BG=$(geo b)
 echo "b (setting on): $BG"
 dlog "resolveWindowRestore: placement\(floated\)|geometryRestoreRequested|restoreFreeSizeWhereItStands" | sed 's/^/    /'
-check "the reopen with the setting on takes the remembered size" "$(size "$BG")" = "800x600"
+check "the reopen with the setting on takes the remembered size" "$(size "$BG")" = "800x$((600 + DEC))"
 on b 'w[i].closeWindow();'
 sleep 2
 gsetting_ok snappingRestoreFloatedWindowsOnLogin "<false>"
@@ -43,5 +48,5 @@ sleep 3
 CG=$(geo c)
 echo "c (setting off): $CG"
 dlog "resolveWindowRestore: placement\(floated\)|geometryRestoreRequested|restoreFreeSizeWhereItStands" | sed 's/^/    /'
-check "the reopen with the setting off keeps the size it asked for" "$(size "$CG")" = "400x300"
+check "the reopen with the setting off keeps the size it asked for" "$(size "$CG")" = "400x$((300 + DEC))"
 finish
