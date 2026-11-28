@@ -23,13 +23,14 @@ namespace DBusVariantUtils {
  * @param value The QVariant that may contain QDBusArgument wrappers
  * @return A QVariant with all QDBusArgument wrappers converted to plain types
  *
- * Handles:
- * - QDBusArgument MapType → QVariantMap
- * - QDBusArgument ArrayType → QVariantList
- * - QDBusArgument StructureType → QVariantList
- * - QDBusArgument BasicType/VariantType → extracted value
- * - Nested QVariantList/QVariantMap → recursively converted
- * - Plain types → passed through unchanged
+ * Reads every element by its own wire type, so any array or dictionary a bus
+ * client can send converts, not only `av` and `a{sv}`:
+ * - a dictionary of any key and value types → QVariantMap (keys as strings)
+ * - `as` → QStringList, `ay` → QByteArray, any other array → QVariantList
+ * - a structure → QVariantList
+ * - a basic value or a variant (QDBusVariant too) → the value it holds
+ * - nested QVariantList/QVariantMap → recursively converted
+ * - plain types → passed through unchanged
  */
 PLASMAZONES_EXPORT QVariant convertDbusArgument(const QVariant& value);
 

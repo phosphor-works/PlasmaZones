@@ -222,6 +222,7 @@ fu-dbusctx-thumbnail-admitted fu-dbusctx-thumbnail-admitted.sh 1 F kenv=PHOSPHOR
 fu-dbusctx-thumbnail-admitted-pixels fu-dbusctx-thumbnail-admitted.sh 1 F kenv=PHOSPHOR_THUMBNAIL_TRACE=1 kenv=PHOSPHOR_DMABUF_THUMBNAILS=0
 fu-dbusctx-spoof-refused fu-dbusctx-spoof-refused.sh 1 -
 fu-dbusctx-settings-errors fu-dbusctx-settings-errors.sh 1 -
+fdbus-typed-array-setting fdbus-typed-array-setting.sh 1 -
 fu-dbusctx-drop-proxy-owner fu-dbusctx-drop-proxy-owner.sh 1 F
 '
 

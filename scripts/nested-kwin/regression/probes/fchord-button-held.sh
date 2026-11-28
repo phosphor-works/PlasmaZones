@@ -6,7 +6,7 @@
 # reach the window under the pointer, and a plain click of it still does (#1334).
 # Runner: 1 output, flag F.
 # Staging: Virtual-0 scrolling, the focus wheel chord set to the Back button with no keyboard
-#   modifier (Scrolling.Wheel.Focus Triggers in config.json), windows a and b, and over them a Qt window w that logs
+#   modifier (scrollingWheelFocusTriggers), windows a and b, and over them a Qt window w that logs
 #   every button event it receives (buttonlog_qt.py). Staging gate: the setting is taken and w maps.
 # Asserts: Back held while the wheel turns two notches moves the strip's focus, and w logs no Back
 #   press and no Back release. A plain Back click with no wheel reaches w as one press and one
@@ -22,21 +22,7 @@ kwjs_ok
 BLOG="$NEST/fchord-buttonlog.txt"
 rm -f "$BLOG"
 on_exit 'rm -f "$BLOG"'
-# In config.json, not setSetting: a trigger list sent with gdbus setSetting reaches the effect as
-# an empty list.
-CFG="$XDG_CONFIG_HOME/phosphor-works/plasmazones/config.json"
-python3 -I - "$CFG" <<'PYEOF' || stage_fail "could not write the wheel trigger"
-import json, os, sys
-path = sys.argv[1]
-data = json.load(open(path)) if os.path.exists(path) else {}
-node = data
-for part in ("Scrolling", "Wheel", "Focus"):
-    node = node.setdefault(part, {})
-node["Triggers"] = [{"modifier": 0, "mouseButton": 8}]
-os.makedirs(os.path.dirname(path), exist_ok=True)
-json.dump(data, open(path, "w"), indent=4)
-PYEOF
-PZ org.phosphor_works.Placement.Settings.reloadSettings >/dev/null
+gsetting_ok scrollingWheelFocusTriggers "<[{'modifier': <0>, 'mouseButton': <8>}]>"
 assign Virtual-0 "scrolling:"
 sleep 2
 open a

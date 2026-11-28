@@ -2022,6 +2022,12 @@ add_test(NAME test_settings_adaptor_batch COMMAND test_settings_adaptor_batch)
 # through (DbusHelpers::busContext / busCaller / sendBusError), and
 # OverlayAdaptor's thumbnail gate refuses a bus peer that is not the
 # compositor. Called by a second connection on the private test bus.
+# DBusVariantUtils::convertDbusArgument on each array shape a bus client can
+# send, over a private bus, since setSetting runs every value through it.
+add_executable(test_dbus_variant_convert dbus/test_dbus_variant_convert.cpp helpers/BusPeer.h)
+target_link_libraries(test_dbus_variant_convert PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core)
+add_test(NAME test_dbus_variant_convert COMMAND test_dbus_variant_convert)
+
 add_executable(test_adaptor_bus_context dbus/test_adaptor_bus_context.cpp helpers/BusPeer.h)
 target_link_libraries(test_adaptor_bus_context PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core plasmazones_dbus)
 add_test(NAME test_adaptor_bus_context COMMAND test_adaptor_bus_context)
