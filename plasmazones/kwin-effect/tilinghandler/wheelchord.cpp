@@ -29,6 +29,7 @@
 #include <QLoggingCategory>
 #include <QPointF>
 
+#include <algorithm>
 #include <cmath>
 #include <optional>
 
@@ -242,6 +243,20 @@ bool TilingHandler::handleWheelChord(qreal delta, qint32 deltaV120, Qt::Orientat
                                                        {screenId, step}, verbName);
     }
     return true;
+}
+
+bool TilingHandler::wheelChordUsesButton(Qt::MouseButton button, Qt::KeyboardModifiers mods) const
+{
+    if (!m_wheelFocusEnabled || m_scrollingScreens.isEmpty()) {
+        return false;
+    }
+    const auto names = [&](const QVector<PhosphorCompositor::ParsedTrigger>& triggers) {
+        return std::any_of(triggers.cbegin(), triggers.cend(), [&](const PhosphorCompositor::ParsedTrigger& t) {
+            return (t.mouseButton & static_cast<int>(button)) != 0
+                && TriggerParser::exactModifierMatch(t.modifier, mods);
+        });
+    };
+    return names(m_wheelFocusTriggers) || names(m_wheelViewTriggers);
 }
 
 void TilingHandler::resetWheelAccumulators()

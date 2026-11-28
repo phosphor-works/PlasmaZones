@@ -11,6 +11,7 @@
 //   path X1 Y1 X2 Y2 N MS   N absolute steps from (X1,Y1) to (X2,Y2), MS apart
 //   down left|right|middle   button press
 //   up left|right|middle     button release
+//   wheel DELTA        vertical pointer axis by DELTA (15 is one notch)
 //   keydown CODE       key press (linux/input-event-codes.h value)
 //   keyup CODE         key release
 //   wait MS            pause
@@ -111,6 +112,8 @@ int main(int argc, char** argv)
             fake->requestPointerButtonPress(buttonCode(args.isEmpty() ? QString() : args.takeFirst()));
         } else if (cmd == QLatin1String("up")) {
             fake->requestPointerButtonRelease(buttonCode(args.isEmpty() ? QString() : args.takeFirst()));
+        } else if (cmd == QLatin1String("wheel")) {
+            fake->requestPointerAxis(Qt::Vertical, num());
         } else if (cmd == QLatin1String("keydown")) {
             fake->requestKeyboardKeyPress(quint32(num()));
         } else if (cmd == QLatin1String("keyup")) {

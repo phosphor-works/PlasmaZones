@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "chordbuttonhold.h"
+
 #include <input.h>
 
 #include <QPointF>
@@ -105,6 +107,18 @@ public:
     void resetScrollFactorStream();
 
 private:
+    /// Replay the press of a held chord button that no chord used, and with
+    /// @p release its release too: the click it was, or the start of a drag
+    /// (#1334). Queued, so the replay is its own event and not one nested
+    /// inside the event this filter is handling, and flagged, so this filter
+    /// lets the replay through.
+    void replayHeldButton(quint32 nativeButton, KWin::InputDevice* device, bool release);
+    /// A mouse button a wheel chord uses as its modifier, held back from the
+    /// window under the pointer while it is down (chordbuttonhold.h).
+    ChordButtonHold m_chordButtonHold;
+    /// True while replayHeldButton feeds its press and release back in.
+    bool m_replayingHeldButton = false;
+
     /// The straddler whose clipped-away overhang covers @p pos, or null when
     /// the event should pass through untouched (fast path: no scrolling
     /// screens at all).

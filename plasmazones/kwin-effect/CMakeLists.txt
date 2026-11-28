@@ -237,6 +237,7 @@ add_library(plasmazones_effect_claims STATIC
     tilinghandler/claimledger.h
     tilinghandler/stripretire.h
     plasmazoneseffect/windowlayersnapshot.h
+    plasmazoneseffect/chordbuttonhold.h
 )
 set_target_properties(plasmazones_effect_claims PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(plasmazones_effect_claims PUBLIC
