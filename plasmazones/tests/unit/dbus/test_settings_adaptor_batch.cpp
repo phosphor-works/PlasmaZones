@@ -279,11 +279,25 @@ private Q_SLOTS:
     {
         QVariantList triggers;
         QVariantMap one;
-        one[QStringLiteral("key")] = QStringLiteral("Meta");
+        one[QStringLiteral("modifier")] = 4;
+        one[QStringLiteral("mouseButton")] = 0;
         triggers.append(one);
         const bool ok = m_adaptor->setSetting(QStringLiteral("dragActivationTriggers"),
                                               QDBusVariant(QVariant::fromValue(triggers)));
         QVERIFY(ok);
+    }
+
+    // A trigger list the schema would shrink is refused, not stored short:
+    // a malformed entry, or a value that is not a list. Either would
+    // otherwise clear the binding while setSetting answered true.
+    void testSetSetting_triggerListItWouldShrink_isRefused()
+    {
+        const QVariantList before = m_settings->dragActivationTriggers();
+        const QVariantMap malformed{{QStringLiteral("key"), QStringLiteral("Meta")}};
+        QVERIFY(!m_adaptor->setSetting(QStringLiteral("dragActivationTriggers"),
+                                       QDBusVariant(QVariant::fromValue(QVariantList{malformed}))));
+        QVERIFY(!m_adaptor->setSetting(QStringLiteral("dragActivationTriggers"), QDBusVariant(QVariant(5))));
+        QCOMPARE(m_settings->dragActivationTriggers(), before);
     }
 
     // The global gaps are writable over the generic map: the Phosphor shell's
