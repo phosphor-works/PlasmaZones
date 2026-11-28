@@ -198,6 +198,7 @@ f1266-strip-fullscreen-keeps-column f1266-strip-fullscreen-keeps-column.sh 1 -
 f1301-resume-strip-returns f1301-resume-strip-returns.sh 2 -
 f1313-desktop-move-follows f1313-desktop-move-follows.sh 1 -
 fdrag-float-keeps-size fdrag-float-keeps-size.sh 1 FS
+frestore-floated-size-gate frestore-floated-size-gate.sh 1 -
 fsplash-sibling-size-scroll fsplash-sibling-size.sh 1 S PZ_FSPLASH_MODE=scroll
 fsplash-sibling-size-tile fsplash-sibling-size.sh 1 S PZ_FSPLASH_MODE=tile
 fsplash-sibling-size-snap fsplash-sibling-size.sh 1 S PZ_FSPLASH_MODE=snap

@@ -129,13 +129,13 @@ SettingsCard {
         SettingsSeparator {}
 
         SettingsRow {
-            title: i18n("Restore floated windows to their previous position")
+            title: i18n("Restore floated windows to their previous position and size")
             searchAnchor: "scrollingRestoreFloatedOnLogin"
             description: i18n("When a floated window reopens, it returns to the position and size it had before, rather than being placed by the compositor. A rule can override this either way, opting individual windows in or out.")
 
             SettingsSwitch {
                 checked: appSettings.scrollingRestoreFloatedWindowsOnLogin
-                accessibleName: i18n("Restore floated windows to their previous position")
+                accessibleName: i18n("Restore floated windows to their previous position and size")
                 onToggled: function (newValue) {
                     appSettings.scrollingRestoreFloatedWindowsOnLogin = newValue;
                 }
