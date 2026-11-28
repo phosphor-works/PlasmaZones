@@ -81,9 +81,13 @@ def _archive(pin: dict[str, str], cache: Path, override_env: str) -> Path:
     else:
         path = cache / pin["FILE"]
         if not path.is_file() or _sha256(path) != pin["SHA256"]:
-            part = path.with_name(path.name + ".part")
+            # The pre-commit hooks run in parallel, and two of them can fetch the same archive at once: each
+            # process downloads into a file of its own, and the atomic replace lets the last one win.
+            cache.mkdir(parents=True, exist_ok=True)
+            fd, name = tempfile.mkstemp(prefix=path.name + ".", suffix=".part", dir=cache)
+            part = Path(name)
             try:
-                with urllib.request.urlopen(pin["URL"], timeout=60) as r, part.open("wb") as out:
+                with urllib.request.urlopen(pin["URL"], timeout=60) as r, os.fdopen(fd, "wb") as out:
                     shutil.copyfileobj(r, out)
             except OSError as e:
                 part.unlink(missing_ok=True)
@@ -116,13 +120,21 @@ def pinned_tree(repo: Path, dep: str, override_env: str) -> Path:
         return dest
     cache.mkdir(parents=True, exist_ok=True)
     archive = _archive(pin, cache, override_env)
-    shutil.rmtree(dest, ignore_errors=True)
-    with tempfile.TemporaryDirectory(dir=cache) as tmp:
+    # The pre-commit hooks run in parallel and can unpack the same archive at once. Each process unpacks into a
+    # directory of its own and renames it into place, which is atomic and fails when dest exists.
+    with tempfile.TemporaryDirectory(dir=cache, ignore_cleanup_errors=True) as tmp:
+        unpacked = Path(tmp) / "tree"
         with tarfile.open(archive) as tar:
-            tar.extractall(tmp, filter="data")
-        top = list(Path(tmp).iterdir())
-        src = top[0] if len(top) == 1 and top[0].is_dir() else Path(tmp)
-        shutil.move(str(src), dest)
+            tar.extractall(unpacked, filter="data")
+        top = list(unpacked.iterdir())
+        src = top[0] if len(top) == 1 and top[0].is_dir() else unpacked
+        try:
+            os.rename(src, dest)
+        except OSError:
+            if not (stamp.is_file() and dest.is_dir()):
+                # A tree that an earlier run left incomplete (no stamp): move it aside, put this one in its place.
+                os.rename(dest, Path(tmp) / "incomplete")
+                os.rename(src, dest)
     stamp.touch()
     return dest
 
