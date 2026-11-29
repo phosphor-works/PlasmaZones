@@ -486,6 +486,7 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
              {CD::tilingAlgorithmGroup(), CD::masterCountKey()},
              {CD::tilingAlgorithmGroup(), CD::maxWindowsKey()},
              {CD::tilingAlgorithmGroup(), CD::perAlgorithmSettingsKey()},
+             {CD::tilingAlgorithmGroup(), CD::singleWindowAspectKey()},
          }},
         // The three advanced scrolling leaves split the former single page's
         // keys by concern; the one-owner invariant holds per (group, key).

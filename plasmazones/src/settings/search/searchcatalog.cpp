@@ -749,6 +749,10 @@ void seedSearchCatalog(PhosphorControl::SearchController* search)
                PhosphorI18n::tr("Max windows"),
                {PhosphorI18n::tr("windows"), PhosphorI18n::tr("maximum"), PhosphorI18n::tr("count"),
                 PhosphorI18n::tr("limit")});
+    addSetting(search, QStringLiteral("tiling-algorithm"), QStringLiteral("singleWindowShape"),
+               PhosphorI18n::tr("Single window shape"),
+               {PhosphorI18n::tr("single"), PhosphorI18n::tr("lone"), PhosphorI18n::tr("ultrawide"),
+                PhosphorI18n::tr("aspect"), PhosphorI18n::tr("centered")});
     addSetting(search, QStringLiteral("tiling-algorithm"), QStringLiteral("masterRatio"),
                PhosphorI18n::tr("Master ratio"),
                {PhosphorI18n::tr("master"), PhosphorI18n::tr("center"), PhosphorI18n::tr("ratio"),

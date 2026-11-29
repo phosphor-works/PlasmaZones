@@ -447,6 +447,7 @@ private Q_SLOTS:
         original.respectMinimumSize = false;
         original.insertPosition = AutotileConfig::InsertPosition::AfterFocused;
         original.overflowBehavior = PhosphorTiles::AutotileOverflowBehavior::Unlimited;
+        original.singleWindowAspect = PhosphorTiles::AutotileSingleWindowAspect::Ultrawide;
 
         QJsonObject json = original.toJson();
         AutotileConfig restored = AutotileConfig::fromJson(json);
@@ -465,6 +466,7 @@ private Q_SLOTS:
         // toJson/fromJson silently reset the field on any layout reload or
         // per-screen config snapshot (pre-fix landmine).
         QCOMPARE(restored.overflowBehavior, original.overflowBehavior);
+        QCOMPARE(restored.singleWindowAspect, original.singleWindowAspect);
     }
 
     // =========================================================================

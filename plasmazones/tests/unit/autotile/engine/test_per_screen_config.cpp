@@ -242,6 +242,31 @@ private Q_SLOTS:
         QVERIFY(clamped <= PhosphorTiles::AutotileDefaults::MaxInsertPosition);
     }
 
+    void testPerScreen_effectiveSingleWindowAspect_perScreenOverrideAndClamp()
+    {
+        AutotileEngine engine(nullptr, nullptr, nullptr, PlasmaZones::TestHelpers::testRegistry());
+        const QString screenA = QStringLiteral("eDP-1");
+        const QString screenB = QStringLiteral("HDMI-1");
+        engine.setAutotileScreens({screenA, screenB});
+        engine.setAlgorithm(QLatin1String("master-stack"));
+
+        // The default fills the area, as a lone window always has.
+        QCOMPARE(engine.effectiveSingleWindowAspect(screenA), PhosphorTiles::AutotileSingleWindowAspect::Fill);
+
+        engine.config()->singleWindowAspect = PhosphorTiles::AutotileSingleWindowAspect::Widescreen;
+        QVariantMap overrides;
+        overrides[QStringLiteral("SingleWindowAspect")] =
+            static_cast<int>(PhosphorTiles::AutotileSingleWindowAspect::Ultrawide);
+        engine.applyPerScreenConfig(screenA, overrides);
+        QCOMPARE(engine.effectiveSingleWindowAspect(screenA), PhosphorTiles::AutotileSingleWindowAspect::Ultrawide);
+        QCOMPARE(engine.effectiveSingleWindowAspect(screenB), PhosphorTiles::AutotileSingleWindowAspect::Widescreen);
+
+        QVariantMap bogus;
+        bogus[QStringLiteral("SingleWindowAspect")] = -7;
+        engine.applyPerScreenConfig(screenA, bogus);
+        QCOMPARE(engine.effectiveSingleWindowAspect(screenA), PhosphorTiles::AutotileSingleWindowAspect::Fill);
+    }
+
     // ═══════════════════════════════════════════════════════════════════════════
     // applyOverrides
     // ═══════════════════════════════════════════════════════════════════════════

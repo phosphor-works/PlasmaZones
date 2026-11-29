@@ -1309,6 +1309,14 @@ target_link_libraries(test_autotile_maximize PRIVATE Qt6::Test Qt6::Core plasmaz
                                                      PhosphorTileEngine::PhosphorTileEngine)
 add_test(NAME test_autotile_maximize COMMAND test_autotile_maximize)
 
+add_executable(test_autotile_single_window
+               autotile/behavior/test_autotile_single_window.cpp)
+target_link_libraries(test_autotile_single_window PRIVATE pz_test_fake_screens)
+target_compile_definitions(test_autotile_single_window PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}/plasmazones\"")
+target_link_libraries(test_autotile_single_window PRIVATE Qt6::Test Qt6::Core plasmazones_core
+                                                          PhosphorTileEngine::PhosphorTileEngine)
+add_test(NAME test_autotile_single_window COMMAND test_autotile_single_window)
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # autotile/ - Engine Settings Tests (replaces deleted test_settings_bridge)
 # ═══════════════════════════════════════════════════════════════════════════════

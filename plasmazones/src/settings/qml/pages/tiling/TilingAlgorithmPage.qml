@@ -56,6 +56,7 @@ SettingsFlickable {
     readonly property bool algoSupportsSplitRatio: AlgoCaps.supportsSplitRatio(algoCapabilities)
     readonly property bool algoSupportsMasterCount: AlgoCaps.supportsMasterCount(algoCapabilities)
     readonly property bool algoSupportsCustomParams: AlgoCaps.supportsCustomParams(algoCapabilities)
+    readonly property bool algoSupportsSingleWindow: AlgoCaps.supportsSingleWindow(algoCapabilities)
     // Custom param definitions for the selected algorithm. The binding
     // depends on selectedAlgorithm and on _cachedAlgos, which is a fresh list
     // every time availableAlgorithms re-reads, so a Luau hot-reload that
@@ -330,6 +331,31 @@ SettingsFlickable {
                                     root.controller.setAlgorithmMaxWindows(root.selectedAlgorithm, v);
                                 }));
                         }
+                    }
+                }
+
+                // The shape of a lone window. Per monitor through the scope
+                // helper like the rows around it, and collapsed for an
+                // algorithm that lays out its own lone window, which ignores it.
+                SettingsSeparator {
+                    enabled: root.selectedAlgorithm !== root._noAlgorithmToken && !root.algoSupportsSingleWindow
+                }
+
+                SettingsRow {
+                    title: i18n("Single window shape")
+                    searchAnchor: "singleWindowShape"
+                    description: i18n("The widest shape a window takes when it is the only one tiled. On a screen wider than the shape, the window keeps the full height and is centered.")
+                    enabled: root.selectedAlgorithm !== root._noAlgorithmToken && !root.algoSupportsSingleWindow
+
+                    WideComboBox {
+                        Accessible.name: i18n("Single window shape")
+                        textRole: "text"
+                        valueRole: "value"
+                        model: settingsController.valueOptions("Tiling.Algorithm", "SingleWindowAspect")
+                        storedValue: root.settingValue("SingleWindowAspect", appSettings.autotileSingleWindowAspect)
+                        onActivated: root.writeSetting("SingleWindowAspect", currentValue, function (v) {
+                            appSettings.autotileSingleWindowAspect = v;
+                        })
                     }
                 }
 

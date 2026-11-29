@@ -44,6 +44,12 @@ function supportsCustomParams(caps) {
     return caps ? caps.supportsCustomParams === true : false;
 }
 
+/// True when the algorithm lays out a lone window itself, so the host's
+/// single-window shape does not apply to it.
+function supportsSingleWindow(caps) {
+    return caps ? caps.supportsSingleWindow === true : false;
+}
+
 /// True when the algorithm's zones deliberately overlap, which turns off the
 /// preview's inter-zone gaps so the stack reads as intended.
 function producesOverlappingZones(caps) {

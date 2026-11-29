@@ -143,6 +143,12 @@ const QHash<QString, QHash<QString, QString>>& enumLabelTable()
                      {QStringLiteral("afterFocused"), PhosphorI18n::tr("After focused")},
                      {QStringLiteral("asMaster"), PhosphorI18n::tr("As main window")},
                  });
+        t.insert(pairKey(CD::tilingAlgorithmGroup(), CD::singleWindowAspectKey()),
+                 {
+                     {QStringLiteral("fill"), PhosphorI18n::tr("Fill the screen")},
+                     {QStringLiteral("widescreen"), PhosphorI18n::tr("At most 16:9")},
+                     {QStringLiteral("ultrawide"), PhosphorI18n::tr("At most 21:9")},
+                 });
         t.insert(pairKey(CD::tilingBehaviorGroup(), CD::dragBehaviorKey()),
                  {
                      {QStringLiteral("float"), PhosphorI18n::tr("Float on drag")},
