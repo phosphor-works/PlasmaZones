@@ -18,24 +18,20 @@ pre-commit:
     json-schema:
       # Explicit per-type globs mirroring scripts/validate-json-schemas.py's
       # SCHEMA_MAP, plus the app's schema directory and the pin file that picks
-      # the phosphor-libs commit the shared schemas come from and the surface
+      # the phosphor-libs commit the shared schemas come from and the shader
       # packs commit, so editing a schema or bumping a pin re-checks its data,
       # and the gate script and its tree finders, so a change to its rules is
       # run against the whole set
       # before it lands. A single `data/**/*.json` does
       # NOT match reliably in lefthook's matcher, so the paths are enumerated.
       glob:
-        - "plasmazones/data/curves/*.json"
-        - "plasmazones/data/animations/*/metadata.json"
-        - "plasmazones/data/overlays/*/metadata.json"
-        - "plasmazones/data/pointer/*/metadata.json"
         - "cmake/PlasmaZonesDependencies.cmake"
         - "plasmazones/data/schemas/*.json"
         - "plasmazones/data/whatsnew.json"
         - "plasmazones/data/placement-hosts/*.json"
         - "scripts/validate-json-schemas.py"
         - "scripts/pinned_phosphor_libs.py"
-        - "scripts/pinned_surface_packs.py"
+        - "scripts/pinned_shader_packs.py"
       # Hard gate: when a schema-governed data file, a schema or the gate
       # script is staged, validate the whole mapped set against the committed
       # JSON Schemas and fail the commit on any mismatch, so data and schemas
@@ -154,46 +150,3 @@ pre-commit:
         - "scripts/check-conventions.py"
         - "scripts/conventions_*.py"
       run: python3 scripts/check-conventions.py --selftest
-    shader-validate:
-      glob: "plasmazones/data/overlays/**/*.{frag,vert,glsl,json}"
-      # When any bundled zone-shader file is staged, validate the whole pack set
-      # (metadata parse + headless glslang bake of every stage) via T1.2's
-      # plasmazones-shader-validate, so a broken p_<id>/preamble/include never
-      # lands. --quiet prints only failing packs. Best-effort: the hook can't
-      # build the binary, so if it isn't built yet it skips (with a note) rather
-      # than blocking the commit; CI's shader_validate_bundled is the hard gate.
-      run: >
-        sh -c 'bin=build/bin/plasmazones-shader-validate;
-        if [ -x "$bin" ]; then exec "$bin" --quiet --overlay plasmazones/data/overlays;
-        else echo "plasmazones-shader-validate not built (build/bin/) — skipping shader validation; build the target to enable this local gate" >&2; fi'
-    shader-validate-animation:
-      glob: "plasmazones/data/animations/**/*.{frag,vert,glsl,json}"
-      # Animation packs are the second authoring model and have their own CI
-      # gate (shader_validate_animations); without a local hook, edits under
-      # data/animations/** were the only shader tree with no pre-commit
-      # validation. Same best-effort skip when the binary isn't built.
-      #
-      # A second skip, shared with the pointer hook below: these families
-      # also compile for the compositor, which the validator
-      # does by running `glslangValidator` or `glslang` from PATH, and it fails
-      # every pack when neither is there. ctest gets the pinned release through
-      # phosphor_put_glslang_on_test_path(), which sets PATH per test and so
-      # does nothing for a hook. Without one on PATH the hook skips with a note
-      # and leaves the check to ctest's shader_validate_* gates.
-      run: >
-        sh -c 'bin=build/bin/plasmazones-shader-validate;
-        if [ ! -x "$bin" ]; then echo "plasmazones-shader-validate not built (build/bin/) — skipping animation shader validation; build the target to enable this local gate" >&2;
-        elif command -v glslangValidator >/dev/null 2>&1 || command -v glslang >/dev/null 2>&1; then exec "$bin" --quiet --animation plasmazones/data/animations;
-        else echo "neither glslangValidator nor glslang is on PATH, so animation shader validation is skipped. Install glslang to enable this local gate" >&2; fi'
-    shader-validate-pointer:
-      glob: "plasmazones/data/pointer/**/*.{frag,vert,glsl,json}"
-      # Pointer packs are the fourth authoring model, with their own CI gate
-      # (shader_validate_pointer). Without this hook they would be the only
-      # shader tree with no pre-commit validation, which is the gap the
-      # animation hook above was added to close. Same best-effort skips as that
-      # hook, when the binary isn't built or no glslang is on PATH.
-      run: >
-        sh -c 'bin=build/bin/plasmazones-shader-validate;
-        if [ ! -x "$bin" ]; then echo "plasmazones-shader-validate not built (build/bin/) — skipping pointer shader validation; build the target to enable this local gate" >&2;
-        elif command -v glslangValidator >/dev/null 2>&1 || command -v glslang >/dev/null 2>&1; then exec "$bin" --quiet --pointer plasmazones/data/pointer;
-        else echo "neither glslangValidator nor glslang is on PATH, so pointer shader validation is skipped. Install glslang to enable this local gate" >&2; fi'

@@ -138,12 +138,12 @@ private Q_SLOTS:
     {
         QTest::addColumn<QString>("dir");
         QTest::addColumn<bool>("topDownTexcoords");
-        const QString animationsDir = QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations");
+        const QString animationsDir = QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR);
         QDir dir(animationsDir);
         // Hard failures rather than QSKIP: a QSKIP in a _data function skips
         // the whole test and ctest still reports a pass, so a moved tree would
         // quietly drop every pack from the bake.
-        QVERIFY2(dir.exists(), "data/animations not found");
+        QVERIFY2(dir.exists(), "packs/animation not found");
         bool any = false;
         for (const QString& sub : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
             if (sub == QLatin1String("shared")) {
@@ -184,7 +184,7 @@ private Q_SLOTS:
             PhosphorShaders::assembleEntryPoint(raw, AnimationShaderRegistry::animationEntryPrologue(),
                                                 AnimationShaderRegistry::animationEntryCandidates());
 
-        const QStringList includePaths = {QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations/shared")};
+        const QStringList includePaths = {QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR "/shared")};
         QString err;
         QString src = PhosphorShaders::ShaderIncludeResolver::expandIncludes(
             assembled, QFileInfo(eff.fragmentShaderPath).absolutePath(), includePaths, &err);

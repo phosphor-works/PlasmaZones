@@ -79,7 +79,7 @@ namespace {
 // the screen-level transition passes.
 
 // Element names for the pointer contract's indexed uniforms. The literals
-// must match the declarations in data/pointer/shared/pointer_uniforms.glsl;
+// must match the declarations in packs/pointer/shared/pointer_uniforms.glsl;
 // the static_asserts pin the array lengths to the contract budgets so a bump
 // is a compile error rather than an out-of-range read.
 constexpr std::array<const char*, 4> kIChannelNames = {
@@ -164,7 +164,7 @@ void PointerDecorationPass::ensureRegistryPaths()
     m_registryPathsAdded = true;
     // Candidate dirs: every ${XDG_DATA_DIRS}/phosphor-works/shaders/pointer plus the
     // user data dir (~/.local/share/phosphor-works/shaders/pointer), where CMake installs
-    // data/pointer and where a user override would live. Added even when a dir
+    // packs/pointer and where a user override would live. Added even when a dir
     // is missing so the registry's watcher promotes a parent-watch and picks up
     // packs that appear later (a fresh install).
     //
@@ -325,7 +325,7 @@ PointerDecorationPass::CompiledPointerPack* PointerDecorationPass::compiledPack(
     // prologue's `#include <pointer_lib.glsl>` resolves and the generated
     // main() calls pPointer. A pack that writes its own main() is returned
     // unchanged. Identical to the surface and animation compile paths, and to
-    // what plasmazones-shader-validate reproduces.
+    // what phosphor-pack-validate reproduces.
     const QString assembledSource =
         PhosphorShaders::assembleEntryPoint(rawSource, PPS::PointerShaderRegistry::pointerEntryPrologue(),
                                             PPS::PointerShaderRegistry::pointerEntryCandidates());
@@ -367,7 +367,7 @@ PointerDecorationPass::CompiledPointerPack* PointerDecorationPass::compiledPack(
         // graceful degradation the surface path applies, with the same limit:
         // a fragment that reads a varying only the declared stage writes
         // cannot link against the default and still fails. NOTE the bundled
-        // data/pointer/shared/pointer.vert is the PREVIEW's stage (it reads
+        // packs/pointer/shared/pointer.vert is the PREVIEW's stage (it reads
         // qt_Matrix from the UBO) and is deliberately not the default here; a
         // pack that names its own vertex shader is expected to write one that
         // compiles against the KWin branch.

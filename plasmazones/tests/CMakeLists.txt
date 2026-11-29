@@ -17,9 +17,13 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/plasmazones/tests/unit
 )
 
-# The surface decoration packs are not in this tree: the tests that load them
-# read the pinned phosphor-surface-packs tree (plasmazones/CMakeLists.txt).
-add_compile_definitions(PHOSPHOR_SURFACE_PACKS_DIR="${PHOSPHOR_SURFACE_PACKS_DIR}")
+# The shader packs are not in this tree: the tests that load them read the
+# pinned phosphor-shader-packs tree (the root CMakeLists.txt fetches it).
+add_compile_definitions(
+    PHOSPHOR_SURFACE_PACKS_DIR="${PHOSPHOR_SURFACE_PACKS_DIR}"
+    PHOSPHOR_ANIMATION_PACKS_DIR="${PHOSPHOR_ANIMATION_PACKS_DIR}"
+    PHOSPHOR_OVERLAY_PACKS_DIR="${PHOSPHOR_OVERLAY_PACKS_DIR}"
+    PHOSPHOR_POINTER_PACKS_DIR="${PHOSPHOR_POINTER_PACKS_DIR}")
 
 # Add subdirectories
 add_subdirectory(unit)

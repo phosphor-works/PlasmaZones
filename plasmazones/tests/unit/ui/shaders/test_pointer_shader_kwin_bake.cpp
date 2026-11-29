@@ -42,7 +42,7 @@
 // The compositor's own default vertex stage,
 // PointerShaderRegistry::compositorVertexSource(), is baked once in its own
 // slot, since it does not vary by pack. The shared
-// data/pointer/shared/pointer.vert is deliberately NOT baked: it is the
+// packs/pointer/shared/pointer.vert is deliberately NOT baked: it is the
 // preview's stage, reads qt_Matrix, and never compiles on the compositor.
 //
 // Skips cleanly when no desktop OpenGL >= 4.5 offscreen context is available
@@ -96,8 +96,7 @@ class TestPointerShaderKwinBake : public QObject
     // while CI failed it.
     static QStringList includePaths()
     {
-        return {QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/pointer/shared"),
-                QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/pointer")};
+        return {QStringLiteral(PHOSPHOR_POINTER_PACKS_DIR "/shared"), QStringLiteral(PHOSPHOR_POINTER_PACKS_DIR)};
     }
 
     QOffscreenSurface* m_surface = nullptr;
@@ -169,9 +168,9 @@ private Q_SLOTS:
     void testEveryPointerShaderBakesOnKwinPath_data()
     {
         QTest::addColumn<QString>("dir");
-        const QString pointerDir = QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/pointer");
+        const QString pointerDir = QStringLiteral(PHOSPHOR_POINTER_PACKS_DIR);
         QDir dir(pointerDir);
-        QVERIFY2(dir.exists(), "data/pointer not found");
+        QVERIFY2(dir.exists(), "packs/pointer not found");
         bool any = false;
         for (const QString& sub : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
             if (sub == QLatin1String("shared")) {
@@ -186,7 +185,7 @@ private Q_SLOTS:
         }
         // A hard failure, not a skip: the tree exists, so an empty discovery
         // means the packs moved out from under this gate.
-        QVERIFY2(any, "data/pointer exists but holds no pack (effect.frag + metadata.json)");
+        QVERIFY2(any, "packs/pointer exists but holds no pack (effect.frag + metadata.json)");
     }
 
     void testEveryPointerShaderBakesOnKwinPath()

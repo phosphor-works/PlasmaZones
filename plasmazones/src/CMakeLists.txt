@@ -641,8 +641,7 @@ set_source_files_properties(editor/qml/ColorUtils.js PROPERTIES
 # COMPILE_OPTIONS are read at TARGET-CREATION time, so they apply only to targets
 # created AFTER this point in the scope. plasmazones-editor is declared ABOVE it and
 # therefore does NOT carry the flag (verified in the generated flags.make); what does
-# is plasmazones-shader-validate, plus the add_subdirectory(settings) tree further
-# down. The suppression is harmless for those (it only silences the
+# is the add_subdirectory(settings) tree further down. The suppression is harmless for those (it only silences the
 # missing-AUTOMOC-include-dir warning class). Mirrors
 # plasmazones/src/settings/CMakeLists.txt.
 set_property(DIRECTORY APPEND PROPERTY COMPILE_OPTIONS "-Wno-missing-include-dirs")
@@ -717,96 +716,42 @@ target_link_libraries(plasmazones-editor
 install(TARGETS plasmazones-editor DESTINATION ${KDE_INSTALL_BINDIR})
 phosphor_install_embedded(FOR plasmazones-editor)
 
-# T1.2 — offline shader-pack validator. Parses metadata.json with the daemon's
-# parser, reproduces the runtime GLSL assembly (entry scaffold + p_<id> preamble
-# + includes) and bakes every stage through headless glslang (QShaderBaker — CPU
-# only, no GPU/Wayland). The CI gate for the bundled sets; pre-commit-friendly for
-# pack authors. Links PhosphorZoneRendering for the zone entry scaffold and
-# PhosphorAnimation for the animation effect parser + entry scaffold.
-add_executable(plasmazones-shader-validate
-    shadervalidate/main.cpp
-    shadervalidate/packvalidator_overlay.cpp
-    shadervalidate/packvalidator_animation.cpp
-    shadervalidate/packvalidator_surface.cpp
-    shadervalidate/packvalidator_surface_lints.cpp
-    shadervalidate/packvalidator_surface_buffer_lints.cpp
-    shadervalidate/packvalidator_pointer.cpp
-    shadervalidate/packvalidatorcommon.cpp
-    shadervalidate/packvalidator_compositor.cpp
-)
-target_link_libraries(plasmazones-shader-validate
-    PRIVATE
-        PhosphorPaths::PhosphorPaths
-        # initPlasmaZonesHost() at the top of main(): the app directory name and
-        # the surface packs' data subdirectory the pack lookups search.
-        plasmazones_core
-        PhosphorZoneRendering::PhosphorZoneRendering
-        PhosphorRendering::PhosphorRendering
-        PhosphorShaders::PhosphorShaders
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorSurface::PhosphorSurface
-        PhosphorPointer::PhosphorPointer
-        Qt6::Core
-        Qt6::GuiPrivate
-        Qt6::ShaderToolsPrivate
-)
-install(TARGETS plasmazones-shader-validate DESTINATION ${KDE_INSTALL_BINDIR})
-phosphor_install_embedded(FOR plasmazones-shader-validate)
+# phosphor-pack-validate, the offline checker of the shader packs, comes from
+# the pinned phosphor-engine-libs tree (tools/phosphor-pack-validate). PlasmaZones
+# ships it for pack authors, so it installs here with the app.
+install(TARGETS phosphor-pack-validate DESTINATION ${KDE_INSTALL_BINDIR})
+phosphor_install_embedded(FOR phosphor-pack-validate)
 
-# CI gate: every bundled pack must parse + bake clean. Headless glslang, so this
-# runs in CI with no GPU/Wayland — exactly like luau-analyze for algorithms. Zone
-# packs (data/overlays), animation packs (--animation, data/animations),
-# surface packs (--surface, the pinned phosphor-surface-packs tree at
-# PHOSPHOR_SURFACE_PACKS_DIR) and pointer packs (--pointer, data/pointer) are distinct authoring models with different entry conventions,
-# so each gets its own invocation. (The validator also detects the model per
-# pack now, so the flags are belt-and-braces here;
-# they pin each test to one model regardless of what a tree grows later.)
+# CI gate: every pack of the pinned phosphor-shader-packs commit parses and
+# bakes clean with the checker of the pinned engine libraries, which are the
+# packs and the runtime this build ships together. phosphor-shader-packs runs
+# the same check on each of its pull requests, against its own pin of the
+# engine libraries. One invocation per family pins each run to that family.
 #
-# REQUIRES `glslangValidator` (or the newer `glslang` spelling, either name is
-# accepted) on PATH for shader_validate_animations, shader_validate_surface and
-# shader_validate_pointer. On x86-64 Linux the pinned Khronos release is put
-# there (phosphor_put_glslang_on_test_path in cmake/PlasmaZonesDependencies.cmake),
-# so only other hosts need the system's glslang package. Every animation pack's fragment and declared vertex,
-# every surface pack's fragment, buffer passes and own declared vertex, and
-# every pointer pack's stages, are compiled for the compositor's classic-GL
-# branch (default-block uniforms, which QShaderBaker's SPIR-V target rejects by
-# design), so they go out of process through glslang's default GLSL-semantics
-# mode. Each is compiled in both dialects KWin compiles it in, desktop GLSL 140
-# and GLSL ES 300, and each fragment is linked against the vertex stage the
-# compositor pairs it with. Those three invocations FAIL rather than skip when
-# the binary is absent: the compositor branch is compiled nowhere else in a
-# headless run (the GPU bake test QSKIPs without a desktop GL 4.5 context), so a
-# silent skip would put the gate back to lints-only. The overlay invocation bakes through
-# QShaderBaker alone and needs no such tool.
+# REQUIRES `glslangValidator` (or `glslang`) on PATH for the animation, surface
+# and pointer gates, which compile the compositor's stages through it. On
+# x86-64 Linux the pinned Khronos release is put there
+# (phosphor_put_glslang_on_test_path in cmake/PlasmaZonesDependencies.cmake).
+# Those gates FAIL rather than skip when the binary is absent, because the
+# compositor branch is compiled nowhere else in a headless run. The overlay gate
+# bakes through QShaderBaker alone.
 if(BUILD_TESTING)
     add_test(NAME shader_validate_bundled
-             COMMAND plasmazones-shader-validate --overlay ${PROJECT_SOURCE_DIR}/plasmazones/data/overlays)
+             COMMAND phosphor-pack-validate --overlay ${PHOSPHOR_OVERLAY_PACKS_DIR})
     add_test(NAME shader_validate_animations
-             COMMAND plasmazones-shader-validate --animation ${PROJECT_SOURCE_DIR}/plasmazones/data/animations)
+             COMMAND phosphor-pack-validate --animation ${PHOSPHOR_ANIMATION_PACKS_DIR})
     add_test(NAME shader_validate_surface
-             COMMAND plasmazones-shader-validate --surface ${PHOSPHOR_SURFACE_PACKS_DIR})
+             COMMAND phosphor-pack-validate --surface ${PHOSPHOR_SURFACE_PACKS_DIR})
     add_test(NAME shader_validate_pointer
-             COMMAND plasmazones-shader-validate --pointer ${PROJECT_SOURCE_DIR}/plasmazones/data/pointer)
+             COMMAND phosphor-pack-validate --pointer ${PHOSPHOR_POINTER_PACKS_DIR})
 
-    # The XDG half of the standard isolation, applied by hand — NOT a stray copy
-    # that should have used the shared helper. These tests have no target of
-    # their own (they all invoke the one `plasmazones-shader-validate` command), and
-    # `phosphor_apply_test_isolation` keys its sandbox on a TARGET name, so it
-    # cannot apply here. Giving the module a sandbox key independent of the
-    # target name is the only way to fold this in.
-    #
-    # The validator's pack ENUMERATION never touches QStandardPaths — it walks
-    # the explicit --overlay/--animation/--surface/--pointer directory arguments.
-    # Include roots come from packSharedRoots: a bundled pack sits in the
-    # self-contained `<family root>/<id>` layout and resolves against its
-    # sibling shared/ only, so the XDG chain is never consulted for these runs
-    # either; the widening to QStandardPaths::locateAll is reserved for the
-    # installed layout under an XDG data dir. What this sandbox pins is
-    # the residue: SurfaceShaderRegistry's `builtin:` buffer fallback resolves
-    # through QStandardPaths when a pack names a builtin buffer whose sibling
-    # `../shared/` copy is missing — never the case for the bundled packs
-    # today, so this is a belt-and-braces pin rather than a live-failure fix.
-    # The bus half is not needed: the validator never touches D-Bus.
+    # The XDG half of the standard isolation, applied by hand: these tests have
+    # no target of their own (they all run the one phosphor-pack-validate
+    # command), and phosphor_apply_test_isolation keys its sandbox on a target
+    # name. The checker walks the directories given and resolves includes
+    # against each pack tree's own shared/, so the sandbox only pins the
+    # `builtin:` buffer fallback of the surface registry, which resolves
+    # through QStandardPaths. The checker never touches D-Bus.
     set(_pz_shader_validate_xdg "${PROJECT_BINARY_DIR}/test-xdg/shader_validate")
     file(MAKE_DIRECTORY "${_pz_shader_validate_xdg}/config" "${_pz_shader_validate_xdg}/data"
                         "${_pz_shader_validate_xdg}/state" "${_pz_shader_validate_xdg}/cache")
@@ -818,10 +763,8 @@ if(BUILD_TESTING)
             "XDG_STATE_HOME=${_pz_shader_validate_xdg}/state"
             "XDG_CACHE_HOME=${_pz_shader_validate_xdg}/cache"
             "XDG_DATA_DIRS=${_pz_shader_validate_xdg}/data")
-        # These bypass phosphor_apply_test_isolation (target-keyed, can't apply
-        # to a shared command), so they'd otherwise be the only isolated tests
-        # with no default timeout. Pin the same 120s a hung glslang invocation
-        # would need to wedge the run.
+        # They bypass phosphor_apply_test_isolation, so they get its default
+        # timeout here.
         set_tests_properties(${_pz_sv} PROPERTIES TIMEOUT 120)
     endforeach()
     phosphor_put_glslang_on_test_path(shader_validate_animations shader_validate_surface shader_validate_pointer)

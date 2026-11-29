@@ -326,28 +326,21 @@ QStringList shaderIncludePaths()
     //
     // It was that way round: with the package installed, every pack rendered
     // against /usr/share's shared/common.glsl while the pack .frag files came
-    // from data/overlays. A helper added to the tree but not yet installed was
-    // therefore missing at preview time, and the pack failed to compile with
-    // "no matching overloaded function found" for a function plainly sitting in
-    // the file the author was looking at. The preview was silently a render of
-    // the last install, not of the working tree.
+    // from the source tree. A helper added to the tree but not yet installed
+    // was therefore missing at preview time, and the pack failed to compile
+    // with "no matching overloaded function found" for a function plainly
+    // sitting in the file the author was looking at.
     //
-    // data/overlays only exists when run from the source tree, so this entry is
-    // simply absent for an installed invocation and the order below applies.
-    // Absolutised: every other entry in this list is absolute, and a relative
-    // include path is the one entry that can silently resolve somewhere else if
-    // the process cwd is not the source tree.
-    //
-    // Two spellings since the tier split: the tree is plasmazones/data/overlays
-    // from the repository root and data/overlays from inside plasmazones/.
-    // Probing only one of them puts us straight back in the state described
-    // above, where the preview is a render of the last install. The third
-    // entry is the overlays tree of the checkout this binary was built from,
-    // for a run from any other directory; it must match the pack directory
-    // sourceTreeDataDir() in main.cpp picked, or the packs and their shared
-    // includes would come from different trees.
-    for (const QString& prefix : {QStringLiteral("plasmazones/data/overlays"), QStringLiteral("data/overlays"),
-                                  QStringLiteral(PZ_SHADER_RENDER_SOURCE_DATA_DIR "/overlays")}) {
+    // The source trees exist only for a run from a checkout or from a build
+    // of PlasmaZones, so this entry is absent for an installed invocation and
+    // the order below applies. They are `packs/overlay` under the cwd (a
+    // phosphor-shader-packs checkout) and the pinned packs this binary was
+    // built against, in the order of sourceTreePacksDir() in main.cpp. The
+    // order must match, or the packs and their shared includes would come from
+    // different trees. Absolutised: a relative include path can silently
+    // resolve somewhere else if the process cwd changes.
+    for (const QString& prefix :
+         {QStringLiteral("packs/overlay"), QStringLiteral(PZ_SHADER_RENDER_OVERLAY_PACKS_DIR)}) {
         const QString candidate = QDir(prefix).absolutePath();
         if (QDir(candidate).exists()) {
             pushRoot(candidate);
@@ -382,7 +375,7 @@ QStringList shaderIncludePaths()
 // vertexShader explicitly only for packs that ship a non-standard one
 // (currently magnetic-field). Every other zone shader relies on the runtime's
 // fallback to the shared zone.vert that lives at
-// data/overlays/shared/zone.vert. Without this the base ShaderEffect's default
+// packs/overlay/shared/zone.vert. Without this the base ShaderEffect's default
 // vertex shader (kDefaultVertexShaderSource — emits only vTexCoord) is used,
 // every zone fragment shader fails to link with `vFragCoord not declared as
 // input from previous stage`, and every preview comes out as the clear colour.

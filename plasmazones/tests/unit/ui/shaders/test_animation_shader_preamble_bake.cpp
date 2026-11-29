@@ -56,10 +56,10 @@ private Q_SLOTS:
     void testEveryAnimationShaderBakesWithPreamble_data()
     {
         QTest::addColumn<QString>("dir");
-        const QString animationsDir = QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations");
+        const QString animationsDir = QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR);
         QDir dir(animationsDir);
         if (!dir.exists()) {
-            QSKIP("data/animations not found — running outside source tree");
+            QSKIP("packs/animation not found — running outside source tree");
         }
         bool any = false;
         for (const QString& sub : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
@@ -104,7 +104,7 @@ private Q_SLOTS:
             PhosphorShaders::assembleEntryPoint(raw, AnimationShaderRegistry::animationEntryPrologue(),
                                                 AnimationShaderRegistry::animationEntryCandidates());
 
-        const QStringList includePaths = {QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations/shared")};
+        const QStringList includePaths = {QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR "/shared")};
         QString err;
         QString src = PhosphorRendering::ShaderCompiler::expandSource(
             assembled, QFileInfo(eff.fragmentShaderPath).absolutePath(), includePaths, &err);
@@ -124,13 +124,13 @@ private Q_SLOTS:
     // the same lane). Pin both so a future split between the two is caught.
     void testPreambleLaneMatchesRuntimeUpload()
     {
-        const QString dir = QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations/bounce");
+        const QString dir = QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR "/bounce");
         // Hard-fail rather than QSKIP: this is the ONLY pin that the generated
         // p_<id> macro and translateAnimationParams agree on a lane, so a
         // rename or removal of the fixture pack must break the build, not
         // silently evaporate the cross-check. Note this slot is NOT
         // data-driven, so the _data() source-tree QSKIPs do not cover it —
-        // running with data/animations absent fails here rather than skipping,
+        // running with packs/animation absent fails here rather than skipping,
         // which is the intended trade for keeping the pin honest.
         QVERIFY2(QFileInfo::exists(dir + QStringLiteral("/metadata.json")),
                  "the bounce pack is this test's lane-agreement fixture and must exist");

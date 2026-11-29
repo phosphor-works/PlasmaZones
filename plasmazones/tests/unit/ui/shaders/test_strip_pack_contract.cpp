@@ -153,12 +153,12 @@ private Q_SLOTS:
     {
         QTest::addColumn<QString>("dir");
         QTest::addColumn<bool>("vertical");
-        const QString animationsDir = QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations");
+        const QString animationsDir = QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR);
         QDir dir(animationsDir);
         // Hard failures, as in the pointer twin: a QSKIP here skips the whole
         // function and ctest still reports a pass, so a renamed strip token or
         // a moved tree would quietly drop every strip pack from the gate.
-        QVERIFY2(dir.exists(), "data/animations not found");
+        QVERIFY2(dir.exists(), "packs/animation not found");
         bool any = false;
         for (const QString& sub : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
             const QString packDir = animationsDir + QLatin1Char('/') + sub;
@@ -306,7 +306,7 @@ private:
         const QString assembled =
             PhosphorShaders::assembleEntryPoint(raw, AnimationShaderRegistry::animationEntryPrologue(),
                                                 AnimationShaderRegistry::animationEntryCandidates());
-        const QStringList includePaths = {QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations/shared")};
+        const QStringList includePaths = {QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR "/shared")};
         QString err;
         QString src = PhosphorShaders::ShaderIncludeResolver::expandIncludes(
             assembled, QFileInfo(eff.fragmentShaderPath).absolutePath(), includePaths, &err);

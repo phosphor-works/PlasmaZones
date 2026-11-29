@@ -32,10 +32,10 @@ class TestAnimationEntryScaffold : public QObject
     static bool bakeBody(const QString& rawBody, QString* errOut)
     {
         const QString assembled = assemble(rawBody);
-        const QStringList includePaths = {QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations/shared")};
+        const QStringList includePaths = {QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR "/shared")};
         QString err;
         const QString expanded = PhosphorShaders::ShaderIncludeResolver::expandIncludes(
-            assembled, QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations/shared"), includePaths, &err);
+            assembled, QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR "/shared"), includePaths, &err);
         if (expanded.isEmpty()) {
             if (errOut) {
                 *errOut = QStringLiteral("include expand failed: ") + err;

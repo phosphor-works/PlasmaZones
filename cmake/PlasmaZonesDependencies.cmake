@@ -55,7 +55,7 @@ include_guard(GLOBAL)
 # ─── Pins ────────────────────────────────────────────────────────────────────
 # PLASMAZONES_DEPS lists them all, for the fetch script and for the dep-pins
 # rule.
-set(PLASMAZONES_DEPS phosphor-libs phosphor-engine-libs phosphor-components branding phosphor-surface-packs)
+set(PLASMAZONES_DEPS phosphor-libs phosphor-engine-libs phosphor-components branding phosphor-shader-packs)
 
 # The phosphor-libs commit PlasmaZones builds against (LGPL-2.1-or-later,
 # phosphor-works/phosphor-libs): its rendering, layer-shell, config, screen and
@@ -95,15 +95,15 @@ set(PLASMAZONES_DEP_branding_URL "https://github.com/phosphor-works/branding/rel
 set(PLASMAZONES_DEP_branding_FILE "phosphor-branding-0.3.1.tar.gz")
 set(PLASMAZONES_DEP_branding_SHA256 "d6ec9261d4391148f5c21dfb02be410214d42ea675f1558a826042d63f495094")
 
-# The surface decoration packs commit (LGPL-2.1-or-later with a few GPL-3.0 and
-# BSD-3-Clause files, phosphor-works/phosphor-surface-packs): the border, glow,
-# shadow, blur and glass packs PlasmaZones and Lambent draw, installed from it
-# with its cmake/PhosphorSurfacePacks.cmake. A commit, so VERSION is the commit
-# hash.
-set(PLASMAZONES_DEP_phosphor-surface-packs_VERSION "4bfafba9a71c93d938fe081c9054b8c072245c3b")
-set(PLASMAZONES_DEP_phosphor-surface-packs_URL "https://github.com/phosphor-works/phosphor-surface-packs/archive/4bfafba9a71c93d938fe081c9054b8c072245c3b.tar.gz")
-set(PLASMAZONES_DEP_phosphor-surface-packs_FILE "phosphor-surface-packs-4bfafba9a71c93d938fe081c9054b8c072245c3b.tar.gz")
-set(PLASMAZONES_DEP_phosphor-surface-packs_SHA256 "1dd144a23c6828a67fb42d61b51eacb78be9c84eab4aa328b8a9589b0db4c9f3")
+# The shader packs commit (LGPL-2.1-or-later with GPL-3.0-or-later and a few
+# BSD-3-Clause files, phosphor-works/phosphor-shader-packs): the surface,
+# animation, overlay and pointer packs and the animation curves that the apps
+# share, installed from it with its cmake/PhosphorShaderPacks.cmake. A commit,
+# so VERSION is the commit hash.
+set(PLASMAZONES_DEP_phosphor-shader-packs_VERSION "45011e148981bfdb9ba6990786bbad9009c4bcc1")
+set(PLASMAZONES_DEP_phosphor-shader-packs_URL "https://github.com/phosphor-works/phosphor-shader-packs/archive/45011e148981bfdb9ba6990786bbad9009c4bcc1.tar.gz")
+set(PLASMAZONES_DEP_phosphor-shader-packs_FILE "phosphor-shader-packs-45011e148981bfdb9ba6990786bbad9009c4bcc1.tar.gz")
+set(PLASMAZONES_DEP_phosphor-shader-packs_SHA256 "2f26ca8acb25fb64600909f95edccbbcf3c149c172a1ce35d37a850bf8c528a2")
 
 # glslang's prebuilt tools, a test-time program and not a source dependency, so
 # not in PLASMAZONES_DEPS: no packaging build runs the tests. Khronos publishes
@@ -371,7 +371,7 @@ endmacro()
 # phosphor_put_glslang_on_test_path(<test>...)
 #
 # Puts a directory holding glslangValidator at the front of PATH for each named
-# test, for the shader tests that shell out to it (plasmazones-shader-validate
+# test, for the shader tests that shell out to it (phosphor-pack-validate
 # looks it up on PATH). The directory is PHOSPHOR_GLSLANG_DIR when that is set.
 # Otherwise, on an x86-64 Linux host and outside an offline build (which must
 # not download), it is Khronos's release build pinned above, fetched with CPM.

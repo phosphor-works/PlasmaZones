@@ -73,15 +73,16 @@ target_link_libraries(plasmazones-shader-render PRIVATE
     PhosphorZoneRendering::PhosphorZoneRendering
 )
 
-# The data tree of the checkout this binary was built from. The tool probes the
-# cwd first (the tree you are editing, which may be another worktree), and this
-# absolute path next, so a run from build/ or the scratchpad still renders the
-# working tree instead of silently falling back to the installed packs, or
-# failing with "layout not found" when nothing is installed.
-# The layouts are phosphor-engine-libs' data, so the tool also names that
-# tree's data directory.
+# The overlay and pointer packs of the pinned phosphor-shader-packs tree. The
+# tool probes `packs/<family>` under the cwd first (a phosphor-shader-packs
+# checkout you are editing), and these absolute paths next, so a run from
+# build/ or the scratchpad still renders source packs instead of silently
+# falling back to the installed packs, or failing with "layout not found" when
+# nothing is installed. The layouts are phosphor-engine-libs' data, so the tool
+# also names that tree's data directory.
 target_compile_definitions(plasmazones-shader-render PRIVATE
-    PZ_SHADER_RENDER_SOURCE_DATA_DIR="${PROJECT_SOURCE_DIR}/plasmazones/data"
+    PZ_SHADER_RENDER_OVERLAY_PACKS_DIR="${PHOSPHOR_OVERLAY_PACKS_DIR}"
+    PZ_SHADER_RENDER_POINTER_PACKS_DIR="${PHOSPHOR_POINTER_PACKS_DIR}"
     PZ_SHADER_RENDER_ENGINE_DATA_DIR="${PHOSPHOR_ENGINE_LIBS_DATA_DIR}"
 )
 

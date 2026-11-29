@@ -530,17 +530,27 @@ mkdir -p "$HOME_N/config" "$HOME_N/data" "$HOME_N/cache" "$HOME_N/state"
 # The layouts, scrolling templates and tiling algorithms are phosphor-engine-libs'
 # data, not this checkout's: they come from the pinned phosphor-engine-libs tree,
 # or from the checkout PHOSPHOR_ENGINE_LIBS_DIR names, which is the tree to use
-# for a build against a local checkout (-DCPM_phosphor-engine-libs_SOURCE). The
-# curves and the shader packs are this checkout's own.
+# for a build against a local checkout (-DCPM_phosphor-engine-libs_SOURCE).
 if ! ENGINE_LIBS="$(python3 "$REPO/scripts/pinned_phosphor_libs.py" --engine)"; then
     echo "refusing: cannot find the phosphor-engine-libs tree (see the error above)" >&2
+    exit 1
+fi
+# The curves and the shader packs are not in this checkout either: they come
+# from the pinned phosphor-shader-packs commit, or from the checkout
+# PHOSPHOR_SHADER_PACKS_DIR names.
+if ! SHADER_PACKS="$(python3 "$REPO/scripts/pinned_shader_packs.py")"; then
+    echo "refusing: cannot find the shader packs (see the error above)" >&2
     exit 1
 fi
 # bundled_dir SUB: the directory that serves phosphor-works/SUB
 bundled_dir() {
     case "$1" in
     layouts | scrolling-templates | algorithms) echo "$ENGINE_LIBS/data/$1" ;;
-    shaders/*) echo "$REPO/plasmazones/data/${1#shaders/}" ;;
+    curves) echo "$SHADER_PACKS/curves" ;;
+    shaders/surface) echo "$SHADER_PACKS/packs/surface" ;;
+    shaders/animations) echo "$SHADER_PACKS/packs/animation" ;;
+    shaders/overlays) echo "$SHADER_PACKS/packs/overlay" ;;
+    shaders/pointer) echo "$SHADER_PACKS/packs/pointer" ;;
     *) echo "$REPO/plasmazones/data/$1" ;;
     esac
 }
@@ -552,7 +562,8 @@ bundled_dir() {
 # under test and some of it may be the probe's own.
 if [ "$KEEP_STATE" = "1" ] && [ -d "$HOME_N/data/phosphor-works" ]; then
     shadowing=0
-    for sub in layouts scrolling-templates curves algorithms shaders/overlays shaders/animations shaders/pointer; do
+    for sub in layouts scrolling-templates curves algorithms shaders/overlays shaders/animations shaders/pointer \
+        shaders/surface; do
         [ -d "$HOME_N/data/phosphor-works/$sub" ] || continue
         for entry in "$HOME_N/data/phosphor-works/$sub"/*; do
             if [ -e "$entry" ] && [ -e "$(bundled_dir "$sub")/${entry##*/}" ]; then
@@ -579,18 +590,11 @@ REPO_DATA="$NEST/repo-data"
 rm -rf "$REPO_DATA"
 mkdir -p "$REPO_DATA/phosphor-works/shaders"
 # The trees every Phosphor app shares, and the shader families under shaders/.
-for sub in layouts scrolling-templates curves algorithms shaders/overlays shaders/animations shaders/pointer; do
+for sub in layouts scrolling-templates curves algorithms shaders/overlays shaders/animations shaders/pointer \
+    shaders/surface; do
     ln -s "$(bundled_dir "$sub")" "$REPO_DATA/phosphor-works/$sub"
 done
 ln -s "$REPO/plasmazones/data/placement-hosts" "$REPO_DATA/phosphor-works/placement-hosts"
-# The surface packs are not in this checkout: they come from the pinned
-# phosphor-surface-packs commit, or the local packs directory
-# PHOSPHOR_SURFACE_PACKS_DIR names, and install to phosphor-works/shaders/surface.
-if ! SURFACE_PACKS="$(python3 "$REPO/scripts/pinned_surface_packs.py")"; then
-    echo "refusing: cannot find the surface packs (see the error above)" >&2
-    exit 1
-fi
-ln -s "$SURFACE_PACKS" "$REPO_DATA/phosphor-works/shaders/surface"
 
 # KWin keeps the virtual-desktop count and names in this same kwinrc
 # ([Desktops] Number= / Id_N=), and it preserves the [Plugins] group across

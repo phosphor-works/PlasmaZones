@@ -6,7 +6,8 @@
 Validates that every `"curve": "..."` reference inside a profile JSON
 under plasmazones/data/profiles/ resolves — either to a built-in curve
 type (bare 4-comma bezier, or `typeId:params` using a built-in typeId)
-or to a named curve under plasmazones/data/curves/.
+or to a named curve in curves/ of the pinned phosphor-shader-packs tree
+(scripts/pinned_shader_packs.py).
 
 NOT wired to anything. It used to run as a CMake custom-command; that
 target was removed when the tree stopped shipping per-leaf profile JSONs
@@ -41,7 +42,7 @@ import sys
 from pathlib import Path
 
 # Built-in curve typeIds recognised by CurveRegistry without a
-# data/curves/ entry. Kept in sync with curveregistry.cpp's
+# curves/ entry. Kept in sync with curveregistry.cpp's
 # registerBuiltins — a typeId added there must be added here to keep
 # this checker accepting it. (Small enough that drift is caught in
 # review.)
@@ -128,18 +129,25 @@ def main(argv: list[str]) -> int:
 
     root = args.source_root.resolve()
     profiles_dir = root / "plasmazones" / "data" / "profiles"
-    curves_dir = root / "plasmazones" / "data" / "curves"
 
     # An absent profiles dir is fine — the shipped tree may legitimately
     # ship zero per-leaf JSONs and rely entirely on Settings-driven
     # registry entries with parent-chain inheritance. Treat as "no
     # JSONs to validate" rather than a hard error.
-    shipped_curves = (
-        {p.stem for p in curves_dir.glob("*.json")} if curves_dir.is_dir() else set()
-    )
-
     if not profiles_dir.is_dir():
         return 0
+
+    # The named curves are phosphor-shader-packs' data, at the commit the pin
+    # file pins.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from pinned_shader_packs import PinnedTreeError, tree
+
+    try:
+        curves_dir = tree(root) / "curves"
+    except PinnedTreeError as e:
+        print(f"error: cannot find the pinned shader packs: {e}", file=sys.stderr)
+        return 2
+    shipped_curves = {p.stem for p in curves_dir.glob("*.json")}
 
     broken_curve_refs = check_profile_curve_references(profiles_dir, shipped_curves)
     if not broken_curve_refs:
@@ -148,13 +156,13 @@ def main(argv: list[str]) -> int:
     print(
         "error: profile JSON(s) reference curve names that resolve "
         "neither to a built-in typeId nor to a shipped "
-        "data/curves/<name>.json:\n",
+        "curves/<name>.json of phosphor-shader-packs:\n",
         file=sys.stderr,
     )
     for path, reason in broken_curve_refs:
         print(f"  {path.relative_to(root)}: {reason}", file=sys.stderr)
     print(
-        "\nEither (a) add data/curves/<name>.json defining the curve, "
+        "\nEither (a) add curves/<name>.json to phosphor-shader-packs, "
         "or (b) fix the spec to a built-in typeId (bezier / spring / "
         "elastic-in-out / bounce-out / ...) or bare-bezier wire form.",
         file=sys.stderr,

@@ -34,11 +34,11 @@ class TestZoneEntryScaffold : public QObject
     static bool bakeAssembled(const QString& rawBody, QString* errOut)
     {
         const QString assembled = PhosphorZoneRendering::assembleZoneEntrySource(rawBody);
-        const QStringList includePaths = {QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/overlays/shared"),
-                                          QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/overlays")};
+        const QStringList includePaths = {QStringLiteral(PHOSPHOR_OVERLAY_PACKS_DIR "/shared"),
+                                          QStringLiteral(PHOSPHOR_OVERLAY_PACKS_DIR)};
         QString err;
         const QString expanded = PhosphorShaders::ShaderIncludeResolver::expandIncludes(
-            assembled, QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/overlays/shared"), includePaths, &err);
+            assembled, QStringLiteral(PHOSPHOR_OVERLAY_PACKS_DIR "/shared"), includePaths, &err);
         if (expanded.isEmpty()) {
             if (errOut) {
                 *errOut = QStringLiteral("include expand failed: ") + err;
@@ -111,10 +111,10 @@ private Q_SLOTS:
     void testEveryBundledZoneFragBakes_data()
     {
         QTest::addColumn<QString>("fragPath");
-        const QString root = QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/overlays");
+        const QString root = QStringLiteral(PHOSPHOR_OVERLAY_PACKS_DIR);
         QDir dir(root);
         if (!dir.exists()) {
-            QSKIP("data/overlays not found — running outside source tree");
+            QSKIP("packs/overlay not found — running outside source tree");
         }
         bool any = false;
         for (const QString& sub : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
@@ -159,8 +159,8 @@ private Q_SLOTS:
         const QString preamble = PhosphorShaders::ShaderRegistry::paramPreamble(info);
 
         const QString assembled = PhosphorZoneRendering::assembleZoneEntrySource(raw);
-        const QStringList includePaths = {QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/overlays/shared"),
-                                          QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/overlays")};
+        const QStringList includePaths = {QStringLiteral(PHOSPHOR_OVERLAY_PACKS_DIR "/shared"),
+                                          QStringLiteral(PHOSPHOR_OVERLAY_PACKS_DIR)};
         QString err;
         QString expanded = PhosphorShaders::ShaderIncludeResolver::expandIncludes(
             assembled, QFileInfo(fragPath).absolutePath(), includePaths, &err);

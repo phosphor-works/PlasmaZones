@@ -12,10 +12,10 @@ override them with local checkouts), and a SCHEMA_MAP key written
 `phosphor-libs:<path>` or `phosphor-engine-libs:<path>` is relative to its tree.
 A data glob written the same way is too: the bundled layouts and scrolling
 templates are phosphor-engine-libs' data, which this checkout ships.
-The surface decoration packs are data of their own repository,
-phosphor-surface-packs, at the commit the same file pins: a data glob written
-`surface-packs:<glob>` is relative to its packs directory, found by
-scripts/pinned_surface_packs.py (PHOSPHOR_SURFACE_PACKS_DIR overrides it). The
+The shader packs and curves are data of their own repository,
+phosphor-shader-packs, at the commit the same file pins: a data glob written
+`shader-packs:<glob>` is relative to the root of that tree, found by
+scripts/pinned_shader_packs.py (PHOSPHOR_SHADER_PACKS_DIR overrides it). The
 packs are validated here, against the pinned schema, because that pair is what
 this checkout ships together. Some are the
 single source of truth shared with runtime validation: phosphor-fsloader's
@@ -79,7 +79,7 @@ JSONSCHEMA_REQUIREMENT = f"jsonschema[format]=={JSONSCHEMA_VERSION}"
 # Maps a schema (relative to the source root, or to a pinned library tree when
 # it starts with one of LIB_PREFIXES) to the glob(s) of data files it governs,
 # which are relative to the source root, to a pinned library tree when they
-# start with one of LIB_PREFIXES, or to the pinned surface packs when they
+# start with one of LIB_PREFIXES, or to the pinned shader packs when they
 # start with PACKS_PREFIX. Add an entry here when a new document type gets a
 # schema. Some schemas are also embedded via RCC and compiled by the
 # runtime SchemaValidator; the others are validated only here, where the
@@ -89,11 +89,11 @@ SCHEMA_MAP: dict[str, list[str]] = {
     "phosphor-engine-libs:data/schemas/scrolling-template.schema.json": [
         "phosphor-engine-libs:data/scrolling-templates/*.json"
     ],
-    "phosphor-libs:data/schemas/curve.schema.json": ["plasmazones/data/curves/*.json"],
-    "phosphor-libs:data/schemas/animation-metadata.schema.json": ["plasmazones/data/animations/*/metadata.json"],
-    "phosphor-libs:data/schemas/shader-metadata.schema.json": ["plasmazones/data/overlays/*/metadata.json"],
-    "phosphor-libs:data/schemas/surface-metadata.schema.json": ["surface-packs:*/metadata.json"],
-    "phosphor-libs:data/schemas/pointer-metadata.schema.json": ["plasmazones/data/pointer/*/metadata.json"],
+    "phosphor-libs:data/schemas/curve.schema.json": ["shader-packs:curves/*.json"],
+    "phosphor-libs:data/schemas/animation-metadata.schema.json": ["shader-packs:packs/animation/*/metadata.json"],
+    "phosphor-libs:data/schemas/shader-metadata.schema.json": ["shader-packs:packs/overlay/*/metadata.json"],
+    "phosphor-libs:data/schemas/surface-metadata.schema.json": ["shader-packs:packs/surface/*/metadata.json"],
+    "phosphor-libs:data/schemas/pointer-metadata.schema.json": ["shader-packs:packs/pointer/*/metadata.json"],
     "plasmazones/data/schemas/whatsnew.schema.json": ["plasmazones/data/whatsnew.json"],
     "phosphor-libs:data/schemas/host-descriptor.schema.json": ["plasmazones/data/placement-hosts/*.json"],
 }
@@ -109,8 +109,8 @@ SCHEMA_DIRS: list[str] = sorted({posixpath.dirname(schema_rel) for schema_rel in
 LIBS_PREFIX = "phosphor-libs:"
 ENGINE_LIBS_PREFIX = "phosphor-engine-libs:"
 LIB_PREFIXES = (LIBS_PREFIX, ENGINE_LIBS_PREFIX)
-# The SCHEMA_MAP glob prefix for data in the pinned surface packs.
-PACKS_PREFIX = "surface-packs:"
+# The SCHEMA_MAP glob prefix for data in the pinned shader packs tree.
+PACKS_PREFIX = "shader-packs:"
 
 
 def schema_location(root: Path, libs: dict[str, Path], rel: str) -> Path:
@@ -513,10 +513,10 @@ def main() -> int:
         fail(f"cannot find the phosphor-engine-libs tree the layout and template schemas and data live in: {exc}")
         return 2
     try:
-        import pinned_surface_packs
-        packs: Path = pinned_surface_packs.tree(root)
+        import pinned_shader_packs
+        packs: Path = pinned_shader_packs.tree(root)
     except PinnedTreeError as exc:
-        fail(f"cannot find the surface packs: {exc}")
+        fail(f"cannot find the shader packs: {exc}")
         return 2
 
     # Resolve the explicit file list (if any) to absolute paths for

@@ -1098,24 +1098,22 @@ target_link_libraries(test_shader_schema_bounds PRIVATE PhosphorPointer::Phospho
 target_compile_definitions(test_shader_schema_bounds PRIVATE
     "P_SHADER_SCHEMA_DIR=\"${phosphor-libs_SOURCE_DIR}/data/schemas\"")
 
-# The animation and pointer packs that PlasmaZones ships, checked against the
-# phosphor-animation and phosphor-pointer constants that depend on them. The
-# packs are this tree's data, so these checks are here and not in the library
-# tests. Both read the packs from the source tree through P_DATA_DIR, and a
-# missing directory fails the test.
+# The animation and pointer packs that PlasmaZones ships, from the pinned
+# phosphor-shader-packs tree, checked against the phosphor-animation and
+# phosphor-pointer constants that depend on them. Both read the packs through
+# PHOSPHOR_ANIMATION_PACKS_DIR and PHOSPHOR_POINTER_PACKS_DIR, and a missing
+# directory fails the test.
 #   test_builtin_animation_effects: each animation pack resolves by id, has
 #                                   complete metadata and declares its class
 #   test_pointer_shared_helper:     the entry prologue and the curve constants
-#                                   agree with data/pointer/shared
+#                                   agree with packs/pointer/shared
 add_executable(test_builtin_animation_effects data/test_builtin_animation_effects.cpp)
 target_link_libraries(test_builtin_animation_effects PRIVATE Qt6::Test Qt6::Core PhosphorAnimation::PhosphorAnimation
                                                              PhosphorFsLoader::PhosphorFsLoader)
-target_compile_definitions(test_builtin_animation_effects PRIVATE "P_DATA_DIR=\"${PROJECT_SOURCE_DIR}/plasmazones/data\"")
 add_test(NAME test_builtin_animation_effects COMMAND test_builtin_animation_effects)
 
 add_executable(test_pointer_shared_helper data/test_pointer_shared_helper.cpp)
 target_link_libraries(test_pointer_shared_helper PRIVATE Qt6::Test Qt6::Core Qt6::Gui PhosphorPointer::PhosphorPointer)
-target_compile_definitions(test_pointer_shared_helper PRIVATE "P_DATA_DIR=\"${PROJECT_SOURCE_DIR}/plasmazones/data\"")
 add_test(NAME test_pointer_shared_helper COMMAND test_pointer_shared_helper)
 
 p_add_test(test_layoutmanager_assignment core/layout/test_layoutmanager_assignment.cpp)
@@ -1409,7 +1407,7 @@ add_test(NAME test_shader_item_qml_bindings COMMAND test_shader_item_qml_binding
 # required - guards against silent C++/GLSL UBO drift after a struct refactor.
 add_executable(test_zone_uniform_extension ui/zones/test_zone_uniform_extension.cpp)
 target_link_libraries(test_zone_uniform_extension PRIVATE Qt6::Test Qt6::Core Qt6::GuiPrivate PhosphorZoneRendering::PhosphorZoneRendering)
-# layout_matchesGlslUboDeclaration parses the real data/overlays/shared/common.glsl,
+# layout_matchesGlslUboDeclaration parses the real packs/overlay/shared/common.glsl,
 # so the C++ struct is pinned to the declaration the packs actually compile against
 # rather than only to itself.
 target_compile_definitions(test_zone_uniform_extension PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}/plasmazones\"")
@@ -1420,7 +1418,7 @@ add_test(NAME test_zone_uniform_extension COMMAND test_zone_uniform_extension)
 # change (e.g. accidentally re-introducing default-block uniforms in
 # #version 450) fails CI instead of silently breaking the daemon's
 # overlay-surface animation path. Pinned by the canonical UBO declaration in
-# data/animations/shared/animation_uniforms.glsl. Compositor-only packs bake
+# packs/animation/shared/animation_uniforms.glsl. Compositor-only packs bake
 # here too — the shared includes carry UBO branches, so every vert compiles
 # under the strict SPIR-V target. Their kwin-dialect variant is compiled
 # headlessly by the shader_validate_animations gate, which shells out to
@@ -3271,92 +3269,6 @@ target_link_libraries(test_decoration_manager PRIVATE Qt6::Test PhosphorComposit
 add_test(NAME test_decoration_manager COMMAND test_decoration_manager)
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# shadervalidate/ - Offline Pack Validator Tests
-#   test_pack_validators:      pack, parameter, token and buffer lints for the
-#                              animation and overlay authoring models
-#   test_pack_validator_presets: the PRESET lints for those models, split out
-#                              when the file above passed the size ceiling, at
-#                              the concern seam it had already drawn
-#   test_pointer_pack_validator: the same for the pointer model, split out when
-#                              the shared file passed the size ceiling
-#   test_surface_pack_validator: the same for the surface model, which had NO
-#                              harness at all until this was added
-#   test_surface_pack_lints:   the surface metadata lints the file above does not
-#                              reach, one negative slot each, cut from it by
-#                              coverage gap rather than by subject
-#   test_surface_blur_chain_lints: the builtin blur family's lints — the Kawase
-#                              pyramid's positional and base-scale checks, the
-#                              gaussian pair's positional check, needsBackdrop
-#                              and the radius slot. Cut by FAMILY, which is the
-#                              seam this block recommends below, when the surface
-#                              file came within fifteen lines of the ceiling
-#   test_animation_pack_bakes: the animation stage bakes on both hosts, and the
-#                              multipass buffer passes
-#   test_pack_model_detection: the shared/ marker lookup and include roots
-#
-# That topology is worth one honest sentence, because its shape caused a real
-# gap: the split above followed the file-size ceiling rather than the family
-# boundary, and since every executable here links all four arms, a lint
-# deleted from one family's arm broke no test and failed no link. The SURFACE
-# arm had no slots at all and nothing made that visible. Splitting the link by
-# family would not change that either, since each lint is file-local and a
-# deleted one leaves nothing unresolved. What catches a deletion is a negative
-# slot that builds the broken pack and asserts the diagnostic, so the rule is
-# that a new arm gets its own file here on the day it is written, with a
-# negative slot for every lint it adds.
-# ═══════════════════════════════════════════════════════════════════════════════
-# The bundled-pack gates (shader_validate_*) only prove the shipped packs are
-# clean; these build deliberately-broken packs in a temp dir and assert the
-# diagnostic. Each links the four validator arms, built once as
-# pz_test_pack_validators from the same sources the tool compiles, so it runs
-# the same parsers. They share the fixture helpers in
-# shadervalidate/packvalidatortesthelpers.h (header-only).
-#
-# glslang: the validator bakes EVERY animation pack's fragment for the
-# compositor through glslang, and the surface and pointer arms do the same. All
-# three QSKIP without the tool (REQUIRE_ANIMATION_FIXTURE,
-# REQUIRE_SURFACE_FIXTURE, REQUIRE_POINTER_FIXTURE), which also link the bundled
-# shared/ helpers into the fixture root, so the targets stay runnable on a
-# machine that has neither the tool nor an install. That is the opposite of the
-# shader_validate_animations, shader_validate_surface and shader_validate_pointer
-# gates, which fail instead: the gates are what must never silently lose
-# coverage, while these targets are also a developer's inner-loop tests.
-add_library(pz_test_pack_validators OBJECT
-    ${PROJECT_SOURCE_DIR}/plasmazones/src/shadervalidate/packvalidator_overlay.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/src/shadervalidate/packvalidator_animation.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/src/shadervalidate/packvalidator_surface.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/src/shadervalidate/packvalidator_surface_lints.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/src/shadervalidate/packvalidator_surface_buffer_lints.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/src/shadervalidate/packvalidator_pointer.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/src/shadervalidate/packvalidatorcommon.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/src/shadervalidate/packvalidator_compositor.cpp)
-target_link_libraries(pz_test_pack_validators
-    PUBLIC
-        PhosphorPaths::PhosphorPaths
-        PhosphorZoneRendering::PhosphorZoneRendering
-        PhosphorRendering::PhosphorRendering
-        PhosphorShaders::PhosphorShaders
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorSurface::PhosphorSurface
-        PhosphorPointer::PhosphorPointer
-        Qt6::GuiPrivate
-        Qt6::ShaderToolsPrivate
-)
-foreach(_pv_test IN ITEMS test_pack_validators test_pack_validator_presets test_pointer_pack_validator
-                          test_surface_pack_validator test_surface_pack_lints test_surface_blur_chain_lints
-                          test_animation_pack_bakes test_pack_model_detection)
-    add_executable(${_pv_test} shadervalidate/${_pv_test}.cpp
-                   shadervalidate/packvalidatortesthelpers.h)
-    target_link_libraries(${_pv_test} PRIVATE Qt6::Test pz_test_pack_validators)
-    target_compile_definitions(${_pv_test} PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}/plasmazones\"")
-    # No isolation call here on purpose: the directory-wide loop at the bottom of
-    # this file picks up every add_test registered above it, these included.
-    add_test(NAME ${_pv_test} COMMAND ${_pv_test})
-    # PHOSPHOR_DISABLE_SHADER_DISK_CACHE comes from the directory-wide wiring
-    # at the bottom of this file, with the reason.
-endforeach()
-
-# ═══════════════════════════════════════════════════════════════════════════════
 # editor/ - Zone z-order
 # ═══════════════════════════════════════════════════════════════════════════════
 # zOrder is the zone's index in the list, and EditorWindow.qml stacks zones at
@@ -3600,7 +3512,7 @@ include(${PHOSPHOR_LIBS_CMAKE_DIR}/PhosphorTestIsolation.cmake)
 # org.phosphor_works.Placement with QDBus's default auto-start flag.
 phosphor_apply_directory_test_isolation()
 
-# The shader-pack validator tests run glslang out of process, as the
+# The compositor bake tests run glslang out of process, as the
 # shader_validate_* gates do. Every test here gets the pinned glslang on PATH
 # (cmake/PlasmaZonesDependencies.cmake), not a hand-kept list of the ones that
 # reach it today, so a new shader test cannot silently fall back to whatever
@@ -3614,8 +3526,7 @@ phosphor_put_glslang_on_test_path(${_pz_unit_tests})
 # byte plus the expanded source and NOTHING ELSE, so the baker configuration
 # (bakeTargets(), the generated variant set) is not in it. Change either without
 # moving the cache directory's "-v1" tag and a warm tree validates the PREVIOUS
-# bake while a cold one bakes fresh. That reaches the pack-validator targets and
-# the bake tests alike (the animation, zone and pointer bakes and their entry
+# bake while a cold one bakes fresh. That reaches the bake tests (the animation, zone and pointer bakes and their entry
 # scaffolds), so it is set for every test here, not a hand-kept list.
 #
 # The isolation sweep above is not enough on its own, though it is closer than

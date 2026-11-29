@@ -521,7 +521,7 @@ void TestZoneUniformExtension::layout_matchesGlslUboDeclaration()
     //
     // Parse the real file rather than restating the layout, so the test tracks
     // whatever the shaders actually compile against.
-    QFile glsl(QStringLiteral(P_SOURCE_DIR "/data/overlays/shared/common.glsl"));
+    QFile glsl(QStringLiteral(PHOSPHOR_OVERLAY_PACKS_DIR "/shared/common.glsl"));
     // Opened first: QVERIFY2 takes both arguments as function-call arguments,
     // whose evaluation order C++ leaves unsequenced, so errorString() could be
     // sampled before open() ran and report nothing.
@@ -790,7 +790,7 @@ void TestZoneUniformExtension::scaleHelpers_matchTheirDocumentedGuards()
     // Source-level assertions, not a GPU render: the packs are validated
     // separately by shader_validate_bundled, and what is at risk here is a
     // careless edit to the shared prologue rather than a compile failure.
-    QFile glsl(QStringLiteral(P_SOURCE_DIR "/data/overlays/shared/common.glsl"));
+    QFile glsl(QStringLiteral(PHOSPHOR_OVERLAY_PACKS_DIR "/shared/common.glsl"));
     if (!glsl.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QFAIL(qPrintable(glsl.errorString()));
     }

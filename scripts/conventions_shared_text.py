@@ -44,8 +44,8 @@ from pathlib import Path
 
 # param id -> glob of the metadata files that must agree on its description, relative
 # to the directory the caller passes in. The surface packs live in their own repository,
-# phosphor-surface-packs, and the gate passes the packs directory of the commit
-# cmake/PlasmaZonesDependencies.cmake pins (scripts/pinned_surface_packs.py), because
+# phosphor-shader-packs, and the gate passes the packs/surface directory of the commit
+# cmake/PlasmaZonesDependencies.cmake pins (scripts/pinned_shader_packs.py), because
 # that is the set this checkout ships.
 SHARED_PARAM_TEXT = {
     "roundBottomCorners": "*/metadata.json",

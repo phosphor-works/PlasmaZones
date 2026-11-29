@@ -26,8 +26,8 @@ Run as a script it prints the tree's path, for shell callers:
 
 engine_tree() finds the phosphor-engine-libs tree the same way, with
 PHOSPHOR_ENGINE_LIBS_DIR as its override, and pinned_tree() does the same for
-any archive the pin file pins: scripts/pinned_surface_packs.py finds the
-surface packs with it.
+any archive the pin file pins: scripts/pinned_shader_packs.py finds the
+shader packs with it.
 
 Stdlib only.
 """

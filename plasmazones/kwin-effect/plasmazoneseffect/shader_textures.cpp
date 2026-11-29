@@ -207,7 +207,7 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
 {
     // KWin-specific default vertex stage, AnimationShaderRegistry::
     // compositorVertexSource(). Built in rather than
-    // loaded from `data/animations/shared/animation.vert` because that
+    // loaded from `packs/animation/shared/animation.vert` because that
     // file is shared with the daemon's RHI surface pipeline, which
     // requires all uniforms to live in UBOs (default-block uniforms
     // aren't supported under Qt-RHI/SPIR-V) and supplies vertex
@@ -241,7 +241,7 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
     // texture's sampler orientation also varies by KWin version. Shaders read
     // it through `surfaceColor()` instead of sampling `uTexture0` directly —
     // see the canonical header
-    // `data/animations/shared/animation_uniforms.glsl`. Without the
+    // `packs/animation/shared/animation_uniforms.glsl`. Without the
     // normalisation, `vTexCoord` is Y-up on the 6.7 path and screen-space
     // effects — matrix rain direction, directional wipes — render inverted.
     // The other kwin-vs-daemon difference is `gl_Position`:
@@ -253,7 +253,7 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
     // themselves: call `animationScreenUv(texCoord)` under
     // `#ifdef PHOSPHOR_KWIN` and multiply `position` by
     // modelViewProjectionMatrix on the kwin path. See the canonical
-    // GLSL header (`data/animations/shared/animation_uniforms.glsl`).
+    // GLSL header (`packs/animation/shared/animation_uniforms.glsl`).
     auto cacheIt = m_shaderManager.m_shaderCache.find(effectId);
     if (cacheIt == m_shaderManager.m_shaderCache.end()) {
         // Diagnostic-once-per-compile: log multipass degradation when the
@@ -558,7 +558,7 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
         for (int slot = 0; slot < PhosphorAnimationShaders::AnimationShaderContract::kMaxUserTextureSlots; ++slot) {
             // GLSL sampler name: uTexture1..3 (slot+1 because uTexture0 is
             // the redirected surface, not user-declared). Matches the
-            // overlay shader convention in data/overlays/shared/textures.glsl.
+            // overlay shader convention in packs/overlay/shared/textures.glsl.
             // Pre-baked from the file-scope `kUserTextureSamplerNames` array — no
             // per-slot QByteArray alloc per shader install.
             cached.userTextureLoc[slot] = shader->uniformLocation(kUserTextureSamplerNames[slot]);

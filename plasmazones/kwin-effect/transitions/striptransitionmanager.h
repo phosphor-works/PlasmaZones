@@ -58,7 +58,7 @@ class PlasmaZonesEffect;
 /// smeared; see PlasmaZonesEffect::m_stripCaptureBelowStrip /
 /// m_stripCaptureAboveStrip and the trigger and record-and-return in
 /// paintWindow that consume them. One full-screen quad then runs the
-/// assigned strip pack (data/animations/<id>, appliesTo ["strip"], sampling
+/// assigned strip pack (packs/animation/<id>, appliesTo ["strip"], sampling
 /// uStrip via strip_transition.glsl, which subtracts uBelow out of every
 /// sample so the pack only ever displaces the strip layer, and whose entry
 /// point re-composites the result over the UNDISPLACED uBelow), driven by

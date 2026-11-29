@@ -86,7 +86,7 @@ PlasmaZonesEffect::PlasmaZonesEffect()
 {
     PhosphorProtocol::registerWireTypes();
     // Where the library's own surface pack lookups (the `builtin:` buffer
-    // fallback) search, the subdir phosphor-surface-packs installs to.
+    // fallback) search, the subdir phosphor-shader-packs installs to.
     PhosphorSurfaceShaders::setSurfacePackDataSubdir(QStringLiteral(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR));
 
     // The pointer pass reads KWin's cursor-hide counter to notice a software

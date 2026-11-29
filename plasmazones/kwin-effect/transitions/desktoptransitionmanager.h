@@ -37,7 +37,7 @@ class PlasmaZonesEffect;
 /// Unlike the per-window shader transitions (ShaderTransitionManager, which runs
 /// on the OffscreenEffect's redirected per-window quad), these are full-screen
 /// TWO-texture blends: two per-output scene captures cross-faded with a
-/// desktop-class transition shader (data/animations/<id>, appliesTo
+/// desktop-class transition shader (packs/animation/<id>, appliesTo
 /// ["desktop"], sampling uFromDesktop / uToDesktop via desktop_transition.glsl).
 /// A desktop SWITCH blends the OUTGOING desktop into the INCOMING one; a
 /// show-desktop PEEK blends the windows scene into the bare desktop, forwards

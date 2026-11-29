@@ -1230,7 +1230,7 @@ void PlasmaZonesEffect::loadMotionProfileTreeFromDbus()
                                     // `curve->toString()`, e.g. "0.34,1.20,0.64,1.00" or
                                     // "spring:<omega>,<zeta>"; the friendly name rides in the
                                     // separate `presetName` field). A user curve pack
-                                    // (data/curves/*.json) is a named preset over a BUILTIN
+                                    // (phosphor-shader-packs' curves/*.json) is a named preset over a BUILTIN
                                     // typeId, so it round-trips through its spec and the
                                     // ctor-registered builtin factories resolve it. Sharing
                                     // one registry keeps both curve paths on identical

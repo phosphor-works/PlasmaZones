@@ -1739,7 +1739,7 @@ private:
     // transition on the SAME OffscreenEffect setShader() slot — see decorations.cpp.
 
     /// Compile-on-first-use + cache the surface shader pack @p packId (window
-    /// border / rounded corners / glow / …) from phosphor-surface-packs via the
+    /// border / rounded corners / glow / …) from phosphor-shader-packs via the
     /// SurfaceShaderRegistry, keyed by pack id in m_compiledPacks. Returns the
     /// cached CompiledSurfacePack (whose `shader` is nullptr when the pack is missing
     /// or its compile failed — decoration then no-ops for that pack), or nullptr only
@@ -2107,7 +2107,7 @@ private:
     QPointF foldCursorFor(KWin::EffectWindow* w, const QRectF& canvasGeo, bool mayAnimate, const QPointF& cursor) const;
 
     /// Surface-shader pack registry (the "surface" category: window border /
-    /// rounded corners / glow / …). Discovers the phosphor-surface-packs packs; the effect
+    /// rounded corners / glow / …). Discovers the phosphor-shader-packs packs; the effect
     /// compiles each pack a resolved decoration chain references.
     PhosphorSurfaceShaders::SurfaceShaderRegistry m_surfaceShaderRegistry;
     bool m_surfaceRegistryPathsAdded = false; ///< one-shot guard for the search-path population
@@ -2186,7 +2186,7 @@ private:
     // R-channel layout. A pack opts in purely by including surface_audio.glsl and
     // reading getBass/audioBar (its compiled iAudioSpectrumSizeLoc then resolves
     // >= 0). Animation packs share the same texture through their own opt-in
-    // module (data/animations/shared/audio.glsl) plus an `audio` metadata flag.
+    // module (packs/animation/shared/audio.glsl) plus an `audio` metadata flag.
     // Cava is gated by syncEffectAudioState on `enableAudioVisualizer` AND at
     // least one audio consumer being present — a decorated window carrying an
     // audio pack, or an audio animation pack assigned where transitions can
@@ -3160,7 +3160,7 @@ private:
     // Same ownership shape and init-order rule as m_desktopTransition.
     StripTransitionManager m_stripTransition;
 
-    // The POINTER decoration pass: the user's chain of data/pointer packs
+    // The POINTER decoration pass: the user's chain of packs/pointer packs
     // (trails, halos, click ripples) drawn over the finished frame of the
     // output the pointer is on. A default-constructed by-value member: it
     // takes no owner pointer and has no ordering constraint, unlike the

@@ -139,7 +139,7 @@ struct CachedShader
     /// through the unit-0 alias).
     int iHasOldWindowLoc = -1;
     /// Audio-spectrum uniforms (opt-in module
-    /// `data/animations/shared/audio.glsl` + metadata `"audio": true`).
+    /// `packs/animation/shared/audio.glsl` + metadata `"audio": true`).
     /// -1 when the pack doesn't include the module — paintWindow then skips
     /// the spectrum push and bind entirely.
     int iAudioSpectrumSizeLoc = -1;
@@ -256,7 +256,7 @@ struct ShaderTransition
     /// randomness) see the same trajectory on both runtimes.
     ///
     /// Type pinned to `int` to match GLSL `uniform int iFrame;` in
-    /// `data/animations/shared/animation_uniforms.glsl`. The shared
+    /// `packs/animation/shared/animation_uniforms.glsl`. The shared
     /// header's UBO offset (76) is also `int`-sized so the kwin
     /// `setUniform(iFrameLoc, iFrameValue)` push and the daemon std140
     /// layout agree. A static_assert at the push site pins this contract.

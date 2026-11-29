@@ -5,9 +5,9 @@
 # developer tools, bundled data assets and the unit tests. Builds on the
 # phosphor-libs tree.
 
-# The surface decoration packs, fetched in the root CMakeLists ahead of the
-# libraries: PHOSPHOR_SURFACE_PACKS_DIR is the packs tree the tests and the
-# validator gate read, and every target here gets the install subdir as
+# The shader packs, fetched in the root CMakeLists ahead of the libraries:
+# PHOSPHOR_<FAMILY>_PACKS_DIR are the pack trees the tests and the validator
+# gates read, and every target here gets the surface install subdir as
 # PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR, which each process hands to
 # PhosphorSurfaceShaders::setSurfacePackDataSubdir() at startup and uses to
 # build its own pack search list.
@@ -91,72 +91,18 @@ install(FILES data/whatsnew.json
     DESTINATION ${KDE_INSTALL_DATADIR}/${PHOSPHOR_SUITE_DIRECTORY_NAME}/${PLASMAZONES_APP_DIRECTORY_NAME}
 )
 
-# Install shared named curves. Profiles reference these by name
-# (e.g. `widget-out`) so a single edit to a curve file
-# retunes every profile that uses it, and users can drop their own
-# JSON under ~/.local/share/phosphor-works/curves/ to override a shipped
-# curve system-wide. The daemon's CurveLoader scans this path first, so
-# every later consumer resolves curve names against the merged set.
-install(DIRECTORY data/curves/
-    DESTINATION ${KDE_INSTALL_DATADIR}/${PHOSPHOR_SUITE_DIRECTORY_NAME}/curves
-    FILES_MATCHING PATTERN "*.json"
-)
-
-# Install bundled RenderNode shaders (raw GLSL, no compilation needed).
-# Ship the whole pack tree so every asset a pack's metadata references
-# travels with it, and exclude only hidden editor/OS/dev files (.DS_Store,
-# .luaurc-style linter configs, VCS dotfiles). An extension allowlist here
-# silently dropped any new asset type, or any JSON not named metadata.json.
-install(DIRECTORY data/overlays/
-    DESTINATION ${KDE_INSTALL_DATADIR}/${PHOSPHOR_SUITE_DIRECTORY_NAME}/shaders/overlays
-    PATTERN ".*" EXCLUDE
-    # plasmazones-shader-validate --emit-preamble writes this
-    # gitignored editor aid for ALL FOUR pack families, not just the
-    # two that already excluded it. It carries no SPDX header, so
-    # installing one after a local emit ships an unheadered file.
-    PATTERN "p_generated.glsl" EXCLUDE
-)
-
-# Install bundled animation transition shader packs. The daemon's
-# AnimationShaderRegistry scans ${XDG_DATA_DIRS}/plasmazones/animations
-# at startup; user overrides at ~/.local/share/plasmazones/animations win.
-# Ship the whole pack tree (metadata, shaders, the shared/ GLSL includes,
-# and any texture a pack references) and exclude only hidden dev/OS files.
-install(DIRECTORY data/animations/
-    DESTINATION ${KDE_INSTALL_DATADIR}/${PHOSPHOR_SUITE_DIRECTORY_NAME}/shaders/animations
-    PATTERN ".*" EXCLUDE
-    # plasmazones-shader-validate --emit-preamble writes this
-    # gitignored editor aid for ALL FOUR pack families, not just the
-    # two that already excluded it. It carries no SPDX header, so
-    # installing one after a local emit ships an unheadered file.
-    PATTERN "p_generated.glsl" EXCLUDE
-)
-
-# The surface decoration packs (window and shell surface decoration, the third
-# shader-pack category beside shaders and animations), from the pinned
-# phosphor-surface-packs tree, in
-# ${KDE_INSTALL_DATADIR}/${PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR}. Every app of the
-# suite looks for them there under ${XDG_DATA_DIRS}, and user packs in
-# ~/.local/share/${PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR} win. A distribution
-# packages phosphor-surface-packs once for every app and turns the install off
-# here, so that two app packages never hold the same files.
-option(PLASMAZONES_INSTALL_SURFACE_PACKS
-       "Install the surface decoration packs (off when the distribution packages phosphor-surface-packs on its own)" ON)
-if(PLASMAZONES_INSTALL_SURFACE_PACKS)
-    phosphor_install_surface_packs()
+# The shader packs (surface, animation, overlay and pointer) and the animation
+# curves, from the pinned phosphor-shader-packs tree, each family in its
+# subdirectory of ${KDE_INSTALL_DATADIR}/phosphor-works. Every app of the suite
+# looks for them there under ${XDG_DATA_DIRS}, and a user's own packs and
+# curves in ~/.local/share/phosphor-works win. A distribution packages
+# phosphor-shader-packs once for every app and turns the install off here, so
+# that two app packages never hold the same files.
+option(PLASMAZONES_INSTALL_SHADER_PACKS
+       "Install the shader packs and curves (off when the distribution packages phosphor-shader-packs on its own)" ON)
+if(PLASMAZONES_INSTALL_SHADER_PACKS)
+    phosphor_install_shader_packs()
 endif()
-
-# Install bundled pointer shader packs (pointer trails, halos, click ripples;
-# the fourth shader-pack family). The kwin-effect and the settings preview
-# discover ${XDG_DATA_DIRS}/plasmazones/pointer via the PointerShaderRegistry;
-# user overrides at ~/.local/share/plasmazones/pointer win.
-# Ship the whole pack tree (metadata, shaders, the shared/ GLSL includes,
-# and any texture a pack references) and exclude only hidden dev/OS files.
-install(DIRECTORY data/pointer/
-    DESTINATION ${KDE_INSTALL_DATADIR}/${PHOSPHOR_SUITE_DIRECTORY_NAME}/shaders/pointer
-    PATTERN ".*" EXCLUDE
-    PATTERN "p_generated.glsl" EXCLUDE
-)
 
 # Install support report script
 install(PROGRAMS scripts/plasmazones-report.sh

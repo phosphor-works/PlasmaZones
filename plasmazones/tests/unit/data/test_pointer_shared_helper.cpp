@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The shared pointer helper that PlasmaZones ships in data/pointer/shared,
-// checked against the phosphor-pointer constants that depend on it. The
-// library builds the entry prologue and mirrors the drawn curve in C++, but
-// the GLSL that the compositor runs is in this tree. A change on one side
+// The shared pointer helper that PlasmaZones ships from phosphor-shader-packs'
+// packs/pointer/shared, checked against the phosphor-pointer constants that
+// depend on it. The library builds the entry prologue and mirrors the drawn
+// curve in C++, but the GLSL that the compositor runs is in the packs. A change on one side
 // that the other side does not follow fails here.
 
 #include <PhosphorPointer/PointerShaderContract.h>
@@ -36,7 +36,7 @@ void TestPointerSharedHelper::testEntryPrologueIncludesTheShippedHelper()
     const QRegularExpressionMatch include = includeRe.match(prologue);
     QVERIFY2(include.hasMatch(), "the prologue no longer includes the shared helper");
 
-    const QString sharedDir = QStringLiteral(P_DATA_DIR "/pointer/shared");
+    const QString sharedDir = QStringLiteral(PHOSPHOR_POINTER_PACKS_DIR "/shared");
     const QString included = sharedDir + QLatin1Char('/') + include.captured(1);
     QVERIFY2(QFile::exists(included),
              qPrintable(QStringLiteral("prologue includes %1 which does not ship").arg(included)));
@@ -64,7 +64,7 @@ void TestPointerSharedHelper::testCurveConstantsMatchTheShippedShader()
     // against the GLSL the compositor runs. This case pins the facts the
     // mirror depends on to the shipped file, so a retune of the curve in the
     // shader cannot leave the mirror measuring the old one.
-    QFile file(QStringLiteral(P_DATA_DIR "/pointer/shared/pointer_lib.glsl"));
+    QFile file(QStringLiteral(PHOSPHOR_POINTER_PACKS_DIR "/shared/pointer_lib.glsl"));
     QVERIFY2(file.open(QIODevice::ReadOnly | QIODevice::Text), qPrintable(file.fileName()));
     const QString source = QString::fromUtf8(file.readAll());
 

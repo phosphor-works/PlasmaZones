@@ -29,7 +29,7 @@ namespace {
 /// WatchedDirectorySet, so no separate refresh() is necessary.
 bool openBundledPacks(AnimationShaderRegistry& registry)
 {
-    const QString dataDir = QStringLiteral(P_DATA_DIR "/animations");
+    const QString dataDir = QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR);
     if (!QDir(dataDir).exists()) {
         return false;
     }
@@ -104,7 +104,8 @@ private Q_SLOTS:
     void testCoreEffectsDiscovered()
     {
         AnimationShaderRegistry registry;
-        QVERIFY2(openBundledPacks(registry), "the animation packs directory " P_DATA_DIR "/animations is missing");
+        QVERIFY2(openBundledPacks(registry),
+                 "the animation packs directory " PHOSPHOR_ANIMATION_PACKS_DIR " is missing");
 
         const QStringList expected = {
             QStringLiteral("dissolve"),  QStringLiteral("glitch"), QStringLiteral("morph"),
@@ -121,7 +122,8 @@ private Q_SLOTS:
     void testEachEffectHasValidMetadata()
     {
         AnimationShaderRegistry registry;
-        QVERIFY2(openBundledPacks(registry), "the animation packs directory " P_DATA_DIR "/animations is missing");
+        QVERIFY2(openBundledPacks(registry),
+                 "the animation packs directory " PHOSPHOR_ANIMATION_PACKS_DIR " is missing");
 
         const auto effects = registry.availableEffects();
         // Guard the loop: every assertion below lives inside it, so an empty
@@ -156,7 +158,8 @@ private Q_SLOTS:
     void testDesktopPacksDeclareDesktopContract()
     {
         AnimationShaderRegistry registry;
-        QVERIFY2(openBundledPacks(registry), "the animation packs directory " P_DATA_DIR "/animations is missing");
+        QVERIFY2(openBundledPacks(registry),
+                 "the animation packs directory " PHOSPHOR_ANIMATION_PACKS_DIR " is missing");
 
         verifyClassContract(registry, QStringLiteral("desktop"),
                             {
@@ -186,7 +189,8 @@ private Q_SLOTS:
     void testMovePacksDeclareMoveContract()
     {
         AnimationShaderRegistry registry;
-        QVERIFY2(openBundledPacks(registry), "the animation packs directory " P_DATA_DIR "/animations is missing");
+        QVERIFY2(openBundledPacks(registry),
+                 "the animation packs directory " PHOSPHOR_ANIMATION_PACKS_DIR " is missing");
 
         verifyClassContract(registry, QStringLiteral("move"),
                             {
@@ -200,7 +204,8 @@ private Q_SLOTS:
     void testStripPacksDeclareStripContract()
     {
         AnimationShaderRegistry registry;
-        QVERIFY2(openBundledPacks(registry), "the animation packs directory " P_DATA_DIR "/animations is missing");
+        QVERIFY2(openBundledPacks(registry),
+                 "the animation packs directory " PHOSPHOR_ANIMATION_PACKS_DIR " is missing");
 
         verifyClassContract(registry, QStringLiteral("strip"),
                             {
@@ -215,7 +220,8 @@ private Q_SLOTS:
     void testDissolveHasExpectedParameters()
     {
         AnimationShaderRegistry registry;
-        QVERIFY2(openBundledPacks(registry), "the animation packs directory " P_DATA_DIR "/animations is missing");
+        QVERIFY2(openBundledPacks(registry),
+                 "the animation packs directory " PHOSPHOR_ANIMATION_PACKS_DIR " is missing");
 
         const AnimationShaderEffect e = registry.effect(QStringLiteral("dissolve"));
         QCOMPARE(e.parameters.size(), 2);

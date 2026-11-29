@@ -123,7 +123,7 @@ QByteArray ShaderInternal::injectKwinDefineAfterVersion(const QString& source, P
     if (synthesizedVersion) {
         qCWarning(lcEffect) << "Shader source has no #version directive — synthesizing `#version 450`. "
                                "Packs MUST declare `#version 450` (the canonical contract); "
-                               "the shader-validate CI gate enforces this for the bundled packs.";
+                               "the shader_validate_* CI gates enforce this for the bundled packs.";
     }
     return finished.toUtf8();
 }

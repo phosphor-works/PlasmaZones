@@ -62,7 +62,7 @@ namespace PlasmaZones {
 /// Also implements the pack-agnostic `ShaderBrowserPage.qml` duck-typed
 /// bridge contract (`availableShaderEffects`, `installShaderPack`,
 /// `openUserShaderDirectory`, `shaderEffectUsages`,
-/// `shaderEffectsChanged`) over the overlay registry (`data/overlays/`
+/// `shaderEffectsChanged`) over the overlay registry (`packs/overlay/`
 /// family).
 class OverlaysPageController : public PhosphorControl::PageController
 {

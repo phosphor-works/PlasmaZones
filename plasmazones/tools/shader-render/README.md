@@ -12,8 +12,9 @@ needs a stable image of a built-in shader can use it.
 
 The tool does these steps:
 
-1. It loads `plasmazones/data/overlays/<id>/metadata.json` and the GLSL files of the shader, the same as the daemon.
-   With `--pointer`, it loads a `plasmazones/data/pointer/<id>/` pack instead. Then a synthetic pointer moves
+1. It loads `packs/overlay/<id>/metadata.json` of [phosphor-shader-packs](https://github.com/phosphor-works/phosphor-shader-packs)
+   and the GLSL files of the shader, the same as the daemon. With `--pointer`, it loads a `packs/pointer/<id>/` pack
+   instead. Then a synthetic pointer moves
    through the canvas, so the pointer uniform tail has values.
 2. It loads `<id>.json` from the layouts in the data of phosphor-engine-libs. Thus the shader draws real zones, not
    one mock rectangle.
@@ -48,10 +49,10 @@ plasmazones-shader-render \
 | `--fps` | `30` | frame rate (drives `iTime` advancement) |
 | `--out` | `<id>.webm` | output path; extension picks the format |
 | `--audio-mode` | `sine` | one of `silent`, `sine`, `noise`, `sweep` |
-| `--shader-dir` | `plasmazones/data/overlays/` (or `data/overlays/` when run from inside `plasmazones/`), then the overlays of the checkout the binary was built from, then the XDG data dirs | where to find shader bundles |
-| `--layout-dir` | the same order for `layouts/` | where to find layout JSONs |
+| `--shader-dir` | `packs/overlay/` under the working directory (a phosphor-shader-packs checkout), then the overlays of the pinned phosphor-shader-packs commit, then the XDG data dirs | where to find shader bundles |
+| `--layout-dir` | the layouts of the pinned phosphor-engine-libs commit, then the XDG data dirs | where to find layout JSONs |
 | `--still-highlight` | `0` (cycling) | pin one zone, by its zone number, as the only highlighted zone |
-| `--pointer` | off | render a pointer pack: `--shader-dir` defaults to `plasmazones/data/pointer/` and a synthetic pointer drives the pointer uniform tail |
+| `--pointer` | off | render a pointer pack: `--shader-dir` defaults to `packs/pointer/` in the same order and a synthetic pointer drives the pointer uniform tail |
 | `--pointer-heading` | `0` | direction the synthetic pointer travels, degrees clockwise from screen right |
 | `--pointer-speed` | `900` | synthetic pointer speed in logical px per second |
 | `--pointer-still` | off | hold the pointer still at the canvas centre instead of sweeping |
@@ -131,7 +132,7 @@ done
 ```
 
 Run it on a developer machine once for each release, and commit the `.webm` files to the docs repository. As an
-alternative, run it as a CI step for pull requests that change `plasmazones/data/overlays/`.
+alternative, run it as a CI step for pull requests that change `packs/overlay/` in phosphor-shader-packs.
 
 ## Shared code with the daemon
 

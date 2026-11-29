@@ -91,24 +91,24 @@ QString xdgPhosphorWorksDir(const QString& subdir)
     return {};
 }
 
-// Resolve a bundled data family from the source tree.
+// Resolve a pack family from a source tree.
 //
-// Relative to the cwd first, in two spellings because the tier split moved the
-// tree: `plasmazones/data/<f>` when run from the repository root, `data/<f>`
-// when run from inside plasmazones/. Then the data tree of the checkout this
-// binary was built from (PZ_SHADER_RENDER_SOURCE_DATA_DIR), so a run from any
-// other directory still finds the tree. Returns an empty string when none
-// exists, which is the installed-invocation case.
+// Relative to the cwd first: `packs/<family>` when run from a
+// phosphor-shader-packs checkout, the tree a pack author edits. Then the packs
+// of the phosphor-shader-packs commit this binary was built against
+// (PZ_SHADER_RENDER_<FAMILY>_PACKS_DIR), so a run from any other directory
+// still renders source packs. Returns an empty string when none exists, which
+// is the installed-invocation case.
 //
-// The repo-root spelling has to come first. Getting this wrong is silent: the
-// tool renders against the installed packs instead of the working tree and says
+// The cwd has to come first. Getting this wrong is silent: the tool renders
+// against another copy of the packs instead of the working tree and says
 // nothing, which is the failure the source-tree-first ordering exists to
 // prevent.
-QString sourceTreeDataDir(const QString& family)
+QString sourceTreePacksDir(const QString& family)
 {
-    for (const QString& prefix : {QStringLiteral("plasmazones/data/"), QStringLiteral("data/"),
-                                  QStringLiteral(PZ_SHADER_RENDER_SOURCE_DATA_DIR "/")}) {
-        const QString candidate = QDir(prefix + family).absolutePath();
+    const QString pinned = family == QLatin1String("overlay") ? QStringLiteral(PZ_SHADER_RENDER_OVERLAY_PACKS_DIR)
+                                                              : QStringLiteral(PZ_SHADER_RENDER_POINTER_PACKS_DIR);
+    for (const QString& candidate : {QDir(QStringLiteral("packs/") + family).absolutePath(), pinned}) {
         if (QDir(candidate).exists())
             return candidate;
     }
@@ -117,9 +117,9 @@ QString sourceTreeDataDir(const QString& family)
 
 QString defaultShaderDir()
 {
-    // Prefer the in-tree overlays for development; fall back to the installed
+    // Prefer the source-tree overlays for development; fall back to the installed
     // location.
-    const QString inTree = sourceTreeDataDir(QStringLiteral("overlays"));
+    const QString inTree = sourceTreePacksDir(QStringLiteral("overlay"));
     if (!inTree.isEmpty())
         return inTree;
     // No hardcoded /usr/share tier: GenericDataLocation already ends with the
@@ -133,7 +133,7 @@ QString defaultShaderDir()
 // the caller having to spell out a directory that the flag already implies.
 QString defaultPointerDir()
 {
-    const QString inTree = sourceTreeDataDir(QStringLiteral("pointer"));
+    const QString inTree = sourceTreePacksDir(QStringLiteral("pointer"));
     if (!inTree.isEmpty())
         return inTree;
     return xdgPhosphorWorksDir(QStringLiteral("shaders/pointer"));
@@ -221,7 +221,7 @@ int main(int argc, char* argv[])
 
     QCommandLineOption shaderDirOpt(QStringLiteral("shader-dir"),
                                     QStringLiteral("Directory containing <id>/metadata.json. "
-                                                   "Defaults to the in-tree overlays, then the XDG data dirs. "
+                                                   "Defaults to the source-tree overlays, then the XDG data dirs. "
                                                    "With --pointer the default becomes the pointer packs instead."),
                                     QStringLiteral("path"), defaultShaderDir());
     parser.addOption(shaderDirOpt);
@@ -247,7 +247,7 @@ int main(int argc, char* argv[])
     // click-led pack paints nothing and the render is legitimately empty.
     QCommandLineOption pointerOpt(
         QStringLiteral("pointer"),
-        QStringLiteral("Render a POINTER pack (data/pointer): drive a synthetic pointer and bind the "
+        QStringLiteral("Render a POINTER pack (packs/pointer): drive a synthetic pointer and bind the "
                        "pointer uniform tail. Without this a pointer pack sees an all-zero tail and "
                        "paints nothing."));
     parser.addOption(pointerOpt);

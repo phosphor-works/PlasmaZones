@@ -35,10 +35,10 @@ private Q_SLOTS:
     void testEveryShaderParamWiring_data()
     {
         QTest::addColumn<QString>("packDir");
-        const QString animationsDir = QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations");
+        const QString animationsDir = QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR);
         QDir dir(animationsDir);
         if (!dir.exists()) {
-            QSKIP("data/animations not found — running outside source tree");
+            QSKIP("packs/animation not found — running outside source tree");
         }
         const QStringList subdirs = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
         bool any = false;
@@ -199,10 +199,10 @@ private Q_SLOTS:
     // value failing here is the point.
     void testBundledMetadataStandards()
     {
-        const QString animationsDir = QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations");
+        const QString animationsDir = QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR);
         QDir dir(animationsDir);
         if (!dir.exists()) {
-            QSKIP("data/animations not found — running outside source tree");
+            QSKIP("packs/animation not found — running outside source tree");
         }
         static const QSet<QString> kCanonicalCategories = {
             QStringLiteral("3D"),       QStringLiteral("Dissolve"), QStringLiteral("Distortion"),

@@ -292,12 +292,10 @@ def rule_spdx(files: list[str]) -> list[Violation]:
 
 GPL3 = "GPL-3.0-or-later"
 
-# The shader trees are deliberately mixed: a pack's .frag may be GPL (a port of
-# GPL upstream, carrying a second copyright line crediting that author) while
-# its .vert is PlasmaZones-original LGPL. The license follows the incorporated
-# content, so it cannot be derived from the path. data/overlays is likewise
-# un-normalised. These trees are checked for header *presence*
-# by the spdx rule and are exempt from the per-tree license rule.
+# The data tree is exempt from the per-tree license rule. The shader packs that
+# made it mixed (a GPL port beside an LGPL original) are in phosphor-shader-packs
+# now, which checks their headers itself. What a file under it carries is
+# checked for header *presence* by the spdx rule.
 # Anchored to the real data tree. An unanchored "(^|/)data/" also
 # swallowed plasmazones/tests/**/data/, quietly un-governing real GPL-3
 # sources that happened to sit in a directory called data.
@@ -905,14 +903,43 @@ def rule_shared_param_text(files: list[str]) -> list[Violation]:
     del files
     _add_script_dir_to_path()
     from conventions_shared_text import shared_param_problems
-    from pinned_surface_packs import PinnedTreeError, tree
+    from pinned_shader_packs import PinnedTreeError, tree
 
     try:
-        packs = tree(REPO)
+        packs = tree(REPO) / "packs" / "surface"
     except PinnedTreeError as e:
         return [Violation("shared-param-text", "cmake/PlasmaZonesDependencies.cmake", 0,
-                          f"cannot find the pinned surface packs ({e}), so no pack was compared")]
-    return [Violation("shared-param-text", f"surface-packs:{p}", 0, m) for p, m in shared_param_problems(packs)]
+                          f"cannot find the pinned shader packs ({e}), so no pack was compared")]
+    return [Violation("shared-param-text", f"shader-packs:packs/surface/{p}", 0, m)
+            for p, m in shared_param_problems(packs)]
+
+
+# Rule: pack-data-prose — the prose rule over the pack metadata and curves this
+# checkout ships from the pinned phosphor-shader-packs tree. They moved there from
+# plasmazones/data/, and are still user-facing text of this package.
+# PHOSPHOR_SHADER_PACKS_DIR points it at a local checkout.
+def rule_pack_data_prose(files: list[str]) -> list[Violation]:
+    # `files` is unused for the reason rule_shared_param_text gives: the files are in
+    # another tree, which a staged subset of this one never names.
+    del files
+    _add_script_dir_to_path()
+    from pinned_shader_packs import PinnedTreeError, tree
+
+    try:
+        root = tree(REPO)
+    except PinnedTreeError as e:
+        return [Violation("pack-data-prose", "cmake/PlasmaZonesDependencies.cmake", 0,
+                          f"cannot find the pinned shader packs ({e}), so their metadata was not checked")]
+    out = []
+    for path in sorted([*root.glob("packs/*/*/metadata.json"), *root.glob("curves/*.json")]):
+        label = "shader-packs:" + path.relative_to(root).as_posix()
+        for trail, text in iter_json_prose(str(path)):
+            if trail is None:
+                out.append(Violation("pack-data-prose", label, 0, f"malformed JSON: {text}"))
+                continue
+            for problem in prose_problems(text):
+                out.append(Violation("pack-data-prose", label, 0, f"{trail}: {problem} -> {text[:80]!r}"))
+    return out
 
 
 # Rule: engine-data-prose — the prose rule over the data this checkout ships from the
@@ -973,6 +1000,8 @@ RULES = {
     "prose": (rule_prose, "user-facing strings carry no em-dash splice, clause semicolon or spaced hyphen"),
     "engine-data-prose": (rule_engine_data_prose,
                           "the same prose rule over the layouts, templates and algorithms of the pinned engine tree"),
+    "pack-data-prose": (rule_pack_data_prose,
+                        "the same prose rule over the pack metadata and curves of the pinned shader packs"),
     "dep5": (rule_dep5, "packaging/plasmazones/debian/copyright declares each file's real license and holders"),
     "js-pragma": (rule_js_pragma, f"QML .js libraries declare '.pragma library' in Qt's first {JS_PRAGMA_WINDOW} bytes"),
     "shared-param-text": (rule_shared_param_text, "a chain-resolved param's description matches on every pack"),

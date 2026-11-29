@@ -214,7 +214,7 @@ CompiledSurfacePack* PlasmaZonesEffect::compiledPack(const QString& packId,
     // `#include <surface_uniforms.glsl>`) PLUS the search path root itself,
     // matching the daemon/validator resolution (phosphor-surface-quick's
     // SurfaceShaderItem::surfaceIncludePaths) so a pack that resolves a root-level
-    // include on the daemon and passes shadervalidate also links on the compositor.
+    // include on the daemon and passes phosphor-pack-validate also links on the compositor.
     //
     // HIGHEST priority first, because the include resolver takes the first
     // root that holds the header. The registry lists its search paths in

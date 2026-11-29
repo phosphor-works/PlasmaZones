@@ -37,10 +37,10 @@ private Q_SLOTS:
     void testEveryAnimationShaderBakes_data()
     {
         QTest::addColumn<QString>("path");
-        const QString animationsDir = QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations");
+        const QString animationsDir = QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR);
         QDir dir(animationsDir);
         if (!dir.exists()) {
-            QSKIP("data/animations not found — running outside source tree");
+            QSKIP("packs/animation not found — running outside source tree");
         }
         const QStringList subdirs = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
         bool any = false;
@@ -104,7 +104,7 @@ private Q_SLOTS:
     void testEveryAnimationShaderBakes()
     {
         QFETCH(QString, path);
-        const QStringList includePaths = {QStringLiteral(PLASMAZONES_SOURCE_DIR "/data/animations/shared")};
+        const QStringList includePaths = {QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR "/shared")};
         // Splice the pack's p_<id> preamble exactly as the runtime vertex
         // compile does (ShaderNodeRhi splices m_paramPreamble into the
         // vertex stage; the kwin path splices one preamble for both

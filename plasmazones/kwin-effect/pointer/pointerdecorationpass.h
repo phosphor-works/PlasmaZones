@@ -42,7 +42,7 @@ class RenderViewport;
 namespace PlasmaZones {
 
 /// The POINTER decoration pass: a screen-space chain of pointer shader packs
-/// (data/pointer, PhosphorPointerShaders) drawn over the composited scene of
+/// (packs/pointer, PhosphorPointerShaders) drawn over the composited scene of
 /// the one output the pointer is on.
 ///
 /// Shape, in one line: a user-ordered chain of packs, each a full-contract

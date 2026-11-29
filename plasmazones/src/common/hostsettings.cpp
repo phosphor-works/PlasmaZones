@@ -100,9 +100,9 @@ void initPlasmaZonesHost()
     // Before any QML or surface pack lookup: the surface packs are shared with
     // the other apps that draw them, and every lookup (SurfaceShaderItem's
     // include paths, the `builtin:` buffer fallback, the settings' user
-    // directory) searches the subdir phosphor-surface-packs installs to.
+    // directory) searches the subdir phosphor-shader-packs installs to.
     PhosphorSurfaceShaders::setSurfacePackDataSubdir(QStringLiteral(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR));
-    // The zone-overlay packs, under this app's directory: the roots
+    // The zone-overlay packs, where phosphor-shader-packs installs them: the roots
     // ZoneShaderItem and the warm bake trust for includes and vertex stages.
     PhosphorZoneRendering::setOverlayPackDataSubdir(ConfigDefaults::overlaysSubdir());
     setHostSettingsExtension({&appendHostSchema, &isHostMachineScopedKey, &hostEnumLabels});

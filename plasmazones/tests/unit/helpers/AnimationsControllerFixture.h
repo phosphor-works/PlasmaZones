@@ -131,7 +131,7 @@ struct PopulatedControllerFixture
     /// points at the cause.
     static QString dataDir()
     {
-        return QStringLiteral(P_SOURCE_DIR "/data/animations");
+        return QStringLiteral(PHOSPHOR_ANIMATION_PACKS_DIR);
     }
     static bool dataAvailable()
     {
@@ -202,6 +202,6 @@ inline QStringList pickerIdsFor(const AnimationsPageController& c, const QString
 #define PZ_SKIP_WITHOUT_BUNDLED_PACKS()                                                                                \
     do {                                                                                                               \
         if (!PlasmaZones::TestHelpers::PopulatedControllerFixture::dataAvailable())                                    \
-            QSKIP("data/animations not found — running outside source tree");                                          \
+            QSKIP("packs/animation not found — running outside source tree");                                          \
     } while (false)
 #endif // P_SOURCE_DIR

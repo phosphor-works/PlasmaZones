@@ -83,11 +83,11 @@ jobs:
         echo "Built: $got"
         test -n "$got" || { echo "::error::plasmazonesd --version printed nothing"; exit 1; }
 
-  # ─── JSON Schema: validate every bundled data file, and the surface packs
-  # of the pinned phosphor-surface-packs commit, against the committed
+  # ─── JSON Schema: validate every bundled data file, and the packs and
+  # curves of the pinned phosphor-shader-packs commit, against the committed
   # schemas under data/schemas/ in the pinned phosphor-libs tree and
   # plasmazones/data/schemas/. The script fetches both pinned trees itself
-  # (scripts/pinned_phosphor_libs.py, scripts/pinned_surface_packs.py). Runtime
+  # (scripts/pinned_phosphor_libs.py, scripts/pinned_shader_packs.py). Runtime
   # validation compiles some of these schema files too (phosphor-fsloader's
   # SchemaValidator via jsoncons); the others are an author-time contract that
   # no runtime loader compiles. Either way it keeps malformed layouts (and future
