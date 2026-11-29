@@ -482,7 +482,7 @@ endif()
 # race conditions with KDE's session restore.
 # Uses configure_file to resolve the correct binary path for the install prefix.
 configure_file(
-    daemon/plasmazones.service.in
+    ${PROJECT_SOURCE_DIR}/plasmazones/data/plasmazones.service.in
     ${CMAKE_CURRENT_BINARY_DIR}/plasmazones.service
     @ONLY
 )
@@ -494,7 +494,7 @@ install(FILES
 # Daemon desktop file: use full Exec path so KWin's fetchRestrictedDBusInterfacesFromPid
 # can match the process (it compares executable path to desktop Exec).
 configure_file(
-    daemon/org.phosphor_works.PlasmaZones.desktop.in
+    ${PROJECT_SOURCE_DIR}/plasmazones/data/org.phosphor_works.PlasmaZones.desktop.in
     ${CMAKE_CURRENT_BINARY_DIR}/org.phosphor_works.PlasmaZones.desktop
     @ONLY
 )
@@ -504,7 +504,7 @@ configure_file(
 # running. Installed to ${KDE_INSTALL_DBUSSERVICEDIR}; install() rule is
 # in the install block lower in this file.
 configure_file(
-    daemon/org.phosphor_works.Placement.service.in
+    ${PROJECT_SOURCE_DIR}/plasmazones/data/org.phosphor_works.Placement.service.in
     ${CMAKE_CURRENT_BINARY_DIR}/org.phosphor_works.Placement.service
     @ONLY
 )
@@ -793,7 +793,7 @@ endif()
 
 # Desktop file for the editor (org.kde naming for portal integration)
 install(FILES
-    editor/org.phosphor_works.PlasmaZones.Editor.desktop
+    ${PROJECT_SOURCE_DIR}/plasmazones/data/org.phosphor_works.PlasmaZones.Editor.desktop
     DESTINATION ${KDE_INSTALL_APPDIR}
 )
 
@@ -814,15 +814,15 @@ install(FILES
 # editor + settings apps with summary, screenshots, and content rating.
 # Validated by `appstreamcli validate <file>` if `appstream` is installed.
 install(FILES
-    editor/org.phosphor_works.PlasmaZones.Editor.metainfo.xml
-    settings/org.phosphor_works.Facet.metainfo.xml
+    ${PROJECT_SOURCE_DIR}/plasmazones/data/org.phosphor_works.PlasmaZones.Editor.metainfo.xml
+    ${PROJECT_SOURCE_DIR}/plasmazones/data/org.phosphor_works.Facet.metainfo.xml
     DESTINATION ${KDE_INSTALL_METAINFODIR}
 )
 
 # KGlobalAccel component desktop file - provides display name + icon in
 # System Settings > Shortcuts.  Filename must match applicationName ("plasmazonesd").
 install(FILES
-    daemon/plasmazonesd.desktop
+    ${PROJECT_SOURCE_DIR}/plasmazones/data/plasmazonesd.desktop
     DESTINATION ${KDE_INSTALL_DATADIR}/kglobalaccel
 )
 

@@ -9,6 +9,6 @@ add_subdirectory(about)
 
 # Install category desktop file for System Settings subcategory
 install(FILES
-    settings-windowmanagement-plasmazones.desktop
+    ${PROJECT_SOURCE_DIR}/plasmazones/data/settings-windowmanagement-plasmazones.desktop
     DESTINATION ${KDE_INSTALL_DATADIR}/systemsettings/categories
 )

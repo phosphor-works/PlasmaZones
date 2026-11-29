@@ -213,7 +213,7 @@ private Q_SLOTS:
         const QString systemdForm = QStringLiteral(R"(^RestartPreventExitStatus=(.*)$)");
         const QString nixForm = QStringLiteral("^\\s*RestartPreventExitStatus = \"([^\"]*)\";$");
         const QList<std::pair<QString, QString>> units{
-            {QStringLiteral("/src/daemon/plasmazones.service.in"), systemdForm},
+            {QStringLiteral("/data/plasmazones.service.in"), systemdForm},
             {QStringLiteral("/../nix/module.nix"), nixForm},
             {QStringLiteral("/../nix/hm-module.nix"), nixForm},
         };
