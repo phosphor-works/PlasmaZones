@@ -506,7 +506,8 @@ void PlasmaZonesEffect::setupWindowConnections(KWin::EffectWindow* w)
     // test first of all, because KWin issues a request per pointer step of an
     // interactive move; the stale-ack probe and the offered-column probe are
     // each one hash lookup, which a session with no strip and no stale ack
-    // pays.
+    // pays. Between them, a request also drops the window's tile hold, which
+    // only a client's own commit may answer.
     connect(w, &KWin::EffectWindow::windowFrameGeometryAboutToChange, this,
             [this, safeW = QPointer<KWin::EffectWindow>(w)]() {
                 if (!safeW || safeW->isUserMove() || m_daemonGate.inGeometryApply || safeW->isDeleted()) {
@@ -521,6 +522,13 @@ void PlasmaZonesEffect::setupWindowConnections(KWin::EffectWindow* w)
                                           << "superseded by a request for" << QRectF(kwStale->moveResizeGeometry());
                         staleAcks.erase(stale);
                     }
+                }
+                // A request KWin makes drops the window's tile hold: the
+                // commit that answers it is KWin's resize or move, not the
+                // client resizing itself, so the hold must not put the tile
+                // back over it (TilingHandler::m_tileHoldZones).
+                if (m_tilingHandler->hasTileHolds()) {
+                    m_tilingHandler->dropTileHold(getWindowId(safeW.data()));
                 }
                 if (m_scrollOfferedColumn.isEmpty()) {
                     return;

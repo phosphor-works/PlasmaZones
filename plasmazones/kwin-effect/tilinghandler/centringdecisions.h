@@ -5,17 +5,22 @@
 
 #include <QPointF>
 #include <QRectF>
+#include <QtGlobal>
 
 /**
  * @file centringdecisions.h
  * @brief The pure decisions of framecentering.cpp: whether the window's
  *        latest commanded origin still belongs to the tile its centring target
- *        names, and whether a decoration change moves the minimum the engine
- *        models for the tile. No KWin types, so the rows are unit tested; the
+ *        names, what a tile hold does with a commit, and whether a decoration
+ *        change moves the minimum the engine models for the tile. No KWin types, so the rows are unit tested; the
  *        callers read the live window.
  */
 
 namespace PlasmaZones::CentringDecisions {
+
+/// How far a committed frame may differ from its tile, on each axis, and
+/// still count as filling it.
+inline constexpr qreal MinCenteringDeltaPx = 3.0;
 
 /// Whether @p commandedOrigin (the top-left of the window's moveResizeGeometry)
 /// is still inside the tile @p zone. A tile apply and every refusing or
@@ -28,6 +33,40 @@ namespace PlasmaZones::CentringDecisions {
 inline bool commandStillInTile(const QRectF& zone, const QPointF& commandedOrigin)
 {
     return zone.adjusted(-1.0, -1.0, -1.0, -1.0).contains(commandedOrigin);
+}
+
+/// What a tile hold (TilingHandler::m_tileHoldZones) does with a frame commit.
+enum class TileHoldVerdict {
+    Keep, ///< the window still fills its tile: keep watching
+    Reassert, ///< the client resized itself away from the tile: command the tile again, once
+    Drop, ///< something other than the client owns the frame now: stop watching
+};
+
+/// The verdict for a commit of @p actual on a Wayland window that accepted its
+/// tile @p zone. KWin emits no request for a client's own commit, so a commit
+/// that arrives with KWin's moveResizeGeometry (@p commanded) at the committed
+/// size is the client resizing itself. Zen Browser does that right after it
+/// accepts its first tile: it commits its saved size, KWin keeps it centred on
+/// the old frame, and the tile is lost until the next command (issue #1333).
+/// A commanded size that differs from the commit is a request still in flight,
+/// which only KWin or the user can have made (the effect's own commands come
+/// through its apply and drop the hold), so the hold steps aside. So does a
+/// user move or resize (@p userGesture). A size within MinCenteringDeltaPx of
+/// the tile on both axes is the tile.
+inline TileHoldVerdict tileHoldVerdict(const QRectF& zone, const QRectF& commanded, const QRectF& actual,
+                                       bool userGesture)
+{
+    if (userGesture) {
+        return TileHoldVerdict::Drop;
+    }
+    if (qAbs(commanded.width() - actual.width()) > 1.0 || qAbs(commanded.height() - actual.height()) > 1.0) {
+        return TileHoldVerdict::Drop;
+    }
+    if (qAbs(zone.width() - actual.width()) <= MinCenteringDeltaPx
+        && qAbs(zone.height() - actual.height()) <= MinCenteringDeltaPx) {
+        return TileHoldVerdict::Keep;
+    }
+    return TileHoldVerdict::Reassert;
 }
 
 /// Whether a decoration change on a tiled window is one the engine's minimum

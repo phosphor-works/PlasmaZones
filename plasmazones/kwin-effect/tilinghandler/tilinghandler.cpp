@@ -768,6 +768,8 @@ void TilingHandler::cleanupAutotileTracking(const QString& windowId, ScrollDecis
     claims().settleMonocleAfterScrub(windowId, monocleRetained);
     m_minimizeFloatMarks.remove(windowId);
     m_centeredWaylandFrames.remove(windowId); // its stamp went in the helper
+    m_tileHoldZones.remove(windowId);
+    m_tileHoldSpent.remove(windowId);
     m_unfloatInFlight.remove(windowId);
     dropFullscreenHoldRecords(windowId);
     // Same reasoning as the retry budget below: a dead id's entry must not outlive the window (a leak, not a
@@ -1226,6 +1228,8 @@ void TilingHandler::clearPerSessionDaemonState()
     m_tileTargetZones.clear();
     m_centeredWaylandZones.clear();
     m_centeredWaylandFrames.clear();
+    m_tileHoldZones.clear();
+    m_tileHoldSpent.clear();
     // Per-screen stagger generations describe the dead session's in-flight
     // batches. They are otherwise only ever inserted (one entry per distinct
     // screenId ever seen, never pruned), so resetting here both restarts the

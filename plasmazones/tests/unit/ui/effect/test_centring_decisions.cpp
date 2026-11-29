@@ -6,11 +6,14 @@
 
 using PlasmaZones::CentringDecisions::commandStillInTile;
 using PlasmaZones::CentringDecisions::decorationChangeMovesTileMinimum;
+using PlasmaZones::CentringDecisions::TileHoldVerdict;
+using PlasmaZones::CentringDecisions::tileHoldVerdict;
 
 /**
  * @brief The centring pass's witness: whether the window's commanded origin
- *        still belongs to the tile its centring target names (F536), and
- *        whether a decoration change is reported as the tile's minimum.
+ *        still belongs to the tile its centring target names (F536), what a
+ *        tile hold does with a commit (#1333), and whether a decoration change
+ *        is reported as the tile's minimum.
  */
 class TestCentringDecisions : public QObject
 {
@@ -85,6 +88,49 @@ private Q_SLOTS:
     void decorationChange_tilingMaximize_reported()
     {
         QVERIFY(decorationChangeMovesTileMinimum(/*requestedMaximized=*/true, /*maximizeOwnedByTiling=*/true));
+    }
+
+    // Zen Browser's launch (#1333): it took its 1912x1166 tile at (4, 30),
+    // then committed its saved 864 px width with no configure, and KWin kept
+    // it centred on the old frame at (528, 30). KWin's commanded rect follows
+    // the commit, so this is the client's own resize: the tile goes back.
+    void tileHold_clientShrankItself_reasserts()
+    {
+        const QRectF tile(4.0, 30.0, 1912.0, 1166.0);
+        const QRectF selfResized(528.0, 30.0, 864.0, 1166.0);
+        QCOMPARE(tileHoldVerdict(tile, selfResized, selfResized, false), TileHoldVerdict::Reassert);
+    }
+
+    // A client that grows itself past its tile is put back the same way.
+    void tileHold_clientGrewItself_reasserts()
+    {
+        const QRectF grown(50.0, 50.0, 500.0, 300.0);
+        QCOMPARE(tileHoldVerdict(zone(), grown, grown, false), TileHoldVerdict::Reassert);
+    }
+
+    // A commit at the tile, or within the centring tolerance of it, keeps
+    // the hold watching.
+    void tileHold_fillsTile_keeps()
+    {
+        QCOMPARE(tileHoldVerdict(zone(), zone(), zone(), false), TileHoldVerdict::Keep);
+        const QRectF rounded(100.0, 50.0, 397.0, 303.0);
+        QCOMPARE(tileHoldVerdict(zone(), rounded, rounded, false), TileHoldVerdict::Keep);
+    }
+
+    // A request still in flight (KWin's maximize, its Expand Window verb)
+    // commands another size than the commit. The client did not resize
+    // itself, so the hold steps aside instead of fighting KWin.
+    void tileHold_requestInFlight_drops()
+    {
+        const QRectF maximize(0.0, 0.0, 1920.0, 1200.0);
+        QCOMPARE(tileHoldVerdict(zone(), maximize, zone(), false), TileHoldVerdict::Drop);
+    }
+
+    // The user owns the frame during a move or resize.
+    void tileHold_userGesture_drops()
+    {
+        const QRectF resized(100.0, 50.0, 250.0, 300.0);
+        QCOMPARE(tileHoldVerdict(zone(), resized, resized, true), TileHoldVerdict::Drop);
     }
 };
 

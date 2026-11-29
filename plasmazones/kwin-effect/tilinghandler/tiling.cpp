@@ -6,6 +6,7 @@
 // centring lives in framecentering.cpp, the engine's focus request in signals.cpp.
 
 #include "tilinghandler.h"
+#include "centringdecisions.h"
 #include "stackdecisions.h"
 #include "scrolldecisions.h"
 #include "plasmazoneseffect/plasmazoneseffect.h"
@@ -2952,6 +2953,20 @@ void TilingHandler::slotWindowsTileRequested(const PhosphorProtocol::TileRequest
                         m_tileTargetZones[snap.windowId] = snap.geometry;
                     } else {
                         m_tileTargetZones.remove(snap.windowId);
+                        // No ack is coming, so the centring pass never sees this
+                        // tile matched and never arms its hold. A window that
+                        // already fills the tile (it opened at its saved size,
+                        // which is the tile, or the apply was a same-size move)
+                        // gets the hold here instead, so a size the client
+                        // commits of its own accord later is put back (#1333).
+                        // A centred window that refused the tile has a smaller
+                        // frame and gets none.
+                        constexpr qreal MinCenteringDelta = CentringDecisions::MinCenteringDeltaPx;
+                        if (kwRecord && !snap.window->isUserMove() && !snap.window->isUserResize()
+                            && qAbs(framed.width() - snap.geometry.width()) <= MinCenteringDelta
+                            && qAbs(framed.height() - snap.geometry.height()) <= MinCenteringDelta) {
+                            m_tileHoldZones[snap.windowId] = snap.geometry;
+                        }
                     }
                 }
             } else if (!snap.isMonocle && isScrollingScreen(snap.screenId)) {

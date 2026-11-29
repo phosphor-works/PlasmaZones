@@ -489,6 +489,7 @@ void TilingHandler::untrackWindowsForDisabledScreens(const QSet<QString>& remove
     };
     pruneRemovedScreenEntries(m_tileTargetZones);
     pruneRemovedScreenEntries(m_centeredWaylandZones);
+    pruneRemovedScreenEntries(m_tileHoldZones);
     // The offered column is pruned the same way, and needs to be: the per-window
     // loop above classifies by the window's CURRENT frame, but this entry is a
     // column RECT on a specific screen, and its consumer issues a real move()

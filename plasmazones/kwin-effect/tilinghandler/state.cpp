@@ -825,7 +825,7 @@ void TilingHandler::setActiveLayouts(const QHash<QString, QString>& activeLayout
 
 void TilingHandler::clearCenteringTargetsForTeardown()
 {
-    // All three. m_tileTargetZones arms the centring pass, which runs off the
+    // All of them. m_tileTargetZones arms the centring pass, which runs off the
     // window's own frame changes with no daemon gate. The centred stamp and
     // its frame are read only by the tile batch's redundant-apply skip, so a
     // survivor there would carry a dead session's stamp into the next one.
@@ -833,12 +833,20 @@ void TilingHandler::clearCenteringTargetsForTeardown()
     m_tileTargetZones.clear();
     m_centeredWaylandZones.clear();
     m_centeredWaylandFrames.clear();
+    // The tile holds re-assert a tile off the window's own commits too, so
+    // they go with the targets.
+    m_tileHoldZones.clear();
+    m_tileHoldSpent.clear();
 }
 
 void TilingHandler::dropCenteringTarget(const QString& windowId)
 {
     m_tileTargetZones.remove(windowId);
     m_centeredWaylandZones.remove(windowId);
+    // A new command: the tile the hold kept is no longer the window's, and the
+    // new command gets its own re-assert.
+    m_tileHoldZones.remove(windowId);
+    m_tileHoldSpent.remove(windowId);
 }
 
 bool TilingHandler::dropScrollCompanions(const QString& windowId, bool damage)

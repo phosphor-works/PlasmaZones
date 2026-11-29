@@ -1000,6 +1000,21 @@ public:
     /// answer do not come through here. The tile batch records its own target after its apply when an ack is
     /// coming; a tile deferred to a gesture's end records none.
     void dropCenteringTarget(const QString& windowId);
+    /// The tile hold's half of the frame-commit slot, for a window with no centring target: re-assert the tile
+    /// once when the client resized itself out of it (CentringDecisions::tileHoldVerdict).
+    void holdTileAgainstSelfResize(KWin::EffectWindow* w, const QString& windowId);
+    /// Drop @p windowId's tile hold (m_tileHoldZones). The effect calls it when KWin makes a geometry request
+    /// for the window outside the effect's own apply: a commit that answers that request is KWin's, not the
+    /// client resizing itself, so the hold must not put the tile back over it.
+    void dropTileHold(const QString& windowId)
+    {
+        m_tileHoldZones.remove(windowId);
+    }
+    /// Whether any window has a tile hold, so a caller can skip the id lookup.
+    bool hasTileHolds() const
+    {
+        return !m_tileHoldZones.isEmpty();
+    }
     /// Drop @p windowId's three per-window scroll companions; true when a park relocation went (state.cpp).
     bool dropScrollCompanions(const QString& windowId, bool damage = true);
 
@@ -2057,6 +2072,14 @@ private:
     QHash<QString, QRect> m_tileTargetZones; ///< zone each tile waits to be centred in by the centring pass
     QHash<QString, QRect> m_centeredWaylandZones; ///< zones where Wayland windows were last centered
     QHash<QString, QRectF> m_centeredWaylandFrames; ///< the frame each stamp centred (read only with a stamp)
+    /// The tile of each Wayland window that accepted it, held against the client resizing itself afterwards
+    /// (CentringDecisions::tileHoldVerdict, issue #1333). The centring pass arms it when the answer to a tile
+    /// apply fills the tile, and the tile batch when the window already fills the tile with no answer coming.
+    /// The next command, a KWin request, a user gesture or the one re-assert it makes drop it.
+    QHash<QString, QRect> m_tileHoldZones;
+    /// Windows whose hold has re-asserted its tile under the current command. The answer to that re-assert does
+    /// not arm a new hold, so a client that resizes itself on every tile is commanded once, not in a loop.
+    QSet<QString> m_tileHoldSpent;
     QString m_pendingAutotileFocusWindowId;
     QPointer<KWin::EffectWindow> m_pendingReactivateWindow; ///< re-activate after raise loop (daemon restart)
     QSet<QString> m_monocleMaximizedWindows;

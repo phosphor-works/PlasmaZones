@@ -4,6 +4,8 @@
 // Frame-commit handling for TilingHandler: slotWindowFrameGeometryChanged,
 // which centres a tile whose client committed a smaller size than it was
 // asked for and reports a minimum size it discovers on the way,
+// holdTileAgainstSelfResize, which puts back a tile the client resized itself
+// out of after it accepted it,
 // reportMinSizeIfChanged, the min-size reporter it shares with the batch,
 // noteMinSizeDecorationChanged, which re-reports that minimum when the
 // window's decoration changes, reportStripCommit, which reports a strip
@@ -52,7 +54,7 @@ void TilingHandler::slotWindowFrameGeometryChanged(KWin::EffectWindow* w, const 
     }
 
     // Fast bail: skip getWindowId entirely when no consumer below needs it
-    if (m_effect->m_virtualScreenDefs.isEmpty() && m_tileTargetZones.isEmpty()
+    if (m_effect->m_virtualScreenDefs.isEmpty() && m_tileTargetZones.isEmpty() && m_tileHoldZones.isEmpty()
         && m_effect->m_scrollCommandedRects.isEmpty()) {
         return;
     }
@@ -381,7 +383,7 @@ void TilingHandler::slotWindowFrameGeometryChanged(KWin::EffectWindow* w, const 
     // before the apply commits. An external mover is the counter-assert's on a
     // scrolling screen; on an autotile screen nothing counters it, and the
     // backstop below drops a target the mover took the window out of.
-    if (m_tileTargetZones.isEmpty()) {
+    if (m_tileTargetZones.isEmpty() && m_tileHoldZones.isEmpty()) {
         return;
     }
 
@@ -403,6 +405,7 @@ void TilingHandler::slotWindowFrameGeometryChanged(KWin::EffectWindow* w, const 
 
     auto it = m_tileTargetZones.find(windowId);
     if (it == m_tileTargetZones.end()) {
+        holdTileAgainstSelfResize(w, windowId);
         return;
     }
 
@@ -476,7 +479,7 @@ void TilingHandler::slotWindowFrameGeometryChanged(KWin::EffectWindow* w, const 
         }
     }
 
-    constexpr qreal MinCenteringDelta = 3.0;
+    constexpr qreal MinCenteringDelta = CentringDecisions::MinCenteringDeltaPx;
 
     const qreal dw = targetZone.width() - actual.width();
     const qreal dh = targetZone.height() - actual.height();
@@ -484,6 +487,12 @@ void TilingHandler::slotWindowFrameGeometryChanged(KWin::EffectWindow* w, const 
     // Window fills the zone (or close enough) — no centering needed; consume entry
     if (qAbs(dw) <= MinCenteringDelta && qAbs(dh) <= MinCenteringDelta) {
         qCDebug(lcEffect) << "Autotile centering: matched" << windowId << "dw=" << dw << "dh=" << dh;
+        // The client took its tile. Hold it there against the client resizing
+        // itself afterwards (holdTileAgainstSelfResize), unless this commit
+        // answers the hold's own re-assert.
+        if (!m_tileHoldSpent.contains(windowId)) {
+            m_tileHoldZones[windowId] = targetZone;
+        }
         m_tileTargetZones.erase(it);
         return;
     }
@@ -663,6 +672,45 @@ void TilingHandler::slotWindowFrameGeometryChanged(KWin::EffectWindow* w, const 
     // external move, and the pass's own re-entry returns at the gate above.
     const auto applyGuard = m_effect->geometryApplyScope();
     kw->moveResize(centered);
+}
+
+void TilingHandler::holdTileAgainstSelfResize(KWin::EffectWindow* w, const QString& windowId)
+{
+    const auto hold = m_tileHoldZones.find(windowId);
+    if (hold == m_tileHoldZones.end()) {
+        return;
+    }
+    KWin::Window* kw = w->window();
+    if (!kw) {
+        m_tileHoldZones.erase(hold);
+        return;
+    }
+    const QRect zone = hold.value();
+    const QRectF actual = w->frameGeometry();
+    switch (CentringDecisions::tileHoldVerdict(QRectF(zone), kw->moveResizeGeometry(), actual,
+                                               w->isUserMove() || w->isUserResize())) {
+    case CentringDecisions::TileHoldVerdict::Keep:
+        return;
+    case CentringDecisions::TileHoldVerdict::Drop:
+        m_tileHoldZones.erase(hold);
+        return;
+    case CentringDecisions::TileHoldVerdict::Reassert:
+        break;
+    }
+    // Once per command: the hold goes, and the answer to this re-assert arms
+    // no new one. The centring target is armed again, so the pass reads the
+    // answer as it reads the answer to a tile apply, and centres the window if
+    // the client now refuses the tile.
+    m_tileHoldZones.erase(hold);
+    m_tileHoldSpent.insert(windowId);
+    m_tileTargetZones[windowId] = zone;
+    qCInfo(lcEffect) << "Autotile tile re-asserted:" << windowId << "resized itself to" << actual << "from its tile"
+                     << zone;
+    // Bracketed like the centring pass's own commit: the synchronous frame
+    // change must not reach this slot or the VS-crossing detector as an
+    // external move.
+    const auto applyGuard = m_effect->geometryApplyScope();
+    kw->moveResize(QRectF(zone));
 }
 
 void TilingHandler::reportMinSizeIfChanged(const QString& windowId, const QSize& declared, bool force)
