@@ -53,6 +53,7 @@ The flags in the tables:
 | N | The permission checks of KWin are off. |
 | F | The fakeinput tool (includes N) |
 | S | Each output is 1600x900. |
+| W | Each output is 5120x1440 (32:9). |
 | K | Keep the state home of the previous probe (`after=NAME` runs NAME first). |
 
 A `kenv=KEY=VALUE` in a row goes into the environment of the nested compositor, where the effect reads it (for
@@ -210,6 +211,7 @@ daemon died or was replaced.
 | f1170-shell-unmaps-after-drag | 1, F | the daemon's overlay shell, mapped while a snapping drag holds the trigger, is unmapped again 3 s after the drop |
 | f1170-cheatsheet-focus-fsp | 1 | with focus-stealing prevention at Extreme, the cheatsheet's shell becomes the active window when its show maps the shell, and nothing stays mapped after it closes |
 | f1182-user-maximize-borderless | 1 | with KWin's borderless maximized windows on, a tile the user maximizes stays maximized at the maximize area through the re-tile its decoration change causes, its restore lands back at the tile, and a monocle maximize still reports the minimum without the title bar |
+| f1196-split-schemes | 1, W | on a 32:9 screen a lone tiled window takes the 16:9 single-window shape, centered, and Binary Split's Alternate split direction puts four windows in two columns and two rows (#1196) |
 | f1266-strip-fullscreen-keeps-column | 1 | a strip tile that goes fullscreen keeps its column, so the other columns keep their frames while it covers the output and after it leaves fullscreen (#1266) |
 | f1301-resume-strip-returns | 2 | a scrolling strip whose monitor is dropped and returns, the shape of a sleep that drops the connection, comes back whole: no window floats, the order holds, and each window is back at its frame, the focused one in view (#1301) |
 | f1313-desktop-move-follows | 1 | a move shortcut that takes a snapped window past the last zone to the next desktop also takes the view there, and the window keeps the focus (#1313) |

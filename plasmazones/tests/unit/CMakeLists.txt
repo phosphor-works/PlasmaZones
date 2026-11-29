@@ -392,6 +392,11 @@ target_compile_definitions(test_luau_theater PRIVATE "P_SOURCE_DIR=\"${PROJECT_S
 target_link_libraries(test_luau_theater PRIVATE Qt6::Test Qt6::Core PhosphorTiles::PhosphorTiles)
 add_test(NAME test_luau_theater COMMAND test_luau_theater)
 
+add_executable(test_luau_split_schemes scripting/test_luau_split_schemes.cpp)
+target_compile_definitions(test_luau_split_schemes PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}/plasmazones\"")
+target_link_libraries(test_luau_split_schemes PRIVATE Qt6::Test Qt6::Core PhosphorTiles::PhosphorTiles)
+add_test(NAME test_luau_split_schemes COMMAND test_luau_split_schemes)
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # autotile/ - Autotile Engine Tests (core, master, minsize, overflow)
 # ═══════════════════════════════════════════════════════════════════════════════

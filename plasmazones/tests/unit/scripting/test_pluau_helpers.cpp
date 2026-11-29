@@ -98,6 +98,11 @@ private Q_SLOTS:
     void clampBoundsAndNaN();
     void minSizeAt();
     void gridShape();
+    void gridShapePortrait();
+    void splitSchemeReaders();
+    void splitHorizontally();
+    void mirrorZones();
+    void dwindleStartAxisAndScheme();
     void cumulativeOffsets();
     void center();
 };
@@ -491,6 +496,172 @@ void TestPluauHelpers::gridShape()
     QCOMPARE(r.value(QStringLiteral("rNeg")).toInt(), -1);
     QCOMPARE(r.value(QStringLiteral("cNegIsNan")).toBool(), false);
     QCOMPARE(r.value(QStringLiteral("rNegIsNan")).toBool(), false);
+}
+
+void TestPluauHelpers::gridShapePortrait()
+{
+    // A portrait screen turns the shape: the long side runs down.
+    const QByteArray body = R"LUA(
+        return { run = function()
+            local c2, r2 = pluau.gridShape(2, true)
+            local c3, r3 = pluau.gridShape(3, true)
+            local c5, r5 = pluau.gridShape(5, true)
+            local l2, lr2 = pluau.gridShape(2, false)
+            local c0, r0 = pluau.gridShape(0, true)
+            return { c2 = c2, r2 = r2, c3 = c3, r3 = r3, c5 = c5, r5 = r5, l2 = l2, lr2 = lr2,
+                     c0 = c0, r0 = r0 }
+        end }
+    )LUA";
+    const QVariantMap r = run(body).toMap();
+    VERIFY_KEYS(r, "c2", "r2", "c3", "r3", "c5", "r5", "l2", "lr2", "c0", "r0");
+    // Two windows stack instead of standing side by side.
+    QCOMPARE(r.value(QStringLiteral("c2")).toInt(), 1);
+    QCOMPARE(r.value(QStringLiteral("r2")).toInt(), 2);
+    QCOMPARE(r.value(QStringLiteral("c3")).toInt(), 2);
+    QCOMPARE(r.value(QStringLiteral("r3")).toInt(), 2);
+    // 5: the landscape 3 x 2 turned to 2 x 3, with no empty row.
+    QCOMPARE(r.value(QStringLiteral("c5")).toInt(), 2);
+    QCOMPARE(r.value(QStringLiteral("r5")).toInt(), 3);
+    // false is the landscape shape, unchanged.
+    QCOMPARE(r.value(QStringLiteral("l2")).toInt(), 2);
+    QCOMPARE(r.value(QStringLiteral("lr2")).toInt(), 1);
+    QCOMPARE(r.value(QStringLiteral("c0")).toInt(), 1);
+    QCOMPARE(r.value(QStringLiteral("r0")).toInt(), 0);
+}
+
+void TestPluauHelpers::splitSchemeReaders()
+{
+    // The host passes only saved values, unchecked: a reader takes a known
+    // option and falls back to the default for anything else.
+    const QByteArray body = R"LUA(
+        return { run = function()
+            local none = {}
+            local alt = { custom = { splitScheme = "Alternate", splitOrder = "Last", mirror = true } }
+            local bad = { custom = { splitScheme = "sideways", splitOrder = 3, mirror = "yes" } }
+            local p = pluau.splitSchemeParam(pluau.SPLIT_ALTERNATE)
+            return {
+                noneScheme = pluau.splitScheme(none, pluau.SPLIT_LONGEST_SIDE),
+                altScheme = pluau.splitScheme(alt, pluau.SPLIT_LONGEST_SIDE),
+                badScheme = pluau.splitScheme(bad, pluau.SPLIT_LONGEST_SIDE),
+                noneOrder = pluau.splitOrder(none),
+                altOrder = pluau.splitOrder(alt),
+                badOrder = pluau.splitOrder(bad),
+                noneMirror = pluau.mirrored(none),
+                altMirror = pluau.mirrored(alt),
+                badMirror = pluau.mirrored(bad),
+                paramName = p.name, paramType = p.type, paramDefault = p.default,
+                paramOptions = #p.options, orderName = pluau.splitOrderParam().name,
+                mirrorType = pluau.mirrorParam().type,
+            }
+        end }
+    )LUA";
+    const QVariantMap r = run(body).toMap();
+    VERIFY_KEYS(r, "noneScheme", "altScheme", "badScheme", "noneOrder", "altOrder", "badOrder", "noneMirror",
+                "altMirror", "badMirror", "paramName", "paramType", "paramDefault", "paramOptions", "orderName",
+                "mirrorType");
+    QCOMPARE(r.value(QStringLiteral("noneScheme")).toString(), QStringLiteral("Longest side"));
+    QCOMPARE(r.value(QStringLiteral("altScheme")).toString(), QStringLiteral("Alternate"));
+    QCOMPARE(r.value(QStringLiteral("badScheme")).toString(), QStringLiteral("Longest side"));
+    QCOMPARE(r.value(QStringLiteral("noneOrder")).toString(), QStringLiteral("First"));
+    QCOMPARE(r.value(QStringLiteral("altOrder")).toString(), QStringLiteral("Last"));
+    QCOMPARE(r.value(QStringLiteral("badOrder")).toString(), QStringLiteral("First"));
+    QCOMPARE(r.value(QStringLiteral("noneMirror")).toBool(), false);
+    QCOMPARE(r.value(QStringLiteral("altMirror")).toBool(), true);
+    QCOMPARE(r.value(QStringLiteral("badMirror")).toBool(), false);
+    QCOMPARE(r.value(QStringLiteral("paramName")).toString(), QStringLiteral("splitScheme"));
+    QCOMPARE(r.value(QStringLiteral("paramType")).toString(), QStringLiteral("enum"));
+    QCOMPARE(r.value(QStringLiteral("paramDefault")).toString(), QStringLiteral("Alternate"));
+    QCOMPARE(r.value(QStringLiteral("paramOptions")).toInt(), 2);
+    QCOMPARE(r.value(QStringLiteral("orderName")).toString(), QStringLiteral("splitOrder"));
+    QCOMPARE(r.value(QStringLiteral("mirrorType")).toString(), QStringLiteral("bool"));
+}
+
+void TestPluauHelpers::splitHorizontally()
+{
+    // A 32:9 screen (issue #1196). Longest side cuts each half across its
+    // longer side again, so it makes columns. Alternate turns at each level.
+    const QByteArray body = R"LUA(
+        return { run = function()
+            local area = { x = 0, y = 0, width = 5120, height = 1440 }
+            local half = { x = 0, y = 0, width = 2560, height = 1440 }
+            local tall = { x = 0, y = 0, width = 1440, height = 2560 }
+            local L, A = pluau.SPLIT_LONGEST_SIDE, pluau.SPLIT_ALTERNATE
+            return {
+                longRoot = pluau.splitHorizontally(area, 0, L, area),
+                longHalf = pluau.splitHorizontally(half, 1, L, area),
+                altRoot = pluau.splitHorizontally(area, 0, A, area),
+                altHalf = pluau.splitHorizontally(half, 1, A, area),
+                altQuarter = pluau.splitHorizontally(half, 2, A, area),
+                portraitRoot = pluau.splitHorizontally(tall, 0, A, tall),
+                portraitNext = pluau.splitHorizontally(tall, 1, A, tall),
+            }
+        end }
+    )LUA";
+    const QVariantMap r = run(body).toMap();
+    VERIFY_KEYS(r, "longRoot", "longHalf", "altRoot", "altHalf", "altQuarter", "portraitRoot", "portraitNext");
+    QCOMPARE(r.value(QStringLiteral("longRoot")).toBool(), false);
+    QCOMPARE(r.value(QStringLiteral("longHalf")).toBool(), false);
+    QCOMPARE(r.value(QStringLiteral("altRoot")).toBool(), false);
+    QCOMPARE(r.value(QStringLiteral("altHalf")).toBool(), true);
+    QCOMPARE(r.value(QStringLiteral("altQuarter")).toBool(), false);
+    QCOMPARE(r.value(QStringLiteral("portraitRoot")).toBool(), true);
+    QCOMPARE(r.value(QStringLiteral("portraitNext")).toBool(), false);
+}
+
+void TestPluauHelpers::mirrorZones()
+{
+    const QByteArray body = R"LUA(
+        return { run = function()
+            local area = { x = 100, y = 0, width = 1000, height = 500 }
+            local zones = {
+                { x = 100, y = 0, width = 600, height = 500 },
+                { x = 710, y = 0, width = 390, height = 250 },
+            }
+            local out = pluau.mirrorZones(zones, area)
+            return { same = out == zones, x1 = zones[1].x, w1 = zones[1].width, x2 = zones[2].x,
+                     y2 = zones[2].y, w2 = zones[2].width }
+        end }
+    )LUA";
+    const QVariantMap r = run(body).toMap();
+    VERIFY_KEYS(r, "same", "x1", "w1", "x2", "y2", "w2");
+    QCOMPARE(r.value(QStringLiteral("same")).toBool(), true);
+    QCOMPARE(r.value(QStringLiteral("x1")).toInt(), 500); // 1100 - 0 - 600
+    QCOMPARE(r.value(QStringLiteral("w1")).toInt(), 600);
+    QCOMPARE(r.value(QStringLiteral("x2")).toInt(), 100); // 1100 - 610 - 390
+    QCOMPARE(r.value(QStringLiteral("y2")).toInt(), 0);
+    QCOMPARE(r.value(QStringLiteral("w2")).toInt(), 390);
+}
+
+void TestPluauHelpers::dwindleStartAxisAndScheme()
+{
+    // Two windows: side by side on a landscape area, stacked on a portrait one.
+    // Three windows on 32:9: alternation stacks the second half, Longest side
+    // splits it into columns.
+    const QByteArray body = R"LUA(
+        return { run = function()
+            local wide = { x = 0, y = 0, width = 5120, height = 1440 }
+            local tall = { x = 0, y = 0, width = 1440, height = 2560 }
+            local w2 = pluau.dwindleLayout(wide, 2, 0.5, 0, {})
+            local t2 = pluau.dwindleLayout(tall, 2, 0.5, 0, {})
+            local alt = pluau.dwindleLayout(wide, 3, 0.5, 0, {})
+            local long = pluau.dwindleLayout(wide, 3, 0.5, 0, {}, pluau.SPLIT_LONGEST_SIDE)
+            return {
+                w2x = w2[2].x, w2y = w2[2].y, t2x = t2[2].x, t2y = t2[2].y,
+                altW = alt[3].width, altH = alt[3].height,
+                longW = long[3].width, longH = long[3].height,
+            }
+        end }
+    )LUA";
+    const QVariantMap r = run(body).toMap();
+    VERIFY_KEYS(r, "w2x", "w2y", "t2x", "t2y", "altW", "altH", "longW", "longH");
+    QCOMPARE(r.value(QStringLiteral("w2x")).toInt(), 2560);
+    QCOMPARE(r.value(QStringLiteral("w2y")).toInt(), 0);
+    QCOMPARE(r.value(QStringLiteral("t2x")).toInt(), 0);
+    QCOMPARE(r.value(QStringLiteral("t2y")).toInt(), 1280);
+    QCOMPARE(r.value(QStringLiteral("altW")).toInt(), 2560);
+    QCOMPARE(r.value(QStringLiteral("altH")).toInt(), 720);
+    QCOMPARE(r.value(QStringLiteral("longW")).toInt(), 1280);
+    QCOMPARE(r.value(QStringLiteral("longH")).toInt(), 1440);
 }
 
 void TestPluauHelpers::cumulativeOffsets()

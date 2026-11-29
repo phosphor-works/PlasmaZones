@@ -29,7 +29,7 @@ REPO="$(cd "$HERE/../../.." && pwd)"
 
 # NAME SCRIPT OUTPUTS FLAGS [after=NAME] [kenv=KEY=VALUE ...] [KEY=VALUE ...]
 # FLAGS: X Xwayland, N KWin's permission checks off, F the fakeinput tool (implies N), S every
-# output 1600x900, K keep the previous probe's state home (with after=NAME, which run.sh runs
+# output 1600x900, W every output 5120x1440 (32:9), K keep the previous probe's state home (with after=NAME, which run.sh runs
 # immediately before), - none. kenv=KEY=VALUE goes into the nested compositor's environment
 # (the effect reads it there), a plain KEY=VALUE into the probe's.
 TABLE='
@@ -165,6 +165,7 @@ f1157-x11-column-answer-scaled f1157-x11-column-answer.sh 1 XS PZ_F1157_SCALE=1.
 f1170-shell-unmaps-after-drag f1170-shell-unmaps-after-drag.sh 1 F
 f1170-cheatsheet-focus-fsp f1170-cheatsheet-focus-fsp.sh 1 -
 f1182-user-maximize-borderless f1182-user-maximize-borderless.sh 1 -
+f1196-split-schemes f1196-split-schemes.sh 1 W
 f1333-tile-self-resize f1333-tile-self-resize.sh 1 S
 fmaximize-tile fmaximize-tile.sh 1 -
 fmaximize-snap fmaximize-snap.sh 1 -
@@ -354,6 +355,7 @@ launch() {
     case "$flags" in *[NF]*) envs+=(KWIN_WAYLAND_NO_PERMISSION_CHECKS=1) ;; esac
     case "$flags" in *K*) envs+=(PZ_NESTED_KEEP_STATE=1) ;; esac
     case "$flags" in *S*) size=(1600 900) ;; esac
+    case "$flags" in *W*) size=(5120 1440) ;; esac
     : > "$slog"
     for attempt in $(seq 8); do
         X11_BEFORE=$(ls /tmp/.X11-unix 2>/dev/null | tr '\n' ' ')

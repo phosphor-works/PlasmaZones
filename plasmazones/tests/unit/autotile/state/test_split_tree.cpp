@@ -7,6 +7,8 @@
 #include <QRegularExpression>
 #include <QVector>
 
+#include <memory>
+
 #include <PhosphorTiles/SplitTree.h>
 #include <PhosphorTiles/TilingAlgorithm.h>
 #include <PhosphorTiles/TilingState.h>
@@ -189,6 +191,41 @@ private Q_SLOTS:
         auto* root = tree.root();
         QVERIFY(root != nullptr);
         QVERIFY(!root->isLeaf());
+    }
+
+    // The root split follows the tree's root axis, and every later split
+    // turns from its parent: a portrait screen starts top/bottom.
+    void testRootSplitHorizontalStartsTheAlternation()
+    {
+        PhosphorTiles::SplitTree tree;
+        QVERIFY(!tree.rootSplitHorizontal());
+        tree.setRootSplitHorizontal(true);
+        tree.insertAtEnd(QStringLiteral("a"));
+        tree.insertAtEnd(QStringLiteral("b"));
+        tree.insertAtEnd(QStringLiteral("c"));
+        const auto* root = tree.root();
+        QVERIFY(root && !root->isLeaf());
+        QVERIFY(root->splitHorizontal);
+        QVERIFY(root->second && !root->second->isLeaf());
+        QVERIFY(!root->second->splitHorizontal);
+
+        // The flag decides only a new root split: an existing tree keeps the
+        // directions it holds.
+        tree.setRootSplitHorizontal(false);
+        QVERIFY(tree.root()->splitHorizontal);
+    }
+
+    // TilingState hands its screen orientation to every tree it holds,
+    // including one it is given later.
+    void testTilingStateForwardsScreenPortrait()
+    {
+        PhosphorTiles::TilingState state(QStringLiteral("s"));
+        state.setScreenPortrait(true);
+        state.setSplitTree(std::make_unique<PhosphorTiles::SplitTree>());
+        QVERIFY(state.splitTree()->rootSplitHorizontal());
+        state.setScreenPortrait(false);
+        QVERIFY(!state.splitTree()->rootSplitHorizontal());
+        QVERIFY(!state.screenPortrait());
     }
 
     void testInsertThree()
