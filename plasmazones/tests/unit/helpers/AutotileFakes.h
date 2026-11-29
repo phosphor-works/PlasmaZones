@@ -111,6 +111,10 @@ public:
     {
         return false;
     }
+    PhosphorTiles::AutotileSingleWindowAspect autotileSingleWindowAspect() const override
+    {
+        return PhosphorTiles::AutotileSingleWindowAspect::Fill;
+    }
     bool autotileFocusFollowsMouse() const override
     {
         return false;
