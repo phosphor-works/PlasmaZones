@@ -806,10 +806,33 @@ enum class Claim {
 /// because the answer to "does monocle release on a mode flip" has to be
 /// written down somewhere a reader can find it. Do not "finish the wiring"
 /// by pointing them at releaseAllClaims without re-deriving their reasons.
+///
+/// These other sites also release by hand, and each stays off the funnel for
+/// its own reason (phosphor-works/workspace#27):
+///
+///  - The tile batch's Release arms (slotWindowsTileRequested, the windowed
+///    fullscreen, column and monocle arms). They are not an exit: the batch
+///    still carries the window and decides each claim on its own. They also
+///    read the release's own return (a bit was written), which anchors the
+///    departure leg. ClaimReleaseResult reports a dropped membership instead.
+///  - The managed handoff of handleWindowOutputChanged. The window stays
+///    tracked, and the destination's batches own its windowed-fullscreen and
+///    monocle claims. Only the column mirror releases, and only when the
+///    destination is not a strip.
+///  - The placement hand-back (preparePlacement). It seats the fullscreen
+///    restore rect before the windowed-fullscreen release and the maximize
+///    restore rect before the maximize releases, and its verdict ends the
+///    window's own fullscreen and maximize between them.
+///  - The gesture-end reconcile (reconcileMaximizeAfterGesture). It pays a
+///    claim retained during the gesture in the direction the ledgers recorded,
+///    and it can re-apply a maximize instead of releasing it.
+///  - The pre-tile restores (pretilegeometry.cpp) and the scrolling-set flip
+///    (setScrollingScreens). Both are ModeFlip, above.
 enum class ClaimScope {
     /// The window is leaving the strip outright and no later batch will carry
-    /// it: the untile diff and the active float channel (and the passive one
-    /// on a scrolling screen, see passiveFloatScope).
+    /// it: the untile diff, the active float channel (and the passive one on
+    /// a scrolling screen, see passiveFloatScope), and the snap↔snap arm of
+    /// handleWindowOutputChanged, a move with no managed screen on either side.
     StripExit,
     /// The untrack funnel for a LIVE window, the scope cleanupAutotileTracking
     /// and releaseWindowTracking default to: a cross-output move
@@ -840,7 +863,8 @@ enum class ClaimScope {
     /// (slotWindowFullScreenChanged): a windowed-fullscreen member leaving it
     /// by itself, a window this handler no longer tracks, one with no tracked
     /// screen or on a screen no longer managed, and one floated during the
-    /// hold. The repair for a maximize claim retained through the hold, whose
+    /// hold (also when the hold's return reply finds it floating,
+    /// dispatchFullscreenUnfloat). The repair for a maximize claim retained through the hold, whose
     /// release skipped while the window was fullscreen.
     FullscreenExit,
     /// Engine disable and effect unload. Every claim answers, and the ORDER

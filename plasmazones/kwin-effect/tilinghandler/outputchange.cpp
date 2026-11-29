@@ -334,7 +334,9 @@ bool TilingHandler::handleWindowOutputChanged(KWin::EffectWindow* w, ReAdd readd
                 // scroll→scroll case keeps the retain: there
                 // the destination strip's next batch answers for the bit, and
                 // releasing would only produce an unmaximize/remaximize
-                // flicker.
+                // flicker. This one claim releases by hand, off the funnel:
+                // the window stays tracked, and the destination's batches own
+                // its windowed-fullscreen and monocle claims.
                 if (!m_scrollingScreens.contains(positional)) {
                     releaseMaximizedToEdges(windowId, w);
                 }
@@ -351,29 +353,20 @@ bool TilingHandler::handleWindowOutputChanged(KWin::EffectWindow* w, ReAdd readd
                 // a windowed-fullscreen member landing here has no strip left
                 // to clear it, so release directly.
                 m_notifiedWindowScreens[windowId] = positional;
-                if (m_effect->m_windowedFullscreenWindows.contains(windowId)) {
-                    forgetWindowedFullscreen(windowId);
-                    releaseWindowedFullscreenState(windowId);
-                }
-                // Monocle sits in the same position and was the one claim this
-                // arm did not pay. It goes first, at the funnel's own order
-                // position: the maximize releases skip a window that still
-                // holds fullscreen, so the fullscreen release above has to
-                // land before either of them.
-                unmaximizeMonocleWindow(windowId);
-                // The column mirror is in the same position on this arm and
-                // must be released for the same reason. The managed arm above
-                // releases it too, except on a genuine scroll↔scroll handoff,
-                // where the destination strip owns the bit and its next batch
-                // answers for it.
-                releaseMaximizedToEdges(windowId, w);
+                // Every claim goes, through the funnel in its order: windowed
+                // fullscreen (and its clear-in-flight marker) first, then the
+                // monocle maximize and the column mirror. No strip is left to
+                // carry the window. The managed arm above releases the column
+                // mirror too, except on a scroll↔scroll handoff, where the
+                // destination strip owns the bit and its next batch answers
+                // for it.
+                releaseAllClaims(windowId, w, ScrollDecisions::ClaimScope::StripExit);
                 // The per-session scroll companions go with the hold — the
                 // cross-mode branch clears the same set via
                 // cleanupAutotileTracking, and this branch is the same "no
                 // strip left to own it" outcome by another route. The
                 // relocation-delta removal changes where the paint path draws the
                 // window, so it pairs with damage like every other remover.
-                m_windowedFsClearInFlight.remove(windowId);
                 dropScrollCompanions(windowId);
                 // Same set the cross-mode branch sheds via
                 // cleanupAutotileTracking, which this branch reaches by another

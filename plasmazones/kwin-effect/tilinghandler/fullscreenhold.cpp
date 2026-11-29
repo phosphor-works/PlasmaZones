@@ -88,15 +88,14 @@ void TilingHandler::dispatchFullscreenUnfloat(const QString& windowId, const QSt
                     // engine float transition announces before the method
                     // reply on the same connection, so it is current here.
                     // Floating: undo the early tiled mark and pay the maximize
-                    // claims, both no-ops for a non-member. Tiled: fall through
-                    // to the reapply, which the first-attempt gate used to
-                    // skip.
+                    // claims (ClaimScope::FullscreenExit, the window floated
+                    // during the hold), no-ops for a non-member. Tiled: fall
+                    // through to the reapply, which the first-attempt gate
+                    // used to skip.
                     if (m_effect->isWindowFloating(windowId)) {
                         clearWindowTiledAllScreens(windowId);
-                        unmaximizeMonocleWindow(windowId);
-                        if (KWin::EffectWindow* fw = m_effect->findWindowByIdExact(windowId)) {
-                            releaseMaximizedToEdges(windowId, fw);
-                        }
+                        releaseAllClaims(windowId, m_effect->findWindowByIdExact(windowId),
+                                         ScrollDecisions::ClaimScope::FullscreenExit);
                         m_effect->updateAllDecorations();
                         return;
                     }
