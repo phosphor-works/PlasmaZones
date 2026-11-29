@@ -275,12 +275,14 @@ void TilingHandler::loadSettings()
     m_activeLayoutsFetchRetriesLeft = kBringUpFetchRetryMax;
     m_scrollEffectBehaviourFetchRetriesLeft = kBringUpFetchRetryMax;
     m_scrollFocusScrollBlockedFetchRetriesLeft = kBringUpFetchRetryMax;
+    m_stripEpochsFetchRetriesLeft = kBringUpFetchRetryMax;
     m_scrollTabStripsFetchRetriesLeft = kBringUpFetchRetryMax;
     m_scrollTabOverridesFetchRetriesLeft = kBringUpFetchRetryMax;
     fetchScrollingScreens();
     fetchActiveLayouts();
     fetchScrollEffectBehaviour();
     fetchScrollFocusScrollBlockedWindows();
+    fetchStripEpochs();
     // Overrides BEFORE strips: both replies travel the same connection in
     // dispatch order, so the first rebuild already layers the overrides.
     fetchScrollTabPaintOverrides();
@@ -496,6 +498,55 @@ void TilingHandler::fetchScrollFocusScrollBlockedWindows()
                         QTimer::singleShot(kBringUpFetchRetryDelayMs, this, [this, queryGeneration] {
                             if (queryGeneration == m_scrollFocusScrollBlockedQueryGeneration) {
                                 fetchScrollFocusScrollBlockedWindows();
+                            }
+                        });
+                    }
+                }
+            });
+}
+
+// The strip epochs the daemon has announced, read once at bring-up. An effect
+// that connects after a screen was announced holds no epoch for it, so without
+// this read the first announcement it hears is only a record, and the switch
+// that the announcement reports retires nothing.
+//
+// A failed Get leaves the map as it is. Each screen then records its first
+// announcement, which is the behaviour before this read existed.
+void TilingHandler::fetchStripEpochs()
+{
+    QDBusMessage msg =
+        QDBusMessage::createMethodCall(PhosphorProtocol::Service::Name, PhosphorProtocol::Service::ObjectPath,
+                                       QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    msg << PhosphorProtocol::Service::Interface::Scrolling << QStringLiteral("stripEpochs");
+    QDBusPendingCall call = QDBusConnection::sessionBus().asyncCall(msg, PhosphorProtocol::Service::SyncCallTimeoutMs);
+    auto* watcher = new QDBusPendingCallWatcher(call, this);
+    // The query generation handles two loadSettings runs across a daemon
+    // restart. The epochs at dispatch let applyStripEpochs skip each screen
+    // that a live announcement wrote while the Get was in flight.
+    const quint64 queryGeneration = ++m_stripEpochsQueryGeneration;
+    const QHash<QString, QString> epochsAtDispatch = m_stripEpochByScreen;
+    connect(watcher, &QDBusPendingCallWatcher::finished, this,
+            [this, queryGeneration, epochsAtDispatch](QDBusPendingCallWatcher* w) {
+                w->deleteLater();
+                if (queryGeneration != m_stripEpochsQueryGeneration) {
+                    return; // a newer query superseded this one
+                }
+                QDBusPendingReply<QDBusVariant> reply = *w;
+                if (reply.isValid()) {
+                    // a{sv} arrives as a QDBusArgument: demarshal it explicitly,
+                    // as fetchScrollEffectBehaviour does.
+                    applyStripEpochs(qdbus_cast<QVariantMap>(reply.value().variant()), epochsAtDispatch);
+                    qCInfo(lcEffect) << "Loaded strip epochs for" << m_stripEpochByScreen.size() << "screens";
+                } else {
+                    qCDebug(lcEffect) << "Strip epochs: query failed, daemon may not be running";
+                    if (m_stripEpochsFetchRetriesLeft > 0) {
+                        --m_stripEpochsFetchRetriesLeft;
+                        // Bail if a newer dispatch (a daemon restart's
+                        // loadSettings) moved the generation while the retry
+                        // was armed.
+                        QTimer::singleShot(kBringUpFetchRetryDelayMs, this, [this, queryGeneration] {
+                            if (queryGeneration == m_stripEpochsQueryGeneration) {
+                                fetchStripEpochs();
                             }
                         });
                     }

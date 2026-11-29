@@ -20,6 +20,16 @@ struct Placement
     int x = 0;
 };
 
+/// Stand in for ScrollCommandedRect and ScrollOfferedColumn.
+struct Commanded
+{
+    int w = 0;
+};
+struct Offered
+{
+    int w = 0;
+};
+
 const QString Screen = QStringLiteral("DP-1");
 const QString Other = QStringLiteral("DP-2");
 
@@ -63,6 +73,29 @@ private Q_SLOTS:
         QVERIFY(StripRetire::retireRelocations(delta, {}, border, Screen));
         QVERIFY(!delta.contains(QStringLiteral("a")));
         QVERIFY(delta.contains(QStringLiteral("b")));
+    }
+
+    // A strip change retires paint state and keeps the client negotiation.
+    // Retiring the commanded rect disarms the counter-assert against a client
+    // that refuses its geometry, and retiring the offered column re-offers a
+    // size the client already answered, which is resize churn on each switch.
+    void stripChangeKeepsTheClientNegotiation()
+    {
+        QHash<QString, Placement> delta{{QStringLiteral("a"), {1}}, {QStringLiteral("b"), {2}}};
+        QHash<QString, Commanded> commanded{{QStringLiteral("a"), {10}}, {QStringLiteral("b"), {20}}};
+        QHash<QString, Offered> offered{{QStringLiteral("a"), {100}}, {QStringLiteral("b"), {200}}};
+        const QHash<QString, QString> recorded{{QStringLiteral("a"), Screen}, {QStringLiteral("b"), Other}};
+        PhosphorCompositor::BorderState border;
+
+        QVERIFY(StripRetire::retireForStripChange(
+            StripRetire::WindowStripMaps<Placement, Commanded, Offered>{delta, commanded, offered}, recorded, border,
+            Screen));
+        QVERIFY(!delta.contains(QStringLiteral("a")));
+        QVERIFY(delta.contains(QStringLiteral("b")));
+        QCOMPARE(commanded.value(QStringLiteral("a")).w, 10);
+        QCOMPARE(commanded.value(QStringLiteral("b")).w, 20);
+        QCOMPARE(offered.value(QStringLiteral("a")).w, 100);
+        QCOMPARE(offered.value(QStringLiteral("b")).w, 200);
     }
 
     void nothingToRetireAnswersFalse()

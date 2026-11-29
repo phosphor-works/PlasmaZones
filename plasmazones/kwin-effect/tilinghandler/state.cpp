@@ -432,6 +432,30 @@ void TilingHandler::slotStripContextChanged(const QString& screenId, const QStri
     retireStripScopedState(screenId);
 }
 
+void TilingHandler::applyStripEpochs(const QVariantMap& epochs, const QHash<QString, QString>& epochsAtDispatch)
+{
+    for (auto it = epochs.constBegin(); it != epochs.constEnd(); ++it) {
+        const QString& screenId = it.key();
+        if (it.value().typeId() != QMetaType::QString || it.value().toString().isEmpty()) {
+            qCWarning(lcEffect) << "Strip epochs: ignoring a malformed epoch for" << screenId;
+            continue;
+        }
+        // A live announcement that landed after the dispatch is at least as
+        // new as this reply, so the reply leaves that screen alone.
+        const auto now = m_stripEpochByScreen.constFind(screenId);
+        const auto then = epochsAtDispatch.constFind(screenId);
+        const bool hadThen = then != epochsAtDispatch.constEnd();
+        const bool hasNow = now != m_stripEpochByScreen.constEnd();
+        if (hadThen != hasNow || (hasNow && *now != *then)) {
+            continue;
+        }
+        // The same rule as a live announcement. A screen with no epoch yet
+        // records this one, and a screen whose epoch differs missed a switch
+        // and retires.
+        slotStripContextChanged(screenId, it.value().toString(), QStringLiteral("bring-up seed"));
+    }
+}
+
 QString TilingHandler::stripKeyFor(const QString& screenId) const
 {
     KWin::LogicalOutput* const out = m_effect->outputForScreenId(screenId);
@@ -477,9 +501,12 @@ void TilingHandler::retireStripScopedState(const QString& screenId)
     // adding or removing anything here. The short form: retire an entry when
     // what invalidates it is the STRIP changing; keep it when what invalidates
     // it is the CLIENT responding or the window dying. Which relocations go is
-    // StripRetire::retireRelocations (stripretire.h, unit-tested).
-    const bool droppedAny =
-        StripRetire::retireRelocations(m_effect->m_scrollVisualDelta, m_notifiedWindowScreens, m_border, screenId);
+    // StripRetire::retireForStripChange (stripretire.h, unit-tested), which
+    // also keeps the client negotiation maps.
+    const bool droppedAny = StripRetire::retireForStripChange(
+        StripRetire::WindowStripMaps<ScrollVisualPlacement, ScrollCommandedRect, ScrollOfferedColumn>{
+            m_effect->m_scrollVisualDelta, m_effect->m_scrollCommandedRects, m_effect->m_scrollOfferedColumn},
+        m_notifiedWindowScreens, m_border, screenId);
     // The strip's view spring is strip-scoped for the same reason and is the
     // other half of a parked column's drawn position: its offset accumulated
     // from the OUTGOING strip's travel, and a parked column on the incoming one

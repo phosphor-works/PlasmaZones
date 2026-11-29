@@ -41,6 +41,11 @@ QStringList ScrollingAdaptor::scrollFocusScrollBlockedWindows() const
     return m_service ? m_service->scrollFocusScrollBlockedWindows() : QStringList{};
 }
 
+QVariantMap ScrollingAdaptor::stripEpochs() const
+{
+    return m_service ? m_service->stripEpochs() : QVariantMap{};
+}
+
 void ScrollingAdaptor::focusColumn(const QString& screenId, int delta)
 {
     if (m_service) {

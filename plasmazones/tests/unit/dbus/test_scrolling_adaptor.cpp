@@ -719,6 +719,27 @@ private Q_SLOTS:
         QVERIFY(spy.at(1).at(1).toString() != firstEpoch);
     }
 
+    // The bring-up seed of the relay above. A consumer that connects late
+    // reads each screen's epoch from the property, so the property must answer
+    // the value the signal last carried, and nothing once the engine is gone.
+    void testStripEpochs_seedsTheLastAnnouncedEpoch()
+    {
+        m_engine->setActiveScreens({QStringLiteral("DP-1")});
+        QSignalSpy spy(m_adaptor, &ScrollingService::stripContextChanged);
+        m_engine->setCurrentDesktop(2);
+        m_engine->setActiveScreens({QStringLiteral("DP-1")});
+        QCOMPARE(spy.count(), 1);
+        QCOMPARE(m_adaptor->stripEpochs().value(QStringLiteral("DP-1")).toString(), spy.first().at(1).toString());
+
+        m_engine->setCurrentDesktop(3);
+        m_engine->setActiveScreens({QStringLiteral("DP-1")});
+        QCOMPARE(spy.count(), 2);
+        QCOMPARE(m_adaptor->stripEpochs().value(QStringLiteral("DP-1")).toString(), spy.at(1).at(1).toString());
+
+        m_adaptor->clearEngine();
+        QVERIFY(m_adaptor->stripEpochs().isEmpty());
+    }
+
     // The strip wake-up the Monitors page's thumbnail subscribes to. What it
     // pins is the RELAY and its ownership gate, not a payload: the signal
     // deliberately carries none and is not compared against the strip (see

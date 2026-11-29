@@ -230,6 +230,7 @@ daemon died or was replaced.
 | fclaim-release-PATH-MODE | 1 (2 for output) | each release path of the maximize-to-edges claim (PATH float, snap, flip, desktop, fullscreen, output; MODE tile or scroll) leaves KWin's maximize bit where the engine has the window, and the next maximize and restore move both together (workspace#28) |
 | fmaximize-daemon-restart-tile / -scroll / -monocle | 1 | a window an engine maximized (a tile or a column maximized to the edges, or a monocle stack) keeps its maximize while the daemon is down and after it returns, with no un-maximize on the way, and a user restore after the restart still restores it |
 | fscale-fixed-device-pixels | 1, S | at scale 1.25, a layout whose fixed zones count device pixels snaps a window to the zone divided by the scale; the same zones counted in logical pixels are the control |
+| fstrip-epoch-seed | 1 | an effect that loads while the daemon runs reads the strip epochs at bring-up, and its first desktop switch retires strip state |
 
 ## Follow-up probes
 

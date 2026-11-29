@@ -67,6 +67,33 @@ bool retireRelocations(QHash<QString, Placement>& visualDelta, const QHash<QStri
     return droppedAny;
 }
 
+/// The per-window maps of the effect that a strip change decides about, one
+/// reference for each. TilingHandler::retireStripScopedState states the rule:
+/// retire what the STRIP changing invalidates, keep what the CLIENT responding
+/// or the window dying invalidates.
+template<typename Placement, typename Commanded, typename Offered>
+struct WindowStripMaps
+{
+    QHash<QString, Placement>& visualDelta;
+    QHash<QString, Commanded>& commandedRects;
+    QHash<QString, Offered>& offeredColumn;
+};
+
+/// Apply the retire rule to @p maps for @p screenId, and answer whether a
+/// relocation went.
+///
+/// Only the relocations go. The commanded rects and the offered columns are
+/// about the client negotiation, so they stay. They are in @p maps so that a
+/// change to that rule is a change to this function, which the unit tests
+/// check (test_strip_retire), and not an edit that no test can see.
+template<typename Placement, typename Commanded, typename Offered>
+bool retireForStripChange(WindowStripMaps<Placement, Commanded, Offered> maps,
+                          const QHash<QString, QString>& notifiedScreens, const PhosphorCompositor::BorderState& border,
+                          const QString& screenId)
+{
+    return retireRelocations(maps.visualDelta, notifiedScreens, border, screenId);
+}
+
 /// Whether the retire owes a full repaint. The strip's view spring is the
 /// other half of a parked column's drawn position, and dropping it repaints
 /// its output. When no output resolves for the id (an id that never named a

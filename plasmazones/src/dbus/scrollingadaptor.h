@@ -40,6 +40,7 @@ class PLASMAZONES_DBUS_EXPORT ScrollingAdaptor : public QDBusAbstractAdaptor
     Q_PROPERTY(QVariantMap scrollEffectBehaviour READ scrollEffectBehaviour NOTIFY scrollEffectBehaviourChanged)
     Q_PROPERTY(QStringList scrollFocusScrollBlockedWindows READ scrollFocusScrollBlockedWindows NOTIFY
                    scrollFocusScrollBlockedWindowsChanged)
+    Q_PROPERTY(QVariantMap stripEpochs READ stripEpochs)
 
 public:
     /// @param service Not owned. A call that arrives after it is gone is answered empty.
@@ -50,6 +51,7 @@ public:
     QStringList scrollingScreens() const;
     QVariantMap scrollEffectBehaviour() const;
     QStringList scrollFocusScrollBlockedWindows() const;
+    QVariantMap stripEpochs() const;
 
 public Q_SLOTS:
     void focusColumn(const QString& screenId, int delta);

@@ -1229,10 +1229,10 @@ private:
     /// the rect goes: it lives in the value precisely so that no remover can
     /// drop the rect and leave a stale answer, or its commit watch, behind.
     ///
-    /// The selection of the relocations to retire is StripRetire's
-    /// (stripretire.h) and has unit tests (test_strip_retire). Which MAPS this
-    /// function retires is the rule above, so it is written here rather than
-    /// left to the maps the loop happens to skip.
+    /// StripRetire::retireForStripChange (stripretire.h) applies the rule above
+    /// to the per-window maps: it selects the relocations to retire and keeps
+    /// the commanded rects and the offered columns. test_strip_retire checks
+    /// both halves.
     void retireStripScopedState(const QString& screenId);
 
     /// Bracketed maximize-mode write, the maximize twin of
@@ -1606,6 +1606,15 @@ private:
     /// whose strips are already settled emits nothing until something moves,
     /// so without this the cap would not apply until the first relayout.
     void fetchScrollFocusScrollBlockedWindows();
+    /// Bring-up read of the strip epochs (Scrolling.stripEpochs). Without it,
+    /// an effect that connects after the daemon announced a screen records the
+    /// first announcement it hears, and that switch retires nothing.
+    void fetchStripEpochs();
+    /// Apply one stripEpochs reply. Each screen goes through the same
+    /// record-or-retire rule as slotStripContextChanged, except a screen whose
+    /// epoch changed after @p epochsAtDispatch was taken: a live
+    /// announcement wrote it, and the reply must not overwrite it.
+    void applyStripEpochs(const QVariantMap& epochs, const QHash<QString, QString>& epochsAtDispatch);
     /// Bring-up replay of the tab-indicator payload per screen (see wiring.cpp).
     void fetchScrollTabStrips();
     /// Bring-up replay of the per-screen tab paint overrides (see wiring.cpp).
@@ -1761,7 +1770,7 @@ private:
     quint64 m_activeLayoutsQueryGeneration = 0;
     /// Same per-dispatch guard for the scrolling-screens property fetch.
     quint64 m_scrollingScreensQueryGeneration = 0;
-    /// Remaining bounded-retry attempts for the bring-up fetches (six budgets).
+    /// Remaining bounded-retry attempts for the bring-up fetches, one for each.
     /// Reset to the cap by each loadSettings run, consumed only by the
     /// failure arms' own re-dispatches.
     int m_activeLayoutsFetchRetriesLeft = 0;
@@ -1774,6 +1783,10 @@ private:
     /// bounded retry and the same guards as the map beside it.
     int m_scrollFocusScrollBlockedFetchRetriesLeft = 0;
     quint64 m_scrollFocusScrollBlockedQueryGeneration = 0;
+    /// The strip-epoch seed carries the same bounded retry and per-dispatch
+    /// guard as its siblings.
+    int m_stripEpochsFetchRetriesLeft = 0;
+    quint64 m_stripEpochsQueryGeneration = 0;
     /// The tab-indicator bring-up fetches carry the same bounded retry and
     /// per-dispatch generation guard as their sibling fetches. The guard
     /// matters across a daemon restart: two loadSettings runs put two calls in
