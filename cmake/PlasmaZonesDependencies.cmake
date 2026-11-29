@@ -60,10 +60,10 @@ set(PLASMAZONES_DEPS phosphor-libs phosphor-engine-libs phosphor-components bran
 # The phosphor-libs commit PlasmaZones builds against (LGPL-2.1-or-later,
 # phosphor-works/phosphor-libs): its rendering, layer-shell, config, screen and
 # rule libraries. A commit, not a release, so VERSION is the commit hash.
-set(PLASMAZONES_DEP_phosphor-libs_VERSION "6d99ac0393ceb544ffc574bc7c5e7e86b848b336")
-set(PLASMAZONES_DEP_phosphor-libs_URL "https://github.com/phosphor-works/phosphor-libs/archive/6d99ac0393ceb544ffc574bc7c5e7e86b848b336.tar.gz")
-set(PLASMAZONES_DEP_phosphor-libs_FILE "phosphor-libs-6d99ac0393ceb544ffc574bc7c5e7e86b848b336.tar.gz")
-set(PLASMAZONES_DEP_phosphor-libs_SHA256 "99241b92e3b1945f9da2c5f4ffc1fe728d757c82166e3a7c2d66aa17cc40e251")
+set(PLASMAZONES_DEP_phosphor-libs_VERSION "a1f2acbbcf692b5acd57a553fe5725ad007406db")
+set(PLASMAZONES_DEP_phosphor-libs_URL "https://github.com/phosphor-works/phosphor-libs/archive/a1f2acbbcf692b5acd57a553fe5725ad007406db.tar.gz")
+set(PLASMAZONES_DEP_phosphor-libs_FILE "phosphor-libs-a1f2acbbcf692b5acd57a553fe5725ad007406db.tar.gz")
+set(PLASMAZONES_DEP_phosphor-libs_SHA256 "18b940b2bbf923c4bee4aead69795478cd06a09b4821102375a0f0ad677b7327")
 
 # The phosphor-engine-libs commit (LGPL-2.1-or-later,
 # phosphor-works/phosphor-engine-libs): the placement engines PlasmaZones runs,

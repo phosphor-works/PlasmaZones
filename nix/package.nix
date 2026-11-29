@@ -102,11 +102,11 @@ let
   # pin. Bump both forms together.
   depsArchives = linkFarm "plasmazones-deps-archives" [
     {
-      name = "phosphor-libs-6d99ac0393ceb544ffc574bc7c5e7e86b848b336.tar.gz";
+      name = "phosphor-libs-a1f2acbbcf692b5acd57a553fe5725ad007406db.tar.gz";
       path = fetchurl {
-        url = "https://github.com/phosphor-works/phosphor-libs/archive/6d99ac0393ceb544ffc574bc7c5e7e86b848b336.tar.gz";
-        # sha256 99241b92e3b1945f9da2c5f4ffc1fe728d757c82166e3a7c2d66aa17cc40e251
-        hash = "sha256-mSQbkuOxlF+dosX0/8H+co11fIIWbjp8LWaqF8xA4lE=";
+        url = "https://github.com/phosphor-works/phosphor-libs/archive/a1f2acbbcf692b5acd57a553fe5725ad007406db.tar.gz";
+        # sha256 18b940b2bbf923c4bee4aead69795478cd06a09b4821102375a0f0ad677b7327
+        hash = "sha256-GLlAsrv5I8S+5K6taXlUeM0GoJtIIRAjdaDwrWd7cyc=";
       };
     }
     {
