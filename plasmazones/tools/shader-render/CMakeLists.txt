@@ -96,9 +96,9 @@ target_compile_features(plasmazones-shader-render PRIVATE cxx_std_20)
 # variable was still empty at that point, so `cmake -LH` showed
 # "Install plasmazones-shader-render to ".
 include(GNUInstallDirs)
-option(INSTALL_SHADER_RENDER_TOOL
+option(PLASMAZONES_INSTALL_SHADER_RENDER_TOOL
     "Install plasmazones-shader-render to ${CMAKE_INSTALL_BINDIR}" OFF)
-if(INSTALL_SHADER_RENDER_TOOL)
+if(PLASMAZONES_INSTALL_SHADER_RENDER_TOOL)
     install(TARGETS plasmazones-shader-render
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     phosphor_install_embedded(FOR plasmazones-shader-render)
@@ -150,7 +150,7 @@ if(BUILD_TESTING)
     # applied explicitly. This used to be a hand-copied duplicate of the block in
     # tests/unit, which is precisely how it rotted: it kept an absolute path to
     # `tests/unit/test-session-bus.conf` behind a `FATAL_ERROR` after the config
-    # moved to `cmake/`, so configuring with -DBUILD_TOOLS=ON failed outright. It
+    # moved to `cmake/`, so configuring with -DPLASMAZONES_BUILD_TOOLS=ON failed outright. It
     # also used the raw `set_tests_properties(... PROPERTIES ENVIRONMENT ...)` SET
     # form and gave BOTH targets one shared XDG home. The helper owns all three
     # concerns, so there is nothing left here to drift.

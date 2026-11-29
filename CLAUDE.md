@@ -70,7 +70,7 @@ plasmazones/             — PlasmaZones
   kcm/                   — System Settings module
   kwin-effect/           — KWin effect (C++)
   tests/                 — Unit tests (Qt Test)
-  tools/                 — Developer tools; built with -DBUILD_TOOLS=ON
+  tools/                 — Developer tools; built with -DPLASMAZONES_BUILD_TOOLS=ON
   data/placement-hosts/  — Host descriptor for the placement settings API
   data/schemas/          — Schemas for plasmazones-only documents (whatsnew)
 cmake/                   — Shared CMake modules, including the pins (PlasmaZonesDependencies.cmake)
@@ -107,7 +107,7 @@ On Linux (native):
 # Configure. BUILD_TESTING defaults to OFF, so a build dir configured without
 # it produces NO tests and ctest then reports "No tests were found" — which
 # reads like success. Pass it explicitly, or the suite silently runs nothing.
-# BUILD_TOOLS=ON adds shader-render and friends.
+# PLASMAZONES_BUILD_TOOLS=ON adds shader-render and friends.
 #
 # TEST-TIME DEPENDENCY: the shader_validate_animations, shader_validate_surface
 # and shader_validate_pointer gates shell out to `glslangValidator` (or the newer

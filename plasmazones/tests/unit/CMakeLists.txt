@@ -1512,7 +1512,7 @@ add_test(NAME test_pointer_shader_kwin_bake COMMAND test_pointer_shader_kwin_bak
 # test_transition_pass_pure below (whose block also creates the
 # PkgConfig::TestEpoxy target this links; a `::` target name resolves at
 # generate time, so the later creation is fine).
-if(USE_KDE_FRAMEWORKS AND BUILD_KWIN_EFFECT)
+if(USE_KDE_FRAMEWORKS AND PLASMAZONES_BUILD_KWIN_EFFECT)
     # The effect's compositor-free code, linked from its static library with a
     # fake compositor (phosphor-works/workspace#26): the claim ledger's
     # releases, and the strip retire's selection.
@@ -3252,10 +3252,10 @@ add_test(NAME test_desktop_move_stash COMMAND test_desktop_move_stash)
 # enums, so the epoxy include path is taken from pkg-config rather than
 # assumed to be a system default (the effect's own Epoxy target is
 # directory-scoped and invisible here). Gated exactly like the effect tree
-# itself (BUILD_KWIN_EFFECT in plasmazones/CMakeLists.txt): a portable build without the effect
+# itself (PLASMAZONES_BUILD_KWIN_EFFECT in plasmazones/CMakeLists.txt): a portable build without the effect
 # must neither require libepoxy nor test a component it did not build.
 # test_strip_pack_contract (ui/shaders) shares the gate.
-if(USE_KDE_FRAMEWORKS AND BUILD_KWIN_EFFECT)
+if(USE_KDE_FRAMEWORKS AND PLASMAZONES_BUILD_KWIN_EFFECT)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(TestEpoxy REQUIRED IMPORTED_TARGET epoxy)
     add_executable(test_transition_pass_pure compositor-common/test_transition_pass_pure.cpp)

@@ -16,16 +16,16 @@ add_compile_definitions(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR="${PHOSPHOR_SURFACE_P
 # Source directories
 add_subdirectory(src)
 
-# Developer tools - opt-in via -DBUILD_TOOLS=ON.  Each tool is a
+# Developer tools - opt-in via -DPLASMAZONES_BUILD_TOOLS=ON.  Each tool is a
 # subdirectory that tools/CMakeLists.txt adds.  Skipped by default so
 # packagers don't pick up CLI tools they didn't ask for.
-if(BUILD_TOOLS)
+if(PLASMAZONES_BUILD_TOOLS)
     add_subdirectory(tools)
 endif()
 
-option(BUILD_KWIN_EFFECT "Build KWin C++ effect plugin (needs KWin 6.7+; 6.7 and 6.8 both supported)" ON)
+option(PLASMAZONES_BUILD_KWIN_EFFECT "Build KWin C++ effect plugin (needs KWin 6.7+; 6.7 and 6.8 both supported)" ON)
 if(USE_KDE_FRAMEWORKS)
-    if(BUILD_KWIN_EFFECT)
+    if(PLASMAZONES_BUILD_KWIN_EFFECT)
         add_subdirectory(kwin-effect)  # KWin C++ Effect (KDE-only)
     endif()
     add_subdirectory(kcm)          # KDE System Settings modules (KDE-only)

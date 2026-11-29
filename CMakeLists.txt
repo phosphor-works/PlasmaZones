@@ -114,7 +114,7 @@ include(PlasmaZonesDependencies)
 # include(CTest) and locks BUILD_TESTING into the cache as ON. Declaring
 # them after KDECMakeSettings runs makes the option() call a no-op.
 option(BUILD_TESTING "Build the test suite" OFF)
-option(BUILD_TOOLS "Build developer tools (shader-render, etc.)" OFF)
+option(PLASMAZONES_BUILD_TOOLS "Build developer tools (shader-render, etc.)" OFF)
 
 include(KDEInstallDirs)
 set(KDE_SKIP_UNINSTALL_TARGET ON)  # We provide our own uninstall target
@@ -178,7 +178,7 @@ endif()
 # the exact line, which no pattern-matching linter can do as precisely.
 #
 # Verified clean before enabling: every TU in the compile database (with
-# BUILD_TOOLS=ON) was recompiled with the define
+# PLASMAZONES_BUILD_TOOLS=ON) was recompiled with the define
 # and none reported a conversion error, so this fixed no existing code and can
 # only catch new violations.
 add_compile_definitions(QT_NO_CAST_FROM_ASCII)
@@ -314,7 +314,7 @@ file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES
     ${PROJECT_SOURCE_DIR}/plasmazones/kwin-effect/*.hpp
     ${PROJECT_SOURCE_DIR}/plasmazones/tests/*.cpp
     ${PROJECT_SOURCE_DIR}/plasmazones/tests/*.h
-    # Built only with -DBUILD_TOOLS=ON, but this glob is filesystem-based
+    # Built only with -DPLASMAZONES_BUILD_TOOLS=ON, but this glob is filesystem-based
     # rather than target-based, so the entry is unconditional. Without it
     # the clang-format target skipped shader-render and
     # settings-schema-dump entirely; only lefthook reached them.

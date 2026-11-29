@@ -64,10 +64,10 @@ plasmazones-shader-render \
 
 ## Build
 
-The tool is optional. Configure with `-DBUILD_TOOLS=ON`:
+The tool is optional. Configure with `-DPLASMAZONES_BUILD_TOOLS=ON`:
 
 ```bash
-cmake -B build -DBUILD_TOOLS=ON
+cmake -B build -DPLASMAZONES_BUILD_TOOLS=ON
 cmake --build build --target plasmazones-shader-render
 ```
 

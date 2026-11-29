@@ -268,7 +268,7 @@ stdenv.mkDerivation (finalAttrs: {
 
     # Always build the KWin effect when KDE Frameworks are enabled.
     # The effect is the visual overlay drawn by KWin during window drags.
-    "-DBUILD_KWIN_EFFECT=${if withKdeFrameworks then "ON" else "OFF"}"
+    "-DPLASMAZONES_BUILD_KWIN_EFFECT=${if withKdeFrameworks then "ON" else "OFF"}"
 
     # Disable the test suite during package builds. Tests require a running
     # Wayland compositor and cannot pass in the Nix sandbox. They can be run
@@ -276,7 +276,7 @@ stdenv.mkDerivation (finalAttrs: {
     "-DBUILD_TESTING=OFF"
 
     # Disable developer tools (shader-render CLI, etc.) — not needed in packages.
-    "-DBUILD_TOOLS=OFF"
+    "-DPLASMAZONES_BUILD_TOOLS=OFF"
 
     # LTO (Link-Time Optimization): opt-in, default OFF (see `enableLTO` above).
     # In Nix the toolchain is consistent so LTO is safe, but it is expensive for
