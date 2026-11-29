@@ -583,8 +583,8 @@ jobs:
                   "$pkgdir/usr/share/libalpm/hooks/plasmazones-kbuildsycoca.hook"
               install -Dm755 "$startdir/plasmazones-refresh-sycoca" \
                   "$pkgdir/usr/share/libalpm/scripts/plasmazones-refresh-sycoca"
-              install -Dm644 LICENSE        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-              install -Dm644 COPYING.LESSER "$pkgdir/usr/share/licenses/$pkgname/COPYING.LESSER"
+              install -Dm644 LICENSES/GPL-3.0-or-later.txt  "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+              install -Dm644 LICENSES/LGPL-2.1-or-later.txt "$pkgdir/usr/share/licenses/$pkgname/COPYING.LESSER"
           }
           PKGBUILD_EOF
 
@@ -696,8 +696,8 @@ jobs:
                   "\$pkgdir/usr/share/libalpm/hooks/plasmazones-kbuildsycoca.hook"
               install -Dm755 "\$srcdir/plasmazones-refresh-sycoca" \\
                   "\$pkgdir/usr/share/libalpm/scripts/plasmazones-refresh-sycoca"
-              install -Dm644 "\$pkgname/LICENSE"        "\$pkgdir/usr/share/licenses/\$pkgname/LICENSE"
-              install -Dm644 "\$pkgname/COPYING.LESSER" "\$pkgdir/usr/share/licenses/\$pkgname/COPYING.LESSER"
+              install -Dm644 "\$pkgname/LICENSES/GPL-3.0-or-later.txt"  "\$pkgdir/usr/share/licenses/\$pkgname/LICENSE"
+              install -Dm644 "\$pkgname/LICENSES/LGPL-2.1-or-later.txt" "\$pkgdir/usr/share/licenses/\$pkgname/COPYING.LESSER"
           }
           PKGBUILD_EOF
           cp .packaging/plasmazones/arch/plasmazones.install \

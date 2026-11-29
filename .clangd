@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: CC0-1.0
 # clangd project configuration.
 #
 # Point clangd at the CMake-generated compile database so it sees the real

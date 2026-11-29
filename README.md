@@ -14,7 +14,7 @@ zones that you draw, an algorithm tiles them, or they scroll along an endless st
 [![GitHub release](https://img.shields.io/github/v/release/phosphor-works/PlasmaZones)](https://github.com/phosphor-works/PlasmaZones/releases/latest)
 [![AUR](https://img.shields.io/aur/version/plasmazones-bin)](https://aur.archlinux.org/packages/plasmazones-bin)
 [![COPR](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcopr.fedorainfracloud.org%2Fapi_3%2Fpackage%3Fownername%3Dfuddlesworth%26projectname%3DPlasmaZones%26packagename%3Dplasmazones%26with_latest_succeeded_build%3Dtrue&query=%24.builds.latest_succeeded.source_package.version&label=COPR&color=blue)](https://copr.fedorainfracloud.org/coprs/fuddlesworth/PlasmaZones/package/plasmazones/)
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg)](LICENSES/GPL-3.0-or-later.txt)
 [![Wayland](https://img.shields.io/badge/Wayland-native-blue.svg)](https://wayland.freedesktop.org/)
 
 ## Features
@@ -144,4 +144,5 @@ To support the development, use [Ko-fi](https://ko-fi.com/fuddlesworth) or
 
 ## License
 
-PlasmaZones is GPL-3.0-or-later. The license text is in [LICENSE](LICENSE).
+PlasmaZones is GPL-3.0-or-later. Its configuration files and the AppStream metadata are CC0-1.0. The license texts
+are in [LICENSES/](LICENSES/), and [REUSE.toml](REUSE.toml) licenses the files that cannot hold a header.

@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: CC0-1.0
+#
+# Licenses for files that cannot carry an SPDX header. PlasmaZones is
+# GPL-3.0-or-later, its configuration CC0-1.0; see each file. The license
+# texts are in LICENSES/.
+
+version = 1
+
+[[annotations]]
+path = [".claude/settings.json", "CMakePresets.json", "flake.lock"]
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "CC0-1.0"
+
+# JSON has no comment syntax, the translations are written by lupdate, and
+# the parity data and the documentation media are data.
+[[annotations]]
+path = [
+    "plasmazones/data/**/*.json",
+    "plasmazones/data/*.json",
+    "plasmazones/kcm/about/kcm_plasmazones_about.json",
+    "plasmazones/kwin-effect/metadata.json",
+    "plasmazones/translations/*.ts",
+    "plasmazones/tests/unit/scripting/data/golden_zones.txt",
+    "docs/media/**",
+]
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# The fixture names its license in a "_comment" string, which REUSE does not
+# read as a tag.
+[[annotations]]
+path = "plasmazones/tests/unit/helpers/two-screens.json"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "GPL-3.0-or-later"

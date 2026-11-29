@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: CC0-1.0
 # Claude Code worktree includes
 # ------------------------------------------------------------------------------
 # Files matched here are copied into each new git worktree that Claude Code
