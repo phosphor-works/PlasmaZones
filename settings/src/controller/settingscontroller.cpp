@@ -15,7 +15,7 @@
 
 #include <PhosphorShaders/ShaderPresetStore.h>
 
-#include "pages/editorpagecontroller.h"
+#include "pages/pagedata.h"
 #include "pages/generalpagecontroller.h"
 #include "utils/registryshaderpreviewbackend.h"
 #include "pages/snappingzonescontroller.h"
@@ -682,11 +682,13 @@ SettingsController::SettingsController(QObject* parent)
     // drains on the same signal the dirty tracking above emits.
     connect(this, &SettingsController::dirtyPagesChanged, this, &SettingsController::maybeDrainPendingExternalReload);
 
-    // Editor + fill-on-drop settings lack Q_PROPERTY on Settings, so the
-    // meta-object loop above misses them. EditorPageController forwards each
-    // NOTIFY to QML and emits changed() which drives dirty tracking here.
-    m_editorPage = new EditorPageController(m_settings, this);
-    connect(m_editorPage, &EditorPageController::changed, this, &SettingsController::onSettingsPropertyChanged);
+    // The pages whose settings are data (pagedata.h) bind them through one
+    // value source. The Editor.* settings lack Q_PROPERTY on Settings, so the
+    // meta-object loop above misses them: the page's changed() drives dirty
+    // tracking here.
+    m_settingsValues = std::make_unique<SettingsValueSource>(m_settings);
+    m_editorPage = new ConfigPage(QStringLiteral("editor"), *m_settingsValues, editorPageEntries(), this);
+    connect(m_editorPage, &ConfigPage::changed, this, &SettingsController::onSettingsPropertyChanged);
 
     // Snapping→Behavior + Tiling→Behavior + Scrolling→Window page sub-controllers. Their
     // underlying settings ARE Q_PROPERTY on Settings, so the meta-object
@@ -1094,9 +1096,8 @@ SettingsController::SettingsController(QObject* parent)
     m_layoutLoadTimer.setInterval(50);
     connect(&m_layoutLoadTimer, &QTimer::timeout, this, &SettingsController::loadLayoutsAsync);
 
-    // (Editor NOTIFY signals are forwarded to QML by EditorPageController
-    // itself — see its constructor — so no SettingsController-side plumbing
-    // is needed here.)
+    // (The Editor page reads its values through its ConfigPage, so no
+    // SettingsController-side plumbing is needed here.)
 
     // Load the last-seen What's New version from app-local settings
     {

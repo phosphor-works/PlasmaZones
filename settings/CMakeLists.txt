@@ -183,8 +183,12 @@ set(plasmazones_settings_SRCS
     src/stores/profilestore_revert.cpp
     src/pages/profilepagecontroller.h
     src/pages/profilepagecontroller.cpp
-    src/pages/editorpagecontroller.h
-    src/pages/editorpagecontroller.cpp
+    src/pages/configpage.h
+    src/pages/configpage.cpp
+    src/pages/pagedata.h
+    src/pages/pagedata.cpp
+    src/pages/settingsvaluesource.h
+    src/pages/settingsvaluesource.cpp
     src/pages/generalpagecontroller.h
     src/pages/generalpagecontroller.cpp
     src/pages/snappingzonescontroller.h
@@ -642,6 +646,10 @@ qt_add_qml_module(plasmazones-settings
         ${_pz_settings_qml}/pages/decoration/OsdCard.qml
         ${_pz_settings_qml}/components/ShortcutCaptureField.qml
         ${_pz_settings_qml}/components/ModifierComboBox.qml
+        ${_pz_settings_qml}/components/ConfigModifierComboBox.qml
+        ${_pz_settings_qml}/components/ConfigPercentSlider.qml
+        ${_pz_settings_qml}/components/ConfigShortcutField.qml
+        ${_pz_settings_qml}/components/ConfigSwitch.qml
         ${_pz_settings_qml}/components/SettingsSlider.qml
         ${_pz_settings_qml}/components/SettingsSpinBox.qml
         ${_pz_settings_qml}/components/SettingsToggleRow.qml

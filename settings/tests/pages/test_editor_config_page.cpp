@@ -2,143 +2,211 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
- * @file test_editor_page_controller.cpp
- * @brief The Editor settings page's property surface over Settings.
+ * @file test_editor_config_page.cpp
+ * @brief The Editor settings page: a ConfigPage over Settings, bound to its
+ *        page data.
  *
- * EditorPageController is how the Editor page reaches the Editor.* settings,
- * which have no Q_PROPERTY on Settings. These cases pin what the page relies
- * on: a change made under it (a reload, another page) reaches its NOTIFY and
- * the generic changed() that drives dirty tracking; the slider bounds are the
- * schema's; and the Keyboard Shortcuts card's reset touches only shortcuts.
+ * These cases pin what EditorPage.qml relies on: each setting of the data
+ * reads and writes its Editor.* key, a change made under the page (a reload,
+ * another writer) reaches `values` and the changed() that drives dirty
+ * tracking, the ranges are the schema's, the Keyboard Shortcuts section reset
+ * touches only shortcuts, and every anchor of the data is an anchor of the
+ * page QML.
  */
 
-#include <QSignalSpy>
 #include "common/engineruntimenamespace.h"
+
+#include <QFile>
+#include <QJSEngine>
+#include <QQmlPropertyMap>
+#include <QSignalSpy>
 #include <QTest>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Settings.h>
 #include "helpers/IsolatedConfigGuard.h"
-#include "pages/editorpagecontroller.h"
+#include "pages/configpage.h"
+#include "pages/pagedata.h"
+#include "pages/settingsvaluesource.h"
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
 
-class TestEditorPageController : public QObject
+/// The Editor page as SettingsController builds it. Not in an anonymous
+/// namespace: the test class (with external linkage) captures it in lambdas.
+struct EditorPage
+{
+    explicit EditorPage(Settings& settings)
+        : source(settings)
+        , page(QStringLiteral("editor"), source, editorPageEntries())
+    {
+    }
+    QVariant value(const char* anchor) const
+    {
+        return page.values()->value(QLatin1String(anchor));
+    }
+
+    SettingsValueSource source;
+    ConfigPage page;
+};
+
+class TestEditorConfigPage : public QObject
 {
     Q_OBJECT
 
 private Q_SLOTS:
-    /// A Settings-side change reaches the page's NOTIFY and changed().
-    void settingsChange_reachesPageSignals()
+    /// Every entry of the data is a declared key, so none is left out.
+    void data_everyKeyIsDeclared()
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        EditorPageController page(settings);
-        QSignalSpy opacitySpy(&page, &EditorPageController::backgroundOpacityChanged);
-        QSignalSpy changedSpy(&page, &EditorPageController::changed);
+        EditorPage editor(settings);
+        QCOMPARE(editor.page.anchors().size(), editorPageEntries().size());
+        QCOMPARE(editor.page.keys(), PhosphorControl::configKeys(editorPageEntries()));
+    }
+
+    /// Each value is the one Settings holds for its key.
+    void values_readTheEditorSettings()
+    {
+        IsolatedConfigGuard guard;
+        Settings settings;
+        EditorPage editor(settings);
+        QCOMPARE(editor.value("editorDuplicateShortcut").toString(), settings.editorDuplicateShortcut());
+        QCOMPARE(editor.value("editorGridSnapping").toBool(), settings.editorGridSnappingEnabled());
+        QCOMPARE(editor.value("editorSnapIntervalX").toDouble(), settings.editorSnapIntervalX());
+        QCOMPARE(editor.value("editorSnapOverrideModifier").toInt(), settings.editorSnapOverrideModifier());
+        QCOMPARE(editor.value("editorFillOnDrop").toBool(), settings.fillOnDropEnabled());
+        QCOMPARE(editor.value("editorFillOnDropModifier").toInt(), settings.fillOnDropModifier());
+        QCOMPARE(editor.value("editorBackgroundOpacity").toDouble(), settings.editorBackgroundOpacity());
+    }
+
+    /// A Settings-side change reaches the page's values and changed().
+    void settingsChange_reachesThePage()
+    {
+        IsolatedConfigGuard guard;
+        Settings settings;
+        EditorPage editor(settings);
+        QSignalSpy changedSpy(&editor.page, &ConfigPage::changed);
 
         settings.setEditorBackgroundOpacity(0.4);
 
-        QCOMPARE(page.backgroundOpacity(), 0.4);
-        QCOMPARE(opacitySpy.count(), 1);
+        QCOMPARE(editor.value("editorBackgroundOpacity").toDouble(), 0.4);
         QCOMPARE(changedSpy.count(), 1);
     }
 
-    /// The page writes through to Settings, clamped by the schema.
-    void setter_writesThroughClamped()
+    /// A write from QML goes to Settings through its generic setValue, clamped
+    /// by the schema, and fires the key's own signal and settingsChanged, as
+    /// the hand-written setter did.
+    void qmlWrite_writesThroughClamped()
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        EditorPageController page(settings);
-        page.setBackgroundOpacity(1.7);
+        EditorPage editor(settings);
+        QSignalSpy opacitySpy(&settings, &Settings::editorBackgroundOpacityChanged);
+        QSignalSpy settingsSpy(&settings, &Settings::settingsChanged);
+        QSignalSpy changedSpy(&editor.page, &ConfigPage::changed);
+
+        QJSEngine engine;
+        QJSEngine::setObjectOwnership(&editor.page, QJSEngine::CppOwnership);
+        engine.globalObject().setProperty(QStringLiteral("page"), engine.newQObject(&editor.page));
+        engine.evaluate(QStringLiteral("page.values.editorBackgroundOpacity = 1.7"));
+
         QCOMPARE(settings.editorBackgroundOpacity(), ConfigDefaults::editorBackgroundOpacityMax());
-        QCOMPARE(page.backgroundOpacity(), ConfigDefaults::editorBackgroundOpacityMax());
+        QCOMPARE(editor.value("editorBackgroundOpacity").toDouble(), ConfigDefaults::editorBackgroundOpacityMax());
+        QCOMPARE(opacitySpy.count(), 1);
+        QCOMPARE(settingsSpy.count(), 1);
+        QCOMPARE(changedSpy.count(), 1);
+
+        engine.evaluate(QStringLiteral("page.values.editorGridSnapping = !page.values.editorGridSnapping"));
+        QCOMPARE(settings.editorGridSnappingEnabled(), !ConfigDefaults::editorGridSnappingEnabled());
     }
 
-    /// The slider bounds the page binds to are the ranges the schema actually
-    /// clamps to: an out-of-range write through Settings lands on the bound
-    /// the page reports, at both ends of both ranges.
-    void bounds_matchSchemaClamp()
+    /// The slider ranges that the page reads from meta() are the ranges the
+    /// schema clamps to.
+    void meta_rangesAreTheSchemaClamp()
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        EditorPageController page(settings);
-        settings.setEditorBackgroundOpacity(page.backgroundOpacityMax() + 1.0);
-        QCOMPARE(settings.editorBackgroundOpacity(), page.backgroundOpacityMax());
-        settings.setEditorBackgroundOpacity(page.backgroundOpacityMin() - 1.0);
-        QCOMPARE(settings.editorBackgroundOpacity(), page.backgroundOpacityMin());
-        settings.setEditorSnapIntervalX(page.snapIntervalMax() + 1.0);
-        QCOMPARE(settings.editorSnapIntervalX(), page.snapIntervalMax());
-        settings.setEditorSnapIntervalX(page.snapIntervalMin() / 2.0);
-        QCOMPARE(settings.editorSnapIntervalX(), page.snapIntervalMin());
-        settings.setEditorSnapIntervalY(page.snapIntervalMax() + 1.0);
-        QCOMPARE(settings.editorSnapIntervalY(), page.snapIntervalMax());
-        settings.setEditorSnapIntervalY(page.snapIntervalMin() / 2.0);
-        QCOMPARE(settings.editorSnapIntervalY(), page.snapIntervalMin());
+        EditorPage editor(settings);
+        const QVariantMap opacity = editor.page.meta(QStringLiteral("editorBackgroundOpacity"));
+        QCOMPARE(opacity.value(QStringLiteral("minimum")).toDouble(), ConfigDefaults::editorBackgroundOpacityMin());
+        QCOMPARE(opacity.value(QStringLiteral("maximum")).toDouble(), ConfigDefaults::editorBackgroundOpacityMax());
+        for (const char* anchor : {"editorSnapIntervalX", "editorSnapIntervalY"}) {
+            const QVariantMap interval = editor.page.meta(QLatin1String(anchor));
+            QCOMPARE(interval.value(QStringLiteral("minimum")).toDouble(), ConfigDefaults::editorSnapIntervalMin());
+            QCOMPARE(interval.value(QStringLiteral("maximum")).toDouble(), ConfigDefaults::editorSnapIntervalMax());
+        }
     }
 
-    /// "Reset shortcuts" restores the four shortcuts and nothing else. It used
-    /// to reset every editor setting, opacity included, from a row that says
-    /// it restores shortcuts.
-    void resetShortcutDefaults_touchesOnlyShortcuts()
+    /// The placeholder of each shortcut field is its own default.
+    void meta_shortcutDefaultsAreConfigDefaults()
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        EditorPageController page(settings);
-        page.setDuplicateShortcut(QStringLiteral("Ctrl+Alt+1"));
-        page.setFillShortcut(QStringLiteral("Ctrl+Alt+2"));
-        page.setBackgroundOpacity(0.3);
-        page.setGridSnappingEnabled(!ConfigDefaults::editorGridSnappingEnabled());
-
-        page.resetShortcutDefaults();
-
-        QCOMPARE(page.duplicateShortcut(), ConfigDefaults::editorDuplicateShortcut());
-        QCOMPARE(page.fillShortcut(), ConfigDefaults::editorFillShortcut());
-        QCOMPARE(page.backgroundOpacity(), 0.3);
-        QCOMPARE(page.gridSnappingEnabled(), !ConfigDefaults::editorGridSnappingEnabled());
-    }
-
-    /// The default* properties are what EditorPage.qml shows as each shortcut
-    /// field's placeholder, so each must name its OWN shortcut's default. Read
-    /// through the meta-object, the way QML reads them, so a property that
-    /// went missing or got wired to a sibling getter fails here.
-    void defaultShortcutProperties_matchConfigDefaults()
-    {
-        IsolatedConfigGuard guard;
-        Settings settings;
-        EditorPageController page(settings);
-        const auto prop = [&page](const char* name) {
-            return page.property(name).toString();
+        EditorPage editor(settings);
+        const auto def = [&editor](const char* anchor) {
+            return editor.page.meta(QLatin1String(anchor)).value(QStringLiteral("defaultValue")).toString();
         };
-        QCOMPARE(prop("defaultDuplicateShortcut"), ConfigDefaults::editorDuplicateShortcut());
-        QCOMPARE(prop("defaultSplitHorizontalShortcut"), ConfigDefaults::editorSplitHorizontalShortcut());
-        QCOMPARE(prop("defaultSplitVerticalShortcut"), ConfigDefaults::editorSplitVerticalShortcut());
-        QCOMPARE(prop("defaultFillShortcut"), ConfigDefaults::editorFillShortcut());
+        QCOMPARE(def("editorDuplicateShortcut"), ConfigDefaults::editorDuplicateShortcut());
+        QCOMPARE(def("editorSplitHorizontalShortcut"), ConfigDefaults::editorSplitHorizontalShortcut());
+        QCOMPARE(def("editorSplitVerticalShortcut"), ConfigDefaults::editorSplitVerticalShortcut());
+        QCOMPARE(def("editorFillShortcut"), ConfigDefaults::editorFillShortcut());
     }
 
-    /// After a reset every shortcut reads back as the default its placeholder
-    /// advertises, the two split shortcuts included (the narrower slot above
-    /// checks only duplicate and fill).
-    void resetShortcutDefaults_eachShortcutMatchesItsAdvertisedDefault()
+    /// "Reset shortcuts" (the Keyboard Shortcuts section) restores the four
+    /// shortcuts and nothing else.
+    void resetShortcutsSection_touchesOnlyShortcuts()
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        EditorPageController page(settings);
-        page.setDuplicateShortcut(QStringLiteral("Ctrl+Alt+1"));
-        page.setSplitHorizontalShortcut(QStringLiteral("Ctrl+Alt+2"));
-        page.setSplitVerticalShortcut(QStringLiteral("Ctrl+Alt+3"));
-        page.setFillShortcut(QStringLiteral("Ctrl+Alt+4"));
-        QCOMPARE(page.splitVerticalShortcut(), QStringLiteral("Ctrl+Alt+3"));
+        EditorPage editor(settings);
+        settings.setEditorDuplicateShortcut(QStringLiteral("Ctrl+Alt+1"));
+        settings.setEditorSplitHorizontalShortcut(QStringLiteral("Ctrl+Alt+2"));
+        settings.setEditorSplitVerticalShortcut(QStringLiteral("Ctrl+Alt+3"));
+        settings.setEditorFillShortcut(QStringLiteral("Ctrl+Alt+4"));
+        settings.setEditorBackgroundOpacity(0.3);
+        settings.setEditorGridSnappingEnabled(!ConfigDefaults::editorGridSnappingEnabled());
 
-        page.resetShortcutDefaults();
+        editor.page.resetSection(QStringLiteral("editorShortcuts"));
 
-        QCOMPARE(page.duplicateShortcut(), page.defaultDuplicateShortcut());
-        QCOMPARE(page.splitHorizontalShortcut(), page.defaultSplitHorizontalShortcut());
-        QCOMPARE(page.splitVerticalShortcut(), page.defaultSplitVerticalShortcut());
-        QCOMPARE(page.fillShortcut(), page.defaultFillShortcut());
+        QCOMPARE(settings.editorDuplicateShortcut(), ConfigDefaults::editorDuplicateShortcut());
+        QCOMPARE(settings.editorSplitHorizontalShortcut(), ConfigDefaults::editorSplitHorizontalShortcut());
+        QCOMPARE(settings.editorSplitVerticalShortcut(), ConfigDefaults::editorSplitVerticalShortcut());
+        QCOMPARE(settings.editorFillShortcut(), ConfigDefaults::editorFillShortcut());
+        QCOMPARE(editor.value("editorFillShortcut").toString(), ConfigDefaults::editorFillShortcut());
+        QCOMPARE(settings.editorBackgroundOpacity(), 0.3);
+        QCOMPARE(settings.editorGridSnappingEnabled(), !ConfigDefaults::editorGridSnappingEnabled());
+    }
+
+    /// The page reports clean, as every page of the app does: the dirty mark
+    /// of the Editor page is SettingsController's, from the same data.
+    void staging_isTheApps()
+    {
+        IsolatedConfigGuard guard;
+        Settings settings;
+        EditorPage editor(settings);
+        settings.setEditorBackgroundOpacity(0.4);
+        QVERIFY(editor.page.isModified(QStringLiteral("editorBackgroundOpacity")));
+        QVERIFY(!editor.page.isDirty());
+    }
+
+    /// Every anchor of the data is bound in EditorPage.qml, and every section
+    /// of the data is a card there, so the data and the page name the same
+    /// places.
+    void data_anchorsAreThePageAnchors()
+    {
+        QFile qml(QStringLiteral(P_SOURCE_DIR "/settings/qml/EditorPage.qml"));
+        QVERIFY(qml.open(QIODevice::ReadOnly));
+        const QString text = QString::fromUtf8(qml.readAll());
+        for (const PhosphorControl::ConfigEntry& entry : editorPageEntries()) {
+            const bool bound = text.contains(QStringLiteral("anchor: \"%1\"").arg(entry.anchor))
+                || text.contains(QStringLiteral("values.%1").arg(entry.anchor));
+            QVERIFY2(bound, qPrintable(entry.anchor));
+            QVERIFY2(text.contains(QStringLiteral("searchAnchor: \"%1\"").arg(entry.section)),
+                     qPrintable(entry.section));
+        }
     }
 };
 
-QTEST_MAIN(TestEditorPageController)
-#include "test_editor_page_controller.moc"
+QTEST_MAIN(TestEditorConfigPage)
+#include "test_editor_config_page.moc"

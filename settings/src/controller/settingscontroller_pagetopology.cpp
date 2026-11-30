@@ -23,6 +23,7 @@
 #include "settingscontroller.h"
 #include "common/engineruntimenamespace.h"
 #include "settingscontroller_pagekeys.h"
+#include "pages/pagedata.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Logging.h>
@@ -677,21 +678,8 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
              {CD::gapsGroup(), CD::outerGapLeftKey()},
              {CD::gapsGroup(), CD::outerGapRightKey()},
          }},
-        {QStringLiteral("editor"),
-         {
-             {CD::editorShortcutsGroup(), CD::duplicateKey()},
-             {CD::editorShortcutsGroup(), CD::splitHorizontalKey()},
-             {CD::editorShortcutsGroup(), CD::splitVerticalKey()},
-             {CD::editorShortcutsGroup(), CD::fillKey()},
-             {CD::editorSnappingGroup(), CD::gridEnabledKey()},
-             {CD::editorSnappingGroup(), CD::edgeEnabledKey()},
-             {CD::editorSnappingGroup(), CD::intervalXKey()},
-             {CD::editorSnappingGroup(), CD::intervalYKey()},
-             {CD::editorSnappingGroup(), CD::overrideModifierKey()},
-             {CD::editorFillOnDropGroup(), CD::enabledKey()},
-             {CD::editorFillOnDropGroup(), CD::modifierKey()},
-             {CD::editorBackgroundGroup(), CD::opacityKey()},
-         }},
+        // The keys of a ConfigPage come from its page data.
+        {QStringLiteral("editor"), PhosphorControl::configKeys(editorPageEntries())},
     };
     return manifest;
 }

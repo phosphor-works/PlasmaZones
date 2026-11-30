@@ -95,7 +95,8 @@ class RegistryShaderPreviewBackend;
 #include "services/algorithmservice.h"
 #include "pages/animationspagecontroller.h"
 #include "stores/shaderpresetbridge.h"
-#include "pages/editorpagecontroller.h"
+#include "pages/configpage.h"
+#include "pages/settingsvaluesource.h"
 #include "services/externaleditscope.h"
 #include "pages/generalpagecontroller.h"
 #include "pages/profilepagecontroller.h"
@@ -1255,6 +1256,9 @@ private:
     [[maybe_unused]] const bool m_screenIdResolverReady;
     Settings m_settings;
     HostSettings m_hostSettings;
+    /// The values that every ConfigPage binds to. Declared after m_settings,
+    /// so it goes before it.
+    std::unique_ptr<SettingsValueSource> m_settingsValues;
     /// Per-monitor editing scope; empty = "All Monitors". See the
     /// scopeScreenName Q_PROPERTY. Plain UI state, not persisted.
     QString m_scopeScreenName;
@@ -1265,7 +1269,9 @@ private:
     /// registry for TilingAlgorithmController) must instead be declared as
     /// a `std::unique_ptr<>` AFTER the borrowed member — see
     /// m_tilingAlgorithmPage below.
-    EditorPageController* m_editorPage = nullptr;
+    /// The Editor page, a ConfigPage over m_settingsValues and
+    /// editorPageEntries().
+    ConfigPage* m_editorPage = nullptr;
     SnappingBehaviorController* m_snappingBehaviorPage = nullptr;
     TilingBehaviorController* m_tilingBehaviorPage = nullptr;
     ScrollingBehaviorController* m_scrollingBehaviorPage = nullptr;

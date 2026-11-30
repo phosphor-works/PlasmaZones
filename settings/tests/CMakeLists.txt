@@ -29,6 +29,7 @@ add_executable(test_page_owned_config_keys
     test_page_owned_config_keys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagetopology.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
 target_link_libraries(test_page_owned_config_keys PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
     PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
@@ -67,15 +68,18 @@ target_link_libraries(test_scrolling_behavior_controller PRIVATE pz_test_trigger
     plasmazones_core PhosphorControl::PhosphorControl)
 add_test(NAME test_scrolling_behavior_controller COMMAND test_scrolling_behavior_controller)
 
-# The Editor page's property surface over the Editor.* settings, which have no
-# Q_PROPERTY on Settings. Same compile-the-source-directly reason as above.
-add_executable(test_editor_page_controller
-    pages/test_editor_page_controller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/editorpagecontroller.cpp
+# The Editor page: a ConfigPage over the Settings value source, bound to its
+# page data. Same compile-the-sources-directly reason as above.
+add_executable(test_editor_config_page
+    pages/test_editor_config_page.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/configpage.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/settingsvaluesource.cpp
 )
-target_link_libraries(test_editor_page_controller PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
+target_link_libraries(test_editor_config_page PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
     PhosphorControl::PhosphorControl)
-add_test(NAME test_editor_page_controller COMMAND test_editor_page_controller)
+target_compile_definitions(test_editor_config_page PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_editor_config_page COMMAND test_editor_config_page)
 
 # Pure string helpers behind AlgorithmService::createNewAlgorithm. Compiled
 # directly because they live in the plasmazones-settings executable rather than
