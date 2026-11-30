@@ -37,8 +37,12 @@ Item {
     required property string assignmentPath
     required property string cardLabel
     property bool isBaseline: false
+    /// The ConfigPage of the host page (Overlays > Layouts), with the parts
+    /// `overlays` (OverlaysPageController) and `presets` (the overlay
+    /// ShaderPresetBridge).
+    required property QtObject controller
 
-    readonly property var bridge: settingsController.overlaysPage
+    readonly property var bridge: root.controller.parts.overlays
 
     // Session-local "the user opened the editor" latch — see
     // DecorationSurfaceCard._editorLatch for the full rationale.
@@ -114,7 +118,7 @@ Item {
         // Named `presetBridge`, the spelling the QML-reachability guard in
         // test_shaderpresetbridge.cpp sweeps for: a local called something else put this
         // call site outside the one check that catches a renamed bridge method.
-        const presetBridge = settingsController.overlayPresets;
+        const presetBridge = root.controller.parts.presets;
         if (!presetBridge || root._editPresetId.length === 0 || root._editShaderId.length === 0) {
             root._effectiveParams = deltas;
             return;
@@ -132,7 +136,7 @@ Item {
 
     // A preset retuned anywhere has to move this card too.
     Connections {
-        target: settingsController.overlayPresets
+        target: root.controller.parts.presets
         function onPresetsChanged(packId) {
             if (packId === root._editShaderId)
                 root._recomputeEffectiveParams();
@@ -315,8 +319,8 @@ Item {
     }
     Component.onDestruction: {
         // Flush a still-pending debounced edit — the Timer dies with the
-        // card, and the UI already showed the dragged value. The bridge
-        // lives on settingsController and outlives the card.
+        // card, and the UI already showed the dragged value. The bridge is a
+        // part of the page's ConfigPage, which outlives the card.
         if (root._pendingParams !== null && root.bridge)
             root._writeNode(root._pendingShaderId, root._pendingParams);
     }
@@ -477,7 +481,7 @@ Item {
                     // Rename and Delete buttons would each have called through it.
                     packId: root._editShaderId
                     packDisplayName: root._shaderName(root._editShaderId)
-                    presetBridge: settingsController.overlayPresets
+                    presetBridge: root.controller.parts.presets
                     presetId: root._editPresetId
                     currentValues: root._effectiveParams
                     // The assignment's own stored deltas, not the merged view and
@@ -485,14 +489,14 @@ Item {
                     // is actually stored at this node.
                     deltas: root._ownParams
                     onPresetSelected: function (id) {
-                        settingsController.overlaysPage.setShaderPreset(root.assignmentPath, id);
+                        root.bridge.setShaderPreset(root.assignmentPath, id);
                         root.refresh();
                     }
                     // Same write as picking None here: the assignment keeps its own
                     // values and only the reference goes. It is a separate signal
                     // because a PREVIEW host cannot treat the two alike.
                     onPresetDeleted: function (id) {
-                        settingsController.overlaysPage.setShaderPreset(root.assignmentPath, "");
+                        root.bridge.setShaderPreset(root.assignmentPath, "");
                         root.refresh();
                     }
                     onRevertRequested: {

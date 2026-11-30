@@ -27,7 +27,8 @@ import QtQuick
  * it; do not retrofit one onto these.
  */
 ShaderSetsPage {
-    bridge: settingsController.overlaysPage.setsBridge
+    id: page
+
     saveAnchor: "saveOverlaySet"
     importAnchor: "importOverlaySets"
     savedAnchor: "savedOverlaySets"
@@ -39,7 +40,7 @@ ShaderSetsPage {
     // id, neither of which is readable on its own, so the controller resolves
     // them: it holds the layout registry and the QML does not.
     coverageLabel: function (token) {
-        return settingsController.overlaysPage.setCoverageLabel(token);
+        return page.controller.parts.overlays.setCoverageLabel(token);
     }
     // "Assignment" rather than "Layout": one of the entries may be the global
     // default, which is not a layout.

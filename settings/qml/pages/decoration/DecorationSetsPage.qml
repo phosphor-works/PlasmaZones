@@ -15,7 +15,6 @@ import QtQuick
  * Everything below is domain copy over the shared ShaderSetsPage.
  */
 ShaderSetsPage {
-    bridge: settingsController.decorationPage.setsBridge
     saveAnchor: "saveDecorationSet"
     importAnchor: "importDecorationSets"
     savedAnchor: "savedDecorationSets"

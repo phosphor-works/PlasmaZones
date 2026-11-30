@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
+import org.phosphor.control
 
 /**
  * @brief Animations → Shaders — installed animation-shader-pack browser.
@@ -17,7 +18,16 @@ import QtQuick
  * to the user shader directory to drop in their own packs.
  */
 ShaderBrowserPage {
-    bridge: settingsController.animationsPage
+    id: page
+
+    // PageHost sets both before the page's bindings run, because this page's registry entry passes
+    // context. `controller` is this page's ConfigPage, with the animations controller as the
+    // `shaders` part. settingsApp is declared even though this page does not read it: PageHost
+    // passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    bridge: page.controller.parts.shaders
     settingsCategory: "AnimationsShadersFilterBar"
     infoBannerText: i18n("Browse installed animation shaders. Assign shaders to specific events using the shader picker on any per-event sub-page (Window, Zone, OSD, etc.).")
     // Closures (not pre-evaluated strings) so `i18ncp` runs with the

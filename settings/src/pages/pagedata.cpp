@@ -286,6 +286,15 @@ const QList<PhosphorControl::ConfigEntry>& overlaysAppearancePageEntries()
     return entries;
 }
 
+const QList<PhosphorControl::ConfigEntry>& overlaysAssignmentsPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries{
+        {QStringLiteral("overlayShaderTree"), CD::overlaysGroup(), CD::overlayShaderTreeKey()},
+    };
+    return entries;
+}
+
 const QList<PhosphorControl::ConfigEntry>& snappingOverlayBehaviorPageEntries()
 {
     using CD = ConfigDefaults;

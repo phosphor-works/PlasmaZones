@@ -1066,6 +1066,33 @@ SettingsController::SettingsController(QObject* parent)
     m_overlaysPage = std::make_unique<OverlaysPageController>(m_overlayShaderRegistry, m_localLayoutManager.get(),
                                                               &m_settings, m_shaderPreviewController.get(), this);
 
+    // The pages that edit or browse the shader domains through their domain
+    // controller: a ConfigPage each, with the controller (or its set store)
+    // as a part. Only Overlays > Layouts owns a key. Its writes go through
+    // the overlays part, and the key is Q_PROPERTY on Settings, so no
+    // changed() of these pages is connected.
+    const auto domainPage = [this](const QString& id, const QList<PhosphorControl::ConfigEntry>& entries,
+                                   const QVariantMap& parts) {
+        return new ConfigPage(id, *m_settingsValues, entries, parts, this);
+    };
+    const auto part = [](QObject* object) {
+        return QVariant::fromValue(object);
+    };
+    m_animationsSetsPage = domainPage(QStringLiteral("animations-motionsets"), {},
+                                      {{QStringLiteral("sets"), part(m_animationsPage->setsBridge())}});
+    m_animationsShadersPage =
+        domainPage(QStringLiteral("animations-shaders"), {}, {{QStringLiteral("shaders"), part(m_animationsPage)}});
+    m_decorationSetsPage = domainPage(QStringLiteral("decorations-sets"), {},
+                                      {{QStringLiteral("sets"), part(m_decorationPage->setsBridge())}});
+    m_decorationShadersPage =
+        domainPage(QStringLiteral("decorations-shaders"), {}, {{QStringLiteral("shaders"), part(m_decorationPage)}});
+    m_overlaysSetsPage = domainPage(QStringLiteral("overlays-sets"), {},
+                                    {{QStringLiteral("sets"), part(m_overlaysPage->setsBridge())},
+                                     {QStringLiteral("overlays"), part(m_overlaysPage.get())}});
+    m_overlaysAssignmentsPage = domainPage(QStringLiteral("overlays-assignments"), overlaysAssignmentsPageEntries(),
+                                           {{QStringLiteral("overlays"), part(m_overlaysPage.get())},
+                                            {QStringLiteral("presets"), part(m_overlayPresets.get())}});
+
     // Screen helper signals — wire BEFORE the initial refreshScreens()
     // so a synchronous screensChanged emit from the refresh reaches our
     // forwarders (and the dirty-tracking guard). Previously refreshScreens

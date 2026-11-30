@@ -28,7 +28,6 @@ import QtQuick
  * Everything below is domain copy over the shared ShaderSetsPage.
  */
 ShaderSetsPage {
-    bridge: settingsController.animationsPage.setsBridge
     saveAnchor: "saveMotionSet"
     importAnchor: "importMotionSets"
     savedAnchor: "savedMotionSets"

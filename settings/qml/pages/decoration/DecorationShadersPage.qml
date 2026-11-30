@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
+import org.phosphor.control
 
 /**
  * @brief Decoration → Shaders — installed decoration-pack browser.
@@ -19,7 +20,16 @@ import QtQuick
  * metadata, and drop in their own packs.
  */
 ShaderBrowserPage {
-    bridge: settingsController.decorationPage
+    id: page
+
+    // PageHost sets both before the page's bindings run, because this page's registry entry passes
+    // context. `controller` is this page's ConfigPage, with the decoration controller as the
+    // `shaders` part. settingsApp is declared even though this page does not read it: PageHost
+    // passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    bridge: page.controller.parts.shaders
     settingsCategory: "DecorationShadersFilterBar"
     infoBannerText: i18n("Browse installed decoration packs. Stack packs onto a surface's chain from the Windows, OSDs, Popups, Shell, and Pointer pages.")
     // Two pack families share this browser. Every row the decoration bridge

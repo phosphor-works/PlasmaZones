@@ -6,6 +6,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Domain-agnostic "Sets" page, shared by the Sets pages under
@@ -43,7 +44,15 @@ import org.kde.kirigami as Kirigami
 SettingsFlickable {
     id: root
 
-    required property var bridge
+    // PageHost sets both before the page's bindings run, because this page's registry entry passes
+    // context. `controller` is this page's ConfigPage, with the set store of its domain as the
+    // `sets` part. settingsApp is declared even though this page does not read it: PageHost passes
+    // it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    /// The set store of the domain (ShaderSetStore).
+    readonly property var bridge: root.controller.parts.sets
 
     // ── Page copy. The banner and save description are domain-worded, so
     //    every wrapper sets them. The rest reads the same on all three pages

@@ -4,11 +4,12 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Appearance → Overlays → Layouts — zone-overlay shader assignments.
  *
- * Edits the OverlayShaderTree through the overlaysPage bridge: one
+ * Edits the OverlayShaderTree through the overlays part: one
  * always-present global-default card (path "") followed by one override
  * card per layout, each of which inherits the global default until its
  * toggle engages an override. Pack browsing and installation live on the
@@ -21,7 +22,14 @@ import org.kde.kirigami as Kirigami
 SettingsFlickable {
     id: page
 
-    readonly property var bridge: settingsController.overlaysPage
+    // PageHost sets both before the page's bindings run, because this page's registry entry passes
+    // context. `controller` is this page's ConfigPage, with the overlays controller as the
+    // `overlays` part and the overlay presets as the `presets` part. settingsApp is declared even
+    // though this page does not read it: PageHost passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    readonly property var bridge: page.controller.parts.overlays
 
     // A ListModel rather than a plain array, because assigning an array resets
     // the Repeater wholesale: every delegate is destroyed and recreated,
@@ -101,6 +109,7 @@ SettingsFlickable {
 
         OverlayShaderAssignmentCard {
             Layout.fillWidth: true
+            controller: page.controller
             assignmentPath: ""
             // Deliberately uncontexted and lower-case to match the identical
             // string the coverage chip and the browser already use, so the
@@ -119,6 +128,7 @@ SettingsFlickable {
                 required property var model
 
                 Layout.fillWidth: true
+                controller: page.controller
                 assignmentPath: model.id
                 // A deleted layout has no name left to show, so two stale
                 // overrides would otherwise render as the same label with no

@@ -80,7 +80,7 @@ private Q_SLOTS:
     /// Two files, not the whole directory: the appearance and library pages
     /// bind their bridge straight through to a shared component and make no
     /// `bridge.<name>` calls of their own, and the sets page reaches its
-    /// store through setsBridge, which the C++ suite covers.
+    /// store through its `sets` part, which the C++ suite covers.
     void everyBridgeCallFromTheOverlaysQmlIsReachable()
     {
         const QStringList files{

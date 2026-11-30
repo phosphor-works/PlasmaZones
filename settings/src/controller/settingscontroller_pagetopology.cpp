@@ -360,13 +360,10 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         {QStringLiteral("snapping-overlay-behavior"),
          PhosphorControl::configKeys(snappingOverlayBehaviorPageEntries())},
         {QStringLiteral("overlays-appearance"), PhosphorControl::configKeys(overlaysAppearancePageEntries())},
-        {QStringLiteral("overlays-assignments"),
-         {
-             // The whole OverlayShaderTree blob (baseline + per-layout
-             // overrides) is one key, owned solely by this page — the browser
-             // leaf (overlays-shaders) edits no config.
-             {CD::overlaysGroup(), CD::overlayShaderTreeKey()},
-         }},
+        // The whole OverlayShaderTree blob (baseline + per-layout overrides)
+        // is one key, owned solely by this page. The browser leaf
+        // (overlays-shaders) edits no config.
+        {QStringLiteral("overlays-assignments"), PhosphorControl::configKeys(overlaysAssignmentsPageEntries())},
         {QStringLiteral("snapping-zoneselector"), PhosphorControl::configKeys(snappingZoneSelectorPageEntries())},
         {QStringLiteral("scrolling-zoneselector"), PhosphorControl::configKeys(scrollingZoneSelectorPageEntries())},
         // The data of Snapping > Window holds the default snapping layout,

@@ -27,6 +27,12 @@ const QList<PhosphorControl::ConfigEntry>& scrollingTabsPageEntries();
 /// overlay.
 const QList<PhosphorControl::ConfigEntry>& overlaysAppearancePageEntries();
 
+/// Appearance > Overlays > Layouts (OverlaysAssignmentsPage.qml): the shader
+/// tree of the overlay. It has no row of its own: the overlays part
+/// (OverlaysPageController) edits it. The page owns it for the dirty mark,
+/// Reset and Discard.
+const QList<PhosphorControl::ConfigEntry>& overlaysAssignmentsPageEntries();
+
 /// Snapping > Overlay (SnappingOverlayBehaviorPage.qml): the triggers, the
 /// zone span and the display of the drag overlay.
 const QList<PhosphorControl::ConfigEntry>& snappingOverlayBehaviorPageEntries();

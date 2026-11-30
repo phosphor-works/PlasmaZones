@@ -570,15 +570,16 @@ void SettingsController::buildApplicationController()
                QStringLiteral("pages/animations/AnimationsPresetsPage.qml"), QStringLiteral("bookmarks"),
                /*collapsible=*/false,
                /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("animations-motionsets"), QStringLiteral("animations-library"),
-               PhosphorI18n::tr("Sets", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsMotionSetsPage.qml"), QStringLiteral("color-palette"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("animations-shaders"), QStringLiteral("animations-library"),
-               PhosphorI18n::tr("Shaders", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsShadersPage.qml"),
-               QStringLiteral("preferences-desktop-display"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_animationsSetsPage, QStringLiteral("animations-library"),
+            PhosphorI18n::tr("Sets", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsMotionSetsPage.qml"), QStringLiteral("color-palette"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
+    regPage(m_animationsShadersPage, QStringLiteral("animations-library"),
+            PhosphorI18n::tr("Shaders", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsShadersPage.qml"), QStringLiteral("preferences-desktop-display"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 
     // Decoration children — Surfaces / Library categories expand inline
     // (collapsible), the bucket shape animations uses. Decoration has no
@@ -631,14 +632,16 @@ void SettingsController::buildApplicationController()
                QStringLiteral("pages/decoration/DecorationPointerPage.qml"), QStringLiteral("input-mouse"),
                /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
 
-    regVirtual(QStringLiteral("decorations-sets"), QStringLiteral("decorations-library"),
-               PhosphorI18n::tr("Sets", "@title settings sidebar page"),
-               QStringLiteral("pages/decoration/DecorationSetsPage.qml"), QStringLiteral("color-palette"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("decorations-shaders"), QStringLiteral("decorations-library"),
-               PhosphorI18n::tr("Shaders", "@title settings sidebar page"),
-               QStringLiteral("pages/decoration/DecorationShadersPage.qml"),
-               QStringLiteral("preferences-desktop-display"), /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_decorationSetsPage, QStringLiteral("decorations-library"),
+            PhosphorI18n::tr("Sets", "@title settings sidebar page"),
+            QStringLiteral("pages/decoration/DecorationSetsPage.qml"), QStringLiteral("color-palette"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
+    regPage(m_decorationShadersPage, QStringLiteral("decorations-library"),
+            PhosphorI18n::tr("Shaders", "@title settings sidebar page"),
+            QStringLiteral("pages/decoration/DecorationShadersPage.qml"), QStringLiteral("preferences-desktop-display"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 
     // Overlays — an Appearance drill-down beside Animations and Decorations,
     // and shaped like Decorations: the config leaves first, then a
@@ -676,18 +679,19 @@ void SettingsController::buildApplicationController()
     //
     // The page id stays overlays-assignments: it is what the page DOES, the
     // label is where it does it, and the id is not user-visible.
-    regVirtual(QStringLiteral("overlays-assignments"), QStringLiteral("overlays"),
-               PhosphorI18n::tr("Layouts", "@title settings sidebar page"),
-               QStringLiteral("pages/overlays/OverlaysAssignmentsPage.qml"), QStringLiteral("view-grid"),
-               /*collapsible=*/false, /*divider=*/true, AdvancedOnly);
+    regPage(m_overlaysAssignmentsPage, QStringLiteral("overlays"),
+            PhosphorI18n::tr("Layouts", "@title settings sidebar page"),
+            QStringLiteral("pages/overlays/OverlaysAssignmentsPage.qml"), QStringLiteral("view-grid"),
+            /*collapsible=*/false, /*divider=*/true, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
 
     regVirtual(QStringLiteral("overlays-library"), QStringLiteral("overlays"),
                PhosphorI18n::tr("Library", "@title settings sidebar page"), QString(), QStringLiteral("folder-open"),
                /*collapsible=*/true);
-    regVirtual(QStringLiteral("overlays-sets"), QStringLiteral("overlays-library"),
-               PhosphorI18n::tr("Sets", "@title settings sidebar page"),
-               QStringLiteral("pages/overlays/OverlaySetsPage.qml"), QStringLiteral("color-palette"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_overlaysSetsPage, QStringLiteral("overlays-library"),
+            PhosphorI18n::tr("Sets", "@title settings sidebar page"),
+            QStringLiteral("pages/overlays/OverlaySetsPage.qml"), QStringLiteral("color-palette"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     regPage(m_overlaysPage.get(), QStringLiteral("overlays-library"),
             PhosphorI18n::tr("Shaders", "@title settings sidebar page"),
             QStringLiteral("pages/overlays/OverlaysLibraryPage.qml"), QStringLiteral("preferences-desktop-display"),
