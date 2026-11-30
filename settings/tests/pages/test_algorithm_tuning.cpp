@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
- * @file test_tiling_algorithm_controller.cpp
- * @brief Tests for TilingAlgorithmController's per-algorithm persistence.
+ * @file test_algorithm_tuning.cpp
+ * @brief Tests for AlgorithmTuning, the `tuning` part of the Tiling pages:
+ *        its catalog, its change signal and its per-algorithm persistence.
  *
  * The tiling page writes per-algorithm split ratio / master count / max windows
  * into the PerAlgorithmSettings config map. Two invariants are pinned here:
@@ -21,18 +22,19 @@
  *    setting centered-master's max windows to its own default of 7.
  */
 
+#include <QSignalSpy>
 #include <QTest>
 #include <PhosphorTiles/AlgorithmRegistry.h>
 #include <PhosphorTiles/AutotileConstants.h>
 #include <PhosphorTiles/TilingAlgorithm.h>
 
-#include "pages/tilingalgorithmcontroller.h"
+#include "pages/algorithmtuning.h"
 #include "helpers/ScriptedAlgoTestSetup.h"
 #include "helpers/StubSettings.h"
 
 using namespace PlasmaZones;
 
-class TestTilingAlgorithmController : public QObject
+class TestAlgorithmTuning : public QObject
 {
     Q_OBJECT
 
@@ -50,13 +52,39 @@ private Q_SLOTS:
         QVERIFY(m_scriptSetup.init());
     }
 
+    // The catalog is the one that the owner gives, and the part forwards each
+    // change of the per-algorithm map, also one from outside the part, so the
+    // pages re-seed after a Discard or a profile switch.
+    void catalogAndChangeSignal()
+    {
+        StubSettings settings;
+        const QVariantList catalog{QVariantMap{{QStringLiteral("id"), QStringLiteral("grid")}}};
+        AlgorithmTuning tuning(settings, *m_scriptSetup.registry(), [&catalog] {
+            return catalog;
+        });
+        QCOMPARE(tuning.algorithms(), catalog);
+        QVERIFY(AlgorithmTuning(settings, *m_scriptSetup.registry(), {}).algorithms().isEmpty());
+
+        QSignalSpy perAlgorithm(&tuning, &AlgorithmTuning::perAlgorithmSettingsChanged);
+        QSignalSpy changed(&tuning, &AlgorithmTuning::changed);
+        QVariantMap perAlgo;
+        perAlgo[QStringLiteral("grid")] = QVariantMap{{PhosphorTiles::AutotileJsonKeys::MaxWindows, 4}};
+        settings.setAutotilePerAlgorithmSettings(perAlgo);
+        QCOMPARE(perAlgorithm.count(), 1);
+        // Only a write of the part marks the page dirty through changed().
+        QCOMPARE(changed.count(), 0);
+        tuning.setAlgorithmMaxWindows(QStringLiteral("grid"), 6);
+        QCOMPARE(perAlgorithm.count(), 2);
+        QCOMPARE(changed.count(), 1);
+    }
+
     // Setting a field to the algorithm's own default must not author a slot: grid
     // at its default max windows is not a customization, and a persisted
     // {grid:{maxWindows:9}} would read as a change the user never made.
     void setDefaultMaxWindows_writesNoSlot()
     {
         StubSettings settings;
-        TilingAlgorithmController controller(settings, *m_scriptSetup.registry());
+        AlgorithmTuning controller(settings, *m_scriptSetup.registry(), {});
 
         auto* grid = m_scriptSetup.registry()->algorithm(QStringLiteral("grid"));
         QVERIFY(grid);
@@ -72,7 +100,7 @@ private Q_SLOTS:
     void customThenResetToDefault_prunesSlot()
     {
         StubSettings settings;
-        TilingAlgorithmController controller(settings, *m_scriptSetup.registry());
+        AlgorithmTuning controller(settings, *m_scriptSetup.registry(), {});
 
         auto* grid = m_scriptSetup.registry()->algorithm(QStringLiteral("grid"));
         QVERIFY(grid);
@@ -95,7 +123,7 @@ private Q_SLOTS:
     void resetOneField_keepsOtherCustomization()
     {
         StubSettings settings;
-        TilingAlgorithmController controller(settings, *m_scriptSetup.registry());
+        AlgorithmTuning controller(settings, *m_scriptSetup.registry(), {});
 
         auto* grid = m_scriptSetup.registry()->algorithm(QStringLiteral("grid"));
         QVERIFY(grid);
@@ -124,7 +152,7 @@ private Q_SLOTS:
     void customizeOneField_materializesAlgorithmDefaults()
     {
         StubSettings settings;
-        TilingAlgorithmController controller(settings, *m_scriptSetup.registry());
+        AlgorithmTuning controller(settings, *m_scriptSetup.registry(), {});
 
         auto* grid = m_scriptSetup.registry()->algorithm(QStringLiteral("grid"));
         QVERIFY(grid);
@@ -151,7 +179,7 @@ private Q_SLOTS:
     void setCustomParam_materializesAlgorithmDefaults()
     {
         StubSettings settings;
-        TilingAlgorithmController controller(settings, *m_scriptSetup.registry());
+        AlgorithmTuning controller(settings, *m_scriptSetup.registry(), {});
 
         auto* cluster = m_scriptSetup.registry()->algorithm(QStringLiteral("cluster"));
         QVERIFY(cluster);
@@ -184,7 +212,7 @@ private Q_SLOTS:
     void defaultValueWrite_replacesStaleGenericSlot()
     {
         StubSettings settings;
-        TilingAlgorithmController controller(settings, *m_scriptSetup.registry());
+        AlgorithmTuning controller(settings, *m_scriptSetup.registry(), {});
 
         auto* grid = m_scriptSetup.registry()->algorithm(QStringLiteral("grid"));
         QVERIFY(grid);
@@ -207,5 +235,5 @@ private Q_SLOTS:
     }
 };
 
-QTEST_MAIN(TestTilingAlgorithmController)
-#include "test_tiling_algorithm_controller.moc"
+QTEST_MAIN(TestAlgorithmTuning)
+#include "test_algorithm_tuning.moc"

@@ -239,7 +239,7 @@ private Q_SLOTS:
         engine.setAlgorithm(QLatin1String("three-column"));
 
         // The settings app writes the user's customization: a per-algorithm
-        // slot only, never the global key (TilingAlgorithmController).
+        // slot only, never the global key (AlgorithmTuning).
         QVariantMap slot;
         slot[PhosphorTiles::AutotileJsonKeys::MaxWindows] = customMaxWindows;
         slot[PhosphorTiles::AutotileJsonKeys::SplitRatio] = 0.6;

@@ -83,6 +83,24 @@ Entries tilingWindowHandlingCardEntries()
     };
 }
 
+// The rows of the algorithm that Tiling > Algorithm and the simple Tiling page
+// both show, in @p section: the picker, the master ratio, the max windows,
+// and the master count. Tiling > Algorithm owns the keys. Each page shows the
+// tuning of the selected algorithm from the `tuning` part, and the global key
+// is the value before the algorithm has a slot. The writes of the tuning go
+// to the slot of the algorithm through the setters of the part.
+Entries tilingAlgorithmRowEntries(const QString& section)
+{
+    using CD = ConfigDefaults;
+    const QString group = CD::tilingAlgorithmGroup();
+    return {
+        {QStringLiteral("defaultAlgorithm"), group, CD::defaultKey(), section},
+        {QStringLiteral("masterRatio"), group, CD::splitRatioKey(), section},
+        {QStringLiteral("maxWindows"), group, CD::maxWindowsKey(), section},
+        {QStringLiteral("masterCount"), group, CD::masterCountKey(), section},
+    };
+}
+
 Entries tilingFocusCardEntries()
 {
     using CD = ConfigDefaults;
@@ -351,7 +369,27 @@ const QList<PhosphorControl::ConfigEntry>& tilingBehaviorPageEntries()
 
 const QList<PhosphorControl::ConfigEntry>& tilingSimplePageEntries()
 {
-    static const Entries entries = tilingWindowHandlingCardEntries() + tilingFocusCardEntries();
+    static const Entries entries = tilingAlgorithmRowEntries(QStringLiteral("tilingSimple"))
+        + tilingWindowHandlingCardEntries() + tilingFocusCardEntries();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& tilingAlgorithmPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString group = CD::tilingAlgorithmGroup();
+        const QString algorithm = QStringLiteral("algorithm");
+        return tilingAlgorithmRowEntries(algorithm)
+            + Entries{
+                {QStringLiteral("ratioStepSize"), group, CD::splitRatioStepKey(), algorithm},
+                {QStringLiteral("singleWindowShape"), group, CD::singleWindowAspectKey(), algorithm},
+                // The tuning of every algorithm, in one map. The `tuning` part
+                // reads and writes it, so it has no row. The page owns it for
+                // its dirty mark, Reset and Discard.
+                {QStringLiteral("perAlgorithmSettings"), group, CD::perAlgorithmSettingsKey()},
+            };
+    }();
     return entries;
 }
 

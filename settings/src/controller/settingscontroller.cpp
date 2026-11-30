@@ -24,7 +24,6 @@
 #include "pages/snappingzonescontroller.h"
 #include "shaderpreview/shaderpreviewcontroller.h"
 #include "pages/snappingtriggers.h"
-#include "pages/tilingalgorithmcontroller.h"
 #include "pages/scrollingtriggers.h"
 #include "pages/tilingtriggers.h"
 #include "pages/windowappearancecontroller.h"
@@ -618,14 +617,35 @@ SettingsController::SettingsController(QObject* parent)
     // per-monitor cards of their mode share as their `overrides` part.
     m_autotileOverrides = PerScreenOverrides::autotile(m_settings, this);
     m_scrollingOverrides = PerScreenOverrides::scrolling(m_settings, this);
-    // The simple Tiling page shows a notice while a monitor has an override
-    // of the "algorithm" section, so it has the `scope` and `overrides`
-    // parts.
-    m_tilingSimplePage =
-        new ConfigPage(QStringLiteral("tiling-simple"), *m_settingsValues, tilingSimplePageEntries(),
-                       {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
-                        {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)}},
-                       this);
+    // The algorithm catalog and the tuning of each algorithm, the `tuning`
+    // part of Tiling > Algorithm and of the simple Tiling page. It borrows the
+    // algorithm registry, so a unique_ptr declared after the registry destroys
+    // it first. The parent `this` only marks the owner: the unique_ptr deletes
+    // it, and ~QObject then finds nothing to delete. Its writes go to the
+    // per-algorithm map only, so its changed() drives the dirty mark.
+    m_algorithmTuning = std::make_unique<AlgorithmTuning>(
+        m_settings, *m_localAlgorithmRegistry,
+        [this] {
+            return availableAlgorithms();
+        },
+        this);
+    connect(this, &SettingsController::availableAlgorithmsChanged, m_algorithmTuning.get(),
+            &AlgorithmTuning::algorithmsChanged);
+    connect(m_algorithmTuning.get(), &AlgorithmTuning::changed, this, &SettingsController::onSettingsPropertyChanged);
+    // Tiling > Algorithm and the simple Tiling page. The Algorithm card is
+    // per-monitor, and the simple page shows a notice while a monitor has an
+    // override of the "algorithm" section, so both have the `scope` and
+    // `overrides` parts. Their settings are Q_PROPERTY on Settings, so their
+    // changed() is not connected.
+    const auto tilingAlgorithmPage = [this](const QString& id, const QList<PhosphorControl::ConfigEntry>& entries) {
+        return new ConfigPage(id, *m_settingsValues, entries,
+                              {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                               {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)},
+                               {QStringLiteral("tuning"), QVariant::fromValue<QObject*>(m_algorithmTuning.get())}},
+                              this);
+    };
+    m_tilingSimplePage = tilingAlgorithmPage(QStringLiteral("tiling-simple"), tilingSimplePageEntries());
+    m_tilingAlgorithmPage = tilingAlgorithmPage(QStringLiteral("tiling-algorithm"), tilingAlgorithmPageEntries());
     m_scrollingTriggers = new ScrollingTriggers(m_settings, this);
     // Scrolling > Window hosts the Strip direction card, which is
     // per-monitor, so it has the `scope` and `overrides` parts too.
@@ -760,23 +780,6 @@ SettingsController::SettingsController(QObject* parent)
     // onSettingsPropertyChanged(); the controller only provides the QML-facing
     // forwarders + the slider bounds.
     m_windowAppearancePage = new WindowAppearanceController(m_settings, this);
-
-    // Tiling→Algorithm page sub-controller. Owns the algorithm slider bounds +
-    // the custom-parameter CRUD surface. Borrows the algorithm registry this
-    // controller already owns; declared as a unique_ptr AFTER
-    // m_localAlgorithmRegistry so reverse-order member destruction tears the
-    // sub-controller down BEFORE the registry resets.
-    //
-    // Parented to `this` so ApplicationController::registerPage does NOT adopt
-    // it: registerPage reparents parent-LESS pages to m_app, and m_app —
-    // declared last, destroyed first — would then delete this page, leaving the
-    // unique_ptr to double-free it (SIGSEGV on close). The parent is purely an
-    // ownership marker; the unique_ptr still resets in member order (before the
-    // borrowed registry, so raw m_registry never dangles), and ~QObject(this)
-    // finds nothing left to delete.
-    m_tilingAlgorithmPage = std::make_unique<TilingAlgorithmController>(m_settings, *m_localAlgorithmRegistry, this);
-    connect(m_tilingAlgorithmPage.get(), &TilingAlgorithmController::changed, this,
-            &SettingsController::onSettingsPropertyChanged);
 
     // General page sub-controller — owns rendering-backend picker data, the
     // shader frame-rate and audio-spectrum bounds with the cava probe, and
@@ -1057,10 +1060,10 @@ SettingsController::SettingsController(QObject* parent)
     m_shaderPreviewBackend = std::make_unique<RegistryShaderPreviewBackend>(m_overlayShaderRegistry, &m_settings);
     m_shaderPreviewController = std::make_unique<ShaderPreviewController>(m_shaderPreviewBackend.get());
 
-    // Parented to `this` for the same reason as m_tilingAlgorithmPage above:
-    // without a parent, registerPage would adopt it to m_app (destroyed first)
-    // and the unique_ptr would then double-free it on close. The unique_ptr
-    // still drives destruction in member order, before the borrowed registries.
+    // Parented to `this` because registerPage adopts a page with no parent to
+    // m_app (destroyed first), and the unique_ptr would then double-free it on
+    // close. The unique_ptr still drives destruction in member order, before
+    // the borrowed registries.
     m_overlaysPage = std::make_unique<OverlaysPageController>(m_overlayShaderRegistry, m_localLayoutManager.get(),
                                                               &m_settings, m_shaderPreviewController.get(), this);
 
@@ -1167,9 +1170,9 @@ OverlaysPageController* SettingsController::overlaysPage() const
     return m_overlaysPage.get();
 }
 
-TilingAlgorithmController* SettingsController::tilingAlgorithmPage() const
+AlgorithmTuning* SettingsController::algorithmTuning() const
 {
-    return m_tilingAlgorithmPage.get();
+    return m_algorithmTuning.get();
 }
 
 // setActivePage / dirty-tracking / external-edit methods live in

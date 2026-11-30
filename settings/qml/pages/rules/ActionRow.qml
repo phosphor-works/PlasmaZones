@@ -192,8 +192,8 @@ ColumnLayout {
     /// is picked. Depends only on _algorithmParamAlgoId (not row.action), so it
     /// re-resolves on algorithm change, not on every param write.
     readonly property var _activeAlgorithmParamSchema: {
-        if (row._algorithmParamAlgoId.length > 0 && row.appSettings && row.appSettings.tilingAlgorithmPage)
-            return row.appSettings.tilingAlgorithmPage.customParamsForAlgorithm(row._algorithmParamAlgoId);
+        if (row._algorithmParamAlgoId.length > 0 && row.appSettings && row.appSettings.algorithmTuning)
+            return row.appSettings.algorithmTuning.customParamsForAlgorithm(row._algorithmParamAlgoId);
         return [];
     }
     /// The algorithm schema adapted to the shared ParameterEditor's descriptor

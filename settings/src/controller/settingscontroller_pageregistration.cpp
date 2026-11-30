@@ -376,7 +376,7 @@ void SettingsController::buildApplicationController()
     // Algorithm is a top-level leaf under Tiling (no snapping peer — snapping
     // has no active-algorithm concept, only the layout library above). Divider after it sets the
     // mode-specific algorithm apart from the shared Configuration block below.
-    regPage(m_tilingAlgorithmPage.get(), QStringLiteral("tiling"),
+    regPage(m_tilingAlgorithmPage, QStringLiteral("tiling"),
             PhosphorI18n::tr("Algorithm", "@title settings sidebar page"),
             QStringLiteral("pages/tiling/TilingAlgorithmPage.qml"), QStringLiteral("view-grid"), /*collapsible=*/false,
             /*divider=*/true, AdvancedOnly, QStringLiteral("tiling-simple"), /*passesContext=*/true);

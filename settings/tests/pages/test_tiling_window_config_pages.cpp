@@ -85,12 +85,12 @@ private Q_SLOTS:
     }
 
     /// The simple page owns no key: each key that its ConfigPage binds is
-    /// owned by Tiling > Window.
+    /// owned by Tiling > Window or by Tiling > Algorithm.
     void simpleData_bindsOnlyKeysOfTheWindowPage()
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        const KeySet owned = keySet(tilingBehaviorPageEntries());
+        const KeySet owned = keySet(tilingBehaviorPageEntries()) + keySet(tilingAlgorithmPageEntries());
         for (const PhosphorControl::ConfigEntry& entry : tilingSimplePageEntries()) {
             QVERIFY2(owned.contains({entry.group, entry.key}), qPrintable(entry.anchor));
         }
@@ -166,7 +166,8 @@ private Q_SLOTS:
 
     /// Every anchor of the data is bound in the page QML or in a card that the
     /// page hosts, and every section of the data is a card there. The enable
-    /// key of the mode has no row and no section.
+    /// key of the mode has no row and no section. The simple page also binds
+    /// the rows of the algorithm, which Tiling > Algorithm owns.
     void data_anchorsAreThePageAnchors_data()
     {
         QTest::addColumn<bool>("window");
@@ -190,7 +191,9 @@ private Q_SLOTS:
             if (entry.section.isEmpty()) {
                 continue;
             }
-            QVERIFY2(text.contains(QStringLiteral("\"%1\"").arg(entry.anchor)), qPrintable(entry.anchor));
+            QVERIFY2(text.contains(QStringLiteral("\"%1\"").arg(entry.anchor))
+                         || text.contains(QStringLiteral("values.%1").arg(entry.anchor)),
+                     qPrintable(entry.anchor));
             QVERIFY2(text.contains(QStringLiteral("searchAnchor: \"%1\"").arg(entry.section)),
                      qPrintable(entry.section));
         }

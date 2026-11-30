@@ -393,16 +393,7 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         // it out of per-page Reset.
         {QStringLiteral("snapping-window-behavior"), PhosphorControl::configKeys(snappingWindowBehaviorPageEntries())},
         {QStringLiteral("tiling-behavior"), PhosphorControl::configKeys(tilingBehaviorPageEntries())},
-        {QStringLiteral("tiling-algorithm"),
-         {
-             {CD::tilingAlgorithmGroup(), CD::defaultKey()},
-             {CD::tilingAlgorithmGroup(), CD::splitRatioKey()},
-             {CD::tilingAlgorithmGroup(), CD::splitRatioStepKey()},
-             {CD::tilingAlgorithmGroup(), CD::masterCountKey()},
-             {CD::tilingAlgorithmGroup(), CD::maxWindowsKey()},
-             {CD::tilingAlgorithmGroup(), CD::perAlgorithmSettingsKey()},
-             {CD::tilingAlgorithmGroup(), CD::singleWindowAspectKey()},
-         }},
+        {QStringLiteral("tiling-algorithm"), PhosphorControl::configKeys(tilingAlgorithmPageEntries())},
         // The three advanced scrolling leaves split the former single page's
         // keys by concern; the one-owner invariant holds per (group, key).
         // The master switch (Scrolling.enabled) is owned by scrolling-columns

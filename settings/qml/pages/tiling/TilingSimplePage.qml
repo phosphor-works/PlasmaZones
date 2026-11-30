@@ -42,35 +42,29 @@ SettingsFlickable {
     // PageHost sets both before the page's bindings run, because this page's
     // registry entry passes context (PageRegistry::Entry::passesContext).
     // `controller` is this page's ConfigPage, with the data
-    // tilingSimplePageEntries() in pagedata.cpp. The two shared cards bind
-    // each setting by its anchor through it. Its parts `scope` and
-    // `overrides` (the autotile overrides) give the override notice. The rows
-    // of the page itself still bind appSettings and the Algorithm page
-    // controller, which the per-algorithm tuning goes through. settingsApp is
-    // declared even though this
-    // page does not read it: PageHost passes it to every such page, and
-    // assigning it to a page that lacks the property logs an error.
+    // tilingSimplePageEntries() in pagedata.cpp: the rows of the algorithm,
+    // with the anchors of Tiling > Algorithm, and the two shared cards. Its
+    // parts `scope` and `overrides` (the autotile overrides) give the
+    // override notice, and `tuning` gives the algorithm catalog and the
+    // per-algorithm tuning, which the sliders write. settingsApp is declared
+    // even though this page does not read it: PageHost passes it to every
+    // such page, and assigning it to a page that lacks the property logs an
+    // error.
     required property QtObject controller
     required property ApplicationController settingsApp
 
-    readonly property var settingsBridge: settingsController.tilingAlgorithmPage
+    readonly property QtObject tuning: root.controller.parts.tuning
     readonly property int algorithmPreviewWidth: Kirigami.Units.gridUnit * 18
     readonly property int algorithmPreviewHeight: Kirigami.Units.gridUnit * 10
-    // Cache the availableAlgorithms PROPERTY (read, not call — it is both a
-    // Q_PROPERTY and a same-named Q_INVOKABLE, so the `()` form errors). Its
-    // NOTIFY-backed binding self-refreshes when the list changes, so no
-    // imperative refresh is needed.
-    property var _cachedAlgos: settingsController.availableAlgorithms || []
-    // `appSettings` is the ISettings context property (set app-wide via
-    // rootContext); read it directly. Handlers here are attached to page-scope
-    // objects and to AlgorithmPreviewCard (which declares no `appSettings`), so
-    // the bare name resolves to the context property — children that DO set their
-    // own `appSettings` (PerScreenOverrideHelper, the LayoutComboBox nested in
-    // AlgorithmPreviewCard) are never in an ancestor binding's scope chain.
+    // The algorithm catalog. Its NOTIFY-backed binding self-refreshes when
+    // the list changes, so no imperative refresh is needed.
+    property var _cachedAlgos: root.tuning.algorithms || []
+    // The persisted default algorithm.
+    readonly property string savedAlgorithm: root.controller.values.defaultAlgorithm
     // Working algorithm for preview/capability lookups. Imperative for the
     // same reason as on TilingAlgorithmPage: the combo's currentValue
     // transiently resets while its model rebuilds after a Save.
-    property string selectedAlgorithm: appSettings.defaultAutotileAlgorithm
+    property string selectedAlgorithm: root.savedAlgorithm
     // The reserved "explicitly no algorithm" word
     // (PhosphorZones::NoTilingAlgorithm) — see the twin on TilingAlgorithmPage.
     readonly property string _noAlgorithmToken: "none"
@@ -113,8 +107,8 @@ SettingsFlickable {
     }
 
     function _seedFromAlgorithm() {
-        root.algoSettings = root.settingsBridge.algorithmSettingsFor(root.selectedAlgorithm);
-        const defs = root.settingsBridge.customParamsForAlgorithm(root.selectedAlgorithm) || [];
+        root.algoSettings = root.tuning.algorithmSettingsFor(root.selectedAlgorithm);
+        const defs = root.tuning.customParamsForAlgorithm(root.selectedAlgorithm) || [];
         let m = {};
         for (let i = 0; i < defs.length; ++i) {
             const d = defs[i];
@@ -130,7 +124,8 @@ SettingsFlickable {
     //
     // Raised and lowered around the setter call in ONE statement block, which
     // is only correct because the signal it guards against,
-    // autotilePerAlgorithmSettingsChanged, is emitted SYNCHRONOUSLY by
+    // autotilePerAlgorithmSettingsChanged (which the tuning part forwards
+    // directly as perAlgorithmSettingsChanged), is emitted SYNCHRONOUSLY by
     // Settings::setAutotilePerAlgorithmSettings (libs/plasmazones-core/src/config/settings.cpp, the Q_EMIT sits
     // directly after the store write, same thread, direct connection). If that
     // setter ever grows a save timer or a queued emit, the flag would already
@@ -149,23 +144,17 @@ SettingsFlickable {
     // edit on the advanced Algorithm page in the same session) move the
     // saved tuning under us — follow them.
     Connections {
-        function onAutotilePerAlgorithmSettingsChanged() {
+        function onPerAlgorithmSettingsChanged() {
             if (!root._committingSlot)
                 root._seedFromAlgorithm();
         }
 
-        target: appSettings
+        target: root.tuning
     }
 
     // External edits (a Discard, a profile switch, a rule apply) move the
     // persisted default under us — follow it.
-    Connections {
-        function onDefaultAutotileAlgorithmChanged() {
-            root.selectedAlgorithm = appSettings.defaultAutotileAlgorithm;
-        }
-
-        target: appSettings
-    }
+    onSavedAlgorithmChanged: root.selectedAlgorithm = root.savedAlgorithm
 
     contentHeight: content.implicitHeight
     clip: true
@@ -202,8 +191,6 @@ SettingsFlickable {
                 // instead of live slider handles, and with no window-count
                 // caption, since this page leads with the picker itself.
                 //
-                // masterCount reads appSettings because the controller
-                // has no autotileMasterCount of its own.
                 AlgorithmPreviewCard {
                     Layout.fillWidth: true
                     previewWidth: root.algorithmPreviewWidth
@@ -211,7 +198,7 @@ SettingsFlickable {
                     searchAnchor: "simpleAlgorithm"
                     algorithmId: root.selectedAlgorithm
                     description: AlgoCaps.description(root.algoCapabilities)
-                    currentAlgorithmId: appSettings.defaultAutotileAlgorithm
+                    currentAlgorithmId: root.savedAlgorithm
                     windowCount: maxWindowsSlider.slider.value
                     // An algorithm with no ratio control of its own draws at the
                     // ratio the catalog declares for it. An algorithm the
@@ -225,16 +212,16 @@ SettingsFlickable {
                             return masterRatioSlider.slider.value / 100;
 
                         const catalogRatio = AlgoCaps.defaultSplitRatio(root.algoCapabilities);
-                        return catalogRatio !== undefined ? catalogRatio : appSettings.autotileSplitRatio;
+                        return catalogRatio !== undefined ? catalogRatio : root.controller.values.masterRatio;
                     }
                     supportsMasterCount: AlgoCaps.supportsMasterCount(root.algoCapabilities)
-                    masterCount: root.algoSettings.masterCount !== undefined ? root.algoSettings.masterCount : appSettings.autotileMasterCount
+                    masterCount: root.algoSettings.masterCount !== undefined ? root.algoSettings.masterCount : root.controller.values.masterCount
                     customParams: root.previewCustomParams
                     zoneNumberDisplay: AlgoCaps.zoneNumberDisplay(root.algoCapabilities)
                     onAlgorithmActivated: selectedId => {
                         // An empty id means the combo's model rebuilt under the
                         // selection — fall back to the persisted default.
-                        const algoId = selectedId === "" ? appSettings.defaultAutotileAlgorithm : selectedId;
+                        const algoId = selectedId === "" ? root.savedAlgorithm : selectedId;
                         // The persisted default can be the reserved opt-out
                         // word (the library card's Clear Default), which is
                         // not a pickable algorithm on this page — a rebuild
@@ -242,7 +229,7 @@ SettingsFlickable {
                         if (algoId === root._noAlgorithmToken)
                             return;
                         root.selectedAlgorithm = algoId;
-                        appSettings.defaultAutotileAlgorithm = algoId;
+                        root.controller.values.defaultAlgorithm = algoId;
                     }
                 }
 
@@ -264,10 +251,10 @@ SettingsFlickable {
                         // 0.05 lands on values like 0.30000000000000004, which
                         // were written as-is and never compare equal to a
                         // saved 0.3. Whole percent steps, divided on write.
-                        from: Math.round(root.settingsBridge.autotileSplitRatioMin * 100)
-                        to: Math.round(root.settingsBridge.autotileSplitRatioMax * 100)
+                        from: Math.round(root.controller.meta("masterRatio").minimum * 100)
+                        to: Math.round(root.controller.meta("masterRatio").maximum * 100)
                         stepSize: 5
-                        value: Math.round((root.algoSettings.splitRatio !== undefined ? root.algoSettings.splitRatio : appSettings.autotileSplitRatio) * 100)
+                        value: Math.round((root.algoSettings.splitRatio !== undefined ? root.algoSettings.splitRatio : root.controller.values.masterRatio) * 100)
                         formatValue: function (v) {
                             return i18nc("a whole-number percentage", "%1%", Math.round(v));
                         }
@@ -284,7 +271,7 @@ SettingsFlickable {
                             // a profile switch or an advanced-page edit.
                             root._committingSlot = true;
                             try {
-                                root.settingsBridge.setAlgorithmSplitRatio(root.selectedAlgorithm, ratio);
+                                root.tuning.setAlgorithmSplitRatio(root.selectedAlgorithm, ratio);
                             } finally {
                                 root._committingSlot = false;
                             }
@@ -313,10 +300,10 @@ SettingsFlickable {
                         id: maxWindowsSlider
 
                         accessibleName: i18n("Maximum windows")
-                        from: root.settingsBridge.autotileMaxWindowsMin
-                        to: root.settingsBridge.autotileMaxWindowsMax
+                        from: root.controller.meta("maxWindows").minimum
+                        to: root.controller.meta("maxWindows").maximum
                         stepSize: 1
-                        value: root.algoSettings.maxWindows !== undefined ? root.algoSettings.maxWindows : appSettings.autotileMaxWindows
+                        value: root.algoSettings.maxWindows !== undefined ? root.algoSettings.maxWindows : root.controller.values.maxWindows
                         formatValue: function (v) {
                             return Math.round(v).toString();
                         }
@@ -330,7 +317,7 @@ SettingsFlickable {
                             // a profile switch or an advanced-page edit.
                             root._committingSlot = true;
                             try {
-                                root.settingsBridge.setAlgorithmMaxWindows(root.selectedAlgorithm, Math.round(value));
+                                root.tuning.setAlgorithmMaxWindows(root.selectedAlgorithm, Math.round(value));
                             } finally {
                                 root._committingSlot = false;
                             }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "tilingalgorithmcontroller.h"
+#include "algorithmtuning.h"
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -17,6 +17,7 @@
 #include <QLoggingCategory>
 #include <algorithm>
 #include <array>
+#include <utility>
 #include <cmath> // std::isfinite — guards the NaN/inf clamp in setCustomParam
 
 namespace PlasmaZones {
@@ -44,65 +45,23 @@ constexpr QLatin1String Enum{"enum"};
 } // namespace ParamTypes
 } // namespace
 
-TilingAlgorithmController::TilingAlgorithmController(ISettings& settings, PhosphorTiles::AlgorithmRegistry& registry,
-                                                     QObject* parent)
-    : PhosphorControl::PageController(QStringLiteral("tiling-algorithm"), parent)
+AlgorithmTuning::AlgorithmTuning(ISettings& settings, PhosphorTiles::AlgorithmRegistry& registry,
+                                 std::function<QVariantList()> algorithms, QObject* parent)
+    : QObject(parent)
     , m_settings(&settings)
     , m_registry(&registry)
+    , m_algorithms(std::move(algorithms))
 {
+    connect(m_settings, &ISettings::autotilePerAlgorithmSettingsChanged, this,
+            &AlgorithmTuning::perAlgorithmSettingsChanged);
 }
 
-int TilingAlgorithmController::autotileGapMin() const
+QVariantList AlgorithmTuning::algorithms() const
 {
-    return ConfigDefaults::outerGapMin();
+    return m_algorithms ? m_algorithms() : QVariantList();
 }
 
-int TilingAlgorithmController::autotileGapMax() const
-{
-    return ConfigDefaults::outerGapMax();
-}
-
-int TilingAlgorithmController::autotileMaxWindowsMin() const
-{
-    return ConfigDefaults::autotileMaxWindowsMin();
-}
-
-int TilingAlgorithmController::autotileMasterCountMin() const
-{
-    return ConfigDefaults::autotileMasterCountMin();
-}
-
-qreal TilingAlgorithmController::autotileSplitRatioMin() const
-{
-    return ConfigDefaults::autotileSplitRatioMin();
-}
-
-int TilingAlgorithmController::autotileMaxWindowsMax() const
-{
-    return ConfigDefaults::autotileMaxWindowsMax();
-}
-
-int TilingAlgorithmController::autotileMasterCountMax() const
-{
-    return ConfigDefaults::autotileMasterCountMax();
-}
-
-qreal TilingAlgorithmController::autotileSplitRatioMax() const
-{
-    return ConfigDefaults::autotileSplitRatioMax();
-}
-
-qreal TilingAlgorithmController::autotileSplitRatioStepMin() const
-{
-    return ConfigDefaults::autotileSplitRatioStepMin();
-}
-
-qreal TilingAlgorithmController::autotileSplitRatioStepMax() const
-{
-    return ConfigDefaults::autotileSplitRatioStepMax();
-}
-
-QVariantMap TilingAlgorithmController::savedCustomParams(const QString& algorithmId) const
+QVariantMap AlgorithmTuning::savedCustomParams(const QString& algorithmId) const
 {
     const QVariantMap perAlgo = m_settings->autotilePerAlgorithmSettings();
     const QVariant algoEntry = perAlgo.value(algorithmId);
@@ -115,7 +74,7 @@ QVariantMap TilingAlgorithmController::savedCustomParams(const QString& algorith
     return {};
 }
 
-QVariantList TilingAlgorithmController::customParamsForAlgorithm(const QString& algorithmId) const
+QVariantList AlgorithmTuning::customParamsForAlgorithm(const QString& algorithmId) const
 {
     PhosphorTiles::TilingAlgorithm* algo = m_registry->algorithm(algorithmId);
     if (!algo || !algo->supportsCustomParams()) {
@@ -179,8 +138,7 @@ QVariantList TilingAlgorithmController::customParamsForAlgorithm(const QString& 
     return result;
 }
 
-void TilingAlgorithmController::setCustomParam(const QString& algorithmId, const QString& paramName,
-                                               const QVariant& value)
+void AlgorithmTuning::setCustomParam(const QString& algorithmId, const QString& paramName, const QVariant& value)
 {
     if (algorithmId.isEmpty() || paramName.isEmpty()) {
         return;
@@ -278,7 +236,7 @@ void TilingAlgorithmController::setCustomParam(const QString& algorithmId, const
     Q_EMIT changed();
 }
 
-QVariantMap TilingAlgorithmController::algorithmSettingsFor(const QString& algorithmId) const
+QVariantMap AlgorithmTuning::algorithmSettingsFor(const QString& algorithmId) const
 {
     // Seed with the algorithm's declared defaults so an algorithm with no
     // saved entry still shows its own sensible values (e.g. BSP's default
@@ -326,7 +284,7 @@ QVariantMap TilingAlgorithmController::algorithmSettingsFor(const QString& algor
     return result;
 }
 
-QVariant TilingAlgorithmController::algorithmFieldDefault(const QString& algorithmId, QLatin1String key) const
+QVariant AlgorithmTuning::algorithmFieldDefault(const QString& algorithmId, QLatin1String key) const
 {
     // Mirror the default derivation in algorithmSettingsFor() exactly (clamped
     // algorithm defaults, DefaultMasterCount for master count) so "at default"
@@ -345,8 +303,8 @@ QVariant TilingAlgorithmController::algorithmFieldDefault(const QString& algorit
                 : PhosphorTiles::AutotileDefaults::DefaultSplitRatio;
 }
 
-bool TilingAlgorithmController::fieldMatchesAlgorithmDefault(const QString& algorithmId, QLatin1String key,
-                                                             const QVariant& value) const
+bool AlgorithmTuning::fieldMatchesAlgorithmDefault(const QString& algorithmId, QLatin1String key,
+                                                   const QVariant& value) const
 {
     if (key == PhosphorTiles::AutotileJsonKeys::SplitRatio) {
         return qFuzzyCompare(1.0 + value.toDouble(), 1.0 + algorithmFieldDefault(algorithmId, key).toDouble());
@@ -357,8 +315,7 @@ bool TilingAlgorithmController::fieldMatchesAlgorithmDefault(const QString& algo
     return false;
 }
 
-bool TilingAlgorithmController::writeAlgorithmField(const QString& algorithmId, QLatin1String key,
-                                                    const QVariant& value)
+bool AlgorithmTuning::writeAlgorithmField(const QString& algorithmId, QLatin1String key, const QVariant& value)
 {
     if (algorithmId.isEmpty())
         return false;
@@ -415,7 +372,7 @@ bool TilingAlgorithmController::writeAlgorithmField(const QString& algorithmId, 
     return true;
 }
 
-void TilingAlgorithmController::setAlgorithmSplitRatio(const QString& algorithmId, qreal value)
+void AlgorithmTuning::setAlgorithmSplitRatio(const QString& algorithmId, qreal value)
 {
     const qreal clamped =
         std::clamp(value, ConfigDefaults::autotileSplitRatioMin(), ConfigDefaults::autotileSplitRatioMax());
@@ -424,7 +381,7 @@ void TilingAlgorithmController::setAlgorithmSplitRatio(const QString& algorithmI
     }
 }
 
-void TilingAlgorithmController::setAlgorithmMasterCount(const QString& algorithmId, int value)
+void AlgorithmTuning::setAlgorithmMasterCount(const QString& algorithmId, int value)
 {
     const int clamped =
         std::clamp(value, ConfigDefaults::autotileMasterCountMin(), ConfigDefaults::autotileMasterCountMax());
@@ -433,7 +390,7 @@ void TilingAlgorithmController::setAlgorithmMasterCount(const QString& algorithm
     }
 }
 
-void TilingAlgorithmController::setAlgorithmMaxWindows(const QString& algorithmId, int value)
+void AlgorithmTuning::setAlgorithmMaxWindows(const QString& algorithmId, int value)
 {
     const int clamped =
         std::clamp(value, ConfigDefaults::autotileMaxWindowsMin(), ConfigDefaults::autotileMaxWindowsMax());

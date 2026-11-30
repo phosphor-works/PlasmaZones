@@ -240,8 +240,8 @@ set(plasmazones_settings_SRCS
     # helpers. Consumed only by decorationpagecontroller.cpp; kept separate to
     # hold the conversion helpers out of the controller TU.
     src/pages/decoration_controller_detail.h
-    src/pages/tilingalgorithmcontroller.h
-    src/pages/tilingalgorithmcontroller.cpp
+    src/pages/algorithmtuning.h
+    src/pages/algorithmtuning.cpp
     src/pages/tilingtriggers.h
     src/pages/tilingtriggers.cpp
     src/pages/scrollingtriggers.h

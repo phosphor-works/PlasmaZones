@@ -38,10 +38,16 @@ const QList<PhosphorControl::ConfigEntry>& snappingSimplePageEntries();
 /// handling and focus.
 const QList<PhosphorControl::ConfigEntry>& tilingBehaviorPageEntries();
 
-/// The settings of the simple Tiling page (TilingSimplePage.qml) that a
-/// ConfigPage binds: the Window handling and the Focus cards, which it shares
-/// with Tiling > Window. That page owns their keys.
+/// The simple Tiling page (TilingSimplePage.qml): the rows of the algorithm,
+/// with the anchors of Tiling > Algorithm, and the Window handling and the
+/// Focus cards, which it shares with Tiling > Window. The page owns no key.
 const QList<PhosphorControl::ConfigEntry>& tilingSimplePageEntries();
+
+/// Tiling > Algorithm (TilingAlgorithmPage.qml): the algorithm, its tuning
+/// and the shape of a lone window. The Algorithm card is per-monitor: the
+/// page QML reads the override of the screen in scope before the global value
+/// of each anchor.
+const QList<PhosphorControl::ConfigEntry>& tilingAlgorithmPageEntries();
 
 /// Scrolling > Columns (ScrollingColumnsPage.qml): the size and the display
 /// of a new column, and the preset lists. The New columns card is

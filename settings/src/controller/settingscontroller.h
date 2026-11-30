@@ -110,7 +110,7 @@ class RegistryShaderPreviewBackend;
 #include "pages/overlayspagecontroller.h"
 #include "pages/decorationpagecontroller.h"
 #include "services/stagingservice.h"
-#include "pages/tilingalgorithmcontroller.h"
+#include "pages/algorithmtuning.h"
 #include "pages/scrollingtriggers.h"
 #include "pages/tilingtriggers.h"
 #include "pages/windowappearancecontroller.h"
@@ -185,14 +185,15 @@ class SettingsController : public QObject
     // Per-page sub-controllers still read off this object. A page whose
     // registry entry passes context receives its own controller from PageHost
     // as `controller`. Such a page has no property here unless code outside
-    // the page also reads its controller: generalPage, overlaysPage,
-    // tilingAlgorithmPage and profilesPage stay for those readers (other
-    // pages, cards and Main.qml), while the Editor, Tiling → Window and
-    // Decorations → General pages have none.
+    // the page also reads its controller: generalPage, overlaysPage and
+    // profilesPage stay for those readers (other pages, cards and Main.qml),
+    // while the Editor, Tiling → Window and Decorations → General pages have
+    // none. algorithmTuning is the `tuning` part of the Tiling pages, which
+    // the Rules page reads for the custom parameters of an algorithm.
     //
     Q_PROPERTY(SnappingZonesController* snappingZonesPage READ snappingZonesPage CONSTANT)
     Q_PROPERTY(OverlaysPageController* overlaysPage READ overlaysPage CONSTANT)
-    Q_PROPERTY(TilingAlgorithmController* tilingAlgorithmPage READ tilingAlgorithmPage CONSTANT)
+    Q_PROPERTY(AlgorithmTuning* algorithmTuning READ algorithmTuning CONSTANT)
     Q_PROPERTY(GeneralPageController* generalPage READ generalPage CONSTANT)
     Q_PROPERTY(AnimationsPageController* animationsPage READ animationsPage CONSTANT)
     // Decoration drill-down — per-surface chains of decoration shader packs,
@@ -669,7 +670,7 @@ public:
     // ── Page sub-controllers ─────────────────────────────────────────────
     SnappingZonesController* snappingZonesPage() const;
     OverlaysPageController* overlaysPage() const;
-    TilingAlgorithmController* tilingAlgorithmPage() const;
+    AlgorithmTuning* algorithmTuning() const;
     GeneralPageController* generalPage() const
     {
         return m_generalPage;
@@ -800,7 +801,7 @@ public:
     Q_INVOKABLE bool exportAlgorithm(const QString& algorithmId, const QString& destPath);
 
     // NOTE: customParamsForAlgorithm / setCustomParam / customParamChanged
-    // have moved to TilingAlgorithmController.
+    // have moved to AlgorithmTuning.
 
     // ── Per-screen autotile overrides ────────────────────────────────────────
     Q_INVOKABLE QVariantMap getPerScreenAutotileSettings(const QString& screenName) const;
@@ -1230,9 +1231,9 @@ private:
     /// settings page each. Parented to `this`, so Qt handles cleanup via
     /// ~QObject AFTER the member destructors below have run. Any
     /// sub-controller that borrows a unique_ptr member (e.g., the algorithm
-    /// registry for TilingAlgorithmController) must instead be declared as
+    /// registry for AlgorithmTuning) must instead be declared as
     /// a `std::unique_ptr<>` AFTER the borrowed member — see
-    /// m_tilingAlgorithmPage below.
+    /// m_algorithmTuning below.
     /// The Editor page, a ConfigPage over m_settingsValues and
     /// editorPageEntries().
     ConfigPage* m_editorPage = nullptr;
@@ -1267,6 +1268,11 @@ private:
     /// the parts `scope` and `overrides` (m_autotileOverrides).
     ConfigPage* m_tilingBehaviorPage = nullptr;
     ConfigPage* m_tilingSimplePage = nullptr;
+    /// Tiling > Algorithm, a ConfigPage over m_settingsValues and its page
+    /// data. It and the simple Tiling page have the parts `scope`
+    /// (m_monitorScope), `overrides` (m_autotileOverrides) and `tuning`
+    /// (m_algorithmTuning).
+    ConfigPage* m_tilingAlgorithmPage = nullptr;
     /// The trigger lists of the Scrolling pages, their `triggers` part.
     ScrollingTriggers* m_scrollingTriggers = nullptr;
     /// Scrolling > Window and the simple Scrolling page: each a ConfigPage
@@ -1453,7 +1459,7 @@ private:
     // m_localAlgorithmRegistry + m_localLayoutManager are borrowed by the
     // bundle's sources and by m_scriptLoader. Reverse-order member destruction
     // runs, in order: the borrowers declared after them (~m_overlaysPage,
-    // ~m_tilingAlgorithmPage, ~m_algorithmService, which disconnects its
+    // ~m_algorithmTuning, ~m_algorithmService, which disconnects its
     // registry watchers); ~m_scriptLoader, which unregisters scripted algorithms
     // while the registry is still alive (a UAF the QObject-child pattern had,
     // where ~QObject ran after the unique_ptr reset); ~m_localSources, dropping
@@ -1487,18 +1493,15 @@ private:
     /// and m_localAlgorithmRegistry reset.
     std::unique_ptr<AlgorithmService> m_algorithmService;
 
-    /// Tiling→Algorithm page sub-controller. Held by unique_ptr and placed
+    /// The `tuning` part of the Tiling pages. Held by unique_ptr and placed
     /// AFTER m_localAlgorithmRegistry so reverse-order member destruction runs
-    /// ~TilingAlgorithmController (which holds a raw pointer to the registry)
-    /// BEFORE the registry unique_ptr resets. The unique_ptr — NOT ~QObject —
-    /// is what destroys it, so that ordering holds regardless of parent.
-    /// It is nonetheless constructed with parent `this` (see the ctor site):
-    /// registerPage adopts parent-LESS pages to m_app, which is destroyed
-    /// first and would double-free this object on close.
-    std::unique_ptr<TilingAlgorithmController> m_tilingAlgorithmPage;
+    /// ~AlgorithmTuning (which holds a raw pointer to the registry) BEFORE the
+    /// registry unique_ptr resets. The unique_ptr, NOT ~QObject, destroys it,
+    /// so that ordering holds regardless of parent.
+    std::unique_ptr<AlgorithmTuning> m_algorithmTuning;
 
     /// Appearance→Overlays page sub-controller. Same rationale as
-    /// `m_tilingAlgorithmPage`: borrows `m_localLayoutManager` (the registry
+    /// `m_algorithmTuning`: borrows `m_localLayoutManager` (the registry
     /// walked by `shaderEffectUsages` for the "Used in:" reverse-lookup), so it
     /// MUST be a `unique_ptr<>` declared AFTER that registry — the unique_ptr
     /// reset (member order), not ~QObject, drives its destruction before the
@@ -1578,7 +1581,7 @@ private:
     /// Profiles page sub-controller. Owns its ProfileStore internally, and
     /// that store holds closures over `m_rulesPage` (a RuleController&).
     ///
-    /// Hence the `unique_ptr`, following the `m_tilingAlgorithmPage` idiom: a
+    /// Hence the `unique_ptr`, following the `m_overlaysPage` idiom: a
     /// member unique_ptr resets BEFORE ~QObject reaches the raw children, so
     /// this is destroyed while the RuleController it borrows is still alive.
     /// As a plain child it would have gone the other way — ~QObject deletes

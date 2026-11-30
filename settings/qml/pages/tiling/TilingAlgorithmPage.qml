@@ -13,26 +13,24 @@ SettingsFlickable {
 
     // PageHost sets both before the page's bindings run, because this page's
     // registry entry passes context (PageRegistry::Entry::passesContext).
-    // settingsApp is declared even though this page does not read it: PageHost
-    // passes it to every such page, and assigning it to a page that lacks the
-    // property logs an error on every build.
+    // `controller` is this page's ConfigPage, with the data
+    // tilingAlgorithmPageEntries() in pagedata.cpp, and the parts `scope`,
+    // `overrides` (the autotile overrides) and `tuning` (the algorithm catalog
+    // and the tuning of each algorithm). settingsApp is declared even though
+    // this page does not read it: PageHost passes it to every such page, and
+    // assigning it to a page that lacks the property logs an error.
     required property QtObject controller
     required property ApplicationController settingsApp
+    readonly property QtObject tuning: root.controller.parts.tuning
 
     readonly property int algorithmPreviewWidth: Kirigami.Units.gridUnit * 18
     readonly property int algorithmPreviewHeight: Kirigami.Units.gridUnit * 10
-    // Cache the availableAlgorithms PROPERTY (read, not call — it is both a
-    // Q_PROPERTY and a same-named Q_INVOKABLE, so the `()` form errors with
-    // "is not a function"). Its NOTIFY-backed binding self-refreshes when the
-    // list changes (e.g. a .luau reload), so no imperative refresh is needed.
-    property var _cachedAlgos: settingsController.availableAlgorithms || []
-    // `appSettings` is the ISettings context property (set app-wide via
-    // rootContext); read it directly. Handlers here are attached to page-scope
-    // objects and to AlgorithmPreviewCard (which declares no `appSettings`), so
-    // the bare name resolves to the context property — the children that DO set
-    // their own `appSettings` (PerScreenOverrideHelper, the LayoutComboBox nested
-    // inside AlgorithmPreviewCard) are never in an ancestor binding's scope chain.
-    readonly property string effectiveAlgorithm: settingValue("Algorithm", appSettings.defaultAutotileAlgorithm)
+    // The algorithm catalog. Its NOTIFY-backed binding self-refreshes when
+    // the list changes (e.g. a .luau reload), so no imperative refresh is
+    // needed.
+    property var _cachedAlgos: root.tuning.algorithms || []
+    // The algorithm of the screen in scope, else the global default.
+    readonly property string effectiveAlgorithm: psHelper.value("defaultAlgorithm", "Algorithm")
     // Working algorithm for the whole page (preview, custom-param controls,
     // capability lookups). Driven imperatively rather than bound to
     // algorithmCombo.currentValue: that value transiently resets to the first
@@ -74,11 +72,11 @@ SettingsFlickable {
         if (!AlgoCaps.supportsCustomParams(AlgoCaps.capabilitiesFor(root._cachedAlgos, root.selectedAlgorithm)))
             return [];
 
-        return root.controller.customParamsForAlgorithm(root.selectedAlgorithm);
+        return root.tuning.customParamsForAlgorithm(root.selectedAlgorithm);
     }
     // Live custom-param values (name → value) for the selected algorithm. This
     // is the single source of truth the param controls read and write, and the
-    // value the live preview consumes — exactly the role appSettings holds for
+    // value the live preview consumes — exactly the role liveAlgoSettings holds for
     // split ratio / master count. customParamDefs (the Repeater model) is
     // intentionally not refreshed on edit, so the current values live here
     // instead. Re-seeded from the saved/default values whenever
@@ -112,12 +110,12 @@ SettingsFlickable {
     // reactive source the sliders read in global scope so they don't snap back
     // to the non-reactive algorithmSettingsFor() value, and it re-seeds on
     // algorithm change so each algorithm shows its own saved tuning. Per-screen
-    // overrides bypass this (they flow through settingValue/writeSetting's
-    // per-screen path, which is reactive on its own).
+    // overrides bypass this (they flow through the per-screen path of
+    // psHelper, which is reactive on its own).
     property var liveAlgoSettings: ({})
 
     function _seedLiveAlgoSettings() {
-        root.liveAlgoSettings = root.controller.algorithmSettingsFor(root.selectedAlgorithm);
+        root.liveAlgoSettings = root.tuning.algorithmSettingsFor(root.selectedAlgorithm);
     }
 
     function setLiveAlgoSetting(key, value) {
@@ -147,7 +145,8 @@ SettingsFlickable {
     // same guard, and the same caveat: it is raised and lowered around the
     // write in one statement block, which is only correct because
     // Settings::setAutotilePerAlgorithmSettings emits
-    // autotilePerAlgorithmSettingsChanged synchronously, from inside the write.
+    // autotilePerAlgorithmSettingsChanged synchronously, from inside the
+    // write, and the tuning part forwards it directly.
     property bool _committingSlot: false
 
     /// Run @p write (one of this page's own per-algorithm writes) with the
@@ -170,14 +169,14 @@ SettingsFlickable {
     // customParamDefs is deliberately non-reactive, so it still holds the
     // values from before the change.
     Connections {
-        function onAutotilePerAlgorithmSettingsChanged() {
+        function onPerAlgorithmSettingsChanged() {
             if (root._committingSlot)
                 return;
             root._seedLiveAlgoSettings();
-            root._seedLiveCustomParams(root.algoSupportsCustomParams ? root.controller.customParamsForAlgorithm(root.selectedAlgorithm) : []);
+            root._seedLiveCustomParams(root.algoSupportsCustomParams ? root.tuning.customParamsForAlgorithm(root.selectedAlgorithm) : []);
         }
 
-        target: appSettings
+        target: root.tuning
     }
 
     // Whether the algorithm uses a center layout (ratio/count labels say
@@ -187,12 +186,22 @@ SettingsFlickable {
     // algorithmservice.cpp sets centerLayout unconditionally.
     readonly property bool algoCenterLayout: AlgoCaps.centerLayout(algoCapabilities)
 
-    function settingValue(key, globalValue) {
-        return psHelper.settingValue(key, globalValue);
+    // The value of a tuning row: the override of the screen in scope, else
+    // the tuning of the selected algorithm, else the global key at `anchor`.
+    function tuningValue(anchor, overrideKey, tuningKey) {
+        const live = root.liveAlgoSettings[tuningKey];
+        return psHelper.settingValue(overrideKey, live !== undefined ? live : root.controller.values[anchor]);
     }
 
-    function writeSetting(key, value, globalSetter) {
-        psHelper.writeSetting(key, value, globalSetter);
+    // Writes a tuning row: the override of the screen in scope, else the slot
+    // of the selected algorithm through `setter` of the tuning part. The
+    // setter clamps and writes the whole slot, so the global key does not
+    // move.
+    function writeTuning(anchor, overrideKey, tuningKey, value, setter) {
+        root.setLiveAlgoSetting(tuningKey, value);
+        root._commitSlot(() => psHelper.write(anchor, overrideKey, value, function (v) {
+                setter(root.selectedAlgorithm, v);
+            }));
     }
 
     contentHeight: content.implicitHeight
@@ -201,12 +210,11 @@ SettingsFlickable {
     PerScreenOverrideHelper {
         id: psHelper
 
-        appSettings: settingsController
+        controller: root.controller
         // Shared app-wide scope — a monitor picked on any per-monitor page
         // stays picked here.
-        selectedScreenName: settingsController.scopeScreenName
-        getterMethod: "getPerScreenAutotileSettings"
-        setterMethod: "setPerScreenAutotileSetting"
+        scope: root.controller.parts.scope
+        overrides: root.controller.parts.overrides
     }
 
     ColumnLayout {
@@ -224,11 +232,11 @@ SettingsFlickable {
             searchAnchor: "algorithm"
             collapsible: true
             scopeEnabled: true
-            scopeAppSettings: settingsController
+            scope: root.controller.parts.scope
+            scopeOverrides: root.controller.parts.overrides
             // Algorithm sub-domain only — must not report/reset the Gaps card's
             // per-monitor overrides (shared autotile map, disjoint key subsets).
-            scopeHasOverridesMethod: "hasPerScreenAutotileAlgorithmSettings"
-            scopeClearerMethod: "clearPerScreenAutotileAlgorithmSettings"
+            scopeSection: "algorithm"
 
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
@@ -260,7 +268,7 @@ SettingsFlickable {
                             return masterRatioSlider.slider.value / 100;
 
                         const catalogRatio = AlgoCaps.defaultSplitRatio(root.algoCapabilities);
-                        return catalogRatio !== undefined ? catalogRatio : appSettings.autotileSplitRatio;
+                        return catalogRatio !== undefined ? catalogRatio : root.controller.values.masterRatio;
                     }
                     supportsMasterCount: root.algoSupportsMasterCount
                     masterCount: masterCountSlider.slider.value
@@ -269,11 +277,11 @@ SettingsFlickable {
                     onAlgorithmActivated: selectedId => {
                         // An empty id means the combo's model rebuilt under the
                         // selection — fall back to the persisted global default.
-                        const algoId = selectedId === "" ? appSettings.defaultAutotileAlgorithm : selectedId;
+                        const algoId = selectedId === "" ? root.controller.values.defaultAlgorithm : selectedId;
                         // The persisted default can be the reserved opt-out
                         // word (the library card's Clear Default). It is not
                         // a pickable algorithm here, and writing it through
-                        // writeSetting in per-screen scope would plant the
+                        // psHelper in per-screen scope would plant the
                         // word in a per-screen Algorithm override — a slot
                         // whose engine-side resolver has no sentinel arm.
                         // A rebuild under a cleared default just keeps state.
@@ -284,9 +292,7 @@ SettingsFlickable {
                         // global max-windows / split-ratio / master-count here
                         // would clobber a sibling algorithm's per-algorithm slot.
                         root.selectedAlgorithm = algoId;
-                        root.writeSetting("Algorithm", algoId, function (v) {
-                            appSettings.defaultAutotileAlgorithm = v;
-                        });
+                        psHelper.write("defaultAlgorithm", "Algorithm", algoId);
                     }
                 }
 
@@ -318,19 +324,14 @@ SettingsFlickable {
                         id: previewWindowSlider
 
                         accessibleName: i18n("Maximum windows")
-                        from: root.controller.autotileMaxWindowsMin
-                        to: root.controller.autotileMaxWindowsMax
+                        from: root.controller.meta("maxWindows").minimum
+                        to: root.controller.meta("maxWindows").maximum
                         stepSize: 1
-                        value: root.settingValue("MaxWindows", root.liveAlgoSettings.maxWindows !== undefined ? root.liveAlgoSettings.maxWindows : appSettings.autotileMaxWindows)
+                        value: root.tuningValue("maxWindows", "MaxWindows", "maxWindows")
                         formatValue: function (v) {
                             return Math.round(v).toString();
                         }
-                        onMoved: value => {
-                            root.setLiveAlgoSetting("maxWindows", Math.round(value));
-                            root._commitSlot(() => root.writeSetting("MaxWindows", Math.round(value), function (v) {
-                                    root.controller.setAlgorithmMaxWindows(root.selectedAlgorithm, v);
-                                }));
-                        }
+                        onMoved: value => root.writeTuning("maxWindows", "MaxWindows", "maxWindows", Math.round(value), root.tuning.setAlgorithmMaxWindows)
                     }
                 }
 
@@ -347,15 +348,12 @@ SettingsFlickable {
                     description: i18n("The widest shape a window takes when it is the only one tiled. On a screen wider than the shape, the window keeps the full height and is centered.")
                     enabled: root.selectedAlgorithm !== root._noAlgorithmToken && !root.algoSupportsSingleWindow
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Single window shape")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Tiling.Algorithm", "SingleWindowAspect")
-                        storedValue: root.settingValue("SingleWindowAspect", appSettings.autotileSingleWindowAspect)
-                        onActivated: root.writeSetting("SingleWindowAspect", currentValue, function (v) {
-                            appSettings.autotileSingleWindowAspect = v;
-                        })
+                        controller: root.controller
+                        anchor: "singleWindowShape"
+                        scopeHelper: psHelper
+                        overrideKey: "SingleWindowAspect"
                     }
                 }
 
@@ -381,20 +379,14 @@ SettingsFlickable {
                         // 0.05 lands on values like 0.30000000000000004, which
                         // were written as-is and never compare equal to a
                         // saved 0.3. Whole percent steps, divided on write.
-                        from: Math.round(root.controller.autotileSplitRatioMin * 100)
-                        to: Math.round(root.controller.autotileSplitRatioMax * 100)
+                        from: Math.round(root.controller.meta("masterRatio").minimum * 100)
+                        to: Math.round(root.controller.meta("masterRatio").maximum * 100)
                         stepSize: 5
-                        value: Math.round(root.settingValue("SplitRatio", root.liveAlgoSettings.splitRatio !== undefined ? root.liveAlgoSettings.splitRatio : appSettings.autotileSplitRatio) * 100)
+                        value: Math.round(root.tuningValue("masterRatio", "SplitRatio", "splitRatio") * 100)
                         formatValue: function (v) {
                             return i18nc("a whole-number percentage", "%1%", Math.round(v));
                         }
-                        onMoved: value => {
-                            const ratio = Math.round(value) / 100;
-                            root.setLiveAlgoSetting("splitRatio", ratio);
-                            root._commitSlot(() => root.writeSetting("SplitRatio", ratio, function (v) {
-                                    root.controller.setAlgorithmSplitRatio(root.selectedAlgorithm, v);
-                                }));
-                        }
+                        onMoved: value => root.writeTuning("masterRatio", "SplitRatio", "splitRatio", Math.round(value) / 100, root.tuning.setAlgorithmSplitRatio)
                     }
                 }
 
@@ -404,21 +396,13 @@ SettingsFlickable {
                     searchAnchor: "ratioStepSize"
                     description: i18n("Amount the ratio changes per keyboard shortcut press")
 
-                    SettingsSlider {
+                    ConfigPercentSlider {
                         accessibleName: i18n("Ratio step size")
-                        // Percent units for the same reason as the ratio above.
-                        from: Math.round(root.controller.autotileSplitRatioStepMin * 100)
-                        to: Math.round(root.controller.autotileSplitRatioStepMax * 100)
-                        stepSize: 1
-                        value: Math.round(root.settingValue("SplitRatioStep", appSettings.autotileSplitRatioStep) * 100)
-                        formatValue: function (v) {
-                            return i18nc("a whole-number percentage", "%1%", Math.round(v));
-                        }
-                        onMoved: value => {
-                            root.writeSetting("SplitRatioStep", Math.round(value) / 100, function (v) {
-                                appSettings.autotileSplitRatioStep = v;
-                            });
-                        }
+                        controller: root.controller
+                        anchor: "ratioStepSize"
+                        scopeHelper: psHelper
+                        overrideKey: "SplitRatioStep"
+                        tickMarkStepSize: 0
                     }
                 }
 
@@ -436,19 +420,14 @@ SettingsFlickable {
                         id: masterCountSlider
 
                         accessibleName: root.algoCenterLayout ? i18n("Center count") : i18n("Master count")
-                        from: root.controller.autotileMasterCountMin
-                        to: root.controller.autotileMasterCountMax
+                        from: root.controller.meta("masterCount").minimum
+                        to: root.controller.meta("masterCount").maximum
                         stepSize: 1
-                        value: root.settingValue("MasterCount", root.liveAlgoSettings.masterCount !== undefined ? root.liveAlgoSettings.masterCount : appSettings.autotileMasterCount)
+                        value: root.tuningValue("masterCount", "MasterCount", "masterCount")
                         formatValue: function (v) {
                             return Math.round(v).toString();
                         }
-                        onMoved: value => {
-                            root.setLiveAlgoSetting("masterCount", Math.round(value));
-                            root._commitSlot(() => root.writeSetting("MasterCount", Math.round(value), function (v) {
-                                    root.controller.setAlgorithmMasterCount(root.selectedAlgorithm, v);
-                                }));
-                        }
+                        onMoved: value => root.writeTuning("masterCount", "MasterCount", "masterCount", Math.round(value), root.tuning.setAlgorithmMasterCount)
                     }
                 }
 
@@ -530,7 +509,7 @@ SettingsFlickable {
                                     // while the live map kept the raw one.
                                     const v = Math.min(paramMax, Math.max(paramMin, Math.round(value) / paramScale));
                                     root.setLiveCustomParam(modelData.name, v);
-                                    root._commitSlot(() => root.controller.setCustomParam(root.selectedAlgorithm, modelData.name, v));
+                                    root._commitSlot(() => root.tuning.setCustomParam(root.selectedAlgorithm, modelData.name, v));
                                 }
                             }
 
@@ -541,7 +520,7 @@ SettingsFlickable {
                                 checked: paramValue === true
                                 onToggled: {
                                     root.setLiveCustomParam(modelData.name, checked);
-                                    root._commitSlot(() => root.controller.setCustomParam(root.selectedAlgorithm, modelData.name, checked));
+                                    root._commitSlot(() => root.tuning.setCustomParam(root.selectedAlgorithm, modelData.name, checked));
                                 }
                             }
 
@@ -566,7 +545,7 @@ SettingsFlickable {
                                 displayText: currentIndex >= 0 ? currentText : (paramValue || "")
                                 onActivated: {
                                     root.setLiveCustomParam(modelData.name, currentText);
-                                    root._commitSlot(() => root.controller.setCustomParam(root.selectedAlgorithm, modelData.name, currentText));
+                                    root._commitSlot(() => root.tuning.setCustomParam(root.selectedAlgorithm, modelData.name, currentText));
                                 }
                             }
                         }

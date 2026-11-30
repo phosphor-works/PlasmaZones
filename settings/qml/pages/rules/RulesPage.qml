@@ -154,10 +154,10 @@ SettingsFlickable {
         // ActionParamEditors (OverrideDecorationChain) and its read-only name
         // resolution.
         readonly property var decorationPage: settingsController.decorationPage
-        // `TilingAlgorithmController` — exposes `customParamsForAlgorithm(id)` (the
+        // `AlgorithmTuning` — exposes `customParamsForAlgorithm(id)` (the
         // Luau-declared custom-param schema) for the SetAlgorithmParam inline
         // params editor in ActionParamEditors.
-        readonly property var tilingAlgorithmPage: settingsController.tilingAlgorithmPage
+        readonly property var algorithmTuning: settingsController.algorithmTuning
         // Reference to the page-level WindowPickerDialog — exposed via the
         // bridge so MatchLeafEditor can open the picker without having to
         // own its own instance. Hosting the picker inside the OverlaySheet

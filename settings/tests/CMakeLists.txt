@@ -80,7 +80,8 @@ set(_pz_config_page_srcs
 )
 foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page test_snapping_behavior_config_pages
                      test_scrolling_window_config_pages test_tiling_window_config_pages
-                     test_zone_selector_config_pages test_scrolling_columns_config_page)
+                     test_zone_selector_config_pages test_scrolling_columns_config_page
+                     test_tiling_algorithm_config_page)
     add_executable(${_pz_page_test} pages/${_pz_page_test}.cpp ${_pz_config_page_srcs})
     target_link_libraries(${_pz_page_test} PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
         PhosphorControl::PhosphorControl)
@@ -96,9 +97,9 @@ target_sources(test_zone_selector_config_pages PRIVATE
 target_sources(test_tiling_window_config_pages PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp
 )
-target_sources(test_scrolling_columns_config_page PRIVATE
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp
-)
+foreach(_pz_page_test test_scrolling_columns_config_page test_tiling_algorithm_config_page)
+    target_sources(${_pz_page_test} PRIVATE ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp)
+endforeach()
 
 # Pure string helpers behind AlgorithmService::createNewAlgorithm. Compiled
 # directly because they live in the plasmazones-settings executable rather than
@@ -173,14 +174,14 @@ target_link_libraries(test_window_appearance_controller PRIVATE Qt6::Test Qt6::C
     PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules)
 add_test(NAME test_window_appearance_controller COMMAND test_window_appearance_controller)
 
-add_executable(test_tiling_algorithm_controller
-    pages/test_tiling_algorithm_controller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/tilingalgorithmcontroller.cpp
+add_executable(test_algorithm_tuning
+    pages/test_algorithm_tuning.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/algorithmtuning.cpp
 )
-target_link_libraries(test_tiling_algorithm_controller PRIVATE Qt6::Test Qt6::Core plasmazones_core
-    PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules)
-target_compile_definitions(test_tiling_algorithm_controller PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_tiling_algorithm_controller COMMAND test_tiling_algorithm_controller)
+target_link_libraries(test_algorithm_tuning PRIVATE Qt6::Test Qt6::Core plasmazones_core
+    PhosphorRules::PhosphorRules)
+target_compile_definitions(test_algorithm_tuning PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_algorithm_tuning COMMAND test_algorithm_tuning)
 
 # The shader-set store and the files it reads and installs, which the
 # animations, decoration and overlays page controllers all construct. Built

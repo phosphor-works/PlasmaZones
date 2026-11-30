@@ -5,12 +5,13 @@
 
 #include "common/engineruntimenamespace.h"
 
-#include <PhosphorControl/PageController.h>
 #include <QObject>
 #include <QString>
 #include <QVariant>
 #include <QVariantList>
 #include <QVariantMap>
+
+#include <functional>
 
 namespace PhosphorTiles {
 class AlgorithmRegistry;
@@ -22,57 +23,32 @@ class ISettings;
 
 namespace PlasmaZones {
 
-/// Q_PROPERTY surface for the "Tiling → Algorithm" settings page.
+/// The tiling algorithm catalog and the tuning of each algorithm: the
+/// `tuning` part of Tiling > Algorithm and of the simple Tiling page
+/// (ConfigPage::parts).
 ///
-/// Owns the page-specific knobs: slider bounds (autotile gap + split-ratio
-/// + master-count + max-windows) and the custom-parameter CRUD surface
-/// (`customParamsForAlgorithm` / `setCustomParam` / `customParamChanged`).
+/// The tuning of an algorithm (split ratio, master count, max windows and the
+/// custom parameters of a script) is not a plain setting of the pages. Each
+/// algorithm keeps its own values in one per-algorithm map, and the setters
+/// here clamp the value and write the whole slot of the algorithm, so they
+/// stay hand-written.
 ///
-/// System-wide algorithm catalog accessors (`availableAlgorithms`,
-/// `generateAlgorithmPreview`, `generateAlgorithmDefaultPreview`) intentionally
-/// stay on SettingsController — they're shared across multiple pages /
-/// sub-components (AlgorithmPreview, NewAlgorithmDialog, TilingOrderingPage)
-/// and don't belong to any single page.
-class TilingAlgorithmController : public PhosphorControl::PageController
+/// The ranges of the three built-in values come from the schema, through
+/// ConfigPage::meta().
+class AlgorithmTuning : public QObject
 {
     Q_OBJECT
 
-    Q_PROPERTY(int autotileGapMin READ autotileGapMin CONSTANT)
-    Q_PROPERTY(int autotileGapMax READ autotileGapMax CONSTANT)
-    Q_PROPERTY(int autotileMaxWindowsMin READ autotileMaxWindowsMin CONSTANT)
-    Q_PROPERTY(int autotileMaxWindowsMax READ autotileMaxWindowsMax CONSTANT)
-    Q_PROPERTY(int autotileMasterCountMin READ autotileMasterCountMin CONSTANT)
-    Q_PROPERTY(int autotileMasterCountMax READ autotileMasterCountMax CONSTANT)
-    Q_PROPERTY(qreal autotileSplitRatioMin READ autotileSplitRatioMin CONSTANT)
-    Q_PROPERTY(qreal autotileSplitRatioMax READ autotileSplitRatioMax CONSTANT)
-    Q_PROPERTY(qreal autotileSplitRatioStepMin READ autotileSplitRatioStepMin CONSTANT)
-    Q_PROPERTY(qreal autotileSplitRatioStepMax READ autotileSplitRatioStepMax CONSTANT)
+    /// The algorithms of the catalog, as AlgorithmService gives them.
+    Q_PROPERTY(QVariantList algorithms READ algorithms NOTIFY algorithmsChanged)
 
 public:
-    explicit TilingAlgorithmController(ISettings& settings, PhosphorTiles::AlgorithmRegistry& registry,
-                                       QObject* parent = nullptr);
+    /// @p algorithms gives the catalog. The owner emits algorithmsChanged()
+    /// when the catalog changes.
+    explicit AlgorithmTuning(ISettings& settings, PhosphorTiles::AlgorithmRegistry& registry,
+                             std::function<QVariantList()> algorithms, QObject* parent = nullptr);
 
-    bool isDirty() const override
-    {
-        return false;
-    }
-    void apply() override
-    {
-    }
-    void discard() override
-    {
-    }
-
-    int autotileGapMin() const;
-    int autotileGapMax() const;
-    int autotileMaxWindowsMin() const;
-    int autotileMaxWindowsMax() const;
-    int autotileMasterCountMin() const;
-    int autotileMasterCountMax() const;
-    qreal autotileSplitRatioMin() const;
-    qreal autotileSplitRatioMax() const;
-    qreal autotileSplitRatioStepMin() const;
-    qreal autotileSplitRatioStepMax() const;
+    QVariantList algorithms() const;
 
     /// Return the currently saved custom-param values for @p algorithmId,
     /// merged with the algorithm's defaults for any unset keys. Empty list
@@ -104,11 +80,14 @@ public:
     Q_INVOKABLE void setAlgorithmMaxWindows(const QString& algorithmId, int value);
 
 Q_SIGNALS:
+    void algorithmsChanged();
+    /// The per-algorithm map changed, by a write here or from outside (a
+    /// Discard, a profile switch, the other page).
+    void perAlgorithmSettingsChanged();
     void customParamChanged(const QString& algorithmId, const QString& paramName);
 
-    /// Generic "something changed" — SettingsController hooks this to its
-    /// dirty-tracking slot so custom-param and per-algorithm writes flip
-    /// needsSave.
+    /// A write here changed the per-algorithm map. SettingsController
+    /// connects it to its dirty tracking.
     void changed();
 
 private:
@@ -132,6 +111,7 @@ private:
 
     ISettings* m_settings = nullptr;
     PhosphorTiles::AlgorithmRegistry* m_registry = nullptr;
+    std::function<QVariantList()> m_algorithms;
 };
 
 } // namespace PlasmaZones
