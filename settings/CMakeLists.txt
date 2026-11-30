@@ -197,6 +197,10 @@ set(plasmazones_settings_SRCS
     src/pages/scrollingconstants.cpp
     src/pages/placementorder.h
     src/pages/placementorder.cpp
+    src/pages/monitorscope.h
+    src/pages/monitorscope.cpp
+    src/pages/perscreenoverrides.h
+    src/pages/perscreenoverrides.cpp
     src/pages/quicklayoutslots.h
     src/pages/quicklayoutslots.cpp
     src/pages/generalpagecontroller.h
@@ -212,8 +216,6 @@ set(plasmazones_settings_SRCS
     src/pages/overlayspagecontroller.h
     src/pages/overlayspagecontroller.cpp
     src/pages/overlayspagecontroller_sets.cpp
-    src/pages/snappingzoneselectorcontroller.h
-    src/pages/snappingzoneselectorcontroller.cpp
     # Decoration drill-down page — PER-SURFACE chains of decoration shader
     # packs, resolved through a
     # DecorationProfileTree (baseline + walk-up inheritance). Parallel to

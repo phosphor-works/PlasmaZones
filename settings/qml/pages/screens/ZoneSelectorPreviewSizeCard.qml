@@ -10,29 +10,61 @@ import org.kde.kirigami as Kirigami
  * @brief Preview-size card for a zone selector variant (live preview,
  * Auto/Small/Medium/Large/Custom presets, custom slider).
  *
- * Shared by the snapping selector and the scrolling strip selector — the
- * host supplies effective values, write callbacks, and scope method names,
- * exactly like ZoneSelectorPositionCard.
+ * Shared by the snapping selector and the scrolling strip selector, exactly
+ * like ZoneSelectorPositionCard: both pages give their settings the same
+ * anchors and their overrides the same keys and sections.
  */
 Item {
     id: root
 
-    required property var controller
-    required property QtObject constants
+    /// The ConfigPage of the host page, with its `scope`, `overrides` and
+    /// `previewSizes` parts.
+    required property QtObject controller
+    /// The host's PerScreenOverrideHelper.
+    required property QtObject scopeHelper
     required property bool featureEnabled
-    required property real safeAspectRatio
-    required property int effectiveSizeMode
-    required property int effectivePreviewWidth
-    required property int effectivePreviewHeight
-    /// The host's PerScreenOverrideHelper (scope-switch reevaluation).
-    required property var scopeHelper
-    required property string scopeHasOverridesMethod
-    required property string scopeClearerMethod
-    /// function(mode): writes the SizeMode setting (0 Auto, 1 Fixed).
-    required property var writeSizeMode
-    /// function(presetWidth): writes PreviewWidth plus the aspect-derived,
-    /// clamped PreviewHeight (the host owns the clamp bounds).
-    required property var writePreviewSize
+    // Screen aspect ratio for preview calculations (with safety check)
+    property real screenAspectRatio: 16 / 9
+    readonly property real safeAspectRatio: screenAspectRatio > 0 ? screenAspectRatio : (16 / 9)
+    /// The widths of the Small, Medium and Large presets.
+    readonly property var previewSizes: controller.parts.previewSizes
+    readonly property var previewWidthMeta: controller.meta("previewWidth")
+    readonly property var previewHeightMeta: controller.meta("previewHeight")
+    // Effective values that resolve per-screen > global.
+    readonly property int effectiveSizeMode: scopeHelper.value("previewSizeMode", "SizeMode")
+    readonly property int effectivePreviewWidth: {
+        // Auto mode's ILLUSTRATIVE width, for the miniature preview only.
+        // The popup's real Auto width is qBound(120, screenWidth / 10, 280)
+        // in computeZoneSelectorLayout, which needs the monitor's pixel
+        // width this page does not have — so the preview scales the Medium
+        // preset by the aspect ratio instead. Do not read it as the popup's
+        // actual size.
+        if (effectiveSizeMode === 0)
+            return Math.round(previewSizes.medium * (safeAspectRatio / (16 / 9)));
+
+        return scopeHelper.value("previewWidth", "PreviewWidth");
+    }
+    readonly property int effectivePreviewHeight: {
+        if (effectiveSizeMode === 0)
+            return Math.round(effectivePreviewWidth / safeAspectRatio);
+
+        return scopeHelper.value("previewHeight", "PreviewHeight");
+    }
+
+    function writeSizeMode(mode) {
+        scopeHelper.write("previewSizeMode", "SizeMode", mode);
+    }
+
+    // Write a preview width plus its aspect-derived height, clamping the
+    // height to its min/max bounds. Shared by the Small/Medium/Large preset
+    // buttons and the custom size slider so portrait monitors (aspect ratio
+    // below 1) cannot push the stored height past its maximum.
+    function writePreviewSize(presetWidth) {
+        scopeHelper.write("previewWidth", "PreviewWidth", presetWidth);
+        var newHeight = Math.round(presetWidth / safeAspectRatio);
+        newHeight = Math.max(previewHeightMeta.minimum, Math.min(previewHeightMeta.maximum, newHeight));
+        scopeHelper.write("previewHeight", "PreviewHeight", newHeight);
+    }
 
     Layout.fillWidth: true
     implicitHeight: previewCard.implicitHeight
@@ -46,9 +78,9 @@ Item {
         searchAnchor: "previewSize"
         collapsible: true
         scopeEnabled: true
-        scopeAppSettings: root.controller
-        scopeHasOverridesMethod: root.scopeHasOverridesMethod
-        scopeClearerMethod: root.scopeClearerMethod
+        scope: root.controller.parts.scope
+        scopeOverrides: root.controller.parts.overrides
+        scopeSection: "size"
 
         contentItem: ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
@@ -141,13 +173,13 @@ Item {
                         return 4; // Explicit Custom selection
 
                     var w = root.effectivePreviewWidth;
-                    if (Math.abs(w - root.constants.zoneSelectorPreviewSmall) <= presetMatchTolerance)
+                    if (Math.abs(w - root.previewSizes.small) <= presetMatchTolerance)
                         return 1; // Small
 
-                    if (Math.abs(w - root.constants.zoneSelectorPreviewMedium) <= presetMatchTolerance)
+                    if (Math.abs(w - root.previewSizes.medium) <= presetMatchTolerance)
                         return 2; // Medium
 
-                    if (Math.abs(w - root.constants.zoneSelectorPreviewLarge) <= presetMatchTolerance)
+                    if (Math.abs(w - root.previewSizes.large) <= presetMatchTolerance)
                         return 3; // Large
 
                     return 4;
@@ -214,7 +246,7 @@ Item {
                         return;
                     }
                     var w = root.effectivePreviewWidth;
-                    if (Math.abs(w - root.constants.zoneSelectorPreviewSmall) <= presetMatchTolerance || Math.abs(w - root.constants.zoneSelectorPreviewMedium) <= presetMatchTolerance || Math.abs(w - root.constants.zoneSelectorPreviewLarge) <= presetMatchTolerance)
+                    if (Math.abs(w - root.previewSizes.small) <= presetMatchTolerance || Math.abs(w - root.previewSizes.medium) <= presetMatchTolerance || Math.abs(w - root.previewSizes.large) <= presetMatchTolerance)
                         customModeActive = false;
                 }
 
@@ -279,7 +311,7 @@ Item {
                     onClicked: {
                         sizeButtonRow.customModeActive = false;
                         root.writeSizeMode(1);
-                        root.writePreviewSize(root.constants.zoneSelectorPreviewSmall);
+                        root.writePreviewSize(root.previewSizes.small);
                     }
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: text
@@ -290,7 +322,7 @@ Item {
                     Keys.onRightPressed: sizeButtonRow.focusStep(1)
                     ToolTip.visible: hovered
                     ToolTip.delay: Kirigami.Units.toolTipDelay
-                    ToolTip.text: i18nc("pixel-unit width in a preset tooltip", "%1 px width", root.constants.zoneSelectorPreviewSmall)
+                    ToolTip.text: i18nc("pixel-unit width in a preset tooltip", "%1 px width", root.previewSizes.small)
                 }
 
                 Button {
@@ -300,7 +332,7 @@ Item {
                     onClicked: {
                         sizeButtonRow.customModeActive = false;
                         root.writeSizeMode(1);
-                        root.writePreviewSize(root.constants.zoneSelectorPreviewMedium);
+                        root.writePreviewSize(root.previewSizes.medium);
                     }
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: text
@@ -311,7 +343,7 @@ Item {
                     Keys.onRightPressed: sizeButtonRow.focusStep(1)
                     ToolTip.visible: hovered
                     ToolTip.delay: Kirigami.Units.toolTipDelay
-                    ToolTip.text: i18nc("pixel-unit width in a preset tooltip", "%1 px width", root.constants.zoneSelectorPreviewMedium)
+                    ToolTip.text: i18nc("pixel-unit width in a preset tooltip", "%1 px width", root.previewSizes.medium)
                 }
 
                 Button {
@@ -321,7 +353,7 @@ Item {
                     onClicked: {
                         sizeButtonRow.customModeActive = false;
                         root.writeSizeMode(1);
-                        root.writePreviewSize(root.constants.zoneSelectorPreviewLarge);
+                        root.writePreviewSize(root.previewSizes.large);
                     }
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: text
@@ -332,7 +364,7 @@ Item {
                     Keys.onRightPressed: sizeButtonRow.focusStep(1)
                     ToolTip.visible: hovered
                     ToolTip.delay: Kirigami.Units.toolTipDelay
-                    ToolTip.text: i18nc("pixel-unit width in a preset tooltip", "%1 px width", root.constants.zoneSelectorPreviewLarge)
+                    ToolTip.text: i18nc("pixel-unit width in a preset tooltip", "%1 px width", root.previewSizes.large)
                 }
 
                 Button {
@@ -379,8 +411,8 @@ Item {
                     id: customSizeSlider
 
                     Layout.fillWidth: true
-                    from: root.constants.zoneSelectorPreviewWidthMin
-                    to: root.constants.zoneSelectorPreviewWidthMax
+                    from: root.previewWidthMeta.minimum
+                    to: root.previewWidthMeta.maximum
                     stepSize: 10
                     Accessible.name: i18n("Preview size")
                     onMoved: root.writePreviewSize(value)
@@ -394,7 +426,7 @@ Item {
 
                 Label {
                     text: i18nc("pixel-unit suffix after slider value", "%1 px", root.effectivePreviewWidth)
-                    Layout.preferredWidth: root.constants.sliderValueLabelWidth + Kirigami.Units.largeSpacing
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 3 + Kirigami.Units.largeSpacing
                     horizontalAlignment: Text.AlignRight
                     font: Kirigami.Theme.fixedWidthFont
                 }

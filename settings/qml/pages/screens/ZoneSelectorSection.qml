@@ -21,80 +21,24 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: root
 
-    required property var appSettings
-    // Controller exposing the per-screen / scope methods — the per-card
-    // has/clear pairs the scope chips call (hasPerScreenZoneSelector
-    // Position/Arrangement/SizeSettings and their clearers) plus the
-    // get/set accessors PerScreenOverrideHelper routes through. Required:
-    // the raw ISettings object passed as `appSettings` does NOT carry the
-    // scope chip's Q_INVOKABLEs, so the two must be supplied independently.
-    required property var controller
-    required property QtObject constants
+    // The ConfigPage of Snapping > Zone Selector, with the data
+    // snappingZoneSelectorPageEntries() in pagedata.cpp. Its `scope` and
+    // `overrides` parts give the per-monitor scope and the per-screen
+    // overrides of the zone selector.
+    required property QtObject controller
     // Screen aspect ratio for preview calculations (with safety check)
     property real screenAspectRatio: 16 / 9
-    readonly property real safeAspectRatio: screenAspectRatio > 0 ? screenAspectRatio : (16 / 9)
-    // Effective values that resolve per-screen > global.
-    // MIRROR CONTRACT with ScrollingZoneSelectorSection: these blocks and
-    // the helpers below stay duplicated per host on purpose (each host's
-    // getters must read its OWN appSettings properties directly to keep the
-    // bindings notify-reactive). Change one host, change both — including
-    // the illustrative Auto-width approximation, which is NOT the popup's
-    // real qBound(120, screenWidth / 10, 280) Auto formula (this page has
-    // no monitor pixel width to feed it).
-    readonly property int effectivePosition: settingValue("Position", appSettings.zoneSelectorPosition)
-    readonly property int effectiveLayoutMode: settingValue("LayoutMode", appSettings.zoneSelectorLayoutMode)
-    readonly property int effectiveSizeMode: settingValue("SizeMode", appSettings.zoneSelectorSizeMode)
-    readonly property int effectiveGridColumns: settingValue("GridColumns", appSettings.zoneSelectorGridColumns)
-    readonly property int effectiveMaxRows: settingValue("MaxRows", appSettings.zoneSelectorMaxRows)
-    readonly property int effectivePreviewWidth: {
-        var sm = effectiveSizeMode;
-        if (sm === 0)
-            return Math.round(root.constants.zoneSelectorPreviewMedium * (safeAspectRatio / (16 / 9)));
-
-        return settingValue("PreviewWidth", appSettings.zoneSelectorPreviewWidth);
-    }
-    readonly property int effectivePreviewHeight: {
-        var sm = effectiveSizeMode;
-        if (sm === 0)
-            return Math.round(effectivePreviewWidth / safeAspectRatio);
-
-        return settingValue("PreviewHeight", appSettings.zoneSelectorPreviewHeight);
-    }
-    readonly property int effectiveTriggerDistance: settingValue("TriggerDistance", appSettings.zoneSelectorTriggerDistance)
-
-    function settingValue(key, globalValue) {
-        return psHelper.settingValue(key, globalValue);
-    }
-
-    function writeSetting(key, value, globalSetter) {
-        psHelper.writeSetting(key, value, globalSetter);
-    }
-
-    // Write a preview width plus its aspect-derived height, clamping the
-    // height to its min/max bounds. Shared by the Small/Medium/Large preset
-    // buttons and the custom size slider so portrait monitors (aspect ratio
-    // below 1) cannot push the stored height past its maximum.
-    function _writePreviewSize(presetWidth) {
-        writeSetting("PreviewWidth", presetWidth, function (v) {
-            appSettings.zoneSelectorPreviewWidth = v;
-        });
-        var newHeight = Math.round(presetWidth / safeAspectRatio);
-        newHeight = Math.max(constants.zoneSelectorPreviewHeightMin, Math.min(constants.zoneSelectorPreviewHeightMax, newHeight));
-        writeSetting("PreviewHeight", newHeight, function (v) {
-            appSettings.zoneSelectorPreviewHeight = v;
-        });
-    }
+    readonly property int effectiveLayoutMode: psHelper.value("arrangement", "LayoutMode")
 
     spacing: Kirigami.Units.largeSpacing
 
     PerScreenOverrideHelper {
         id: psHelper
 
-        appSettings: root.controller
+        controller: root.controller
         // Shared app-wide scope — a monitor picked anywhere stays picked here.
-        selectedScreenName: root.controller.scopeScreenName
-        getterMethod: "getPerScreenZoneSelectorSettings"
-        setterMethod: "setPerScreenZoneSelectorSetting"
+        scope: root.controller.parts.scope
+        overrides: root.controller.parts.overrides
     }
 
     // Info message
@@ -114,33 +58,17 @@ ColumnLayout {
         searchAnchor: "zoneSelectorEnabled"
         description: i18n("Show a layout picker when dragging windows to screen edges")
 
-        SettingsSwitch {
-            checked: appSettings.zoneSelectorEnabled
+        ConfigSwitch {
+            controller: root.controller
+            anchor: "zoneSelectorEnabled"
             accessibleName: i18n("Enable zone selector popup")
-            onToggled: function (newValue) {
-                appSettings.zoneSelectorEnabled = newValue;
-            }
         }
     }
 
     ZoneSelectorPositionCard {
         controller: root.controller
-        constants: root.constants
-        featureEnabled: root.appSettings.zoneSelectorEnabled
-        effectivePosition: root.effectivePosition
-        effectiveTriggerDistance: root.effectiveTriggerDistance
-        scopeHasOverridesMethod: "hasPerScreenZoneSelectorPositionSettings"
-        scopeClearerMethod: "clearPerScreenZoneSelectorPositionSettings"
-        writePosition: function (v) {
-            root.writeSetting("Position", v, function (gv) {
-                root.appSettings.zoneSelectorPosition = gv;
-            });
-        }
-        writeTriggerDistance: function (v) {
-            root.writeSetting("TriggerDistance", v, function (gv) {
-                root.appSettings.zoneSelectorTriggerDistance = gv;
-            });
-        }
+        scopeHelper: psHelper
+        featureEnabled: root.controller.values.zoneSelectorEnabled
     }
 
     // Layout Arrangement card — snapping-only (grid/vertical arrangements
@@ -153,14 +81,14 @@ ColumnLayout {
             id: layoutCard
 
             anchors.fill: parent
-            enabled: appSettings.zoneSelectorEnabled
+            enabled: root.controller.values.zoneSelectorEnabled
             headerText: i18n("Layout arrangement")
             searchAnchor: "layoutArrangement"
             collapsible: true
             scopeEnabled: true
-            scopeAppSettings: root.controller
-            scopeHasOverridesMethod: "hasPerScreenZoneSelectorArrangementSettings"
-            scopeClearerMethod: "clearPerScreenZoneSelectorArrangementSettings"
+            scope: root.controller.parts.scope
+            scopeOverrides: root.controller.parts.overrides
+            scopeSection: "arrangement"
 
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
@@ -170,17 +98,12 @@ ColumnLayout {
                     searchAnchor: "arrangement"
                     description: i18n("How layout previews are arranged in the popup")
 
-                    WideComboBox {
-                        id: zoneSelectorLayoutModeCombo
-
+                    ConfigComboBox {
                         Accessible.name: i18n("Arrangement")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Snapping.ZoneSelector", "LayoutMode")
-                        storedValue: root.effectiveLayoutMode
-                        onActivated: root.writeSetting("LayoutMode", currentValue, function (v) {
-                            appSettings.zoneSelectorLayoutMode = v;
-                        })
+                        controller: root.controller
+                        anchor: "arrangement"
+                        scopeHelper: psHelper
+                        overrideKey: "LayoutMode"
                     }
                 }
 
@@ -194,28 +117,13 @@ ColumnLayout {
                     searchAnchor: "gridColumns"
                     description: i18n("Number of layout previews per row")
 
-                    SettingsSpinBox {
-                        id: gridColumnsSpin
-
+                    ConfigSpinBox {
                         accessibleName: i18n("Grid columns")
-                        from: root.constants.zoneSelectorGridColumnsMin
-                        to: root.constants.zoneSelectorGridColumnsMax
+                        controller: root.controller
+                        anchor: "gridColumns"
+                        scopeHelper: psHelper
+                        overrideKey: "GridColumns"
                         unitText: ""
-                        onValueModified: value => {
-                            return root.writeSetting("GridColumns", value, function (v) {
-                                appSettings.zoneSelectorGridColumns = v;
-                            });
-                        }
-                        // Feed value through a guarded Binding so scope switches and
-                        // override clears keep refreshing the control: a plain `value:`
-                        // binding is destroyed by SettingsSpinBox's own edit echo after
-                        // the first edit. RestoreNone + the focus gate keeps a live
-                        // edit from being clobbered.
-                        Binding on value {
-                            value: root.effectiveGridColumns
-                            when: !gridColumnsSpin.editing
-                            restoreMode: Binding.RestoreNone
-                        }
                     }
                 }
 
@@ -229,25 +137,13 @@ ColumnLayout {
                     searchAnchor: "maxVisibleRows"
                     description: i18n("Scrolling enabled when more rows exist")
 
-                    SettingsSpinBox {
-                        id: maxRowsSpin
-
+                    ConfigSpinBox {
                         accessibleName: i18n("Max visible rows")
-                        from: root.constants.zoneSelectorMaxRowsMin
-                        to: root.constants.zoneSelectorMaxRowsMax
+                        controller: root.controller
+                        anchor: "maxVisibleRows"
+                        scopeHelper: psHelper
+                        overrideKey: "MaxRows"
                         unitText: ""
-                        onValueModified: value => {
-                            return root.writeSetting("MaxRows", value, function (v) {
-                                appSettings.zoneSelectorMaxRows = v;
-                            });
-                        }
-                        // See gridColumnsSpin: guarded Binding so scope switches keep
-                        // refreshing after the first edit destroys a plain binding.
-                        Binding on value {
-                            value: root.effectiveMaxRows
-                            when: !maxRowsSpin.editing
-                            restoreMode: Binding.RestoreNone
-                        }
                     }
                 }
             }
@@ -256,20 +152,8 @@ ColumnLayout {
 
     ZoneSelectorPreviewSizeCard {
         controller: root.controller
-        constants: root.constants
-        featureEnabled: root.appSettings.zoneSelectorEnabled
-        safeAspectRatio: root.safeAspectRatio
-        effectiveSizeMode: root.effectiveSizeMode
-        effectivePreviewWidth: root.effectivePreviewWidth
-        effectivePreviewHeight: root.effectivePreviewHeight
         scopeHelper: psHelper
-        scopeHasOverridesMethod: "hasPerScreenZoneSelectorSizeSettings"
-        scopeClearerMethod: "clearPerScreenZoneSelectorSizeSettings"
-        writeSizeMode: function (v) {
-            root.writeSetting("SizeMode", v, function (gv) {
-                root.appSettings.zoneSelectorSizeMode = gv;
-            });
-        }
-        writePreviewSize: root._writePreviewSize
+        featureEnabled: root.controller.values.zoneSelectorEnabled
+        screenAspectRatio: root.screenAspectRatio
     }
 }

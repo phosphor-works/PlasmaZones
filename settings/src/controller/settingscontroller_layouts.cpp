@@ -635,13 +635,7 @@ void SettingsController::duplicateScrollingTemplate(const QString& templateId)
 
 QVariantMap SettingsController::physicalScreenResolution(const QString& screenId) const
 {
-    QVariantMap result;
-    QScreen* screen = PhosphorScreens::ScreenIdentity::findByIdOrName(screenId);
-    if (screen) {
-        result[QStringLiteral("width")] = screen->geometry().width();
-        result[QStringLiteral("height")] = screen->geometry().height();
-    }
-    return result;
+    return m_monitorScope->physicalScreenResolution(screenId);
 }
 
 // The three editor launchers used to be one-way calls, which made every

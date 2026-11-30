@@ -79,13 +79,20 @@ set(_pz_config_page_srcs
     ${PROJECT_SOURCE_DIR}/settings/src/pages/settingsvaluesource.cpp
 )
 foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page test_snapping_behavior_config_pages
-                     test_scrolling_window_config_pages test_tiling_window_config_pages)
+                     test_scrolling_window_config_pages test_tiling_window_config_pages
+                     test_zone_selector_config_pages)
     add_executable(${_pz_page_test} pages/${_pz_page_test}.cpp ${_pz_config_page_srcs})
     target_link_libraries(${_pz_page_test} PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
         PhosphorControl::PhosphorControl)
     target_compile_definitions(${_pz_page_test} PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
     add_test(NAME ${_pz_page_test} COMMAND ${_pz_page_test})
 endforeach()
+# The selector pages are per-monitor: their test also covers the scope and
+# overrides parts.
+target_sources(test_zone_selector_config_pages PRIVATE
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/monitorscope.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp
+)
 
 # Pure string helpers behind AlgorithmService::createNewAlgorithm. Compiled
 # directly because they live in the plasmazones-settings executable rather than

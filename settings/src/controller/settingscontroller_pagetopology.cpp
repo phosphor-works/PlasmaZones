@@ -385,35 +385,8 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
              // leaf (overlays-shaders) edits no config.
              {CD::overlaysGroup(), CD::overlayShaderTreeKey()},
          }},
-        {QStringLiteral("snapping-zoneselector"),
-         {
-             {CD::snappingZoneSelectorGroup(), CD::enabledKey()},
-             {CD::snappingZoneSelectorGroup(), CD::triggerDistanceKey()},
-             {CD::snappingZoneSelectorGroup(), CD::positionKey()},
-             {CD::snappingZoneSelectorGroup(), CD::layoutModeKey()},
-             {CD::snappingZoneSelectorGroup(), CD::sizeModeKey()},
-             {CD::snappingZoneSelectorGroup(), CD::gridColumnsKey()},
-             {CD::snappingZoneSelectorGroup(), CD::maxRowsKey()},
-             {CD::snappingZoneSelectorGroup(), CD::previewWidthKey()},
-             {CD::snappingZoneSelectorGroup(), CD::previewHeightKey()},
-             // No editor row exists for this key (it is set over D-Bus or by
-             // hand), but it belongs to this page's group, so per-page
-             // Reset/Discard must cover it rather than walking past it.
-             {CD::snappingZoneSelectorGroup(), CD::previewLockAspectKey()},
-         }},
-        {QStringLiteral("scrolling-zoneselector"),
-         {
-             {CD::scrollingZoneSelectorGroup(), CD::enabledKey()},
-             {CD::scrollingZoneSelectorGroup(), CD::triggerDistanceKey()},
-             {CD::scrollingZoneSelectorGroup(), CD::positionKey()},
-             {CD::scrollingZoneSelectorGroup(), CD::sizeModeKey()},
-             {CD::scrollingZoneSelectorGroup(), CD::previewWidthKey()},
-             {CD::scrollingZoneSelectorGroup(), CD::previewHeightKey()},
-             // No editor row exists for this key (it is set over D-Bus or by
-             // hand), but it belongs to this page's group, so per-page
-             // Reset/Discard must cover it rather than walking past it.
-             {CD::scrollingZoneSelectorGroup(), CD::previewLockAspectKey()},
-         }},
+        {QStringLiteral("snapping-zoneselector"), PhosphorControl::configKeys(snappingZoneSelectorPageEntries())},
+        {QStringLiteral("scrolling-zoneselector"), PhosphorControl::configKeys(scrollingZoneSelectorPageEntries())},
         // The data of Snapping > Window holds the default snapping layout,
         // which a layout card on Snapping > Layouts sets. The page owns it for
         // dirty, save and Discard, and resetExemptDefaultSelectionKeys() keeps

@@ -134,6 +134,27 @@ Entries scrollingFocusCardEntries()
     };
 }
 
+// The shared cards of the two drag selector pages
+// (ZoneSelectorPositionCard.qml and ZoneSelectorPreviewSizeCard.qml), over the
+// selector group of each page. Both groups use the same keys.
+
+Entries zoneSelectorCardEntries(const QString& group)
+{
+    using CD = ConfigDefaults;
+    const QString position = QStringLiteral("positionTrigger");
+    const QString size = QStringLiteral("previewSize");
+    return {
+        {QStringLiteral("popupPosition"), group, CD::positionKey(), position},
+        {QStringLiteral("triggerDistance"), group, CD::triggerDistanceKey(), position},
+        {QStringLiteral("previewSizeMode"), group, CD::sizeModeKey(), size},
+        {QStringLiteral("previewWidth"), group, CD::previewWidthKey(), size},
+        {QStringLiteral("previewHeight"), group, CD::previewHeightKey(), size},
+        // No row shows this key (it is set over D-Bus or by hand), but it is
+        // in the group of the page, so Reset and Discard cover it.
+        {QStringLiteral("previewLockAspect"), group, CD::previewLockAspectKey()},
+    };
+}
+
 } // namespace
 
 const QList<PhosphorControl::ConfigEntry>& editorPageEntries()
@@ -372,6 +393,35 @@ const QList<PhosphorControl::ConfigEntry>& scrollingWindowPageEntries()
 const QList<PhosphorControl::ConfigEntry>& scrollingSimplePageEntries()
 {
     static const Entries entries = scrollingWindowHandlingCardEntries() + scrollingFocusCardEntries();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& snappingZoneSelectorPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString group = CD::snappingZoneSelectorGroup();
+        const QString enabled = QStringLiteral("zoneSelectorEnabled");
+        const QString arrangement = QStringLiteral("layoutArrangement");
+        // The switch is a row of its own, so its anchor is its section.
+        return Entries{{enabled, group, CD::enabledKey(), enabled}} + zoneSelectorCardEntries(group)
+            + Entries{
+                {QStringLiteral("arrangement"), group, CD::layoutModeKey(), arrangement},
+                {QStringLiteral("gridColumns"), group, CD::gridColumnsKey(), arrangement},
+                {QStringLiteral("maxVisibleRows"), group, CD::maxRowsKey(), arrangement},
+            };
+    }();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& scrollingZoneSelectorPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString group = CD::scrollingZoneSelectorGroup();
+        const QString enabled = QStringLiteral("scrollingZoneSelectorEnabled");
+        return Entries{{enabled, group, CD::enabledKey(), enabled}} + zoneSelectorCardEntries(group);
+    }();
     return entries;
 }
 

@@ -24,7 +24,7 @@
 #include "pages/snappingzonescontroller.h"
 #include "shaderpreview/shaderpreviewcontroller.h"
 #include "pages/snappingtriggers.h"
-#include "pages/snappingzoneselectorcontroller.h"
+#include "pages/perscreenoverrides.h"
 #include "pages/tilingalgorithmcontroller.h"
 #include "pages/scrollingtriggers.h"
 #include "pages/tilingtriggers.h"
@@ -576,6 +576,14 @@ SettingsController::SettingsController(QObject* parent)
     // meta-object loop above misses them: the page's changed() drives dirty
     // tracking here.
     m_settingsValues = std::make_unique<SettingsValueSource>(m_settings);
+    // The per-monitor scope that every per-monitor page shares as its `scope`
+    // part. The screen list moves are wired with the other screen signals.
+    m_monitorScope = new MonitorScope(
+        [this] {
+            return m_screenHelper.screens();
+        },
+        this);
+    connect(m_monitorScope, &MonitorScope::scopeScreenNameChanged, this, &SettingsController::scopeScreenNameChanged);
     m_editorPage = new ConfigPage(QStringLiteral("editor"), *m_settingsValues, editorPageEntries(), this);
     connect(m_editorPage, &ConfigPage::changed, this, &SettingsController::onSettingsPropertyChanged);
     m_fontStyles = new FontStyles(this);
@@ -683,9 +691,30 @@ SettingsController::SettingsController(QObject* parent)
                       }},
                      &SettingsController::layoutsChanged, &SettingsController::stagedScrollingOrderChanged);
 
-    // Snapping→Zone Selector page sub-controller. Pure CONSTANT bounds
-    // facade over ConfigDefaults — no Settings wiring required.
-    m_snappingZoneSelectorPage = new SnappingZoneSelectorController(this);
+    // The two drag selector pages are per-monitor: the `scope` part and the
+    // `overrides` part of their selector. Their settings are Q_PROPERTY on
+    // Settings, so their changed() is not connected. Both show the same
+    // preview size presets.
+    const QVariantMap previewSizes{
+        {QStringLiteral("small"), ConfigDefaults::previewWidthSmall()},
+        {QStringLiteral("medium"), ConfigDefaults::previewWidth()},
+        {QStringLiteral("large"), ConfigDefaults::previewWidthLarge()},
+    };
+    const auto zoneSelectorPage = [this, &previewSizes](const QString& id,
+                                                        const QList<PhosphorControl::ConfigEntry>& entries,
+                                                        PerScreenOverrides* overrides) {
+        return new ConfigPage(id, *m_settingsValues, entries,
+                              {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                               {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(overrides)},
+                               {QStringLiteral("previewSizes"), previewSizes}},
+                              this);
+    };
+    m_snappingZoneSelectorPage =
+        zoneSelectorPage(QStringLiteral("snapping-zoneselector"), snappingZoneSelectorPageEntries(),
+                         PerScreenOverrides::zoneSelector(m_settings, this));
+    m_scrollingZoneSelectorPage =
+        zoneSelectorPage(QStringLiteral("scrolling-zoneselector"), scrollingZoneSelectorPageEntries(),
+                         PerScreenOverrides::scrollingZoneSelector(m_settings, this));
 
     // Snapping→Zones page sub-controller (the drag-time zone overlay). Pure
     // CONSTANT bounds facade over ConfigDefaults — no Settings wiring required.
@@ -1022,33 +1051,12 @@ SettingsController::SettingsController(QObject* parent)
     });
     m_screenHelper.connectToDaemonSignals();
     // Hot-unplug: if the monitor the per-monitor groups are scoped to goes
-    // away, fall back to "All Monitors". Lives here (not in the transient
-    // DisplayMap popover) so the scope is pruned even when no scope UI is open.
-    // Connected BEFORE the QML-facing screensChanged forward below so a QML
-    // onScreensChanged handler observes the already-pruned scope rather than a
-    // stale value that only corrects on the trailing scopeScreenNameChanged.
-    connect(&m_screenHelper, &ScreenHelper::screensChanged, this, [this]() {
-        if (m_scopeScreenName.isEmpty())
-            return;
-        // Compare physical parents on BOTH sides so the scope survives removal
-        // of a sibling virtual child of the same physical output (stripping
-        // only the live name while leaving the stored scope unstripped would
-        // never match a virtual-id scope).
-        const QString scopePhysicalId = PhosphorIdentity::VirtualScreenId::extractPhysicalId(m_scopeScreenName);
-        const QVariantList liveScreens = m_screenHelper.screens();
-        for (const QVariant& v : liveScreens) {
-            const QString name = v.toMap().value(QStringLiteral("name")).toString();
-            // String-equal in the common case (both forms come from the same
-            // daemon payload), physical-parent-equal for virtual siblings, and
-            // screensMatch() as a connector ↔ EDID-id reconciler so a scope
-            // stored in one form survives a live name reported in the other.
-            if (name == m_scopeScreenName
-                || PhosphorIdentity::VirtualScreenId::extractPhysicalId(name) == scopePhysicalId
-                || PhosphorScreens::ScreenIdentity::screensMatch(name, m_scopeScreenName))
-                return;
-        }
-        setScopeScreenName(QString());
-    });
+    // away, the scope falls back to "All Monitors" (MonitorScope). Lives here
+    // (not in the transient DisplayMap popover) so the scope is pruned even
+    // when no scope UI is open. Connected BEFORE the QML-facing screensChanged
+    // forward below so a QML onScreensChanged handler observes the
+    // already-pruned scope.
+    connect(&m_screenHelper, &ScreenHelper::screensChanged, m_monitorScope, &MonitorScope::refreshScreens);
     connect(&m_screenHelper, &ScreenHelper::screensChanged, this, &SettingsController::screensChanged);
     connect(&m_screenHelper, &ScreenHelper::needsSave, this, [this]() {
         // A daemon-driven screen refresh that fires while load()/save() is

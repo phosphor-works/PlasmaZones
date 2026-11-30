@@ -17,7 +17,8 @@ import org.phosphor.animation
  * "All" chip clears it back to the global default.
  *
  * The selected output glows in the accent color; any output carrying
- * overrides shows a corner dot (polled via `hasOverridesMethod`). Labels lead
+ * overrides shows a corner dot (polled via `overrides`, or via
+ * `hasOverridesMethod` in the old form). Labels lead
  * with the connector name (DP-2) the way Hyprland/niri configs reference
  * outputs; the full display label (vendor + model, or resolution as a
  * fallback) lives in the tooltip when one is known — a connector-only output
@@ -31,16 +32,21 @@ ColumnLayout {
 
     // Backing object — must expose: `scopeScreenName` (string), `screens`
     // (variant list), `physicalScreenId(name)` and `physicalScreenResolution(id)`
-    // (Q_INVOKABLE), plus the `perScreenOverridesChanged` and `screensChanged`
-    // signals the override-dot refresh below relies on. SettingsController
-    // satisfies all of these.
+    // (Q_INVOKABLE), plus the `screensChanged` signal the override-dot refresh
+    // below relies on. The `scope` part of a per-monitor page (MonitorScope)
+    // and SettingsController satisfy all of these.
     required property var appSettings
     // When true, collapse virtual screens ("id/vs:0") to their physical
     // parent — per-monitor settings groups always scope by physical output.
     property bool physicalOnly: true
-    // Q_INVOKABLE name (on appSettings) returning bool "this screen has
-    // overrides" for the page's domain, e.g. "hasPerScreenGapOverride".
-    // Empty disables the override dots.
+    // The overrides part of the page's domain (PerScreenOverrides) and the
+    // section of the card: the dot of a screen shows
+    // overrides.hasOverrides(screen, overridesSection).
+    property QtObject overrides: null
+    property string overridesSection: ""
+    // The old form: a Q_INVOKABLE name (on SettingsController as appSettings)
+    // returning bool "this screen has overrides" for the page's domain, e.g.
+    // "hasPerScreenGapOverride". With neither form, there are no override dots.
     property string hasOverridesMethod: ""
 
     // Current selection, for the highlight. The default tracks the shared scope
@@ -203,26 +209,43 @@ ColumnLayout {
         // when physicalOnly is true (per-monitor settings groups always scope
         // by physical output). Disable them otherwise rather than mis-keying a
         // raw virtual id against a physical-scoped override lookup.
-        if (hasOverridesMethod === "" || !physicalOnly) {
+        if ((overrides === null && hasOverridesMethod === "") || !physicalOnly) {
             _overrides = {};
             return;
         }
         var s = _filteredScreens, map = {};
-        for (var i = 0; i < s.length; i++)
-            map[s[i].name] = appSettings[hasOverridesMethod](s[i].name) === true;
+        for (var i = 0; i < s.length; i++) {
+            if (overrides !== null)
+                map[s[i].name] = overrides.hasOverrides(s[i].name, overridesSection) === true;
+            else
+                map[s[i].name] = appSettings[hasOverridesMethod](s[i].name) === true;
+        }
         _overrides = map;
     }
     Component.onCompleted: _refreshOverrides()
     onHasOverridesMethodChanged: _refreshOverrides()
+    onOverridesChanged: _refreshOverrides()
+    onOverridesSectionChanged: _refreshOverrides()
     // physicalOnly gates the whole dot computation above, so a mode flip must
     // re-poll (or clear) the map rather than leaving the previous mode's dots.
     onPhysicalOnlyChanged: _refreshOverrides()
 
     Connections {
-        target: root.appSettings
+        target: root.overrides
+        function onChanged() {
+            root._refreshOverrides();
+        }
+    }
+    // The old form: SettingsController emits one signal for every domain.
+    Connections {
+        target: root.overrides === null && root.hasOverridesMethod !== "" ? root.appSettings : null
         function onPerScreenOverridesChanged() {
             root._refreshOverrides();
         }
+    }
+
+    Connections {
+        target: root.appSettings
         // Screen list changed (hot-plug, virtual-screen reshape) → re-poll the
         // per-output override dots. Driven off the real screensChanged signal
         // rather than a _filteredScreens property change-handler, whose handler

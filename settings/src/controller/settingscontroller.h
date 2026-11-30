@@ -97,6 +97,7 @@ class RegistryShaderPreviewBackend;
 #include "stores/shaderpresetbridge.h"
 #include "pages/configpage.h"
 #include "pages/fontstyles.h"
+#include "pages/monitorscope.h"
 #include "pages/placementorder.h"
 #include "pages/quicklayoutslots.h"
 #include "pages/settingsvaluesource.h"
@@ -106,7 +107,6 @@ class RegistryShaderPreviewBackend;
 #include "pages/snappingzonescontroller.h"
 #include "pages/snappingtriggers.h"
 #include "pages/overlayspagecontroller.h"
-#include "pages/snappingzoneselectorcontroller.h"
 #include "pages/decorationpagecontroller.h"
 #include "services/stagingservice.h"
 #include "pages/tilingalgorithmcontroller.h"
@@ -189,7 +189,6 @@ class SettingsController : public QObject
     // pages, cards and Main.qml), while the Editor, Tiling → Window and
     // Decorations → General pages have none.
     //
-    Q_PROPERTY(SnappingZoneSelectorController* snappingZoneSelectorPage READ snappingZoneSelectorPage CONSTANT)
     Q_PROPERTY(SnappingZonesController* snappingZonesPage READ snappingZonesPage CONSTANT)
     Q_PROPERTY(OverlaysPageController* overlaysPage READ overlaysPage CONSTANT)
     Q_PROPERTY(TilingAlgorithmController* tilingAlgorithmPage READ tilingAlgorithmPage CONSTANT)
@@ -562,9 +561,12 @@ public:
     }
     Q_INVOKABLE QVariantMap physicalScreenResolution(const QString& screenId) const;
 
+    // The per-monitor scope, held by m_monitorScope, which the per-monitor
+    // pages that are page data read as their `scope` part. The property here
+    // stays for the per-monitor pages that are not page data yet.
     QString scopeScreenName() const
     {
-        return m_scopeScreenName;
+        return m_monitorScope->scopeScreenName();
     }
     void setScopeScreenName(const QString& name);
 
@@ -664,10 +666,6 @@ public:
     Q_INVOKABLE QString urlToLocalFile(const QUrl& url) const;
 
     // ── Page sub-controllers ─────────────────────────────────────────────
-    SnappingZoneSelectorController* snappingZoneSelectorPage() const
-    {
-        return m_snappingZoneSelectorPage;
-    }
     SnappingZonesController* snappingZonesPage() const;
     OverlaysPageController* overlaysPage() const;
     TilingAlgorithmController* tilingAlgorithmPage() const;
@@ -842,39 +840,6 @@ public:
     Q_INVOKABLE void stageVirtualScreenRemoval(const QString& physicalScreenId);
     Q_INVOKABLE bool hasUnsavedVirtualScreenConfig(const QString& physicalScreenId) const;
     Q_INVOKABLE QVariantList getStagedVirtualScreenConfig(const QString& physicalScreenId) const;
-
-    // ── Per-screen zone selector overrides ───────────────────────────────────
-    Q_INVOKABLE QVariantMap getPerScreenZoneSelectorSettings(const QString& screenName) const;
-    Q_INVOKABLE void setPerScreenZoneSelectorSetting(const QString& screenName, const QString& key,
-                                                     const QVariant& value);
-    Q_INVOKABLE void clearPerScreenZoneSelectorSettings(const QString& screenName);
-    Q_INVOKABLE bool hasPerScreenZoneSelectorSettings(const QString& screenName) const;
-    // Per-card sub-domains (Position / Arrangement / Size) so each selector
-    // card's scope chip only reports and resets its own keys — the autotile
-    // Algorithm pair's invariant, applied to the selector stores.
-    Q_INVOKABLE bool hasPerScreenZoneSelectorPositionSettings(const QString& screenName) const;
-    Q_INVOKABLE void clearPerScreenZoneSelectorPositionSettings(const QString& screenName);
-    Q_INVOKABLE bool hasPerScreenZoneSelectorArrangementSettings(const QString& screenName) const;
-    Q_INVOKABLE void clearPerScreenZoneSelectorArrangementSettings(const QString& screenName);
-    Q_INVOKABLE bool hasPerScreenZoneSelectorSizeSettings(const QString& screenName) const;
-    Q_INVOKABLE void clearPerScreenZoneSelectorSizeSettings(const QString& screenName);
-
-    // ── Per-screen strip selector overrides ──────────────────────────────────
-    // Same per-card sub-domain contract as the snapping block above, minus
-    // the Arrangement pair — the strip popup is a single card row along the
-    // strip and has no arrangement card, so do not add one for symmetry. The
-    // whole-domain has/clear pair is kept for API symmetry with the snapping
-    // twin even though the scope chips call only the per-card pairs (the
-    // Settings-level members behind both are live via the D-Bus category).
-    Q_INVOKABLE QVariantMap getPerScreenScrollingZoneSelectorSettings(const QString& screenName) const;
-    Q_INVOKABLE void setPerScreenScrollingZoneSelectorSetting(const QString& screenName, const QString& key,
-                                                              const QVariant& value);
-    Q_INVOKABLE void clearPerScreenScrollingZoneSelectorSettings(const QString& screenName);
-    Q_INVOKABLE bool hasPerScreenScrollingZoneSelectorSettings(const QString& screenName) const;
-    Q_INVOKABLE bool hasPerScreenScrollingZoneSelectorPositionSettings(const QString& screenName) const;
-    Q_INVOKABLE void clearPerScreenScrollingZoneSelectorPositionSettings(const QString& screenName);
-    Q_INVOKABLE bool hasPerScreenScrollingZoneSelectorSizeSettings(const QString& screenName) const;
-    Q_INVOKABLE void clearPerScreenScrollingZoneSelectorSizeSettings(const QString& screenName);
 
     Q_INVOKABLE QVariantMap loadWindowGeometry() const;
     Q_INVOKABLE void saveWindowGeometry(int x, int y, int width, int height);
@@ -1258,9 +1223,8 @@ private:
     /// The values that every ConfigPage binds to. Declared after m_settings,
     /// so it goes before it.
     std::unique_ptr<SettingsValueSource> m_settingsValues;
-    /// Per-monitor editing scope; empty = "All Monitors". See the
-    /// scopeScreenName Q_PROPERTY. Plain UI state, not persisted.
-    QString m_scopeScreenName;
+    /// The per-monitor scope, the `scope` part of every per-monitor page.
+    MonitorScope* m_monitorScope = nullptr;
     /// Per-page sub-controllers: expose the Q_PROPERTY surface for a single
     /// settings page each. Parented to `this`, so Qt handles cleanup via
     /// ~QObject AFTER the member destructors below have run. Any
@@ -1308,7 +1272,12 @@ private:
     /// part.
     ConfigPage* m_scrollingWindowPage = nullptr;
     ConfigPage* m_scrollingSimplePage = nullptr;
-    SnappingZoneSelectorController* m_snappingZoneSelectorPage = nullptr;
+    /// Snapping > Zone Selector and Scrolling > Strip Selector: each a
+    /// ConfigPage over m_settingsValues and its page data, with the parts
+    /// `scope` (m_monitorScope), `overrides` (the PerScreenOverrides of its
+    /// selector) and `previewSizes`.
+    ConfigPage* m_snappingZoneSelectorPage = nullptr;
+    ConfigPage* m_scrollingZoneSelectorPage = nullptr;
     SnappingZonesController* m_snappingZonesPage = nullptr;
     WindowAppearanceController* m_windowAppearancePage = nullptr;
     GeneralPageController* m_generalPage = nullptr;

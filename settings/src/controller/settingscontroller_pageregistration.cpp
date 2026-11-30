@@ -255,8 +255,8 @@ void SettingsController::buildApplicationController()
     // Snapping children — organised by SUBJECT, one leaf each for the drag
     // Overlay's behaviour, the edge Zone Selector popup and the snapped Window,
     // plus a shared Configuration category. The simple page, Overlay and
-    // Window are ConfigPages that share the triggers part. Zone Selector binds
-    // snappingZoneSelectorPage, and Layouts binds none. The overlay's look lives under
+    // Window are ConfigPages that share the triggers part. Zone Selector is a
+    // per-monitor ConfigPage, and Layouts binds none. The overlay's look lives under
     // Appearance → Overlays (its Appearance page binds snappingZonesPage) and
     // the window border / title bar under Appearance → Decorations → General.
     // Those controllers stay exposed as Q_PROPERTY bridges on
@@ -302,11 +302,11 @@ void SettingsController::buildApplicationController()
     // Behavior/Appearance): its behaviour is just the enable toggle + trigger
     // distance, too small to warrant its own page. Structurally parallel to
     // Tiling's Algorithm leaf.
-    regVirtual(QStringLiteral("snapping-zoneselector"), QStringLiteral("snapping"),
-               PhosphorI18n::tr("Zone Selector", "@title settings sidebar page"),
-               QStringLiteral("pages/snapping/SnappingZoneSelectorPage.qml"), QStringLiteral("view-choose"),
-               /*collapsible=*/false,
-               /*divider=*/true, AdvancedOnly);
+    regPage(m_snappingZoneSelectorPage, QStringLiteral("snapping"),
+            PhosphorI18n::tr("Zone Selector", "@title settings sidebar page"),
+            QStringLiteral("pages/snapping/SnappingZoneSelectorPage.qml"), QStringLiteral("view-choose"),
+            /*collapsible=*/false, /*divider=*/true, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 
     // Snapping → Window holds just the per-mode Behavior page now. The window
     // border / title-bar appearance moved to the shared Appearance →
@@ -447,11 +447,11 @@ void SettingsController::buildApplicationController()
     // Divider after it closes the mode-specific block before the shared
     // Configuration category, the seam Snapping's Window leaf carries there
     // (Snapping's Zone Selector is followed by that Window leaf instead).
-    regVirtual(QStringLiteral("scrolling-zoneselector"), QStringLiteral("scrolling"),
-               PhosphorI18n::tr("Strip Selector", "@title settings sidebar page"),
-               QStringLiteral("pages/scrolling/ScrollingZoneSelectorPage.qml"), QStringLiteral("view-choose"),
-               /*collapsible=*/false,
-               /*divider=*/true, AdvancedOnly);
+    regPage(m_scrollingZoneSelectorPage, QStringLiteral("scrolling"),
+            PhosphorI18n::tr("Strip Selector", "@title settings sidebar page"),
+            QStringLiteral("pages/scrolling/ScrollingZoneSelectorPage.qml"), QStringLiteral("view-choose"),
+            /*collapsible=*/false, /*divider=*/true, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 
     // Configuration — the shared trailing category, mirroring the snapping and
     // tiling sections: Priority (the template order used by cycling and the

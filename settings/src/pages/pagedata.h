@@ -53,4 +53,14 @@ const QList<PhosphorControl::ConfigEntry>& scrollingWindowPageEntries();
 /// it shares with Scrolling > Window. That page owns their keys.
 const QList<PhosphorControl::ConfigEntry>& scrollingSimplePageEntries();
 
+/// Snapping > Zone Selector (SnappingZoneSelectorPage.qml): the drag popup
+/// of the layouts. Its cards are per-monitor: the page QML reads the
+/// override of the screen in scope before the global value of each anchor.
+const QList<PhosphorControl::ConfigEntry>& snappingZoneSelectorPageEntries();
+
+/// Scrolling > Strip Selector (ScrollingZoneSelectorPage.qml): the drag popup
+/// of the strip. It shares the Position and Preview size cards, with the same
+/// anchors, with Snapping > Zone Selector.
+const QList<PhosphorControl::ConfigEntry>& scrollingZoneSelectorPageEntries();
+
 } // namespace PlasmaZones

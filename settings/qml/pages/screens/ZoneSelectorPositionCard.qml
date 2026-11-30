@@ -10,24 +10,21 @@ import org.kde.kirigami as Kirigami
  * @brief Position and trigger-distance card for a zone selector variant.
  *
  * Shared by the snapping selector (ZoneSelectorSection) and the scrolling
- * strip selector (ScrollingZoneSelectorSection): the host supplies the
- * resolved effective values, the write callbacks, and the per-screen scope
- * method names, so this card never touches variant-specific property names.
+ * strip selector (ScrollingZoneSelectorSection). The two pages give their
+ * settings the same anchors and their overrides the same keys and sections,
+ * so this card never touches variant-specific names.
  */
 Item {
     id: root
 
-    required property var controller
-    required property QtObject constants
+    /// The ConfigPage of the host page, with its `scope` and `overrides` parts.
+    required property QtObject controller
+    /// The host's PerScreenOverrideHelper.
+    required property QtObject scopeHelper
     required property bool featureEnabled
-    required property int effectivePosition
-    required property int effectiveTriggerDistance
-    required property string scopeHasOverridesMethod
-    required property string scopeClearerMethod
-    /// function(newPosition): writes the Position setting (scope-aware).
-    required property var writePosition
-    /// function(newDistance): writes the TriggerDistance setting.
-    required property var writeTriggerDistance
+    readonly property int effectivePosition: scopeHelper.value("popupPosition", "Position")
+    readonly property int effectiveTriggerDistance: scopeHelper.value("triggerDistance", "TriggerDistance")
+    readonly property var triggerDistanceMeta: controller.meta("triggerDistance")
 
     Layout.fillWidth: true
     implicitHeight: positionCard.implicitHeight
@@ -41,9 +38,9 @@ Item {
         searchAnchor: "positionTrigger"
         collapsible: true
         scopeEnabled: true
-        scopeAppSettings: root.controller
-        scopeHasOverridesMethod: root.scopeHasOverridesMethod
-        scopeClearerMethod: root.scopeClearerMethod
+        scope: root.controller.parts.scope
+        scopeOverrides: root.controller.parts.overrides
+        scopeSection: "position"
 
         contentItem: ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
@@ -60,7 +57,7 @@ Item {
                     anchors.top: parent.top
                     position: root.effectivePosition
                     onPositionSelected: function (newPosition) {
-                        root.writePosition(newPosition);
+                        root.scopeHelper.write("popupPosition", "Position", newPosition);
                     }
                 }
 
@@ -89,11 +86,11 @@ Item {
                         id: triggerSlider
 
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 10
-                        from: root.constants.zoneSelectorTriggerMin
-                        to: root.constants.zoneSelectorTriggerMax
+                        from: root.triggerDistanceMeta.minimum
+                        to: root.triggerDistanceMeta.maximum
                         stepSize: 10
                         Accessible.name: i18n("Trigger distance")
-                        onMoved: root.writeTriggerDistance(value)
+                        onMoved: root.scopeHelper.write("triggerDistance", "TriggerDistance", value)
 
                         Binding on value {
                             value: root.effectiveTriggerDistance
@@ -104,7 +101,7 @@ Item {
 
                     Label {
                         text: i18nc("pixel-unit suffix after slider value", "%1 px", root.effectiveTriggerDistance)
-                        Layout.preferredWidth: root.constants.sliderValueLabelWidth + Kirigami.Units.largeSpacing
+                        Layout.preferredWidth: Kirigami.Units.gridUnit * 3 + Kirigami.Units.largeSpacing
                         horizontalAlignment: Text.AlignRight
                         font: Kirigami.Theme.fixedWidthFont
                     }

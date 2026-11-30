@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Per-screen override accessors for SettingsController: the autotile,
-// scrolling, zone-selector and strip-selector maps plus the gap-override pair. The actual
+// Per-screen override accessors for SettingsController: the autotile and
+// scrolling maps plus the gap-override pair. The zone selector and strip
+// selector pages read their overrides through their `overrides` part
+// (PerScreenOverrides) instead. The actual
 // storage lives in Settings; this file's Q_INVOKABLE wrappers thin-forward to
 // it. There is no snapping wrapper here — that one is a Q_INVOKABLE on
 // Settings itself, which QML reaches directly.
@@ -37,15 +39,12 @@ namespace PlasmaZones {
 
 void SettingsController::setScopeScreenName(const QString& name)
 {
-    if (m_scopeScreenName == name)
-        return;
-    m_scopeScreenName = name;
-    Q_EMIT scopeScreenNameChanged();
+    m_monitorScope->setScopeScreenName(name);
 }
 
 QString SettingsController::physicalScreenId(const QString& name) const
 {
-    return PhosphorIdentity::VirtualScreenId::extractPhysicalId(name);
+    return m_monitorScope->physicalScreenId(name);
 }
 
 // ── Per-screen autotile overrides ────────────────────────────────────────
@@ -172,102 +171,6 @@ void SettingsController::clearPerScreenGapOverride(const QString& screenName)
     // perScreenOverridesChanged (wired in settingscontroller.cpp), so no manual
     // emit is needed here.
     m_settings.clearPerScreenGapOverride(screenName);
-}
-
-// ── Per-screen zone selector overrides ───────────────────────────────────
-
-QVariantMap SettingsController::getPerScreenZoneSelectorSettings(const QString& screenName) const
-{
-    return m_settings.getPerScreenZoneSelectorSettings(screenName);
-}
-
-void SettingsController::setPerScreenZoneSelectorSetting(const QString& screenName, const QString& key,
-                                                         const QVariant& value)
-{
-    m_settings.setPerScreenZoneSelectorSetting(screenName, key, value);
-}
-
-void SettingsController::clearPerScreenZoneSelectorSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenZoneSelectorSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenZoneSelectorSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenZoneSelectorSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenZoneSelectorPositionSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenZoneSelectorPositionSettings(screenName);
-}
-
-void SettingsController::clearPerScreenZoneSelectorPositionSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenZoneSelectorPositionSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenZoneSelectorArrangementSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenZoneSelectorArrangementSettings(screenName);
-}
-
-void SettingsController::clearPerScreenZoneSelectorArrangementSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenZoneSelectorArrangementSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenZoneSelectorSizeSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenZoneSelectorSizeSettings(screenName);
-}
-
-void SettingsController::clearPerScreenZoneSelectorSizeSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenZoneSelectorSizeSettings(screenName);
-}
-
-// ── Per-screen strip selector overrides ──────────────────────────────────
-
-QVariantMap SettingsController::getPerScreenScrollingZoneSelectorSettings(const QString& screenName) const
-{
-    return m_settings.getPerScreenScrollingZoneSelectorSettings(screenName);
-}
-
-void SettingsController::setPerScreenScrollingZoneSelectorSetting(const QString& screenName, const QString& key,
-                                                                  const QVariant& value)
-{
-    m_settings.setPerScreenScrollingZoneSelectorSetting(screenName, key, value);
-}
-
-void SettingsController::clearPerScreenScrollingZoneSelectorSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenScrollingZoneSelectorSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenScrollingZoneSelectorSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenScrollingZoneSelectorSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenScrollingZoneSelectorPositionSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenScrollingZoneSelectorPositionSettings(screenName);
-}
-
-void SettingsController::clearPerScreenScrollingZoneSelectorPositionSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenScrollingZoneSelectorPositionSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenScrollingZoneSelectorSizeSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenScrollingZoneSelectorSizeSettings(screenName);
-}
-
-void SettingsController::clearPerScreenScrollingZoneSelectorSizeSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenScrollingZoneSelectorSizeSettings(screenName);
 }
 
 } // namespace PlasmaZones
