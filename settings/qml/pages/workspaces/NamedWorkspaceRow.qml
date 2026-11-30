@@ -26,7 +26,11 @@ import org.kde.kirigami as Kirigami
 ExpandableRowDelegate {
     id: row
 
-    /// The declaration map, keyed by settingsController.namedEntryFields.
+    /// The declaration map, keyed by the `fields` of the workspaces part.
+    /// The dynamic workspaces state (NamedWorkspaces) of the host page.
+    required property QtObject workspaces
+    /// The monitor list (MonitorScope) of the host page.
+    required property QtObject scope
     required property var entry
     required property int entryIndex
     /// Physical monitors for the monitor combo, as `{label, value}` rows with
@@ -40,7 +44,7 @@ ExpandableRowDelegate {
     required property var checkName
 
     /// The config's field names inside an entry map.
-    readonly property var _f: settingsController.namedEntryFields
+    readonly property var _f: row.workspaces.fields
 
     /// Every read of `entry` goes through here. The page null-guards its own
     /// resolvers for the same reason (see its `idOf` comment): during a model
@@ -77,7 +81,7 @@ ExpandableRowDelegate {
         var keyed = {};
         keyed[row._f.id] = row.entryId;
         keyed[row._f.name] = row.headerName;
-        return settingsController.namedEntryShortcutKey(keyed, field);
+        return row.workspaces.shortcutKey(keyed, field);
     }
 
     /// Why the last rename attempt was refused, or empty. Shown under the name
@@ -93,7 +97,7 @@ ExpandableRowDelegate {
     /// monitor (a virtual screen's id names its physical parent).
     function _pinKey(outputId) {
         var trimmed = ("" + (outputId || "")).trim();
-        return trimmed === "" ? "" : settingsController.physicalScreenId(trimmed);
+        return trimmed === "" ? "" : row.scope.physicalScreenId(trimmed);
     }
 
     function _monitorLabel(outputId) {
@@ -216,7 +220,7 @@ ExpandableRowDelegate {
 
                 Layout.fillWidth: true
                 text: row.headerName
-                maximumLength: settingsController.workspaceNameMaxLength
+                maximumLength: row.workspaces.nameMaxLength
                 Accessible.name: i18n("Workspace name")
                 Accessible.description: row.nameError
                 onTextEdited: row.nameError = ""
@@ -232,7 +236,7 @@ ExpandableRowDelegate {
                     }
                     // The page owns the rule so the Add form and every row
                     // refuse the same input: the schema's own name check
-                    // (SettingsController::checkWorkspaceName) plus the
+                    // (the checkName() of the workspaces part) plus the
                     // duplicate test. Committing a name the schema refuses
                     // would delete the declaration on the next round-trip
                     // and take its shortcuts with it.
@@ -305,7 +309,7 @@ ExpandableRowDelegate {
             // therefore worded as a PREFERENCE (the tooltip says the number is
             // clamped to the monitor's list) rather than pretending the offered
             // range is all reachable.
-            to: settingsController.workspacesDesktopCap
+            to: row.workspaces.desktopCap
             unitText: ""
             accessibleName: i18n("Preferred position in the monitor's list")
             accessibleDescription: row.entryPosition < 0 ? i18nc("@item position chosen by PlasmaZones", "Automatic") : ""

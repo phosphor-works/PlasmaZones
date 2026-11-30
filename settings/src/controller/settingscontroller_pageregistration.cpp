@@ -161,16 +161,19 @@ void SettingsController::buildApplicationController()
     // page uses, and Named Workspaces a tag, since a name is what it adds.
     regVirtual(QStringLiteral("workspaces"), QString(), PhosphorI18n::tr("Workspaces", "@title settings sidebar page"),
                QString(), QStringLiteral("preferences-desktop-virtual"));
-    regVirtual(QStringLiteral("workspaces-behavior"), QStringLiteral("workspaces"),
-               PhosphorI18n::tr("Behavior", "@title settings sidebar page"),
-               QStringLiteral("pages/workspaces/WorkspacesBehaviorPage.qml"), QStringLiteral("configure"));
-    regVirtual(QStringLiteral("workspaces-named"), QStringLiteral("workspaces"),
-               PhosphorI18n::tr("Named Workspaces", "@title settings sidebar page"),
-               QStringLiteral("pages/workspaces/NamedWorkspacesPage.qml"), QStringLiteral("tag"));
-    regVirtual(QStringLiteral("workspaces-shortcuts"), QStringLiteral("workspaces"),
-               PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
-               QStringLiteral("pages/workspaces/WorkspacesShortcutsPage.qml"), QStringLiteral("bookmark"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_workspacesBehaviorPage, QStringLiteral("workspaces"),
+            PhosphorI18n::tr("Behavior", "@title settings sidebar page"),
+            QStringLiteral("pages/workspaces/WorkspacesBehaviorPage.qml"), QStringLiteral("configure"),
+            /*collapsible=*/false, /*divider=*/false, PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
+    regPage(m_workspacesNamedPage, QStringLiteral("workspaces"),
+            PhosphorI18n::tr("Named Workspaces", "@title settings sidebar page"),
+            QStringLiteral("pages/workspaces/NamedWorkspacesPage.qml"), QStringLiteral("tag"),
+            /*collapsible=*/false, /*divider=*/false, PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
+    regPage(m_workspacesShortcutsPage, QStringLiteral("workspaces"),
+            PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
+            QStringLiteral("pages/workspaces/WorkspacesShortcutsPage.qml"), QStringLiteral("bookmark"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 #endif
     // Placement groups the three placement modes (Snapping / Tiling / Scrolling) as an
     // inline-collapsible category. Divider after it (i.e.

@@ -124,12 +124,12 @@ SettingsFlickable {
         // resolver, so a workspace rule is inert whatever it names.
         readonly property bool workspacesAvailable: settingsController.workspacesAvailable
         readonly property bool workspacesEnabled: settingsController.settings.workspacesEnabled
-        readonly property bool workspacesActive: settingsController.workspacesActive
+        readonly property bool workspacesActive: settingsController.workspaces.active
         // The declared named workspaces, `{id, name}` per entry keyed by
         // `namedEntryFields`, in list order: one controller property shared
         // with the Quick Shortcuts page rather than a derivation per page.
-        readonly property var namedWorkspaces: settingsController.namedWorkspaces
-        readonly property var namedEntryFields: settingsController.namedEntryFields
+        readonly property var namedWorkspaces: settingsController.workspaces.named
+        readonly property var namedEntryFields: settingsController.workspaces.fields
         // The preset bridges the shader-override editors and the read-only
         // summary resolve a preset through. Without them a rule's preset
         // picker reads "Missing preset" and its rows stay hidden.

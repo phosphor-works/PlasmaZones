@@ -33,6 +33,20 @@ const QList<PhosphorControl::ConfigEntry>& overlaysAppearancePageEntries();
 /// Reset and Discard.
 const QList<PhosphorControl::ConfigEntry>& overlaysAssignmentsPageEntries();
 
+/// Workspaces > Behavior (WorkspacesBehaviorPage.qml): the switch of the
+/// feature, the consent to turn on KWin's per-output desktops, and the
+/// Behavior card. Two keys are HostSettings keys of the same group.
+const QList<PhosphorControl::ConfigEntry>& workspacesBehaviorPageEntries();
+
+/// Workspaces > Named (NamedWorkspacesPage.qml): the list of named
+/// workspaces, one key.
+const QList<PhosphorControl::ConfigEntry>& workspacesNamedPageEntries();
+
+/// Workspaces > Shortcuts (WorkspacesShortcutsPage.qml): the chords of the
+/// workspace verbs, and the focus chord, move chord and target of each
+/// quick slot.
+const QList<PhosphorControl::ConfigEntry>& workspacesShortcutsPageEntries();
+
 /// Snapping > Overlay (SnappingOverlayBehaviorPage.qml): the triggers, the
 /// zone span and the display of the drag overlay.
 const QList<PhosphorControl::ConfigEntry>& snappingOverlayBehaviorPageEntries();

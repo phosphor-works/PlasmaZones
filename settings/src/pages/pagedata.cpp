@@ -3,6 +3,7 @@
 
 #include "pagedata.h"
 #include "common/engineruntimenamespace.h"
+#include "common/hostsettings.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 
@@ -292,6 +293,79 @@ const QList<PhosphorControl::ConfigEntry>& overlaysAssignmentsPageEntries()
     static const Entries entries{
         {QStringLiteral("overlayShaderTree"), CD::overlaysGroup(), CD::overlayShaderTreeKey()},
     };
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& workspacesBehaviorPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString group = CD::workspacesBehaviorGroup();
+        const QString behavior = QStringLiteral("workspacesBehavior");
+        return Entries{
+            // The sidebar toggle of the Workspaces row is the switch of the
+            // feature, so the page has no row for it.
+            {QStringLiteral("workspacesEnabled"), group, CD::enabledKey()},
+            // The consent of the user. The action of the KWin warning sets it,
+            // so it has no row either.
+            {QStringLiteral("workspacesManageKWinPerOutput"), group, HostSettings::manageKWinPerOutputKey()},
+            {QStringLiteral("workspacesSnapBackOsdHint"), group, CD::snapBackOsdHintKey(), behavior},
+            {QStringLiteral("workspacesFullscreenOwnWorkspace"), group, CD::fullscreenOwnWorkspaceKey(), behavior},
+            {QStringLiteral("workspacesBorderlessOwnWorkspace"), group, CD::borderlessOwnWorkspaceKey(), behavior},
+            {QStringLiteral("workspacesMaximizedOwnWorkspace"), group, CD::maximizedOwnWorkspaceKey(), behavior},
+            {QStringLiteral("workspacesRebindKWinShortcuts"), group, HostSettings::rebindKWinDesktopShortcutsKey(),
+             behavior},
+        };
+    }();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& workspacesNamedPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries{
+        // The page edits a staged copy of the list and writes the whole list
+        // through Settings::setWorkspacesNamedEntries, which keeps the ids
+        // and the slot targets paired. The focus and move chords of each
+        // entry are fields of its map, so this one key holds them too.
+        {QStringLiteral("workspacesNamedList"), CD::workspacesNamedGroup(), CD::entriesKey()},
+    };
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& workspacesShortcutsPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString chords = CD::shortcutsGlobalGroup();
+        const QString verbs = QStringLiteral("workspaceVerbShortcuts");
+        const QString quick = QStringLiteral("workspaceQuickShortcuts");
+        // The rows bind the chord properties of Settings by name, and a slot
+        // target through Settings::setWorkspaceSlotTarget, which writes the id
+        // and the name of the target together. The anchors name the keys.
+        Entries out{
+            {QStringLiteral("workspaceFocusUp"), chords, CD::workspaceFocusUpKey(), verbs},
+            {QStringLiteral("workspaceFocusDown"), chords, CD::workspaceFocusDownKey(), verbs},
+            {QStringLiteral("workspaceMoveWindowUp"), chords, CD::workspaceMoveWindowUpKey(), verbs},
+            {QStringLiteral("workspaceMoveWindowDown"), chords, CD::workspaceMoveWindowDownKey(), verbs},
+            {QStringLiteral("workspaceMoveColumnUp"), chords, CD::workspaceMoveColumnUpKey(), verbs},
+            {QStringLiteral("workspaceMoveColumnDown"), chords, CD::workspaceMoveColumnDownKey(), verbs},
+            {QStringLiteral("workspaceReorderUp"), chords, CD::workspaceReorderUpKey(), verbs},
+            {QStringLiteral("workspaceReorderDown"), chords, CD::workspaceReorderDownKey(), verbs},
+            {QStringLiteral("workspaceMoveToMonitorLeft"), chords, CD::workspaceMoveToMonitorLeftKey(), verbs},
+            {QStringLiteral("workspaceMoveToMonitorRight"), chords, CD::workspaceMoveToMonitorRightKey(), verbs},
+        };
+        for (int slot = 1; slot <= CD::WorkspaceSlotCount; ++slot) {
+            const QString n = QString::number(slot);
+            out.append({QStringLiteral("workspaceFocusSlot") + n, chords, CD::workspaceFocusSlotKey(slot), quick});
+            out.append({QStringLiteral("workspaceMoveSlot") + n, chords, CD::workspaceMoveSlotKey(slot), quick});
+            out.append({QStringLiteral("workspaceSlotTargetId") + n, CD::workspacesSlotsGroup(),
+                        CD::workspaceSlotTargetIdKey(slot), quick});
+            out.append({QStringLiteral("workspaceSlotTarget") + n, CD::workspacesSlotsGroup(),
+                        CD::workspaceSlotTargetKey(slot), quick});
+        }
+        return out;
+    }();
     return entries;
 }
 

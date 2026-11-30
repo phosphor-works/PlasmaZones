@@ -1183,7 +1183,7 @@ PhosphorUi.SettingsAppWindow {
                     // dormant, and the only thing that says so (the consent
                     // warning) is on the Behavior page. Open that page so the
                     // warning is in front of the user who just flipped it.
-                    if (trailingRow.isWorkspaces && newValue && !settingsController.workspacesActive)
+                    if (trailingRow.isWorkspaces && newValue && !settingsController.workspaces.active)
                         settingsController.activePage = "workspaces-behavior";
                 }
             }

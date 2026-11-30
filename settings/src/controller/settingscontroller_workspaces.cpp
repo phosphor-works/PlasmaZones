@@ -10,6 +10,7 @@
 // TU.
 
 #include "settingscontroller.h"
+#include "pages/namedworkspaces.h"
 #include "common/engineruntimenamespace.h"
 
 #include "common/kwinperoutputdesktops.h"
@@ -26,7 +27,6 @@
 #include <QLatin1String>
 #include <QMetaProperty>
 #include <QStandardPaths>
-#include <QUuid>
 
 namespace PlasmaZones {
 
@@ -113,30 +113,6 @@ QString workspaceChordLabel(const QString& property)
     return {};
 }
 
-/// The key a named entry is addressed by: its persistent id, or its name when
-/// no producer has stamped one yet (the same key ShortcutIds::workspaceNamed*
-/// uses for the entry's chords).
-QString namedEntryKey(const QVariantMap& entry)
-{
-    const QString id = canonicalWorkspaceEntryId(entry.value(ConfigDefaults::namedEntryIdField()));
-    return id.isEmpty() ? entry.value(ConfigDefaults::namedEntryNameField()).toString().trimmed() : id;
-}
-
-QString workspaceNameVerdictToken(WorkspaceNameVerdict verdict)
-{
-    switch (verdict) {
-    case WorkspaceNameVerdict::Accepted:
-        return QStringLiteral("accepted");
-    case WorkspaceNameVerdict::Empty:
-        return QStringLiteral("empty");
-    case WorkspaceNameVerdict::TooLong:
-        return QStringLiteral("tooLong");
-    case WorkspaceNameVerdict::ForbiddenCharacter:
-        return QStringLiteral("forbiddenCharacter");
-    }
-    return QStringLiteral("empty");
-}
-
 } // namespace
 
 // ── Feature gate ─────────────────────────────────────────────────────────────
@@ -161,9 +137,9 @@ bool SettingsController::kwinPerOutputDesktopsEnabled() const
 #endif
 }
 
-bool SettingsController::workspacesActive() const
+QObject* SettingsController::workspaces() const
 {
-    return m_workspacesActive;
+    return m_workspaces;
 }
 
 void SettingsController::refreshWorkspacesActive()
@@ -180,15 +156,38 @@ void SettingsController::refreshWorkspacesActive()
         return;
     }
     m_workspacesActive = active;
-    Q_EMIT workspacesActiveChanged();
+    Q_EMIT m_workspaces->activeChanged();
 }
 
 void SettingsController::wireWorkspaces()
 {
-    // The named list feeds namedWorkspaces, the rule summaries and the slot
-    // pickers. Forwarded rather than re-derived so every consumer sees one
-    // notification per change to the list.
-    connect(&m_settings, &Settings::workspacesNamedEntriesChanged, this, &SettingsController::namedWorkspacesChanged);
+    m_workspaces = new NamedWorkspaces({
+                                           .active =
+                                               [this] {
+                                                   return m_workspacesActive;
+                                               },
+                                           .atCap =
+                                               [this] {
+                                                   // Read off the daemon's own desktop count (getVirtualDesktopCount,
+                                                   // kept current through virtualDesktopCountChanged), so the settings
+                                                   // app needs no KWin listener of its own. A count that did not come
+                                                   // from the daemon is the display fallback of 1 and says nothing
+                                                   // about the cap.
+                                                   return m_virtualDesktopCountFromDaemon
+                                                       && m_virtualDesktopCount
+                                                       >= PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap;
+                                               },
+                                           .entries =
+                                               [this] {
+                                                   return m_settings.workspacesNamedEntries();
+                                               },
+                                       },
+                                       PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap, this);
+    // The named list feeds the Workspaces pages, the rule summaries and the
+    // slot pickers. Forwarded rather than re-derived so every consumer sees
+    // one notification per change to the list.
+    connect(&m_settings, &Settings::workspacesNamedEntriesChanged, m_workspaces, &NamedWorkspaces::namedChanged);
+    connect(this, &SettingsController::virtualDesktopsChanged, m_workspaces, &NamedWorkspaces::atCapChanged);
 #ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     connect(&m_settings, &Settings::workspacesEnabledChanged, this, &SettingsController::refreshWorkspacesActive);
     connect(&m_hostSettings, &HostSettings::workspacesManageKWinPerOutputChanged, this,
@@ -223,122 +222,6 @@ void SettingsController::wireWorkspaces()
     armWatch();
 #endif
     refreshWorkspacesActive();
-}
-
-// ── Cap banner and constants ─────────────────────────────────────────────────
-
-bool SettingsController::workspacesAtCap() const
-{
-    // Read off the daemon's own desktop count (getVirtualDesktopCount, kept
-    // current through virtualDesktopCountChanged), so the settings app needs
-    // no KWin listener of its own. A count that did not come from the daemon
-    // is the display fallback of 1 and says nothing about the cap.
-    return m_virtualDesktopCountFromDaemon
-        && m_virtualDesktopCount >= PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap;
-}
-
-int SettingsController::workspacesDesktopCap() const
-{
-    return PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap;
-}
-
-int SettingsController::workspaceSlotCount() const
-{
-    return ConfigDefaults::WorkspaceSlotCount;
-}
-
-int SettingsController::workspaceNameMaxLength() const
-{
-    return ConfigDefaults::WorkspaceNameMaxLength;
-}
-
-int SettingsController::workspaceNamedEntryMaxCount() const
-{
-    return ConfigDefaults::WorkspaceNamedEntryMaxCount;
-}
-
-QVariantMap SettingsController::namedEntryFields() const
-{
-    return {
-        {QStringLiteral("id"), ConfigDefaults::namedEntryIdField()},
-        {QStringLiteral("name"), ConfigDefaults::namedEntryNameField()},
-        {QStringLiteral("output"), ConfigDefaults::namedEntryOutputField()},
-        {QStringLiteral("position"), ConfigDefaults::namedEntryPositionField()},
-        {QStringLiteral("focusShortcut"), ConfigDefaults::namedEntryFocusShortcutField()},
-        {QStringLiteral("moveShortcut"), ConfigDefaults::namedEntryMoveShortcutField()},
-    };
-}
-
-// ── Named workspaces ─────────────────────────────────────────────────────────
-
-QVariantList SettingsController::namedWorkspaces() const
-{
-    // The validator (canonicalNamedEntries) runs on every store read, so each
-    // name here is already canonical and unique, and each id is canonical or
-    // empty.
-    QVariantList out;
-    const QVariantList entries = m_settings.workspacesNamedEntries();
-    out.reserve(entries.size());
-    for (const QVariant& value : entries) {
-        const QVariantMap entry = value.toMap();
-        const QString name = entry.value(ConfigDefaults::namedEntryNameField()).toString();
-        if (name.isEmpty()) {
-            continue;
-        }
-        out.append(QVariantMap{
-            {ConfigDefaults::namedEntryIdField(), entry.value(ConfigDefaults::namedEntryIdField()).toString()},
-            {ConfigDefaults::namedEntryNameField(), name},
-        });
-    }
-    return out;
-}
-
-QString SettingsController::namedWorkspaceName(const QString& entryId) const
-{
-    const QString wanted = canonicalWorkspaceEntryId(entryId);
-    if (wanted.isEmpty()) {
-        return {};
-    }
-    const QVariantList entries = m_settings.workspacesNamedEntries();
-    for (const QVariant& value : entries) {
-        const QVariantMap entry = value.toMap();
-        if (canonicalWorkspaceEntryId(entry.value(ConfigDefaults::namedEntryIdField())) == wanted) {
-            return entry.value(ConfigDefaults::namedEntryNameField()).toString();
-        }
-    }
-    return {};
-}
-
-QVariantMap SettingsController::checkWorkspaceName(const QString& raw) const
-{
-    const WorkspaceNameCheck check = PlasmaZones::checkWorkspaceName(raw);
-    return {
-        {QStringLiteral("accepted"), check.verdict == WorkspaceNameVerdict::Accepted},
-        {QStringLiteral("verdict"), workspaceNameVerdictToken(check.verdict)},
-        {QStringLiteral("name"), check.name},
-    };
-}
-
-QString SettingsController::newWorkspaceEntryId() const
-{
-    return QUuid::createUuid().toString();
-}
-
-QVariantList SettingsController::withWorkspaceEntryIds(const QVariantList& entries) const
-{
-    // The validator keeps ids but never mints one, so the writer does. Only
-    // an entry with no usable id gets a fresh one: an existing id is what
-    // slot targets, rule targets and the daemon follow through a rename.
-    QVariantList out;
-    out.reserve(entries.size());
-    for (const QVariant& value : entries) {
-        QVariantMap entry = value.toMap();
-        if (canonicalWorkspaceEntryId(entry.value(ConfigDefaults::namedEntryIdField())).isEmpty()) {
-            entry.insert(ConfigDefaults::namedEntryIdField(), newWorkspaceEntryId());
-        }
-        out.append(entry);
-    }
-    return out;
 }
 
 // ── Chord recorders ──────────────────────────────────────────────────────────
@@ -417,11 +300,6 @@ QVariantMap SettingsController::workspaceShortcutConflict(const QString& chord, 
         }
     }
     return none;
-}
-
-QString SettingsController::namedEntryShortcutKey(const QVariantMap& entry, const QString& field) const
-{
-    return QStringLiteral("entry:%1:%2").arg(namedEntryKey(entry), field);
 }
 
 bool SettingsController::canBlockGlobalShortcuts() const

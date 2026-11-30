@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Dynamic workspaces, Named Workspaces leaf.
@@ -25,14 +26,26 @@ import org.kde.kirigami as Kirigami
  *
  * Each entry carries a persistent id (namedEntryFields.id) that slot targets,
  * rule targets and the daemon follow through a rename. The page writes the
- * whole list through SettingsController::withWorkspaceEntryIds, which stamps
+ * whole list through the withEntryIds() of the workspaces part, which stamps
  * an id on any entry still lacking one and keeps every existing id.
  */
 SettingsFlickable {
     id: root
 
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context. `controller` is this page's ConfigPage,
+    // with the dynamic workspaces state (NamedWorkspaces) as the `workspaces`
+    // part and the monitor list (MonitorScope) as the `scope` part.
+    // settingsApp is declared even though this page does not read it:
+    // PageHost passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    readonly property QtObject workspaces: root.controller.parts.workspaces
+    readonly property QtObject scope: root.controller.parts.scope
+
     /// The config's field names inside an entry map.
-    readonly property var _f: settingsController.namedEntryFields
+    readonly property var _f: root.workspaces.fields
 
     // Staged copy of appSettings.workspacesNamedEntries, in the config's own
     // entry shape (the six namedEntryFields).
@@ -66,11 +79,11 @@ SettingsFlickable {
                 "value": ""
             }
         ];
-        var screens = settingsController.screens || [];
+        var screens = root.scope.screens || [];
         var seen = {};
         for (var i = 0; i < screens.length; ++i) {
             var screen = screens[i];
-            var physical = settingsController.physicalScreenId(screen.name || "");
+            var physical = root.scope.physicalScreenId(screen.name || "");
             if (!physical || seen[physical])
                 continue;
             seen[physical] = true;
@@ -143,7 +156,7 @@ SettingsFlickable {
     /// computed now would already be the new name's, which is not the key its
     /// expansion was recorded under.
     function _commitEntries(editedIndex, editedKey) {
-        var wire = settingsController.withWorkspaceEntryIds(root._projectedList(root._entries));
+        var wire = root.workspaces.withEntryIds(root._projectedList(root._entries));
         // Ids the write just stamped change those entries' list keys. Carry
         // each row's expansion over to its new key, then rebuild below so the
         // rows follow.
@@ -189,15 +202,15 @@ SettingsFlickable {
     /// not) and the canonical name it would be stored as.
     ///
     /// One rule in one place for both the Add form and a row's rename, and
-    /// the schema's own: SettingsController::checkWorkspaceName runs the check
+    /// the schema's own: the checkName() of the workspaces part runs the check
     /// the validator applies, and an entry it refuses is dropped on the next
     /// round-trip, which looks to the user like an edit that was simply lost.
     function _checkName(raw, index) {
-        var check = settingsController.checkWorkspaceName(raw);
+        var check = root.workspaces.checkName(raw);
         if (!check.accepted) {
             if (check.verdict === "tooLong")
                 return {
-                    "refusal": i18np("A workspace name can be at most %n character long.", "A workspace name can be at most %n characters long.", settingsController.workspaceNameMaxLength),
+                    "refusal": i18np("A workspace name can be at most %n character long.", "A workspace name can be at most %n characters long.", root.workspaces.nameMaxLength),
                     "name": ""
                 };
             if (check.verdict === "forbiddenCharacter")
@@ -227,8 +240,8 @@ SettingsFlickable {
     /// Why the Add form cannot add right now, or empty.
     readonly property string _addRefusal: {
         void root._namesTick;
-        if (root._entries.length >= settingsController.workspaceNamedEntryMaxCount)
-            return i18np("You can add at most one named workspace.", "You can add at most %n named workspaces.", settingsController.workspaceNamedEntryMaxCount);
+        if (root._entries.length >= root.workspaces.entryMaxCount)
+            return i18np("You can add at most one named workspace.", "You can add at most %n named workspaces.", root.workspaces.entryMaxCount);
         return root._checkName(addNameField.text, -1).refusal;
     }
 
@@ -256,7 +269,7 @@ SettingsFlickable {
         Kirigami.InlineMessage {
             Layout.fillWidth: true
             type: Kirigami.MessageType.Warning
-            visible: settingsController.workspacesActive && settingsController.workspacesAtCap
+            visible: root.workspaces.active && root.workspaces.atCap
             text: i18n("Workspace limit reached. A named workspace you add now is kept, and it is created once another workspace is removed.")
         }
 
@@ -297,7 +310,7 @@ SettingsFlickable {
 
                         Layout.fillWidth: true
                         placeholderText: i18n("Workspace name")
-                        maximumLength: settingsController.workspaceNameMaxLength
+                        maximumLength: root.workspaces.nameMaxLength
                         Accessible.name: i18n("New workspace name")
                         Accessible.description: root._addRefusal
                         // Enter adds, so a keyboard-only user does not have to
@@ -328,7 +341,7 @@ SettingsFlickable {
                     Layout.fillWidth: true
                     Layout.leftMargin: Kirigami.Units.largeSpacing
                     Layout.rightMargin: Kirigami.Units.largeSpacing
-                    visible: root._addRefusal !== "" && (addNameField.text.length > 0 || root._entries.length >= settingsController.workspaceNamedEntryMaxCount)
+                    visible: root._addRefusal !== "" && (addNameField.text.length > 0 || root._entries.length >= root.workspaces.entryMaxCount)
                     text: root._addRefusal
                     wrapMode: Text.WordWrap
                     font: Kirigami.Theme.smallFont
@@ -354,7 +367,7 @@ SettingsFlickable {
                         if (check.refusal !== "" || root._addRefusal !== "")
                             return;
                         var entry = {};
-                        entry[root._f.id] = settingsController.newWorkspaceEntryId();
+                        entry[root._f.id] = root.workspaces.newEntryId();
                         entry[root._f.name] = check.name;
                         entry[root._f.output] = addOutputCombo.indexOfValue(root._addOutput) >= 0 ? root._addOutput : "";
                         entry[root._f.position] = -1;
@@ -434,6 +447,8 @@ SettingsFlickable {
                     }
 
                     rowDelegate: NamedWorkspaceRow {
+                        workspaces: root.workspaces
+                        scope: root.scope
                         entry: parent.rowModelData
                         entryIndex: parent.rowIndex
                         screenOptions: root._screenOptions

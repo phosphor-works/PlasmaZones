@@ -75,6 +75,7 @@ class ShaderRegistry;
 namespace PlasmaZones {
 class ShaderPreviewController;
 class RegistryShaderPreviewBackend;
+class NamedWorkspaces;
 }
 
 #include <QDateTime>
@@ -371,73 +372,12 @@ public:
     /// Always false in a build without the feature.
     Q_INVOKABLE bool kwinPerOutputDesktopsEnabled() const;
 
-    /// Whether dynamic workspaces actually run: the feature is enabled AND
-    /// either KWin's per-output desktops are on or the user consented to
-    /// PlasmaZones turning them on. Enabled without either, the daemon leaves
-    /// the feature dormant, so the Workspaces banner and the rule editor's
-    /// workspace picker read this rather than the enable flag. Follows the
-    /// in-memory settings (pending edits included) and the user's kwinrc,
-    /// which is watched while the app runs.
-    Q_PROPERTY(bool workspacesActive READ workspacesActive NOTIFY workspacesActiveChanged)
-    bool workspacesActive() const;
-
-    /// True while KWin's desktop count, as the daemon reports it, sits at
-    /// WorkspaceReconciler::DefaultDesktopCap (the Workspaces banner: the
-    /// daemon stops appending a trailing empty and refuses named creates
-    /// there). The daemon can learn a LOWER ceiling from the compositor at
-    /// runtime; that learned value is not on the wire, so this compares
-    /// against the default only. False while the count did not come from the
-    /// daemon. Moves only with virtualDesktopCount.
-    Q_PROPERTY(bool workspacesAtCap READ workspacesAtCap NOTIFY virtualDesktopsChanged)
-    bool workspacesAtCap() const;
-
-    /// C++ constants mirrored for QML, which has no other way to read them:
-    /// WorkspaceReconciler::DefaultDesktopCap (the authoring bound on a
-    /// declaration's Position; the daemon clamps a position to the
-    /// workspace's slice on its own side), ConfigDefaults::WorkspaceSlotCount,
-    /// ConfigDefaults::WorkspaceNameMaxLength (the Add and rename fields
-    /// bound a name against it so the user is refused at the field instead
-    /// of the validator dropping the entry) and
-    /// ConfigDefaults::WorkspaceNamedEntryMaxCount (the Add form refuses past
-    /// it).
-    Q_PROPERTY(int workspacesDesktopCap READ workspacesDesktopCap CONSTANT)
-    Q_PROPERTY(int workspaceSlotCount READ workspaceSlotCount CONSTANT)
-    Q_PROPERTY(int workspaceNameMaxLength READ workspaceNameMaxLength CONSTANT)
-    Q_PROPERTY(int workspaceNamedEntryMaxCount READ workspaceNamedEntryMaxCount CONSTANT)
-    int workspacesDesktopCap() const;
-    int workspaceSlotCount() const;
-    int workspaceNameMaxLength() const;
-    int workspaceNamedEntryMaxCount() const;
-
-    /// The field names inside one Workspaces.Named entry map, keyed by role:
-    /// `id`, `name`, `output`, `position`, `focusShortcut`, `moveShortcut`,
-    /// each mapped to its ConfigDefaults::namedEntry*Field() spelling, so QML
-    /// never repeats the config's field names as literals.
-    Q_PROPERTY(QVariantMap namedEntryFields READ namedEntryFields CONSTANT)
-    QVariantMap namedEntryFields() const;
-
-    /// The declared named workspaces in list order, each a map of the entry's
-    /// id and name fields (namedEntryFields' `id` and `name` keys). The id is
-    /// empty for an entry no writer has stamped yet. The one derivation of
-    /// the declared list the slot picker, the rule editor's workspace picker
-    /// and the rule summaries share.
-    Q_PROPERTY(QVariantList namedWorkspaces READ namedWorkspaces NOTIFY namedWorkspacesChanged)
-    QVariantList namedWorkspaces() const;
-    /// The current name of the declared workspace carrying @p entryId, or
-    /// empty when none does (the caller then shows the name it stored).
-    Q_INVOKABLE QString namedWorkspaceName(const QString& entryId) const;
-
-    /// The shared workspace-name rule (PlasmaZones::checkWorkspaceName) for
-    /// QML, on the RAW field text: `{accepted: bool, verdict: "accepted" |
-    /// "empty" | "tooLong" | "forbiddenCharacter", name: canonical name, set
-    /// only when accepted}`. Duplicate names are the caller's to compare.
-    Q_INVOKABLE QVariantMap checkWorkspaceName(const QString& raw) const;
-    /// A fresh persistent id for a new named entry (braced QUuid).
-    Q_INVOKABLE QString newWorkspaceEntryId() const;
-    /// @p entries with a fresh id stamped on every entry that has no usable
-    /// one; entries that carry an id keep it. The page writes the whole list
-    /// through this, since the validator keeps ids but never mints them.
-    Q_INVOKABLE QVariantList withWorkspaceEntryIds(const QVariantList& entries) const;
+    /// The dynamic workspaces state (NamedWorkspaces): whether the feature
+    /// runs, the cap banner, the constants, the declared named workspaces and
+    /// the shared name rule. It is the `workspaces` part of the Workspaces
+    /// pages. The sidebar and the rule editor read it here.
+    Q_PROPERTY(QObject* workspaces READ workspaces CONSTANT)
+    QObject* workspaces() const;
 
     /// @p chord in Qt's canonical PortableText spelling (modifiers in Meta,
     /// Ctrl, Alt, Shift order), the spelling the config stores and the daemon
@@ -455,9 +395,6 @@ public:
     /// <the taken action's display label>}`. The daemon dispatches a chord to
     /// the first registration only, so a conflicting chord would never fire.
     Q_INVOKABLE QVariantMap workspaceShortcutConflict(const QString& chord, const QString& selfKey) const;
-    /// The selfKey for named @p entry's chord field @p field
-    /// (namedEntryFields' `focusShortcut` or `moveShortcut` value).
-    Q_INVOKABLE QString namedEntryShortcutKey(const QVariantMap& entry, const QString& field) const;
     /// Session-wide global-shortcut suspension for the chord recorders
     /// (PhosphorShortcuts/GlobalShortcutBlock.h). Block when a recorder starts
     /// capturing and unblock on every way the capture ends. Holds are
@@ -898,10 +835,6 @@ Q_SIGNALS:
     /// object at all — so this is effectively a wiring-bug signal there.
     void pageDiscardFailed(const QString& page, const QString& reason);
     void screensChanged();
-    void workspacesActiveChanged();
-    /// The declared named-workspace list moved (forwarded from
-    /// Settings::workspacesNamedEntriesChanged).
-    void namedWorkspacesChanged();
     void screenStatesChanged();
     void scopeScreenNameChanged();
     /// Emitted whenever any per-screen override map changes (set or clear,
@@ -1207,6 +1140,12 @@ private:
     /// Appearance > Overlays > Appearance, a ConfigPage over m_settingsValues
     /// and overlaysAppearancePageEntries(), with the part `fonts`.
     ConfigPage* m_overlaysAppearancePage = nullptr;
+    /// The Workspaces pages, ConfigPages over their page data, with the parts
+    /// `workspaces` (m_workspaces) and, on Named Workspaces, `scope`
+    /// (m_monitorScope). Registered only in a build with dynamic workspaces.
+    ConfigPage* m_workspacesBehaviorPage = nullptr;
+    ConfigPage* m_workspacesNamedPage = nullptr;
+    ConfigPage* m_workspacesShortcutsPage = nullptr;
     /// The pages of the shader domains, ConfigPages with their domain
     /// controller (part `shaders` or `overlays`), its set store (part
     /// `sets`) or the overlay presets (part `presets`) as parts. Only
@@ -1506,6 +1445,9 @@ private:
     QStringList m_virtualDesktopNames;
     /// workspacesActive as last announced (refreshWorkspacesActive).
     bool m_workspacesActive = false;
+    /// The dynamic workspaces state, the `workspaces` part of the Workspaces
+    /// pages (a QObject child). Built before wireWorkspaces().
+    NamedWorkspaces* m_workspaces = nullptr;
     /// Follows the user's kwinrc for KWin's per-output flag. Child QObject;
     /// null in a build without dynamic workspaces.
     QFileSystemWatcher* m_kwinConfigWatcher = nullptr;

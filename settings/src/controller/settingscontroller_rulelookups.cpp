@@ -10,6 +10,7 @@
 // for file-size; same class, separate TU.
 
 #include "settingscontroller.h"
+#include "pages/namedworkspaces.h"
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/ShaderRegistry.h>
@@ -98,7 +99,7 @@ void SettingsController::installRuleLabelLookups()
     // once; an id no entry carries resolves to empty and the summary falls
     // back to the name the action stored.
     m_rulesPage->setWorkspaceLookup([this](const QString& entryId) -> QString {
-        return namedWorkspaceName(entryId);
+        return m_workspaces->name(entryId);
     });
     // Distinct zone names for the SnapToZone "Zone names" picker, read from the
     // registry's Zone objects because the LayoutPreview list carries no zone
@@ -341,7 +342,7 @@ void SettingsController::installRuleLabelLookups()
     connect(this, &SettingsController::virtualDesktopsChanged, this, &SettingsController::refreshRuleLabels);
     // The workspace resolver reads the named list live; a rename or removal
     // there changes what a RouteToWorkspace summary shows.
-    connect(this, &SettingsController::namedWorkspacesChanged, this, &SettingsController::refreshRuleLabels);
+    connect(m_workspaces, &NamedWorkspaces::namedChanged, this, &SettingsController::refreshRuleLabels);
     // A shader-pack rescan (user drops in a new effect, or one is removed)
     // can change an id→name mapping; refresh so resolved Shader labels track it.
     connect(m_animationShaderRegistry, &PhosphorAnimationShaders::AnimationShaderRegistry::effectsChanged, this,

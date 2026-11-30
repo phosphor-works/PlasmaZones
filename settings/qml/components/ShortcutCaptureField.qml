@@ -55,7 +55,7 @@ TextField {
     /// (SettingsController::workspaceShortcutConflict) and refuse a taken one.
     property bool checkConflicts: false
     /// The chord's own key for the conflict check: the Settings property name,
-    /// or SettingsController::namedEntryShortcutKey for a named workspace's
+    /// or the shortcutKey() of the workspaces part for a named workspace's
     /// chord. Empty for a chord with no stored owner yet.
     property string conflictKey: ""
 

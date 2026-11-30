@@ -11,6 +11,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Dynamic workspaces, Quick Shortcuts leaf.
@@ -42,8 +43,18 @@ import org.kde.kirigami as Kirigami
 SettingsFlickable {
     id: root
 
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context. `controller` is this page's ConfigPage,
+    // with the dynamic workspaces state (NamedWorkspaces) as the `workspaces`
+    // part. settingsApp is declared even though this page does not read it:
+    // PageHost passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    readonly property QtObject workspaces: root.controller.parts.workspaces
+
     /// The config's field names inside an entry map and a slot target map.
-    readonly property var _f: settingsController.namedEntryFields
+    readonly property var _f: root.workspaces.fields
 
     /// The declared named workspaces that can be a slot target: those with a
     /// persistent id. An entry without one exists only in a hand-edited config
@@ -51,7 +62,7 @@ SettingsFlickable {
     /// it one.
     readonly property var _targetable: {
         var out = [];
-        var entries = settingsController.namedWorkspaces || [];
+        var entries = root.workspaces.named || [];
         for (var i = 0; i < entries.length; ++i) {
             if ((entries[i][root._f.id] || "") !== "")
                 out.push(entries[i]);
@@ -92,7 +103,7 @@ SettingsFlickable {
     function _resolveTarget(target) {
         var id = (target && target[root._f.id]) || "";
         var name = ("" + ((target && target[root._f.name]) || "")).trim();
-        var entries = settingsController.namedWorkspaces || [];
+        var entries = root.workspaces.named || [];
         for (var i = 0; i < entries.length; ++i) {
             if (root._sameId(entries[i][root._f.id], id))
                 return entries[i];
@@ -242,7 +253,7 @@ SettingsFlickable {
                     // The quick-slot count the indexed key builders and the
                     // daemon's slot entries share
                     // (ConfigDefaults::WorkspaceSlotCount).
-                    model: settingsController.workspaceSlotCount
+                    model: root.workspaces.slotCount
 
                     delegate: ColumnLayout {
                         id: slotDelegate

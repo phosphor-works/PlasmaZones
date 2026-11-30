@@ -201,6 +201,8 @@ set(plasmazones_settings_SRCS
     src/pages/monitorscope.cpp
     src/pages/perscreenoverrides.h
     src/pages/perscreenoverrides.cpp
+    src/pages/namedworkspaces.h
+    src/pages/namedworkspaces.cpp
     src/pages/quicklayoutslots.h
     src/pages/quicklayoutslots.cpp
     src/pages/generalpagecontroller.h

@@ -16,6 +16,7 @@
 #include <PhosphorShaders/ShaderPresetStore.h>
 
 #include "pages/choiceoptions.h"
+#include "pages/namedworkspaces.h"
 #include "pages/pagedata.h"
 #include "settingscontroller_pagekeys.h"
 #include "pages/scrollingconstants.h"
@@ -579,6 +580,24 @@ SettingsController::SettingsController(QObject* parent)
         },
         this);
     connect(m_monitorScope, &MonitorScope::scopeScreenNameChanged, this, &SettingsController::scopeScreenNameChanged);
+    // The Workspaces pages. Their Settings keys are Q_PROPERTY on Settings,
+    // and the two HostSettings keys reach dirty tracking through
+    // Settings::hostValueChanged, so no changed() of these pages is
+    // connected.
+    {
+        const QVariant workspacesPart = QVariant::fromValue<QObject*>(m_workspaces);
+        m_workspacesBehaviorPage =
+            new ConfigPage(QStringLiteral("workspaces-behavior"), *m_settingsValues, workspacesBehaviorPageEntries(),
+                           {{QStringLiteral("workspaces"), workspacesPart}}, this);
+        m_workspacesNamedPage =
+            new ConfigPage(QStringLiteral("workspaces-named"), *m_settingsValues, workspacesNamedPageEntries(),
+                           {{QStringLiteral("workspaces"), workspacesPart},
+                            {QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)}},
+                           this);
+        m_workspacesShortcutsPage =
+            new ConfigPage(QStringLiteral("workspaces-shortcuts"), *m_settingsValues, workspacesShortcutsPageEntries(),
+                           {{QStringLiteral("workspaces"), workspacesPart}}, this);
+    }
     m_editorPage = new ConfigPage(QStringLiteral("editor"), *m_settingsValues, editorPageEntries(), this);
     connect(m_editorPage, &ConfigPage::changed, this, &SettingsController::onSettingsPropertyChanged);
     m_fontStyles = new FontStyles(this);

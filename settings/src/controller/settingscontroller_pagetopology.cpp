@@ -264,53 +264,9 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
     // schema rows stay declared in every build, but no page shows them in a
     // build without it.
 #ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
-        {QStringLiteral("workspaces-behavior"),
-         {
-             {CD::workspacesBehaviorGroup(), CD::enabledKey()},
-             // Written by the page's consent confirmation, not a row, so it
-             // is reset-exempt (resetExemptConsentKeys) but still owned here
-             // for dirty/save/discard.
-             {CD::workspacesBehaviorGroup(), HostSettings::manageKWinPerOutputKey()},
-             {CD::workspacesBehaviorGroup(), CD::snapBackOsdHintKey()},
-             {CD::workspacesBehaviorGroup(), CD::fullscreenOwnWorkspaceKey()},
-             {CD::workspacesBehaviorGroup(), CD::maximizedOwnWorkspaceKey()},
-             {CD::workspacesBehaviorGroup(), CD::borderlessOwnWorkspaceKey()},
-             {CD::workspacesBehaviorGroup(), HostSettings::rebindKWinDesktopShortcutsKey()},
-         }},
-        {QStringLiteral("workspaces-named"),
-         {
-             // Each entry's own focus and move chords live inside its map,
-             // so the in-row recorders are covered by this one key.
-             {CD::workspacesNamedGroup(), CD::entriesKey()},
-         }},
-        {QStringLiteral("workspaces-shortcuts"),
-         [] {
-             // Everything the page edits: the in-page chord recorders for the
-             // workspace verbs and both slot families (Shortcuts.Global
-             // leaves), and the workspace each move slot sends the window to.
-             // A slot target is a PAIR, the entry id and the name it carried
-             // when assigned, which Settings::setWorkspaceSlotTarget writes
-             // together, so a Reset or Discard must move both.
-             Settings::ConfigKeyList keys{
-                 {CD::shortcutsGlobalGroup(), CD::workspaceFocusUpKey()},
-                 {CD::shortcutsGlobalGroup(), CD::workspaceFocusDownKey()},
-                 {CD::shortcutsGlobalGroup(), CD::workspaceMoveWindowUpKey()},
-                 {CD::shortcutsGlobalGroup(), CD::workspaceMoveWindowDownKey()},
-                 {CD::shortcutsGlobalGroup(), CD::workspaceMoveColumnUpKey()},
-                 {CD::shortcutsGlobalGroup(), CD::workspaceMoveColumnDownKey()},
-                 {CD::shortcutsGlobalGroup(), CD::workspaceReorderUpKey()},
-                 {CD::shortcutsGlobalGroup(), CD::workspaceReorderDownKey()},
-                 {CD::shortcutsGlobalGroup(), CD::workspaceMoveToMonitorLeftKey()},
-                 {CD::shortcutsGlobalGroup(), CD::workspaceMoveToMonitorRightKey()},
-             };
-             for (int slot = 1; slot <= CD::WorkspaceSlotCount; ++slot) {
-                 keys.append({CD::shortcutsGlobalGroup(), CD::workspaceFocusSlotKey(slot)});
-                 keys.append({CD::shortcutsGlobalGroup(), CD::workspaceMoveSlotKey(slot)});
-                 keys.append({CD::workspacesSlotsGroup(), CD::workspaceSlotTargetIdKey(slot)});
-                 keys.append({CD::workspacesSlotsGroup(), CD::workspaceSlotTargetKey(slot)});
-             }
-             return keys;
-         }()},
+        {QStringLiteral("workspaces-behavior"), PhosphorControl::configKeys(workspacesBehaviorPageEntries())},
+        {QStringLiteral("workspaces-named"), PhosphorControl::configKeys(workspacesNamedPageEntries())},
+        {QStringLiteral("workspaces-shortcuts"), PhosphorControl::configKeys(workspacesShortcutsPageEntries())},
 #endif
         {QStringLiteral("general"),
          {

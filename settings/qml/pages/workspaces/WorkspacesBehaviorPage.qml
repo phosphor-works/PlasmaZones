@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Dynamic workspaces, Behavior leaf.
@@ -16,7 +17,7 @@ import org.kde.kirigami as Kirigami
  *
  * The consent warning shows while the feature is on but cannot run because
  * KWin's per-output virtual desktops setting is off and no consent to turn it
- * on is pending, which is when SettingsController::workspacesActive is false
+ * on is pending, which is when the `active` of the workspaces part is false
  * with the feature enabled. That property follows the user's kwinrc while the
  * app runs, so the warning also returns when the KWin setting is turned off
  * later from System Settings.
@@ -36,6 +37,16 @@ import org.kde.kirigami as Kirigami
 SettingsFlickable {
     id: root
 
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context. `controller` is this page's ConfigPage,
+    // with the dynamic workspaces state (NamedWorkspaces) as the `workspaces`
+    // part. settingsApp is declared even though this page does not read it:
+    // PageHost passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    readonly property QtObject workspaces: root.controller.parts.workspaces
+
     contentHeight: content.implicitHeight
     clip: true
 
@@ -52,7 +63,7 @@ SettingsFlickable {
             Layout.fillWidth: true
             type: Kirigami.MessageType.Warning
             text: i18n("Dynamic workspaces need KWin to switch virtual desktops independently on each monitor. PlasmaZones can turn on KWin's per-output virtual desktops setting when you save. It never turns the setting back off.")
-            visible: appSettings.workspacesEnabled && !settingsController.workspacesActive
+            visible: root.controller.values.workspacesEnabled && !root.workspaces.active
 
             actions: [
                 Kirigami.Action {
@@ -67,7 +78,7 @@ SettingsFlickable {
             Layout.fillWidth: true
             type: Kirigami.MessageType.Warning
             text: i18n("Workspace limit reached. New workspaces cannot be added until one is removed.")
-            visible: settingsController.workspacesActive && settingsController.workspacesAtCap
+            visible: root.workspaces.active && root.workspaces.atCap
         }
 
         SettingsCard {
@@ -83,12 +94,10 @@ SettingsFlickable {
                     searchAnchor: "workspacesSnapBackOsdHint"
                     description: i18n("Show a hint when a switch lands on a workspace that belongs to another monitor and is sent back.")
 
-                    SettingsSwitch {
+                    ConfigSwitch {
                         accessibleName: i18n("Show workspace hint")
-                        checked: appSettings.workspacesSnapBackOsdHint
-                        onToggled: function (newValue) {
-                            appSettings.workspacesSnapBackOsdHint = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "workspacesSnapBackOsdHint"
                     }
                 }
 
@@ -99,12 +108,10 @@ SettingsFlickable {
                     searchAnchor: "workspacesFullscreenOwnWorkspace"
                     description: i18n("Move a window that goes fullscreen to a new workspace directly after the one it was on. When it leaves fullscreen, it goes back to its place and the monitor shows that workspace again. When it closes, the monitor shows that workspace again and the window you last used there gets the focus.")
 
-                    SettingsSwitch {
+                    ConfigSwitch {
                         accessibleName: i18n("Fullscreen windows get their own workspace")
-                        checked: appSettings.workspacesFullscreenOwnWorkspace
-                        onToggled: function (newValue) {
-                            appSettings.workspacesFullscreenOwnWorkspace = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "workspacesFullscreenOwnWorkspace"
                     }
                 }
 
@@ -115,12 +122,10 @@ SettingsFlickable {
                     searchAnchor: "workspacesBorderlessOwnWorkspace"
                     description: i18n("Treat a window with no title bar that covers its whole screen, such as a borderless game, like a fullscreen window: it moves to a new workspace directly after the one it was on, and goes back when it stops covering the screen.")
 
-                    SettingsSwitch {
+                    ConfigSwitch {
                         accessibleName: i18n("Borderless windows get their own workspace")
-                        checked: appSettings.workspacesBorderlessOwnWorkspace
-                        onToggled: function (newValue) {
-                            appSettings.workspacesBorderlessOwnWorkspace = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "workspacesBorderlessOwnWorkspace"
                     }
                 }
 
@@ -131,12 +136,10 @@ SettingsFlickable {
                     searchAnchor: "workspacesMaximizedOwnWorkspace"
                     description: i18n("Move a window that you maximize to a new workspace directly after the one it was on. It stays maximized there. When you restore it, it goes back to its place and the monitor shows that workspace again. When it closes, the monitor shows that workspace again and the window you last used there gets the focus.")
 
-                    SettingsSwitch {
+                    ConfigSwitch {
                         accessibleName: i18n("Maximized windows get their own workspace")
-                        checked: appSettings.workspacesMaximizedOwnWorkspace
-                        onToggled: function (newValue) {
-                            appSettings.workspacesMaximizedOwnWorkspace = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "workspacesMaximizedOwnWorkspace"
                     }
                 }
 
