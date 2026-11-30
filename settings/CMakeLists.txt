@@ -120,6 +120,9 @@ set(plasmazones_settings_SRCS
     # The dynamic-workspaces surface: feature gate, cap banner, named list,
     # workspace-name rule and the chord-recorder helpers.
     src/controller/settingscontroller_workspaces.cpp
+    # The connection of every edit signal of Settings to dirty tracking.
+    src/controller/settingsedits.h
+    src/controller/settingsedits.cpp
     # The cached getScreenStates answer and its refresh bookkeeping (coalescing,
     # request numbering, keep-last-on-error), split out so it unit-tests
     # without D-Bus.

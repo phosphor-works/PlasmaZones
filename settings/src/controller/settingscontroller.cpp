@@ -8,6 +8,7 @@
 // siblings, the rule-label resolvers included (settingscontroller_rulelookups.cpp).
 
 #include "settingscontroller.h"
+#include "settingsedits.h"
 #include <PhosphorEngineRuntime/ConfigLogging.h>
 #include "common/engineruntimenamespace.h"
 
@@ -497,16 +498,7 @@ SettingsController::SettingsController(QObject* parent)
         QMetaMethod::fromSignal(&SettingsController::_settingsPropertyNotifyForwarder);
     connect(this, &SettingsController::_settingsPropertyNotifyForwarder, this,
             &SettingsController::onSettingsPropertyChanged);
-    const QMetaObject* mo = m_settings.metaObject();
-    // Walk from 0 (not propertyOffset()) so Q_PROPERTYs declared on the
-    // ISettings base or any future intermediate class are also wired —
-    // hasNotifySignal() filters out properties without NOTIFY.
-    for (int i = 0; i < mo->propertyCount(); ++i) {
-        QMetaProperty prop = mo->property(i);
-        if (prop.hasNotifySignal()) {
-            connect(&m_settings, prop.notifySignal(), this, settingsChangedSink);
-        }
-    }
+    connectSettingsEdits(m_settings, this, settingsChangedSink);
 
     // Per-screen override maps have no Q_PROPERTY, so the meta-object loop
     // above never wires their change signals. Connect them explicitly. The

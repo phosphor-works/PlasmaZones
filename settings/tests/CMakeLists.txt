@@ -36,6 +36,14 @@ target_link_libraries(test_page_owned_config_keys PRIVATE Qt6::Test Qt6::Core Qt
     PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
 add_test(NAME test_page_owned_config_keys COMMAND test_page_owned_config_keys)
 
+# Every edit signal of Settings reaches the dirty tracking of
+# SettingsController, the HostSettings keys included. The helper lives in the
+# settings executable, so the test compiles it.
+add_executable(test_settings_edits test_settings_edits.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingsedits.cpp)
+target_link_libraries(test_settings_edits PRIVATE Qt6::Test Qt6::Core plasmazones_core)
+add_test(NAME test_settings_edits COMMAND test_settings_edits)
+
 # TriggerUtils lives in the plasmazones-settings executable, so the two
 # behavior-controller suites below link it from this OBJECT library rather
 # than each compiling it.

@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "settingsedits.h"
+
+#include <QMetaProperty>
+
+namespace PlasmaZones {
+
+void connectSettingsEdits(Settings& settings, QObject* receiver, const QMetaMethod& sink)
+{
+    const QMetaObject* mo = settings.metaObject();
+    // Walk from 0 (not propertyOffset()) so that the Q_PROPERTYs of the
+    // ISettings base are wired too. hasNotifySignal() leaves out the
+    // properties with no NOTIFY.
+    for (int i = 0; i < mo->propertyCount(); ++i) {
+        const QMetaProperty prop = mo->property(i);
+        if (prop.hasNotifySignal()) {
+            QObject::connect(&settings, prop.notifySignal(), receiver, sink);
+        }
+    }
+    // A HostSettings key (the rendering backend and GPU, the two Workspaces
+    // keys) is a key of the same store, but it has no Q_PROPERTY on Settings.
+    // Settings::setHostValue announces a write of one with hostValueChanged
+    // only, so without this connection an edit of one marks no page dirty.
+    QObject::connect(&settings, QMetaMethod::fromSignal(&Settings::hostValueChanged), receiver, sink);
+}
+
+} // namespace PlasmaZones
