@@ -110,11 +110,9 @@ ctest --test-dir build --output-on-failure --no-tests=error -R <name>   # one te
   release, the shader packs and glslang (version, URL, file and SHA-256). The first configure downloads them with
   CPM into `.cache/cpm`. For an offline build, pass `-DPHOSPHOR_DEPS_ARCHIVES=<dir>`, and fill that dir with
   `cmake -DPHOSPHOR_DEPS_FETCH=<dir> -P cmake/PlasmaZonesDependencies.cmake`.
-- The `Makefile` keeps what the presets do not do: `install`, `post-install` (refreshes the KDE service cache after
-  an install by the user), `uninstall`, `run-editor`, `run-daemon` and `format`. The install rules declare no
-  `COMPONENT`. `DESTDIR=/tmp/stage cmake --install build` stages the whole tree without root.
-- On macOS, build in Docker: `docker build -t plasmazones-build .`, then
-  `docker run --rm -v "$PWD":/src plasmazones-build` builds and runs ctest.
+- [docs/BUILD.md](docs/BUILD.md) has the install, the uninstall, the run from the build tree, the formatters and the
+  translations. The install rules declare no `COMPONENT`. `DESTDIR=/tmp/stage cmake --install build` stages the
+  whole tree without root.
 
 ### Conventions checker
 

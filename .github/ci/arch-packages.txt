@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Every Arch package a CI job in .github/workflows/ci.yml needs, in one place.
-# .github/ci/Dockerfile bakes this list into the CI image, and
-# .github/ci/sync-packages.sh installs whatever a job's checkout lists that the
-# image it runs in does not, so a pull request that adds a dependency here is
-# built with it before the image is rebuilt.
+# The CI image of the packaging repository (images/arch/Dockerfile) bakes this
+# list in. .github/ci/sync-packages.sh installs each package of a job's checkout
+# that the image does not have, so a pull request that adds a dependency here
+# builds with it before the image is rebuilt.
 #
 # One package per line; `#` starts a comment. The draft-PKGBUILD job does not
 # read this: makepkg resolves the real dependencies from its PKGBUILD.

@@ -82,11 +82,8 @@
             ./docs
             ./README.md
             ./CHANGELOG.md
-            ./CONTRIBUTING.md
             ./CLAUDE.md
             ./.copr
-            ./Dockerfile
-            ./.dockerignore
             ./lefthook.yml
             ./flake.nix
             ./flake.lock

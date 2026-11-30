@@ -118,7 +118,7 @@ sudo cmake --install build
 ```
 
 The first configure downloads the pinned phosphor-libs and phosphor-engine-libs sources. For the tests and the
-other build options, see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+other build options, see [Build and install](docs/BUILD.md) and the
 [Install page](https://phosphor-works.org/plasmazones/#install).
 
 The install includes the shader packs and animation curves of
@@ -137,7 +137,11 @@ for all apps configures with `-DPLASMAZONES_INSTALL_SHADER_PACKS=OFF`.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the code style, the license headers, the tests and the translations.
+Report a bug or propose a change in the
+[PlasmaZones issues](https://github.com/phosphor-works/PlasmaZones/issues), or ask on the
+[Discord](https://discord.gg/9CQzAptdJ5). Commit messages use Conventional Commits. Every change follows the
+[phosphor-works conventions](https://github.com/phosphor-works/workspace/blob/main/claude/conventions.md).
+[Build and install](docs/BUILD.md) tells how to build and test a change and how to update the translations.
 
 To support the development, use [Ko-fi](https://ko-fi.com/fuddlesworth) or
 [GitHub Sponsors](https://github.com/sponsors/fuddlesworth).

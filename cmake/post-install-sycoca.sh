@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Refresh KDE sycoca cache after install. When run via sudo, refresh the
-# original user's cache (root's cache doesn't help). Called by CMake install(CODE)
-# and Makefile post-install.
+# original user's cache (root's cache doesn't help). Run it by hand after an
+# install (docs/BUILD.md). The distribution packages refresh the cache themselves.
 
 if [ -n "$SUDO_USER" ]; then
     su - "$SUDO_USER" -c "kbuildsycoca6 --noincremental" 2>/dev/null || true

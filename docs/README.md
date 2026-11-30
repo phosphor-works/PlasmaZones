@@ -13,6 +13,7 @@ use and troubleshooting pages. Developers read the other pages. The user documen
 | --- | --- |
 | [Install](INSTALL.md) | How to install PlasmaZones on each distribution, and what the system must have. |
 | [Use](USAGE.md) | How to start after the install, the default shortcuts and the settings locations. |
+| [Build and install](BUILD.md) | How to build PlasmaZones from source, test it, run it from the build tree, install it and update the translations. |
 | [Troubleshooting](TROUBLESHOOTING.md) | How to fix known problems and attach a support report to a bug. |
 | [D-Bus API](DBUS.md) | Where the D-Bus API of the daemon is and where its reference is. |
 | [Dynamic per-monitor workspaces](dynamic-workspaces.md) | How dynamic per-monitor workspaces behave and which policy decisions apply. |

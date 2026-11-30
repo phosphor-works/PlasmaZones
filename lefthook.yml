@@ -112,10 +112,10 @@ pre-commit:
         # protocol XML, Qt resource lists, SVG, the session-bus config, the Nix
         # flake and recipe, the extensionless forwarding headers under a library's
         # include/ directory, the JSON test fixtures that keep their header in
-        # a `_comment` key, the Makefiles and Dockerfiles, and the repo-level
+        # a `_comment` key, the COPR Makefile, and the repo-level
         # dotfiles. `*` crosses directory separators in lefthook's matcher and
         # may match nothing, so each pattern matches at any depth and at the
-        # root: `*.txt` takes the root CMakeLists.txt, `*Makefile` the root
+        # root: `*.txt` takes the root CMakeLists.txt, `*Makefile` the COPR
         # Makefile.
         #
         # The list is by type. A header-bearing file of a type with no entry
@@ -130,9 +130,7 @@ pre-commit:
         - "*/include/*"
         - "*/tests/*.json"
         - "*Makefile"
-        - "*Dockerfile"
         - "*.clang-format"
-        - "*.dockerignore"
         - "*.gitattributes"
         - "*.gitignore"
       run: python3 tools/check-conventions.py --staged {staged_files}
