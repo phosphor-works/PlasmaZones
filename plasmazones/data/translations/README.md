@@ -13,7 +13,7 @@ There are two catalogs:
 
 | Catalog | Owner | Notes |
 | --- | --- | --- |
-| `plasmazones_<lang>.ts` | The application | The code in `plasmazones/src` and the QML in `plasmazones/qml`. |
+| `plasmazones_<lang>.ts` | The application | The code and QML of every PlasmaZones program and of `libs/`. |
 | `phosphor-engine-runtime_<lang>.ts` | The engine runtime (`libs/phosphor-engine-runtime` in phosphor-engine-libs) | See below. |
 
 The C++ code of the engine runtime calls `RuntimeI18n::tr()`. Its shortcut names are marked

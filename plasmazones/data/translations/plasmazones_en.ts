@@ -336,47 +336,47 @@
 <context>
     <name>main</name>
     <message>
-        <location filename="../../kcm/about/ui/main.qml" line="49"/>
+        <location filename="../../../kcm/about/ui/main.qml" line="49"/>
         <source>PlasmaZones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../kcm/about/ui/main.qml" line="55"/>
+        <location filename="../../../kcm/about/ui/main.qml" line="55"/>
         <source>Version %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../kcm/about/ui/main.qml" line="55"/>
+        <location filename="../../../kcm/about/ui/main.qml" line="55"/>
         <source>Version unknown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../kcm/about/ui/main.qml" line="65"/>
+        <location filename="../../../kcm/about/ui/main.qml" line="65"/>
         <source>Window snapping, tiling and scrolling for Wayland compositors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../kcm/about/ui/main.qml" line="78"/>
+        <location filename="../../../kcm/about/ui/main.qml" line="78"/>
         <source>Open PlasmaZones Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../kcm/about/ui/main.qml" line="89"/>
+        <location filename="../../../kcm/about/ui/main.qml" line="89"/>
         <source>Configure zones, tiling, scrolling, appearance, shortcuts, and more</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../kcm/about/ui/main.qml" line="106"/>
+        <location filename="../../../kcm/about/ui/main.qml" line="106"/>
         <source>GitHub</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../kcm/about/ui/main.qml" line="113"/>
+        <location filename="../../../kcm/about/ui/main.qml" line="113"/>
         <source>Report Bug</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../kcm/about/ui/main.qml" line="120"/>
+        <location filename="../../../kcm/about/ui/main.qml" line="120"/>
         <source>Documentation</source>
         <translation type="unfinished"></translation>
     </message>
@@ -384,474 +384,474 @@
 <context>
     <name>plasmazones</name>
     <message>
-        <location filename="../../src/editor/controller/settings.cpp" line="53"/>
+        <location filename="../../../editor/src/controller/settings.cpp" line="53"/>
         <source>A zone with this name already exists</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/AddZoneCommand.cpp" line="16"/>
+        <location filename="../../../editor/src/undo/commands/AddZoneCommand.cpp" line="16"/>
         <source>Add Zone</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="51"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="51"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/KeyboardShortcutOverlay.qml.cpp" line="59"/>
         <source>Open Zone Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="56"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="56"/>
         <source>Open Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="61"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="61"/>
         <source>Previous Layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="66"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="66"/>
         <source>Next Layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="73"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="73"/>
         <source>Move Window Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="78"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="78"/>
         <source>Move Window Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="83"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="83"/>
         <source>Move Window Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="88"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="88"/>
         <source>Move Window Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="95"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="95"/>
         <source>Span Window Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="100"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="100"/>
         <source>Span Window Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="105"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="105"/>
         <source>Span Window Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="110"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="110"/>
         <source>Span Window Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="117"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="117"/>
         <source>Focus Zone Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="122"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="122"/>
         <source>Focus Zone Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="127"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="127"/>
         <source>Focus Zone Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="132"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="132"/>
         <source>Focus Zone Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="139"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="139"/>
         <source>Move Window to Empty Zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="144"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="144"/>
         <source>Restore Window Size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="149"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="149"/>
         <source>Toggle Window Floating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="155"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="155"/>
         <source>Switch Focus Between Floating and Placed Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="162"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="162"/>
         <source>Swap Window Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="167"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="167"/>
         <source>Swap Window Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="172"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="172"/>
         <source>Swap Window Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="177"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="177"/>
         <source>Swap Window Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="184"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="184"/>
         <source>Swap Virtual Screen Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="189"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="189"/>
         <source>Swap Virtual Screen Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="194"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="194"/>
         <source>Swap Virtual Screen Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="199"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="199"/>
         <source>Swap Virtual Screen Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="207"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="207"/>
         <source>Rotate Virtual Screens Clockwise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="213"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="213"/>
         <source>Rotate Virtual Screens Counterclockwise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="220"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="220"/>
         <source>Rotate Windows Clockwise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="226"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="226"/>
         <source>Rotate Windows Counterclockwise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="233"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="233"/>
         <source>Cycle Window Forward in Zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="238"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="238"/>
         <source>Cycle Window Backward in Zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="245"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="245"/>
         <source>Reapply Layout to Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="250"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="250"/>
         <source>Snap All Windows to Zones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="255"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="255"/>
         <source>Open Layout Picker</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="260"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="260"/>
         <source>Toggle Layout Lock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="271"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="271"/>
         <source>Cycle Placement Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="276"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="276"/>
         <source>Focus Master Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="281"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="281"/>
         <source>Swap with Master</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="286"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="286"/>
         <source>Increase Master Ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="291"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="291"/>
         <source>Decrease Master Ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="296"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="296"/>
         <source>Increase Master Count</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="301"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="301"/>
         <source>Decrease Master Count</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="309"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="309"/>
         <source>Retile Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="316"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="316"/>
         <source>Focus First Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="321"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="321"/>
         <source>Focus Last Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="326"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="326"/>
         <source>Move Column to Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="331"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="331"/>
         <source>Move Column to End</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="336"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="336"/>
         <source>Consume Window into Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="341"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="341"/>
         <source>Expel Window from Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="347"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="347"/>
         <source>Consume or Expel Toward the Strip Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="353"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="353"/>
         <source>Consume or Expel Toward the Strip End</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="371"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="371"/>
         <source>Next Tab in Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="376"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="376"/>
         <source>Previous Tab in Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="413"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="413"/>
         <source>Maximize to Screen Edges</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="448"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="448"/>
         <source>Maximize Window Height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="456"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="456"/>
         <source>Grow Window into Empty Space</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="466"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="466"/>
         <source>Focus First Window in Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="471"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="471"/>
         <source>Focus Last Window in Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="477"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="477"/>
         <source>Focus Previous Column, Stopping at the Edge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="483"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="483"/>
         <source>Focus Next Column, Stopping at the Edge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="489"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="489"/>
         <source>Focus Previous Column, Wrapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="495"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="495"/>
         <source>Focus Next Column, Wrapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="970"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="777"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="970"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="777"/>
         <source>Focus Tab %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="358"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="358"/>
         <source>Center Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="363"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="363"/>
         <source>Toggle Tabbed Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="382"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="382"/>
         <source>Toggle Windowed Fullscreen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="387"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="387"/>
         <source>Cycle Column Width Preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="393"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="393"/>
         <source>Cycle Column Width Preset Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="398"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="398"/>
         <source>Increase Column Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="403"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="403"/>
         <source>Decrease Column Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="408"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="408"/>
         <source>Maximize Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="422"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="422"/>
         <source>Grow Column into Empty Space</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="427"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="427"/>
         <source>Cycle Window Height Preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="433"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="433"/>
         <source>Cycle Window Height Preset Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="438"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="438"/>
         <source>Increase Window Height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="443"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="443"/>
         <source>Decrease Window Height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="461"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="461"/>
         <source>Center Visible Columns</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="500"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="500"/>
         <source>Move Window to Floating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="505"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="505"/>
         <source>Move Window to Tiled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="516"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="516"/>
         <source>Scroll View Back a Page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="521"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="521"/>
         <source>Scroll View Forward a Page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="526"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="526"/>
         <source>Equalize Column Widths</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="531"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="531"/>
         <source>Minimize Column Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="536"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="536"/>
         <source>Equalize Window Heights</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="541"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="541"/>
         <source>Minimize Window Height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="548"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="548"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/KeyboardShortcutOverlay.qml.cpp" line="63"/>
         <source>Open Shortcut Cheatsheet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="137"/>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="598"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="319"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="422"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="127"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="137"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="166"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="177"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="62"/>
+        <location filename="../../src/daemon/osd.cpp" line="137"/>
+        <location filename="../../src/daemon/osd.cpp" line="598"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="319"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="422"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="127"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="137"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="166"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="177"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="62"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/MonitorModePreviews.qml.cpp" line="227"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/MonitorStatePage.qml.cpp" line="924"/>
         <source>Scrolling</source>
@@ -859,520 +859,520 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="211"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="211"/>
         <source>Switch Floating and Placed Focus</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="212"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="212"/>
         <source>Moves focus between the floating windows and the placed layout. It returns to the window that last had focus there when that window is still available.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="215"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="215"/>
         <source>Moves focus between the floating windows and the scrolling columns. It returns to the window that last had focus there when that window is still available.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="225"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="225"/>
         <source>Switches this screen to the previous layout in the list.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="228"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="228"/>
         <source>Switches this screen to the next layout in the list.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="231"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="231"/>
         <source>Opens a picker to choose this screen&apos;s layout.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="236"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="236"/>
         <source>Locks this screen&apos;s layout so nothing switches it until unlocked.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="237"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="237"/>
         <source>Locks this screen&apos;s column template so nothing switches it until unlocked.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="246"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="246"/>
         <source>Arrange All Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="271"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="271"/>
         <source>Move Focus Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="273"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="273"/>
         <source>Move Focus Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="275"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="275"/>
         <source>Move Focus Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="277"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="277"/>
         <source>Move Focus Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="294"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="315"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="294"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="315"/>
         <source>Rotate Clockwise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="296"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="317"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="296"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="317"/>
         <source>Rotate Counterclockwise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="303"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="303"/>
         <source>Cycle Focus Forward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="305"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="305"/>
         <source>Cycle Focus Backward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="307"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="307"/>
         <source>Swap Screen Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="309"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="309"/>
         <source>Swap Screen Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="311"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="311"/>
         <source>Swap Screen Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="313"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="313"/>
         <source>Swap Screen Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="200"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="200"/>
         <source>Re-applies the tiling algorithm to every window on the screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="201"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="201"/>
         <source>Puts every column back to the screen&apos;s default width and display, and every window back to an even share of its column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="337"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="337"/>
         <source>Moves focus to the first column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="340"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="340"/>
         <source>Moves focus to the last column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="375"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="375"/>
         <source>Moves the focused column to the first position.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="378"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="378"/>
         <source>Moves the focused column to the last position.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="380"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="380"/>
         <source>Consume Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="384"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="384"/>
         <source>Expel Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="505"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="505"/>
         <source>Scrolls the view so the focused column sits centered on the screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="399"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="399"/>
         <source>Switches the focused column between stacked windows and tabs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="523"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="523"/>
         <source>Puts the focused window into its fullscreen presentation while it keeps its place in the column, so it does not cover the screen. Press again to leave it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="420"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="420"/>
         <source>Cycle Column Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="421"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="421"/>
         <source>Steps the focused column through the screen&apos;s size presets along the strip.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="425"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="425"/>
         <source>Cycle Column Width Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="426"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="426"/>
         <source>Steps the focused column through the screen&apos;s size presets along the strip, in reverse.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="414"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="414"/>
         <source>Grows the focused column along the strip by the configured step.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="417"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="417"/>
         <source>Shrinks the focused column along the strip by the configured step.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="436"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="436"/>
         <source>Toggles the focused column between filling the work area and a smaller size.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="475"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="475"/>
         <source>Steps the focused window through the screen&apos;s size presets within its column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="480"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="480"/>
         <source>Steps the focused window through the screen&apos;s size presets within its column, in reverse.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="468"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="468"/>
         <source>Grows the focused window within its column by the configured step.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="471"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="471"/>
         <source>Shrinks the focused window within its column by the configured step.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="454"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="454"/>
         <source>Grows the focused column to fill the empty space visible on screen. Other columns keep their size.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="508"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="508"/>
         <source>Scrolls the view so the fully visible columns sit centered as a group.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="368"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="368"/>
         <source>Moves focus to the first window of the focused column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="371"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="371"/>
         <source>Moves focus to the last window of the focused column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="529"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="529"/>
         <source>Move to Floating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="530"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="530"/>
         <source>Makes the focused window float. Unlike the float toggle, it never re-tiles.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="533"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="533"/>
         <source>Move to Tiled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="534"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="534"/>
         <source>Returns the focused floating window to its column. Unlike the float toggle, it never floats.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="557"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="557"/>
         <source>Applies the numbered layout to this screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="558"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="558"/>
         <source>Applies the numbered column template to this screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="573"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="573"/>
         <source>Sends the focused window to the numbered slot on this screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="586"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="586"/>
         <source>Shows the numbered tab of the focused column. In a column that is not tabbed it focuses that window in the stack.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="766"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="766"/>
         <source>Apply Layout %1</source>
         <comment>range of layout slots, e.g. 1-9</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="474"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="474"/>
         <source>Cycle Window Height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="226"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="226"/>
         <source>Switches this screen to the previous column template.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="229"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="229"/>
         <source>Switches this screen to the next column template.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="232"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="232"/>
         <source>Opens a picker to choose this screen&apos;s column template. Its column widths become the widths columns cycle through.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="381"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="381"/>
         <source>Pulls a window from the next column into the focused column, stacking them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="385"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="385"/>
         <source>Moves the focused window out of a shared column into a new column after it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="389"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="389"/>
         <source>Splits the focused window out of a shared column toward the start of the strip. A window alone in its column merges into the previous column instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="394"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="394"/>
         <source>Splits the focused window out of a shared column toward the end of the strip. A window alone in its column merges into the next column instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="479"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="479"/>
         <source>Cycle Window Height Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="342"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="342"/>
         <source>Focus Previous Column (Edge Stop)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="159"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="159"/>
         <source>Focus</source>
         <comment>scrolling cheatsheet category</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="161"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="161"/>
         <source>Columns</source>
         <comment>scrolling cheatsheet category</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="163"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="163"/>
         <source>Tabs</source>
         <comment>scrolling cheatsheet category</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="165"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="165"/>
         <source>Column Width</source>
         <comment>scrolling cheatsheet category</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="167"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="167"/>
         <source>Window Height</source>
         <comment>scrolling cheatsheet category</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="169"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="169"/>
         <source>View</source>
         <comment>scrolling cheatsheet category</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="171"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="171"/>
         <source>Floating</source>
         <comment>scrolling cheatsheet category</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="343"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="343"/>
         <source>Moves focus one column toward the start of the strip and stops at the edge. The regular focus shortcut continues onto the next monitor instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="347"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="347"/>
         <source>Focus Next Column (Edge Stop)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="348"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="348"/>
         <source>Moves focus one column toward the end of the strip and stops at the edge. The regular focus shortcut continues onto the next monitor instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="352"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="352"/>
         <source>Focus Previous Column (Wrap)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="353"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="353"/>
         <source>Moves focus one column toward the start of the strip, wrapping to the last column at the edge.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="358"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="358"/>
         <source>Focus Next Column (Wrap)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="359"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="359"/>
         <source>Moves focus one column toward the end of the strip, wrapping to the first column at the edge.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="402"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="402"/>
         <source>Shows the next tab of the focused column, wrapping round to the first one at the end. In a column that is not tabbed it focuses the next window down the stack.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="407"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="407"/>
         <source>Shows the previous tab of the focused column, wrapping round to the last one at the start. In a column that is not tabbed it focuses the previous window up the stack.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="443"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="443"/>
         <source>Toggles the focused column between covering the whole work area with no gaps and its normal size. The covering state is the one the window&apos;s maximize button shows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="462"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="462"/>
         <source>Gives every column on screen an equal share of the screen. A column clipped at an edge comes fully into view.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="488"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="488"/>
         <source>Toggles the focused window between filling its column and the height it had before, or an even share with the other windows there if it had none.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="493"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="493"/>
         <source>Grows the focused window to fill the empty space left in its column. The other windows there keep their size.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="498"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="498"/>
         <source>Shrinks the focused window to the smallest size preset.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="501"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="501"/>
         <source>Gives every window in the focused column an equal share of it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="513"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="513"/>
         <source>Scrolls the view toward the start of the strip by a whole screen. Focus stays where it is.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="518"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="518"/>
         <source>Scrolls the view toward the end of the strip by a whole screen. Focus stays where it is.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="459"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="459"/>
         <source>Shrinks the focused column to the smallest size preset.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="730"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="730"/>
         <source>Arrows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="781"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="781"/>
         <source>Move Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="788"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="788"/>
         <source>Move Focus</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="793"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="793"/>
         <source>Swap Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="798"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="798"/>
         <source>Span Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="804"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="804"/>
         <source>Swap Screens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="933"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="933"/>
         <source>Apply Layout %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/ApplyTemplateCommand.cpp" line="14"/>
+        <location filename="../../../editor/src/undo/commands/ApplyTemplateCommand.cpp" line="14"/>
         <source>Apply Template: %1</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/zoneops.cpp" line="175"/>
+        <location filename="../../../editor/src/controller/zoneops.cpp" line="175"/>
         <location filename=".qml-stubs/plasmazones/qml/editor/ZoneContextMenu.qml.cpp" line="197"/>
         <source>Bring Forward</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/zoneops.cpp" line="165"/>
+        <location filename="../../../editor/src/controller/zoneops.cpp" line="165"/>
         <location filename=".qml-stubs/plasmazones/qml/editor/ZoneContextMenu.qml.cpp" line="189"/>
         <source>Bring to Front</source>
         <comment>@action</comment>
@@ -1414,676 +1414,676 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateGapOverrideCommand.cpp" line="23"/>
+        <location filename="../../../editor/src/undo/commands/UpdateGapOverrideCommand.cpp" line="23"/>
         <source>Change Aspect Ratio</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateGapOverrideCommand.cpp" line="24"/>
+        <location filename="../../../editor/src/undo/commands/UpdateGapOverrideCommand.cpp" line="24"/>
         <source>Change Edge Gap</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateGapOverrideCommand.cpp" line="21"/>
+        <location filename="../../../editor/src/undo/commands/UpdateGapOverrideCommand.cpp" line="21"/>
         <source>Change Overlay Style</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/ChangeSelectionCommand.cpp" line="14"/>
+        <location filename="../../../editor/src/undo/commands/ChangeSelectionCommand.cpp" line="14"/>
         <source>Change Selection</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/ChangeZOrderCommand.cpp" line="13"/>
+        <location filename="../../../editor/src/undo/commands/ChangeZOrderCommand.cpp" line="13"/>
         <source>Change Z-Order</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/zones.cpp" line="316"/>
-        <location filename="../../src/editor/undo/commands/UpdateZoneAppearanceCommand.cpp" line="15"/>
+        <location filename="../../../editor/src/controller/zones.cpp" line="316"/>
+        <location filename="../../../editor/src/undo/commands/UpdateZoneAppearanceCommand.cpp" line="15"/>
         <source>Change Zone Appearance</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateFixedGeometryCommand.cpp" line="15"/>
+        <location filename="../../../editor/src/undo/commands/UpdateFixedGeometryCommand.cpp" line="15"/>
         <source>Change Zone Dimensions</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateZoneNumberCommand.cpp" line="16"/>
+        <location filename="../../../editor/src/undo/commands/UpdateZoneNumberCommand.cpp" line="16"/>
         <source>Change Zone Number</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateGapOverrideCommand.cpp" line="17"/>
+        <location filename="../../../editor/src/undo/commands/UpdateGapOverrideCommand.cpp" line="17"/>
         <source>Change Zone Padding</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateVisibilityCommand.cpp" line="17"/>
+        <location filename="../../../editor/src/undo/commands/UpdateVisibilityCommand.cpp" line="17"/>
         <source>Change Zone Visibility</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/ClearAllZonesCommand.cpp" line="12"/>
+        <location filename="../../../editor/src/undo/commands/ClearAllZonesCommand.cpp" line="12"/>
         <source>Clear All Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorGapsModel.cpp" line="286"/>
+        <location filename="../../../editor/src/EditorGapsModel.cpp" line="286"/>
         <source>Clear Edge Gap Override</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/main.cpp" line="110"/>
+        <location filename="../../../editor/src/main.cpp" line="110"/>
         <source>Create new layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/main.cpp" line="113"/>
+        <location filename="../../../editor/src/main.cpp" line="113"/>
         <source>Scrolling template ID to edit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/main.cpp" line="115"/>
+        <location filename="../../../editor/src/main.cpp" line="115"/>
         <source>Create new scrolling template</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/clipboard.cpp" line="96"/>
+        <location filename="../../../editor/src/controller/clipboard.cpp" line="96"/>
         <source>Cut %1 Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/multiselect.cpp" line="35"/>
+        <location filename="../../../editor/src/controller/multiselect.cpp" line="35"/>
         <source>Delete %1 Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/DeleteZoneCommand.cpp" line="14"/>
-        <location filename="../../src/editor/undo/commands/DeleteZoneWithFillCommand.cpp" line="14"/>
+        <location filename="../../../editor/src/undo/commands/DeleteZoneCommand.cpp" line="14"/>
+        <location filename="../../../editor/src/undo/commands/DeleteZoneWithFillCommand.cpp" line="14"/>
         <source>Delete Zone</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/multiselect.cpp" line="63"/>
+        <location filename="../../../editor/src/controller/multiselect.cpp" line="63"/>
         <source>Duplicate %1 Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/DuplicateZoneCommand.cpp" line="15"/>
+        <location filename="../../../editor/src/undo/commands/DuplicateZoneCommand.cpp" line="15"/>
         <source>Duplicate Zone</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/FillZoneCommand.cpp" line="13"/>
+        <location filename="../../../editor/src/undo/commands/FillZoneCommand.cpp" line="13"/>
         <source>Fill Zone</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="812"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="812"/>
         <source>Invalid layout data format</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="1299"/>
-        <location filename="../../src/editor/controller/layout.cpp" line="1358"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="1299"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="1358"/>
         <source>File path cannot be empty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="1323"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="710"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="1323"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="710"/>
         <source>Failed to import layout: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="1334"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="717"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="1334"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="717"/>
         <source>That file is not a layout this app can read.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="1368"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="1368"/>
         <source>Save the layout before exporting it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="1389"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="523"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="529"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="762"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="185"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="1389"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="523"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="529"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="762"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="185"/>
         <source>Could not write the export. Check that the folder is writable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="1363"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="1363"/>
         <source>No layout loaded to export</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="158"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="158"/>
         <source>VS%1</source>
         <comment>@item fallback name for an unnamed virtual screen</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="1375"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="753"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="1375"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="753"/>
         <source>Failed to export layout: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="777"/>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="46"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="777"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="46"/>
         <source>Layout ID cannot be empty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/main.cpp" line="106"/>
+        <location filename="../../../editor/src/main.cpp" line="106"/>
         <source>Layout ID to edit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="114"/>
+        <location filename="../../src/daemon/osd.cpp" line="114"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/MonitorStatePage.qml.cpp" line="606"/>
         <source>No windows on the strip yet</source>
         <comment>scrolling strip preview, empty strip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="133"/>
+        <location filename="../../src/daemon/osd.cpp" line="133"/>
         <source>This screen could not be measured</source>
         <comment>scrolling strip preview, screen geometry lookup failed</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="342"/>
+        <location filename="../../src/daemon/osd.cpp" line="342"/>
         <source>Layout Locked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="356"/>
+        <location filename="../../src/daemon/osd.cpp" line="356"/>
         <source>Layout Unlocked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="432"/>
+        <location filename="../../src/daemon/osd.cpp" line="432"/>
         <source>Disabled on this monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="443"/>
+        <location filename="../../src/daemon/osd.cpp" line="443"/>
         <source>Desktop %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="445"/>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="456"/>
+        <location filename="../../src/daemon/osd.cpp" line="445"/>
+        <location filename="../../src/daemon/osd.cpp" line="456"/>
         <source>Disabled on %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="454"/>
+        <location filename="../../src/daemon/osd.cpp" line="454"/>
         <source>Disabled on this activity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="484"/>
+        <location filename="../../src/daemon/osd.cpp" line="484"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutComboBox.qml.cpp" line="580"/>
         <source>No layout assigned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="651"/>
+        <location filename="../../src/daemon/osd.cpp" line="651"/>
         <location filename=".qml-stubs/plasmazones/src/ui/LayoutOsdContent.qml.cpp" line="355"/>
         <source>Column template — %1</source>
         <comment>OSD caption, %1 is the template name</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/cheatsheet.cpp" line="125"/>
+        <location filename="../../src/daemon/cheatsheet.cpp" line="125"/>
         <source>Dismiss Shortcut Cheatsheet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/cheatsheet.cpp" line="195"/>
+        <location filename="../../src/daemon/cheatsheet.cpp" line="195"/>
         <source>No placement mode is turned on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="782"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="782"/>
         <source>Layout service not initialized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="315"/>
+        <location filename="../../src/daemon/osd.cpp" line="315"/>
         <source>Layout: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/multiselect.cpp" line="107"/>
-        <location filename="../../src/editor/controller/multiselect.cpp" line="427"/>
+        <location filename="../../../editor/src/controller/multiselect.cpp" line="107"/>
+        <location filename="../../../editor/src/controller/multiselect.cpp" line="427"/>
         <source>Move %1 Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateZoneGeometryCommand.cpp" line="14"/>
+        <location filename="../../../editor/src/undo/commands/UpdateZoneGeometryCommand.cpp" line="14"/>
         <source>Move Zone</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="716"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="329"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="337"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="716"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="329"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="337"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutBrowserPage.qml.cpp" line="420"/>
         <source>New Layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/main.cpp" line="111"/>
+        <location filename="../../../editor/src/main.cpp" line="111"/>
         <source>Open in read-only preview mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/clipboard.cpp" line="214"/>
-        <location filename="../../src/editor/undo/commands/PasteZonesCommand.cpp" line="14"/>
+        <location filename="../../../editor/src/controller/clipboard.cpp" line="214"/>
+        <location filename="../../../editor/src/undo/commands/PasteZonesCommand.cpp" line="14"/>
         <source>Paste %1 Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateLayoutNameCommand.cpp" line="13"/>
+        <location filename="../../../editor/src/undo/commands/UpdateLayoutNameCommand.cpp" line="13"/>
         <source>Rename Layout</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateZoneNameCommand.cpp" line="14"/>
+        <location filename="../../../editor/src/undo/commands/UpdateZoneNameCommand.cpp" line="14"/>
         <source>Rename Zone</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/main.cpp" line="89"/>
+        <location filename="../../src/main.cpp" line="89"/>
         <source>Window snapping, tiling and scrolling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/main.cpp" line="95"/>
+        <location filename="../../src/main.cpp" line="95"/>
         <source>Replace existing daemon instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/main.cpp" line="97"/>
+        <location filename="../../src/main.cpp" line="97"/>
         <source>Enable debug logging for all PlasmaZones categories</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/main.cpp" line="99"/>
+        <location filename="../../src/main.cpp" line="99"/>
         <source>Write log output to &lt;file&gt; instead of stderr</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/main.cpp" line="99"/>
+        <location filename="../../src/main.cpp" line="99"/>
         <source>file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/multiselect.cpp" line="190"/>
+        <location filename="../../../editor/src/controller/multiselect.cpp" line="190"/>
         <source>Resize %1 Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/DividerResizeCommand.cpp" line="16"/>
+        <location filename="../../../editor/src/undo/commands/DividerResizeCommand.cpp" line="16"/>
         <source>Resize Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/zoneops.cpp" line="180"/>
+        <location filename="../../../editor/src/controller/zoneops.cpp" line="180"/>
         <location filename=".qml-stubs/plasmazones/qml/editor/ZoneContextMenu.qml.cpp" line="205"/>
         <source>Send Backward</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/zoneops.cpp" line="170"/>
+        <location filename="../../../editor/src/controller/zoneops.cpp" line="170"/>
         <location filename=".qml-stubs/plasmazones/qml/editor/ZoneContextMenu.qml.cpp" line="213"/>
         <source>Send to Back</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/layout.cpp" line="1216"/>
+        <location filename="../../../editor/src/controller/layout.cpp" line="1216"/>
         <source>Services not initialized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/zones.cpp" line="202"/>
-        <location filename="../../src/editor/controller/zones.cpp" line="238"/>
+        <location filename="../../../editor/src/controller/zones.cpp" line="202"/>
+        <location filename="../../../editor/src/controller/zones.cpp" line="238"/>
         <source>Services not initialized</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager.cpp" line="951"/>
+        <location filename="../../src/controllers/shortcutmanager.cpp" line="951"/>
         <source>Snap to Zone %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/SplitZoneCommand.cpp" line="16"/>
+        <location filename="../../../editor/src/undo/commands/SplitZoneCommand.cpp" line="16"/>
         <source>Split Zone</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/main.cpp" line="108"/>
+        <location filename="../../../editor/src/main.cpp" line="108"/>
         <source>Target screen name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/osd.cpp" line="717"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="294"/>
+        <location filename="../../src/daemon/osd.cpp" line="717"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="294"/>
         <source>Tiling: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateGapOverrideCommand.cpp" line="19"/>
+        <location filename="../../../editor/src/undo/commands/UpdateGapOverrideCommand.cpp" line="19"/>
         <source>Toggle Per-Side Edge Gap</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/ToggleGeometryModeCommand.cpp" line="17"/>
+        <location filename="../../../editor/src/undo/commands/ToggleGeometryModeCommand.cpp" line="17"/>
         <source>Toggle Relative/Fixed Size</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateFullScreenGeometryCommand.cpp" line="15"/>
+        <location filename="../../../editor/src/undo/commands/UpdateFullScreenGeometryCommand.cpp" line="15"/>
         <source>Toggle Use Full Screen Area</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/multiselect.cpp" line="512"/>
-        <location filename="../../src/editor/undo/commands/BatchUpdateAppearanceCommand.cpp" line="21"/>
+        <location filename="../../../editor/src/controller/multiselect.cpp" line="512"/>
+        <location filename="../../../editor/src/undo/commands/BatchUpdateAppearanceCommand.cpp" line="21"/>
         <source>Update Appearance for %1 Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/BatchUpdateAppearanceCommand.cpp" line="73"/>
+        <location filename="../../../editor/src/undo/commands/BatchUpdateAppearanceCommand.cpp" line="73"/>
         <source>Update Color for %1 Zones</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/main.cpp" line="101"/>
+        <location filename="../../../editor/src/main.cpp" line="101"/>
         <source>Visual layout editor for PlasmaZones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/clipboard.cpp" line="34"/>
-        <location filename="../../src/editor/controller/clipboard.cpp" line="107"/>
+        <location filename="../../../editor/src/controller/clipboard.cpp" line="34"/>
+        <location filename="../../../editor/src/controller/clipboard.cpp" line="107"/>
         <source>Zone manager not initialized</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/settings.cpp" line="41"/>
+        <location filename="../../../editor/src/controller/settings.cpp" line="41"/>
         <source>Zone name contains invalid characters: &lt; &gt; &quot; &apos; \</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/zones.cpp" line="111"/>
-        <location filename="../../src/editor/controller/zones.cpp" line="217"/>
-        <location filename="../../src/editor/controller/zones.cpp" line="253"/>
-        <location filename="../../src/editor/controller/zones.cpp" line="374"/>
+        <location filename="../../../editor/src/controller/zones.cpp" line="111"/>
+        <location filename="../../../editor/src/controller/zones.cpp" line="217"/>
+        <location filename="../../../editor/src/controller/zones.cpp" line="253"/>
+        <location filename="../../../editor/src/controller/zones.cpp" line="374"/>
         <source>Zone not found</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/settings.cpp" line="95"/>
+        <location filename="../../../editor/src/controller/settings.cpp" line="95"/>
         <source>Zone number %1 is already in use</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/settings.cpp" line="75"/>
+        <location filename="../../../editor/src/controller/settings.cpp" line="75"/>
         <source>Zone number cannot exceed 99</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/settings.cpp" line="32"/>
+        <location filename="../../../editor/src/controller/settings.cpp" line="32"/>
         <source>Zone name cannot exceed %1 characters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/settings.cpp" line="72"/>
+        <location filename="../../../editor/src/controller/settings.cpp" line="72"/>
         <source>Zone number must be at least 1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/bridge_watchdog.cpp" line="81"/>
+        <location filename="../../src/daemon/bridge_watchdog.cpp" line="81"/>
         <source>The PlasmaZones KWin effect plugin is not installed where KWin can find it. Reinstall PlasmaZones.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/bridge_watchdog.cpp" line="120"/>
+        <location filename="../../src/daemon/bridge_watchdog.cpp" line="120"/>
         <source>The PlasmaZones KWin effect was built for KWin %1 but KWin %2 is running, so KWin will not load it. Rebuild and reinstall PlasmaZones against the running KWin.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/bridge_watchdog.cpp" line="147"/>
+        <location filename="../../src/daemon/bridge_watchdog.cpp" line="147"/>
         <source>The PlasmaZones KWin effect has not registered with the daemon, so window dragging and shortcuts will not work. Make sure it is enabled in System Settings &gt; Desktop Effects, then restart the Plasma session.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/daemon/bridge_watchdog.cpp" line="166"/>
+        <location filename="../../src/daemon/bridge_watchdog.cpp" line="166"/>
         <source>Window manager integration is inactive</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="70"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="70"/>
         <source> (Copy)</source>
         <extracomment>Suffix appended to the name of a duplicated algorithm. Keep the leading space.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="329"/>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="401"/>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="413"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="329"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="401"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="413"/>
         <source>Could not read the algorithm file. Check that it still exists and is readable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="338"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="338"/>
         <source>Only Luau algorithm files (.luau) can be imported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="343"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="343"/>
         <source>Algorithm file names may contain only letters, digits, hyphens, and underscores.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="356"/>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="418"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="356"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="418"/>
         <source>That algorithm file is too large to load. Algorithms are limited to 1 MB.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="387"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="387"/>
         <source>Too many algorithms share this name. Remove some and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="426"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="426"/>
         <source>Could not copy the algorithm file. Check available disk space and permissions.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="492"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="492"/>
         <source>Algorithm was created but not picked up by the registry. Try refreshing or restarting the application.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="552"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="552"/>
         <source>No algorithm is selected to delete.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="559"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="559"/>
         <source>Only user-created algorithms can be deleted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="566"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="566"/>
         <source>Algorithm file not found.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="580"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="580"/>
         <source>The user algorithms directory does not exist.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="581"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="581"/>
         <source>That file is outside the user algorithms directory.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="594"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="594"/>
         <source>Could not delete algorithm file. Check file permissions.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="604"/>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="720"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="604"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="720"/>
         <source>The algorithm file could not be found.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="610"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="610"/>
         <source>That algorithm is no longer registered.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="628"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="628"/>
         <source>Too many copies of this algorithm already exist. Rename or delete some before duplicating.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="636"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="636"/>
         <source>The algorithm file path could not be resolved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="643"/>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="654"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="643"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="654"/>
         <source>Could not read source algorithm file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="695"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="695"/>
         <source>Could not duplicate the algorithm. Its metadata table is not in a shape this app can rewrite.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="730"/>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="739"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="730"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="739"/>
         <source>Could not read the algorithm file for export.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="702"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="702"/>
         <source>Could not write duplicate algorithm file. Check disk space and permissions.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="714"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="714"/>
         <source>No export destination specified.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="745"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="745"/>
         <source>Could not write to export destination.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="782"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="782"/>
         <source>Too many algorithms already share this name. Rename or delete some before creating another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="816"/>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="859"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="816"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="859"/>
         <source>The selected template could not be used. Pick another template or start blank.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="833"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="833"/>
         <source>The selected template could not be found. Pick another template or start blank.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="841"/>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="849"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="841"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="849"/>
         <source>The selected template could not be read. Pick another template or start blank.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/algorithmservice.cpp" line="878"/>
+        <location filename="../../../settings/src/services/algorithmservice.cpp" line="878"/>
         <source>Could not write algorithm file. Check disk space and permissions.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller.cpp" line="152"/>
+        <location filename="../../../settings/src/rules/rulecontroller.cpp" line="152"/>
         <source>Discard already in flight.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_shaders.cpp" line="133"/>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="176"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_shaders.cpp" line="133"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="176"/>
         <source>Could not create the user shader directory.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="62"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="62"/>
         <source>No KZones configuration found in kwinrc</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="68"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="68"/>
         <source>Failed to parse KZones layoutsJson: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="77"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="77"/>
         <source>Imported %n layout from KZones</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -2091,7 +2091,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="78"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="78"/>
         <source>Imported %n layouts from KZones</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -2099,7 +2099,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="122"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="122"/>
         <source>Imported %n layout from KZones file</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -2107,7 +2107,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="123"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="123"/>
         <source>Imported %n layouts from KZones file</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -2115,528 +2115,528 @@
         </translation>
     </message>
     <message>
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="80"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="80"/>
         <source>No layouts found in KZones configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="88"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="88"/>
         <source>No file path specified</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="93"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="93"/>
         <source>Could not open file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="106"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="106"/>
         <source>Failed to parse KZones JSON: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="116"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="116"/>
         <source>KZones file does not contain a JSON array or object</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="125"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="125"/>
         <source>No valid layouts found in file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/main.cpp" line="124"/>
+        <location filename="../../../settings/src/main.cpp" line="124"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/Main.qml.cpp" line="256"/>
         <source>PlasmaZones Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/main.cpp" line="129"/>
+        <location filename="../../../settings/src/main.cpp" line="129"/>
         <source>Open a specific settings page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/main.cpp" line="132"/>
+        <location filename="../../../settings/src/main.cpp" line="132"/>
         <source>Reveal a specific setting on the page (deep link)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/main.cpp" line="136"/>
+        <location filename="../../../settings/src/main.cpp" line="136"/>
         <source>Reveal a specific section on the page (deep link)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="51"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="51"/>
         <source>Identity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="57"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="57"/>
         <source>Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="70"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="70"/>
         <source>State</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="76"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="76"/>
         <source>Taskbar &amp; switcher</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="318"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="419"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="112"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="117"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="60"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="42"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="318"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="419"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="112"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="117"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="60"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="42"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingSimplePage.qml.cpp" line="166"/>
         <location filename=".qml-stubs/plasmazones/src/ui/CheatsheetContent.qml.cpp" line="390"/>
         <source>Tiling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="88"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="88"/>
         <source>Size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="100"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="100"/>
         <source>Context</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="595"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="102"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="211"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="595"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="102"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="211"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutBrowserPage.qml.cpp" line="268"/>
         <source>Other</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="113"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="113"/>
         <source>The application&apos;s ID (Wayland app_id / desktop entry), e.g. org.kde.konsole.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="115"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="115"/>
         <source>The window&apos;s class as the compositor reports it, which is the WM_CLASS pair &quot;resourceName resourceClass&quot;. Konsole, for example, reports &quot;konsole konsole&quot;, not just &quot;konsole&quot;, so use contains or ends with rather than is.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="121"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="121"/>
         <source>The application&apos;s desktop entry file name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="123"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="123"/>
         <source>The window&apos;s X11 role (WM_WINDOW_ROLE). Empty for Wayland-native windows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="125"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="125"/>
         <source>The window&apos;s process ID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="127"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="127"/>
         <source>The window&apos;s title-bar text.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="129"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="129"/>
         <source>The window&apos;s type (Normal, Dialog, Utility, Notification, …).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="131"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="131"/>
         <source>Whether the window is shown on all virtual desktops.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="137"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="137"/>
         <source>Whether the window is fullscreen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="138"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="138"/>
         <source>A scrolling window in windowed fullscreen counts as fullscreen here.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="140"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="140"/>
         <source>Whether the window is minimized.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="142"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="142"/>
         <source>Whether the window is maximized.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="144"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="144"/>
         <source>Whether the window currently has keyboard focus.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="146"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="146"/>
         <source>Whether the window is a transient (a dialog or popup owned by another window).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="148"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="148"/>
         <source>Whether the window is a notification or on-screen display.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="150"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="150"/>
         <source>The window&apos;s width in pixels.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="152"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="152"/>
         <source>The window&apos;s height in pixels.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="154"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="154"/>
         <source>Whether the window is set to stay above other windows (always on top).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="156"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="156"/>
         <source>Whether the window is set to stay below other windows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="158"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="158"/>
         <source>Whether the window is hidden from the taskbar.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="160"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="160"/>
         <source>Whether the window is hidden from the pager.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="162"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="162"/>
         <source>Whether the window is hidden from the window switcher (Alt+Tab).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="164"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="164"/>
         <source>Whether the window is a modal dialog.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="166"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="166"/>
         <source>Whether the window has a server-side title-bar and border.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="168"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="168"/>
         <source>Whether the window can be resized.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="174"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="174"/>
         <source>The window&apos;s left-edge X position in pixels.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="176"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="176"/>
         <source>The window&apos;s top-edge Y position in pixels.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="178"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="178"/>
         <source>The window&apos;s title without the application-name suffix the window manager adds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="182"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="182"/>
         <source>Whether the window is snapped into a zone (manual-zone mode, where tiled windows are not snapped).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="192"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="192"/>
         <source>The monitor the window is on.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="194"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="194"/>
         <source>The virtual desktop the window is on.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="196"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="196"/>
         <source>The KDE Activity the window is on.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="200"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="200"/>
         <source>How many windows are tiled on this monitor and desktop. Lets a rule switch the tiling algorithm as windows open and close, for example a centered single-window layout that gives way once a second window opens.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="209"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="209"/>
         <source>The monitor&apos;s width in device pixels, counted before display scaling. A rotated monitor swaps its width and height. Lets a rule pick a different layout or algorithm when the same monitor runs at another resolution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="214"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="214"/>
         <source>The monitor&apos;s height in device pixels, counted before display scaling. A rotated monitor swaps its width and height. Lets a rule pick a different layout or algorithm when the same monitor runs at another resolution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="219"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="219"/>
         <source>The monitor&apos;s shape, rounded to the nearest common ratio such as 16:9 or 32:9. Lets a rule pick a different layout or algorithm when a monitor changes shape, for example when its split mode halves its width.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="224"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="224"/>
         <source>The layout currently active on the monitor, or the scrolling template in use there. Lets a rule change gaps, the overlay or the lock state for the screen showing a given layout or template. It cannot change which layout is assigned (that would be circular).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="229"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="229"/>
         <source>Whether the system color scheme is light or dark. Lets a rule pick different gaps, overlay colors or layouts when the desktop switches between day and night themes. The rules re-apply as soon as the theme changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="100"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="585"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="100"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="585"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="56"/>
         <source>Gaps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="182"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="182"/>
         <source>Overlay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="185"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="185"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/RuleStartPicker.qml.cpp" line="58"/>
         <source>Animation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="191"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1185"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="191"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1185"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="305"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/Main.qml.cpp" line="915"/>
         <source>Appearance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="72"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="72"/>
         <source>Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="41"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="41"/>
         <source>Engine mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="44"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="249"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="44"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="249"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/MonitorStatePage.qml.cpp" line="954"/>
         <source>Snapping layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="47"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="287"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="48"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="47"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="287"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="48"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/MonitorStatePage.qml.cpp" line="1000"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/AlgorithmPreviewCard.qml.cpp" line="156"/>
         <source>Tiling algorithm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="222"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="222"/>
         <source>Engine to disable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="225"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="225"/>
         <source>Opacity (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="255"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="256"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="568"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="255"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="256"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="568"/>
         <source>Zones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="270"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="270"/>
         <source>Hide title bars (off = force visible)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="273"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="273"/>
         <source>Show border (off = hide)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="216"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="276"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="364"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="216"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="276"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="364"/>
         <source>Border width (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="98"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="98"/>
         <source>Open maximized (off = open at the default width)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="130"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="130"/>
         <source>Respect minimum window sizes (off = let columns go narrower than their windows)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="145"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="145"/>
         <source>Furthest the strip may scroll, as a share of the work area (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="219"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="279"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="367"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="219"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="279"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="367"/>
         <source>Corner radius (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="241"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="241"/>
         <source>Return the window to its previous zone when it reopens (off = don&apos;t restore)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="257"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="257"/>
         <source>Scroll speed (below 100% is slower, above 100% is faster)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="285"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="355"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="452"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="868"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="285"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="355"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="452"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="868"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="118"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDropIndicatorCard.qml.cpp" line="115"/>
         <source>Border color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="298"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="298"/>
         <source>Inner gap (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="301"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="301"/>
         <source>Outer gap (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="304"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="304"/>
         <source>Use per-side outer gaps (off = one uniform gap)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="311"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="311"/>
         <source>Lock the layout (off = don&apos;t lock)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="318"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="318"/>
         <source>Assign a default layout (off = leave unassigned)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="321"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="321"/>
         <source>Top gap (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="324"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="324"/>
         <source>Bottom gap (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="327"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="327"/>
         <source>Left gap (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="330"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="330"/>
         <source>Right gap (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="342"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="526"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="342"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="526"/>
         <source>Overlay shader</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="345"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="541"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="326"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="345"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="541"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="326"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/OsdCard.qml.cpp" line="109"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/OsdCard.qml.cpp" line="114"/>
         <source>Overlay style</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="373"/>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="73"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="373"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="73"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchLeafEditor.qml.cpp" line="609"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/RuleStartPicker.qml.cpp" line="34"/>
         <source>Monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="293"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="376"/>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="75"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="293"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="376"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="75"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchLeafEditor.qml.cpp" line="574"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/RuleStartPicker.qml.cpp" line="40"/>
         <source>Desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="379"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="379"/>
         <source>Event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="385"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="385"/>
         <source>Shader effect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="388"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="388"/>
         <source>Duration (ms)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="391"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="391"/>
         <source>Curve</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="317"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="413"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="109"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="56"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1166"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="29"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="317"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="413"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="109"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="56"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1166"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="29"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="144"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="40"/>
         <location filename=".qml-stubs/plasmazones/src/ui/CheatsheetContent.qml.cpp" line="393"/>
@@ -2644,354 +2644,354 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="318"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="319"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="320"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="321"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="322"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="323"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="318"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="319"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="320"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="321"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="322"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="323"/>
         <source>Autotile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="427"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="427"/>
         <source>Zone rectangles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="430"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="430"/>
         <source>Layout preview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="217"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="217"/>
         <source>Set engine mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="170"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="170"/>
         <source>Whether the window can be moved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="172"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="172"/>
         <source>Whether the window can be maximized.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="180"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="180"/>
         <source>Whether the window has been floated out of tiling (snapping or tiling mode).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="185"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="185"/>
         <source>Whether the window is managed by the tiling engine.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="187"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="187"/>
         <source>The zone the window is snapped into, in snapping mode. A window spanning several zones counts as being in the first of them. It suits rules about how a window looks or stacks while it sits in a zone, not rules about where a window opens.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="198"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="198"/>
         <source>The engine mode the window is placed by (snapping, tiling or scrolling).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="205"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="205"/>
         <source>Whether the monitor is in portrait or landscape orientation. Lets a rule pick a different layout or algorithm on a rotated screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="143"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="143"/>
         <source>Engine</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="50"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="50"/>
         <source>Template layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="56"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="56"/>
         <source>Max tiled windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="59"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="59"/>
         <source>Split ratio (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="65"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="65"/>
         <source>Insert position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="78"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="78"/>
         <source>Column width (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="81"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="81"/>
         <source>Centering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="87"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="87"/>
         <source>New column position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="92"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="92"/>
         <source>Window height (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="95"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="95"/>
         <source>Open in a tabbed column (off = a normal column)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="101"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="101"/>
         <source>Handling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="107"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="107"/>
         <source>Focus the window when it opens (off = keep the current focus)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="110"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="110"/>
         <source>Group name (windows with the same name share one tabbed column)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="113"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="113"/>
         <source>Open in fullscreen (off = block the app&apos;s own fullscreen at open)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="124"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="124"/>
         <source>Center a lone column (off = leave it where it sits)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="127"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="127"/>
         <source>Center short columns (off = leave the space at the end of the column)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="133"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="133"/>
         <source>Crop columns at the screen edge (off = keep them whole)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="136"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="136"/>
         <source>Focus new windows (off = keep focus where it is)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="139"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="139"/>
         <source>Drop the outer gaps for a lone column (off = keep them)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="142"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="142"/>
         <source>Focus follows the mouse (off = focus stays until you click)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="153"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="207"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="153"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="207"/>
         <source>Color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="156"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="156"/>
         <source>Show the indicator over tabbed columns</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="162"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="747"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="85"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="162"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="747"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="85"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="280"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="161"/>
         <source>Position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="165"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="165"/>
         <source>Hide it when the column holds one window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="168"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="168"/>
         <source>Make room for it inside the column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="171"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="171"/>
         <source>Gap (px, negative draws over the window)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="174"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="174"/>
         <source>Thickness (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="177"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="177"/>
         <source>Length (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="180"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="180"/>
         <source>Gap between tabs (px)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="183"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="183"/>
         <source>Corner radius (px, -1 is fully rounded)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="188"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="188"/>
         <source>Font (leave empty for the system font)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="191"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="191"/>
         <source>Weight (100 is thinnest, 900 is boldest)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="194"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="194"/>
         <source>Show the tab labels in italic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="197"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="197"/>
         <source>Underline the tab labels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="200"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="200"/>
         <source>Draw a line through the tab labels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="210"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="210"/>
         <source>Show the indicator while dragging</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="213"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="213"/>
         <source>Fill opacity (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="231"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="231"/>
         <source>Zone names</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="238"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="238"/>
         <source>Restore the window&apos;s previous position (off = don&apos;t restore)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="244"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="244"/>
         <source>Restore size on unsnap (off = keep zone size)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="247"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="247"/>
         <source>Place in a zone when no zone is remembered (off = stay floating)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="250"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="250"/>
         <source>Layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="260"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="260"/>
         <source>Show on-screen displays here (off = hide them)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="263"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="263"/>
         <source>Show the drag selector here (off = hide it)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="288"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="288"/>
         <source>Show opacity and tint (off = hide)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="291"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="291"/>
         <source>Tint strength (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="294"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="514"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="294"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="514"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="423"/>
         <source>Tint color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="339"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="339"/>
         <source>Layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="352"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="352"/>
         <source>Inactive zone color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="358"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="358"/>
         <source>Active opacity (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="361"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="361"/>
         <source>Inactive opacity (%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="370"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="370"/>
         <source>Show zone numbers (off = hide)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="382"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="382"/>
         <source>Decoration packs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="406"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="406"/>
         <source>Zone numbers like “1, 2”, or a range like “1-3”. Multiple zones snap the window to their combined area.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="411"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="411"/>
         <source>Zone names like “Editor, Terminal”, found in whichever layout is active. Give numbers, names, or both.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="416"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="416"/>
         <source>Global default changes the shader for every layout in the matched context. Pick a layout to change only that layout, and only while it is the active one there.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="456"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="456"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlayShaderAssignmentCard.qml.cpp" line="251"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/ActionParamEditors.qml.cpp" line="1121"/>
         <source>None</source>
@@ -2999,150 +2999,150 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="220"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="220"/>
         <source>Set snapping layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="223"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="223"/>
         <source>Set tiling algorithm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="226"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="226"/>
         <source>Set scrolling template</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="232"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="232"/>
         <source>Set split ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="235"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="235"/>
         <source>Set master count</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="238"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="238"/>
         <source>Set insert position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="241"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="241"/>
         <source>Set overflow behavior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="244"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="244"/>
         <source>Set drag behavior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="247"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="247"/>
         <source>Set algorithm parameter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="250"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="250"/>
         <source>Set default column width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="253"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="253"/>
         <source>Set focused column centering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="256"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="256"/>
         <source>Set default column display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="259"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="259"/>
         <source>Set new column position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="262"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="262"/>
         <source>Set default window height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="265"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="265"/>
         <source>Open at column width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="268"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="268"/>
         <source>Open at window height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="271"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="652"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="271"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="652"/>
         <source>Open in a tabbed column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="274"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="274"/>
         <source>Open into column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="280"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="667"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="900"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="105"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="280"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="667"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="900"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="105"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="100"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="106"/>
         <source>Center short columns</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="283"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="671"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="283"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="671"/>
         <source>Respect minimum window sizes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="295"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="685"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="295"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="685"/>
         <source>Focus follows the mouse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="301"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="301"/>
         <source>Set sticky window handling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="307"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="657"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="307"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="657"/>
         <source>Open maximized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="310"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="310"/>
         <source>Focus when opened</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="313"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="313"/>
         <source>Open in a tab group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="316"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="696"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="316"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="696"/>
         <source>Open in fullscreen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="324"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="702"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="739"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="79"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="324"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="702"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="739"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="79"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="250"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="256"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="112"/>
@@ -3151,852 +3151,852 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="327"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="327"/>
         <source>Set tab indicator style</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="330"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="330"/>
         <source>Set tab indicator position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="333"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="705"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="333"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="705"/>
         <source>Hide the tab indicator for a single tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="336"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="336"/>
         <source>Place the tab indicator inside the column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="339"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="339"/>
         <source>Set the gap around the tab indicator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="342"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="342"/>
         <source>Set tab indicator thickness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="345"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="345"/>
         <source>Set tab indicator length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="348"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="348"/>
         <source>Set the gap between tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="351"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="351"/>
         <source>Set tab corner radius</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="354"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="354"/>
         <source>Set the active tab color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="357"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="357"/>
         <source>Set the inactive tab color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="360"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="360"/>
         <source>Set the urgent tab color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="367"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="367"/>
         <source>Set the tab label font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="370"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="370"/>
         <source>Set the tab label weight</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="373"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="373"/>
         <source>Make tab labels italic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="376"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="376"/>
         <source>Underline tab labels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="379"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="379"/>
         <source>Strike through tab labels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="382"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="382"/>
         <source>Set this window&apos;s active tab color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="385"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="385"/>
         <source>Set this window&apos;s inactive tab color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="388"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="388"/>
         <source>Set this window&apos;s urgent tab color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="393"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="727"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="393"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="727"/>
         <source>Show the drop indicator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="396"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="396"/>
         <source>Set the drop indicator fill color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="399"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="399"/>
         <source>Set the drop indicator border color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="402"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="402"/>
         <source>Set the drop indicator fill opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="405"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="405"/>
         <source>Set the drop indicator border width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="408"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="408"/>
         <source>Set the drop indicator corner radius</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="415"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="415"/>
         <source>Set the drop indicator fill color when dragging this window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="418"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="418"/>
         <source>Set the drop indicator border color when dragging this window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="421"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="421"/>
         <source>Disable engine</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="424"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="621"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="424"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="621"/>
         <source>Lock layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="436"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="436"/>
         <source>Exclude from placement and decorations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="439"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="439"/>
         <source>Exclude from placement</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="445"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="445"/>
         <source>Snap to zones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="448"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="605"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="448"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="605"/>
         <source>Restore previous position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="457"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="608"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="457"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="608"/>
         <source>Restore to previous zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="463"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="614"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="463"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="614"/>
         <source>Fall back to a zone on unfloat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="469"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="469"/>
         <source>Set scroll speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="472"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="472"/>
         <source>Show on-screen displays</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="480"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="480"/>
         <source>Show the drag selector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="498"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="498"/>
         <source>Override overlay shader</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="501"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="501"/>
         <source>Override overlay style</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="536"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="536"/>
         <source>Exclude from decorations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="608"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="608"/>
         <source>Don&apos;t restore to previous zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="615"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="615"/>
         <source>Stay floating when no zone is remembered</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="641"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="641"/>
         <source>Show on-screen displays here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="641"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="641"/>
         <source>Hide on-screen displays here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="647"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="647"/>
         <source>Show the drag selector here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="647"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="647"/>
         <source>Hide the drag selector here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="657"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="657"/>
         <source>Open at the default width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="664"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="664"/>
         <source>Leave a lone column where it sits</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="668"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="668"/>
         <source>Leave the space at the end of a short column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="671"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="671"/>
         <source>Ignore minimum window sizes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="675"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="675"/>
         <source>Keep columns whole at the screen edge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="678"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="678"/>
         <source>Keep focus where it is</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="292"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="681"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="292"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="681"/>
         <source>Drop the outer gaps for a lone column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="229"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="229"/>
         <source>Set maximum tiled windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="682"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="682"/>
         <source>Keep the outer gaps for a lone column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="685"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="685"/>
         <source>Focus stays until you click</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="690"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="690"/>
         <source>Focus the window when it opens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="691"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="691"/>
         <source>Keep focus where it was when it opens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="696"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="696"/>
         <source>Block fullscreen at open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="716"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="716"/>
         <source>Italic tab labels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="716"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="716"/>
         <source>Upright tab labels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="719"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="719"/>
         <source>Underlined tab labels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="719"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="719"/>
         <source>Tab labels without an underline</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="722"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="722"/>
         <source>Struck-through tab labels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="723"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="723"/>
         <source>Tab labels without a line through them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="727"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="727"/>
         <source>Hide the drop indicator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="442"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="442"/>
         <source>Float window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="304"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="304"/>
         <source>Set strip direction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="466"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="466"/>
         <source>Set window layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="483"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="483"/>
         <source>Override animation shader</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="486"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="486"/>
         <source>Override decoration packs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="489"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="489"/>
         <source>Override animation duration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="492"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="492"/>
         <source>Override animation curve</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="495"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="495"/>
         <source>Set opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="504"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="504"/>
         <source>Set overlay highlight color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="507"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="507"/>
         <source>Set overlay inactive color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="510"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="510"/>
         <source>Set overlay border color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="513"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="513"/>
         <source>Set overlay active opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="516"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="516"/>
         <source>Set overlay inactive opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="519"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="519"/>
         <source>Set overlay border width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="522"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="522"/>
         <source>Set overlay corner radius</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="525"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="636"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="525"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="636"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="392"/>
         <source>Show zone numbers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="528"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="528"/>
         <source>Exclude from animations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="544"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="618"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="518"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="544"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="618"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="518"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="461"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="467"/>
         <source>Hide title bars</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="547"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="627"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="547"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="627"/>
         <source>Show border</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="550"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="550"/>
         <source>Set border width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="553"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="553"/>
         <source>Set corner radius</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="556"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="556"/>
         <source>Set focused border color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="559"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="559"/>
         <source>Set unfocused border color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="562"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="630"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="562"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="630"/>
         <source>Show opacity and tint</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="565"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="565"/>
         <source>Set tint strength</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="568"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="568"/>
         <source>Set tint color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="571"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="571"/>
         <source>Set inner gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="574"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="574"/>
         <source>Set outer gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="577"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="577"/>
         <source>Use per-side outer gaps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="580"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="580"/>
         <source>Set top gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="583"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="583"/>
         <source>Set bottom gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="586"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="586"/>
         <source>Set left gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="589"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="589"/>
         <source>Set right gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="592"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="403"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="592"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="403"/>
         <source>Open on monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="595"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="413"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="595"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="413"/>
         <source>Open on desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="605"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="605"/>
         <source>Don&apos;t restore previous position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="652"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="652"/>
         <source>Open in a normal column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="702"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="702"/>
         <source>Hide the tab indicator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="706"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="706"/>
         <source>Show the tab indicator for a single tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="709"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="709"/>
         <source>Tab indicator inside the column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="710"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="710"/>
         <source>Tab indicator beside the column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="241"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="241"/>
         <source>is</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="243"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="243"/>
         <source>contains</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="245"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="245"/>
         <source>starts with</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="247"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="247"/>
         <source>ends with</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="249"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="249"/>
         <source>matches regex</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="251"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="251"/>
         <source>matches app-id</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="253"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="253"/>
         <source>greater than</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="255"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="255"/>
         <source>less than</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="283"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="283"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutBrowserPage.qml.cpp" line="285"/>
         <source>Unknown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="284"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="284"/>
         <source>Normal window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="285"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="285"/>
         <source>Dialog</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="286"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="286"/>
         <source>Utility</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="287"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="287"/>
         <source>Toolbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="288"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="288"/>
         <source>Splash screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="289"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="289"/>
         <source>Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="290"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="290"/>
         <source>Tooltip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="291"/>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="81"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="291"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="81"/>
         <source>Notification</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="292"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="292"/>
         <source>Dock / panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="294"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="294"/>
         <source>On-screen display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="295"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="295"/>
         <source>Popup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="296"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="296"/>
         <source>Plasma applet popup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="323"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="323"/>
         <source>Landscape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="324"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="324"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/NewLayoutDialog.qml.cpp" line="440"/>
         <source>Portrait</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="328"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="328"/>
         <source>Light</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="328"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="328"/>
         <source>Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="381"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="381"/>
         <source>%1 (portrait)</source>
         <comment>screen aspect ratio such as 9:16, marked as taller than wide</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="398"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="398"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchExpressionView.qml.cpp" line="238"/>
         <source>%1 px</source>
         <comment>a screen size in pixels, such as 2,560 px</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="435"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="435"/>
         <source>End of stack</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="438"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="438"/>
         <source>After focused window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="441"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="441"/>
         <source>As master</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="446"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="446"/>
         <source>Float overflow windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="449"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="449"/>
         <source>Unlimited (no cap)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="43"/>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="59"/>
-        <location filename="../../src/settings/pages/generalpagecontroller.cpp" line="46"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="43"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="59"/>
+        <location filename="../../../settings/src/pages/generalpagecontroller.cpp" line="46"/>
         <source>Automatic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="44"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="44"/>
         <source>Vulkan</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="45"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="45"/>
         <source>OpenGL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="49"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="49"/>
         <source>Stereo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="50"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="50"/>
         <source>Mono (average)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="51"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="51"/>
         <source>Mono (left)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="52"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="52"/>
         <source>Mono (right)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="60"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="60"/>
         <source>PipeWire</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="61"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="61"/>
         <source>PulseAudio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="62"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="62"/>
         <source>ALSA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="63"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="63"/>
         <source>JACK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="64"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="64"/>
         <source>sndio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="65"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="65"/>
         <source>OSS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="66"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="66"/>
         <source>PortAudio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="67"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="67"/>
         <source>FIFO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="68"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="68"/>
         <source>Shared memory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="73"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="73"/>
         <source>Tiled and snapped windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="74"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="74"/>
         <source>All normal windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="75"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="75"/>
         <source>All windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="86"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="86"/>
         <source>Text only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="87"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="87"/>
         <source>Visual preview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="91"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="91"/>
         <source>Full zone highlight</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="92"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="92"/>
         <source>Compact preview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="101"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="101"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/PositionPicker.qml.cpp" line="44"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="677"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="682"/>
@@ -4004,8 +4004,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="102"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="495"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="102"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="495"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/PositionPicker.qml.cpp" line="44"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="133"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="672"/>
@@ -4013,7 +4013,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="103"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="103"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/PositionPicker.qml.cpp" line="44"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="677"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="682"/>
@@ -4021,8 +4021,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="104"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="489"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="104"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="489"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/PositionPicker.qml.cpp" line="44"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="171"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="652"/>
@@ -4032,7 +4032,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="105"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="105"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/PositionPicker.qml.cpp" line="44"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="662"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="667"/>
@@ -4040,8 +4040,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="106"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="492"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="106"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="492"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/TriggerLabels.qml.cpp" line="53"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/PositionPicker.qml.cpp" line="44"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="190"/>
@@ -4052,7 +4052,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="107"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="107"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/PositionPicker.qml.cpp" line="44"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="677"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="682"/>
@@ -4060,8 +4060,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="108"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="498"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="108"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="498"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/PositionPicker.qml.cpp" line="44"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="152"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="672"/>
@@ -4069,7 +4069,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="109"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="109"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/PositionPicker.qml.cpp" line="44"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="677"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="682"/>
@@ -4077,7 +4077,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="121"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="121"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/NewLayoutDialog.qml.cpp" line="109"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="676"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="681"/>
@@ -4087,7 +4087,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="122"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="122"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="651"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="656"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="661"/>
@@ -4096,41 +4096,41 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="123"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="123"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/VirtualScreensPage.qml.cpp" line="671"/>
         <source>Vertical</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="145"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="145"/>
         <source>Meta + Shift</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="146"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="146"/>
         <source>Ctrl + Meta</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="196"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="544"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="196"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="544"/>
         <source>Match the screen shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="197"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="547"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="197"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="547"/>
         <source>Side to side</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="198"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="550"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="198"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="550"/>
         <source>Top to bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="202"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="202"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="169"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="176"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="145"/>
@@ -4139,7 +4139,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="115"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="115"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutBrowserPage.qml.cpp" line="289"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutFilterBar.qml.cpp" line="403"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorPreviewSizeCard.qml.cpp" line="256"/>
@@ -4147,383 +4147,383 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="85"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="85"/>
         <source>None</source>
         <comment>@item:inlistbox OSD style, show no OSD at all</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="116"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="116"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutBrowserPage.qml.cpp" line="289"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutFilterBar.qml.cpp" line="407"/>
         <source>Manual</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="135"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/ModifierComboBox.qml.cpp" line="38"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/TriggerLabels.qml.cpp" line="32"/>
         <source>Shift</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="136"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="136"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/ModifierComboBox.qml.cpp" line="42"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/TriggerLabels.qml.cpp" line="36"/>
         <source>Ctrl</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="137"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="137"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/ModifierComboBox.qml.cpp" line="46"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/TriggerLabels.qml.cpp" line="40"/>
         <source>Alt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="138"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="138"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/ModifierComboBox.qml.cpp" line="50"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/TriggerLabels.qml.cpp" line="44"/>
         <source>Meta</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="139"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="139"/>
         <source>Ctrl + Alt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="140"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="140"/>
         <source>Ctrl + Shift</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="141"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="141"/>
         <source>Alt + Shift</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="142"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="142"/>
         <source>Always active</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="143"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="143"/>
         <source>Alt + Meta</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="144"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="144"/>
         <source>Ctrl + Alt + Meta</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="155"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="155"/>
         <source>Treat as normal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="156"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="533"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="156"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="533"/>
         <source>Restore only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="157"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="157"/>
         <source>Ignore all</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="167"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="167"/>
         <source>After existing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="168"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="168"/>
         <source>After focused</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="169"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="169"/>
         <source>As main window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="173"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="454"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="173"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="454"/>
         <source>Float on drag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="174"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="174"/>
         <source>Reorder on drag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="178"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="178"/>
         <source>Float excess</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="179"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="179"/>
         <source>Unlimited</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="190"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="462"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="190"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="462"/>
         <source>Never</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="191"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="465"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="191"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="465"/>
         <source>Always</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="192"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="468"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="192"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="468"/>
         <source>On overflow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="701"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="66"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="701"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="66"/>
         <source>Proportion of the screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="203"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="704"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="69"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="203"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="704"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="69"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="197"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="171"/>
         <source>Fixed width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="204"/>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="212"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="204"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="212"/>
         <source>Window decides</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="205"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="706"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="71"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="205"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="706"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="71"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="227"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="198"/>
         <source>Preset width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="209"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="209"/>
         <source>Share the column evenly</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="210"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="717"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="210"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="717"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="295"/>
         <source>Fixed height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="211"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="719"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="211"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="719"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="321"/>
         <source>Preset height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="216"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="511"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="216"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="511"/>
         <source>Right of the focused column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="217"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="514"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="217"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="514"/>
         <source>Left of the focused column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="218"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="517"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="218"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="517"/>
         <source>Start of the strip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="219"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="520"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="219"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="520"/>
         <source>End of the strip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="220"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="523"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="220"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="523"/>
         <source>Into the focused column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="224"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="473"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="224"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="473"/>
         <source>Normal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="225"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="476"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="225"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="476"/>
         <source>Tabbed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="229"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="481"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="229"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="481"/>
         <source>Titled chips</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="230"/>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="484"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="230"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="484"/>
         <source>Segment bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="234"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="234"/>
         <source>Left of the column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="235"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="235"/>
         <source>Right of the column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="236"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="236"/>
         <source>Above the column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="237"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="237"/>
         <source>Below the column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="513"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="513"/>
         <source>%1 %2</source>
         <comment>a number followed by its unit</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="457"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="457"/>
         <source>Reorder in stack</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="503"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="503"/>
         <source>New column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="506"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="506"/>
         <source>Consume into focused column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="530"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="530"/>
         <source>Treat as normal windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="536"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="536"/>
         <source>Ignore entirely</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="555"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="555"/>
         <source>Above other windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="558"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="558"/>
         <source>Normal stacking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="561"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="561"/>
         <source>Below other windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="611"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="611"/>
         <source>Keep zone size on unsnap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="630"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="630"/>
         <source>Hide opacity and tint</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="636"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="636"/>
         <source>Hide zone numbers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="801"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="801"/>
         <source>Regular expression, e.g. ^(firefox|chromium)$</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="804"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="804"/>
         <source>Matches by reverse-DNS segments, so “firefox” also matches “org.mozilla.firefox”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller.cpp" line="167"/>
+        <location filename="../../../settings/src/rules/rulecontroller.cpp" line="167"/>
         <source>Failed to fetch the daemon&apos;s rule set.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller.cpp" line="265"/>
+        <location filename="../../../settings/src/rules/rulecontroller.cpp" line="265"/>
         <source>The daemon rejected one or more rules.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller.cpp" line="433"/>
+        <location filename="../../../settings/src/rules/rulecontroller.cpp" line="433"/>
         <source>A save is already in flight.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller.cpp" line="444"/>
+        <location filename="../../../settings/src/rules/rulecontroller.cpp" line="444"/>
         <source>The daemon&apos;s rules changed while you were editing. Review or use Save anyway to overwrite.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller.cpp" line="455"/>
+        <location filename="../../../settings/src/rules/rulecontroller.cpp" line="455"/>
         <source>One or more rules failed validation and could not be saved. See the log for details.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller.cpp" line="729"/>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1126"/>
+        <location filename="../../../settings/src/rules/rulecontroller.cpp" line="729"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1126"/>
         <source>%1 (copy)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="92"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="92"/>
         <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="195"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="195"/>
         <source>Tiling (no algorithm assigned)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="222"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="222"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/ActionListView.qml.cpp" line="433"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/ActionParamEditors.qml.cpp" line="351"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchExpressionView.qml.cpp" line="122"/>
@@ -4532,8 +4532,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="498"/>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="222"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="498"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="222"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/WindowFilterCard.qml.cpp" line="135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/WindowFilterCard.qml.cpp" line="166"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsGeneralPage.qml.cpp" line="148"/>
@@ -4545,50 +4545,50 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="244"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="244"/>
         <source>Engine: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="257"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="257"/>
         <source>Snapping: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/config/settingsvaluelabels.cpp" line="134"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="305"/>
+        <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="134"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="305"/>
         <source>Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="307"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="307"/>
         <source>Disable: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="329"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="329"/>
         <source>Float</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="381"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="381"/>
         <source>Snap to zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="404"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="404"/>
         <source>Open on monitor: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="412"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="412"/>
         <source>Open on desktop %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="422"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="435"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="509"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="422"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="435"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="509"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="387"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="392"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="146"/>
@@ -4596,750 +4596,750 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="426"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="431"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="426"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="431"/>
         <source>Opacity (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="433"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="433"/>
         <source>Opacity: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="448"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="448"/>
         <source>Block animation shader</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="452"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="452"/>
         <source>Shader: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="477"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="477"/>
         <source>Decoration: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="497"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="497"/>
         <source>Duration: %1 ms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="491"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="491"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationProfileEditor.qml.cpp" line="627"/>
         <source>Animation duration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="504"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="504"/>
         <source>Animation curve</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="507"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="507"/>
         <source>Curve: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="535"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="535"/>
         <source>Overlay shader: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="618"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="618"/>
         <source>Show title bars</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="621"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="621"/>
         <source>Don&apos;t lock layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="427"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="624"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="427"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="624"/>
         <source>Assign default layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="624"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="624"/>
         <source>Don&apos;t assign default layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="627"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="627"/>
         <source>Hide border</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="590"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="590"/>
         <source>Border width: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="594"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="594"/>
         <source>Corner radius: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="603"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="634"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="603"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="634"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/ActionListView.qml.cpp" line="425"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/ActionParamEditors.qml.cpp" line="400"/>
         <source>Accent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="607"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="607"/>
         <source>Focused border: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="609"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="609"/>
         <source>Unfocused border: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="957"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="957"/>
         <source>Scroll speed: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1010"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1010"/>
         <source>Gap: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1014"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1014"/>
         <source>Outer gap: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="633"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="594"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="633"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="594"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="108"/>
         <source>Per-side outer gaps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="633"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="633"/>
         <source>Uniform outer gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="265"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="265"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/MonitorStatePage.qml.cpp" line="1049"/>
         <source>Scrolling template</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="274"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="274"/>
         <source>Scrolling template: None</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="276"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="276"/>
         <source>Scrolling template: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="292"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="292"/>
         <source>Tiling: None</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="317"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="317"/>
         <source>Excluded from placement and decorations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="320"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="320"/>
         <source>Excluded from placement</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="323"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="323"/>
         <source>Excluded from animations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="326"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="326"/>
         <source>Excluded from decorations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="375"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="375"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/ActionListView.qml.cpp" line="388"/>
         <source>“%1”</source>
         <comment>a quoted zone name</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="449"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="449"/>
         <source>Block %1 shader</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="453"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="453"/>
         <source>%1 shader: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="462"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="475"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="462"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="475"/>
         <source>Decoration packs: none</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="492"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="492"/>
         <source>%1 duration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="495"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="495"/>
         <source>%1 duration (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="498"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="498"/>
         <source>%1 duration: %2 ms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="504"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="504"/>
         <source>%1 curve</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="508"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="508"/>
         <source>%1 curve: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="527"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="527"/>
         <source>%1 overlay shader</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="531"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="531"/>
         <source>Block overlay shader</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="532"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="532"/>
         <source>Block %1 overlay shader</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="536"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="536"/>
         <source>%1 overlay shader: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="548"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="548"/>
         <source>Overlay style (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="549"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="549"/>
         <source>Overlay style: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="555"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="555"/>
         <source>Algorithm parameter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="556"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="556"/>
         <source>Algorithm: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="590"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="590"/>
         <source>Border width (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="594"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="594"/>
         <source>Corner radius (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="620"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="512"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="620"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="512"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="404"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="409"/>
         <source>Tint strength</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="626"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="626"/>
         <source>Tint strength (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="628"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="628"/>
         <source>Tint strength: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="637"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="637"/>
         <source>Tint color: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="642"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="642"/>
         <source>Max tiled windows: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="643"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="643"/>
         <source>Max tiled windows (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="647"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="647"/>
         <source>Master count: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="647"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="647"/>
         <source>Master count (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="661"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="661"/>
         <source>Split ratio (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="663"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="663"/>
         <source>Split ratio: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="672"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="672"/>
         <source>Insert (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="673"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="673"/>
         <source>Insert: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="678"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="678"/>
         <source>Overflow (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="679"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="679"/>
         <source>Overflow: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="684"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="684"/>
         <source>Drag (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="685"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="685"/>
         <source>Drag: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="696"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="696"/>
         <source>Column width (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="696"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="696"/>
         <source>Column width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="697"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="697"/>
         <source>Column width: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="701"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="701"/>
         <source>Open at width (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="701"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="701"/>
         <source>Open at width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="702"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="702"/>
         <source>Open at width: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="706"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="706"/>
         <source>Window height (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="706"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="706"/>
         <source>Window height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="707"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="707"/>
         <source>Window height: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="711"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="711"/>
         <source>Open at height (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="711"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="711"/>
         <source>Open at height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="712"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="712"/>
         <source>Open at height: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="726"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="726"/>
         <source>Insert new windows (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="727"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="727"/>
         <source>Insert new windows: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="732"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="732"/>
         <source>Sticky windows (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="733"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="733"/>
         <source>Sticky windows: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="738"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="738"/>
         <source>Strip direction (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="739"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="739"/>
         <source>Strip direction: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="744"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="744"/>
         <source>Centering (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="745"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="745"/>
         <source>Centering: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="750"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="750"/>
         <source>New columns (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="751"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="751"/>
         <source>New columns: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="756"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="756"/>
         <source>Open (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="757"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="757"/>
         <source>Open: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="766"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="766"/>
         <source>Tab group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="769"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="773"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="769"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="773"/>
         <source>Tab group (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="775"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="775"/>
         <source>Tab group: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="784"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="784"/>
         <source>Tab indicator style (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="785"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="785"/>
         <source>Tab indicator style: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="790"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="790"/>
         <source>Tab indicator position (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="791"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="791"/>
         <source>Tab indicator position: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="795"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="795"/>
         <source>Tab indicator gap: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="796"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="796"/>
         <source>Tab indicator gap (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="800"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="800"/>
         <source>Tab indicator thickness: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="801"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="801"/>
         <source>Tab indicator thickness (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="806"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="806"/>
         <source>Tab indicator length (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="807"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="807"/>
         <source>Tab indicator length: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="811"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="811"/>
         <source>Gap between tabs: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="812"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="812"/>
         <source>Gap between tabs (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="817"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="817"/>
         <source>Tab corner radius (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="821"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="821"/>
         <source>Tab corners: fully rounded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="822"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="822"/>
         <source>Tab corner radius: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="605"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="636"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="866"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="908"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="968"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="973"/>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="978"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="605"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="636"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="866"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="908"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="968"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="973"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="978"/>
         <source>(invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="94"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="94"/>
         <source>%1 %2 %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="494"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="494"/>
         <source>Animation duration (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="586"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="586"/>
         <source>%1 (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="717"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="717"/>
         <source>Strip scroll limit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="718"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="718"/>
         <source>Strip scroll limit (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="718"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="718"/>
         <source>Strip scroll limit: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="837"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="837"/>
         <source>Tab label font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="840"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="840"/>
         <source>Tab label font (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="843"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="843"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="201"/>
         <source>Tab label font: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="850"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="850"/>
         <source>Tab label weight: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="851"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="851"/>
         <source>Tab label weight (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="868"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="868"/>
         <source>Active tab: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="871"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="871"/>
         <source>Inactive tab: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="874"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="874"/>
         <source>Urgent tab: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="877"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="877"/>
         <source>This window&apos;s active tab: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="880"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="880"/>
         <source>This window&apos;s inactive tab: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="882"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="882"/>
         <source>This window&apos;s urgent tab: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="890"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="890"/>
         <source>Drop indicator fill opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="891"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="891"/>
         <source>Drop indicator fill opacity (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="892"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="892"/>
         <source>Drop indicator fill opacity: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="896"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="896"/>
         <source>Drop indicator border width: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="897"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="897"/>
         <source>Drop indicator border width (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="902"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="902"/>
         <source>Drop indicator corner radius: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="903"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="903"/>
         <source>Drop indicator corner radius (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="910"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="910"/>
         <source>Drop indicator fill: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="913"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="913"/>
         <source>Drop indicator border: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="920"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="920"/>
         <source>Drop indicator fill when dragging this window: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="922"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="922"/>
         <source>Drop indicator border when dragging this window: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="928"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="928"/>
         <source>Window layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="936"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="936"/>
         <source>Window layer (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="938"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="938"/>
         <source>Layer: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="948"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="948"/>
         <source>Scroll speed (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1030"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1030"/>
         <source>Right gap (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="275"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="275"/>
         <source>%n condition</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -5347,7 +5347,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="277"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="277"/>
         <source>%n conditions</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -5355,22 +5355,22 @@
         </translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="967"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="967"/>
         <source>Highlight color: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="392"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="392"/>
         <source>Snap to zone %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="255"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="255"/>
         <source>Snapping: None</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="394"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="394"/>
         <source>Snap to zones %1</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -5378,1531 +5378,1531 @@
         </translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="972"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="972"/>
         <source>Inactive zone color: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="977"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="977"/>
         <source>Overlay border color: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="991"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="991"/>
         <source>Active opacity (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="992"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="992"/>
         <source>Inactive opacity (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="994"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="994"/>
         <source>Active opacity: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="995"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="995"/>
         <source>Inactive opacity: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="999"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="999"/>
         <source>Overlay border width: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1000"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1000"/>
         <source>Overlay border width (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1004"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1004"/>
         <source>Overlay corner radius: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1005"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1005"/>
         <source>Overlay corner radius (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1010"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1010"/>
         <source>Gap (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1014"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1014"/>
         <source>Outer gap (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1018"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1018"/>
         <source>Top gap: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1018"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1018"/>
         <source>Top gap (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1022"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1022"/>
         <source>Bottom gap: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1022"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1022"/>
         <source>Bottom gap (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1026"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1026"/>
         <source>Left gap: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1026"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1026"/>
         <source>Left gap (invalid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1030"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1030"/>
         <source>Right gap: %1 px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel.cpp" line="234"/>
-        <location filename="../../src/settings/rules/rulemodel.cpp" line="603"/>
+        <location filename="../../../settings/src/rules/rulemodel.cpp" line="234"/>
+        <location filename="../../../settings/src/rules/rulemodel.cpp" line="603"/>
         <source>Everywhere</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="30"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="30"/>
         <source>Monitor &amp; Layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="32"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="32"/>
         <source>Applications</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="34"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="34"/>
         <source>Activities</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="36"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="36"/>
         <source>Animations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="38"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="38"/>
         <source>Advanced / Custom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="40"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="40"/>
         <source>System</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="49"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="49"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/RuleStartPicker.qml.cpp" line="52"/>
         <source>Application</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="51"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="51"/>
         <source>Window class</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="53"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="53"/>
         <source>Desktop file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="55"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="55"/>
         <source>Window role</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="57"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="57"/>
         <source>Process ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="59"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="59"/>
         <source>Title</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="61"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="61"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchLeafEditor.qml.cpp" line="651"/>
         <source>Window type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="63"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="63"/>
         <source>Sticky</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="65"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="65"/>
         <source>Fullscreen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="67"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="67"/>
         <source>Maximized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="69"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="21"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="69"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="21"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWindowsPage.qml.cpp" line="36"/>
         <source>Minimized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="71"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="23"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="71"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="23"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWindowsPage.qml.cpp" line="41"/>
         <source>Focused</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="77"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="77"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchLeafEditor.qml.cpp" line="630"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/RuleStartPicker.qml.cpp" line="46"/>
         <source>Activity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="79"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="79"/>
         <source>Transient</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="83"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="83"/>
         <source>Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="85"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="85"/>
         <source>Height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="87"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="87"/>
         <source>Keep above</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="89"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="89"/>
         <source>Keep below</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="91"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="91"/>
         <source>Skip taskbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="93"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="93"/>
         <source>Skip pager</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="95"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="95"/>
         <source>Skip switcher</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="97"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="97"/>
         <source>Modal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="99"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="99"/>
         <source>Decorated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="101"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="101"/>
         <source>Resizable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="103"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="103"/>
         <source>Movable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="105"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="105"/>
         <source>Maximizable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="107"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="107"/>
         <source>Position X</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="109"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="109"/>
         <source>Position Y</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="111"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="111"/>
         <source>Title (no suffix)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="53"/>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="113"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="53"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="113"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationWindowsPage.qml.cpp" line="39"/>
         <source>Floating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="51"/>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="115"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="51"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="115"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationWindowsPage.qml.cpp" line="33"/>
         <source>Snapped</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="49"/>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="117"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="49"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="117"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationWindowsPage.qml.cpp" line="27"/>
         <source>Tiled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="64"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="64"/>
         <source>Popups</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="70"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="70"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationPopupsPage.qml.cpp" line="38"/>
         <source>Layout Picker</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="72"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="72"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationPopupsPage.qml.cpp" line="44"/>
         <source>Shortcut Cheatsheet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="57"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="57"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationShellPage.qml.cpp" line="67"/>
         <source>OSD Bands</source>
         <comment>@item the Phosphor shell&apos;s on-screen display bands</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="83"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="83"/>
         <source>Phosphor Shell</source>
         <comment>@item breadcrumb level for the Phosphor shell&apos;s own surfaces</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="85"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="85"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationShellPage.qml.cpp" line="55"/>
         <source>Bar</source>
         <comment>@item the Phosphor shell&apos;s top bar surface, not a progress or menu bar</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="87"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="87"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationShellPage.qml.cpp" line="61"/>
         <source>Popouts</source>
         <comment>@item panels that pop out from the Phosphor shell bar</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="89"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="89"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationShellPage.qml.cpp" line="73"/>
         <source>Notifications</source>
         <comment>@item the Phosphor shell&apos;s notification toasts</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="91"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="91"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationShellPage.qml.cpp" line="79"/>
         <source>Wallpaper Picker</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="93"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="93"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationShellPage.qml.cpp" line="85"/>
         <source>Lock Screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="197"/>
-        <location filename="../../src/settings/pages/overlayspagecontroller.cpp" line="398"/>
-        <location filename="../../src/settings/pages/overlayspagecontroller_sets.cpp" line="113"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="453"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="197"/>
+        <location filename="../../../settings/src/pages/overlayspagecontroller.cpp" line="398"/>
+        <location filename="../../../settings/src/pages/overlayspagecontroller_sets.cpp" line="113"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="453"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAssignmentsPage.qml.cpp" line="108"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/ActionParamEditors.qml.cpp" line="1089"/>
         <source>Global default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="119"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="119"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchLeafEditor.qml.cpp" line="818"/>
         <source>Zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="121"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="121"/>
         <source>Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="123"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="123"/>
         <source>Tiled window count</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="125"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="125"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchLeafEditor.qml.cpp" line="685"/>
         <source>Screen orientation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="127"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="127"/>
         <source>Screen width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="129"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="129"/>
         <source>Screen height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="131"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="131"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchLeafEditor.qml.cpp" line="707"/>
         <source>Screen aspect ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="133"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="133"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchLeafEditor.qml.cpp" line="761"/>
         <source>Active layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="248"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="248"/>
         <source>Any window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="262"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="262"/>
         <source>(condition group)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="1041"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="1041"/>
         <source>No action</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="58"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="58"/>
         <source>New monitor rule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="62"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="62"/>
         <source>New desktop rule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="70"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="70"/>
         <source>New application rule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="74"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="74"/>
         <source>New activity rule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="78"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="78"/>
         <source>New animation rule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="88"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="88"/>
         <source>New custom rule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="135"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="135"/>
         <source>Set a layout on a monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="136"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="136"/>
         <source>Pick a snapping layout to use on one monitor.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="137"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="137"/>
         <source>Set a tiling algorithm on a monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="138"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="138"/>
         <source>Pick a tiling algorithm to use on one monitor.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="140"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="140"/>
         <source>Use scrolling mode on a monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="141"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="141"/>
         <source>Switch one monitor to the scrolling placement mode.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="143"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="143"/>
         <source>Set a layout on a virtual desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="144"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="144"/>
         <source>Pick a snapping layout to use on one virtual desktop.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="146"/>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="223"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="146"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="223"/>
         <source>Open an app in a zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="147"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="147"/>
         <source>Snap one application&apos;s windows into a chosen zone when they open.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="149"/>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="236"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="149"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="236"/>
         <source>Open an app on a monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="150"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="150"/>
         <source>Send one application&apos;s windows to a chosen monitor when they open.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="152"/>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="244"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="152"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="244"/>
         <source>Float an app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="153"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="153"/>
         <source>Keep one application&apos;s windows floating instead of tiled. The windows stay managed, so they can still be dragged into a zone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="157"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="157"/>
         <source>Keep one application&apos;s windows out of tiling, snapping, and scrolling. Borders, decoration packs, and animations still apply.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="156"/>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="257"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="156"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="257"/>
         <source>Exclude an app from placement</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="177"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="177"/>
         <source>Snapping layout on monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="184"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="184"/>
         <source>Tiling algorithm on monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="199"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="199"/>
         <source>Scrolling mode on monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruletemplates.cpp" line="213"/>
+        <location filename="../../../settings/src/rules/ruletemplates.cpp" line="213"/>
         <source>Snapping layout on virtual desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="80"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="89"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="295"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="391"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="628"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="80"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="89"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="295"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="391"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="628"/>
         <source>monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="80"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="626"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="641"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="80"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="626"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="641"/>
         <source>display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="80"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="80"/>
         <source>mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="81"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="81"/>
         <source>active layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="83"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="83"/>
         <source>rendering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="83"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="83"/>
         <source>backend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="83"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="333"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="83"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="333"/>
         <source>opengl</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="84"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="333"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="84"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="333"/>
         <source>vulkan</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="85"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="85"/>
         <source>backup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="85"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="101"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="108"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="114"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="147"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="253"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="280"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="298"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1048"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="85"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="101"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="108"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="114"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="147"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="253"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="280"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="298"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1048"/>
         <source>export</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="86"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="101"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="107"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="114"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="146"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="253"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="280"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="298"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1050"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="86"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="101"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="107"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="114"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="146"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="253"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="280"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="298"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1050"/>
         <source>import</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="86"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="86"/>
         <source>reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="88"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="303"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="680"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="53"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="88"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="303"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="680"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="53"/>
         <source>split</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="88"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="88"/>
         <source>subdivide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="88"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="88"/>
         <source>region</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="99"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="134"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="142"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="301"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="50"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="99"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="134"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="142"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="301"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="50"/>
         <source>layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="99"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="99"/>
         <source>zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="69"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="99"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="304"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1065"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1168"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1174"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1177"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="50"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="69"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="99"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="304"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1065"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1168"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1174"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1177"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="50"/>
         <source>grid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="100"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="145"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="158"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="244"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="278"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="297"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="707"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="720"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="726"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="730"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="72"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="100"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="145"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="158"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="244"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="278"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="297"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="707"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="720"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="726"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="730"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="72"/>
         <source>preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="112"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="159"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="189"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="192"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="708"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="721"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="727"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="731"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="73"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="112"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="159"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="189"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="192"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="708"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="721"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="727"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="731"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="73"/>
         <source>template</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="100"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="100"/>
         <source>aspect ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="122"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="142"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="213"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="327"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="607"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="32"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="122"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="142"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="213"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="327"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="607"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="32"/>
         <source>overlay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="65"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="122"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="177"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="607"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="969"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="973"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="32"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="34"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="65"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="122"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="177"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="607"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="969"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="973"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="32"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="34"/>
         <source>trigger</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="122"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="592"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="596"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="835"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="843"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="848"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="952"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1060"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1088"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1171"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="145"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="122"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="592"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="596"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="835"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="843"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="848"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="952"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1060"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1088"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1171"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="145"/>
         <source>edge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="66"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="123"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="66"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="123"/>
         <source>magnet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="65"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="100"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="123"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="131"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="134"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="204"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="304"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1168"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1171"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1180"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="65"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="100"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="123"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="131"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="134"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="204"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="304"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1168"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1171"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1180"/>
         <source>snap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="125"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="165"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="288"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="784"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="788"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="792"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="860"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="869"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="125"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="165"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="288"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="784"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="788"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="792"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="860"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="869"/>
         <source>color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="125"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="445"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="449"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="453"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="465"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="496"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="500"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="513"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="515"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="784"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="788"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="792"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="860"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="869"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="125"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="445"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="449"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="453"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="465"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="496"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="500"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="513"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="515"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="784"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="788"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="792"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="860"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="869"/>
         <source>colour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="125"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="302"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="865"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="125"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="302"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="865"/>
         <source>opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="126"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="456"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="458"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="506"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="510"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="865"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1188"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="126"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="456"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="458"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="506"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="510"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="865"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1188"/>
         <source>transparency</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="126"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="446"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="449"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="453"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="466"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="497"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="501"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="516"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="785"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="789"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="793"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="861"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="870"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="126"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="446"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="449"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="453"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="466"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="497"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="501"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="516"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="785"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="789"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="793"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="861"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="870"/>
         <source>theme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="126"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="259"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="283"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="288"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="462"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="485"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="488"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="572"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="870"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="874"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="126"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="259"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="283"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="288"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="462"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="485"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="488"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="572"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="870"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="874"/>
         <source>border</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="128"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="128"/>
         <source>zone selector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="128"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="171"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="633"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1055"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1083"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="38"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="128"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="171"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="633"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1055"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1083"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="38"/>
         <source>picker</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="128"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="128"/>
         <source>chooser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="129"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="171"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="213"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="231"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="265"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="129"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="171"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="213"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="231"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="265"/>
         <source>popup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="131"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="174"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="199"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="203"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="207"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="259"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="288"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="715"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="131"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="174"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="199"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="203"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="207"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="259"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="288"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="715"/>
         <source>window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="66"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="131"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="172"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="176"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="207"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="836"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="845"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="850"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="32"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="186"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="66"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="131"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="172"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="176"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="207"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="836"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="845"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="850"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="32"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="186"/>
         <source>drag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="132"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="177"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="609"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="635"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="813"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="970"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="974"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="984"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1180"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="34"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="163"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="166"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="198"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="132"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="177"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="609"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="635"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="813"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="970"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="974"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="984"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1180"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="34"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="163"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="166"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="198"/>
         <source>modifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="132"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="138"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="186"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="192"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="132"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="138"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="186"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="192"/>
         <source>key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="135"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="183"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="188"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="295"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="135"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="183"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="188"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="295"/>
         <source>priority</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="135"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="183"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="189"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="992"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="135"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="183"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="189"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="992"/>
         <source>order</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="135"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="183"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="189"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="135"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="183"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="189"/>
         <source>precedence</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="52"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="137"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="185"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="191"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="303"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="322"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="918"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="921"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1156"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1158"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1160"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1162"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1165"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="119"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="122"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="52"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="137"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="185"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="191"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="303"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="322"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="918"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="921"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1156"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1158"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1160"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1162"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1165"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="119"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="122"/>
         <source>shortcut</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="52"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="137"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="185"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="191"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="52"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="137"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="185"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="191"/>
         <source>hotkey</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="137"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="185"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="191"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="137"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="185"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="191"/>
         <source>keybind</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="138"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="186"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="192"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="138"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="186"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="192"/>
         <source>keyboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="140"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="142"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="234"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="255"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="282"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="140"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="142"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="234"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="255"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="282"/>
         <source>shader</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="78"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="140"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="255"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="182"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="184"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="78"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="140"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="255"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="182"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="184"/>
         <source>effect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="140"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="276"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="284"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="140"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="276"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="284"/>
         <source>glow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="68"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="106"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="151"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="182"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="204"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="68"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="106"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="151"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="182"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="204"/>
         <source>tile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="107"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="151"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="182"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="399"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="107"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="151"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="182"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="399"/>
         <source>tiling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="151"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="715"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="151"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="715"/>
         <source>auto</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="152"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="290"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="587"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="590"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="595"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="602"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="762"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="769"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="893"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="98"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="152"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="290"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="587"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="590"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="595"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="602"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="762"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="769"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="893"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="98"/>
         <source>gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="152"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="291"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="587"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="590"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="595"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="602"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1174"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1177"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="152"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="291"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="587"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="590"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="595"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="602"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1174"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1177"/>
         <source>spacing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="68"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="105"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="154"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="182"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="49"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="68"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="105"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="154"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="182"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="49"/>
         <source>algorithm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="69"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="154"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="49"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="69"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="154"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="49"/>
         <source>bsp</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="154"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="154"/>
         <source>binary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="155"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="49"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="155"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="49"/>
         <source>spiral</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="68"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="155"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="679"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="687"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="50"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="68"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="155"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="679"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="687"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="50"/>
         <source>master</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="155"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="981"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="984"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="155"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="981"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="984"/>
         <source>stack</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="77"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="196"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="199"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="213"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="234"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="239"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="242"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="337"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="476"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="77"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="196"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="199"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="213"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="234"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="239"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="242"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="337"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="476"/>
         <source>animation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="78"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="196"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="78"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="196"/>
         <source>duration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="77"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="196"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="244"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="77"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="196"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="244"/>
         <source>easing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="197"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="244"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="197"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="244"/>
         <source>curve</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="197"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="197"/>
         <source>spring</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="197"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="849"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="197"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="849"/>
         <source>speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="200"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="886"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="890"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="955"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="147"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="182"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="200"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="886"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="890"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="955"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="147"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="182"/>
         <source>open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="200"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="182"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="200"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="182"/>
         <source>close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="200"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="184"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="200"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="184"/>
         <source>minimize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="203"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="203"/>
         <source>movement</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="205"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="205"/>
         <source>maximize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="207"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="207"/>
         <source>dragging</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="208"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="186"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="208"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="186"/>
         <source>move</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="208"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="208"/>
         <source>wobble</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="208"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="208"/>
         <source>physics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="85"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="211"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="263"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="316"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="319"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="322"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="324"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="85"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="211"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="263"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="316"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="319"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="322"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="324"/>
         <source>osd</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="211"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="316"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="319"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="322"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="324"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="211"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="316"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="319"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="322"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="324"/>
         <source>notification</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="211"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="263"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1036"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="265"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="211"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="263"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1036"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="265"/>
         <source>on-screen display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="215"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="188"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="215"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="188"/>
         <source>desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="215"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="319"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="215"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="319"/>
         <source>virtual desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="216"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="216"/>
         <source>workspace</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="216"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="298"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="188"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="216"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="298"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="188"/>
         <source>switch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="216"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="66"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="216"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="66"/>
         <source>peek</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="217"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="66"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="217"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="66"/>
         <source>show desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="237"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="237"/>
         <source>side panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="229"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="237"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="267"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="229"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="237"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="267"/>
         <source>panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="237"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="237"/>
         <source>drawer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="239"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="270"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="239"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="270"/>
         <source>widget</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="242"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="301"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="242"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="301"/>
         <source>editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="242"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="242"/>
         <source>layout editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="245"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="251"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="279"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="297"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="245"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="251"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="279"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="297"/>
         <source>profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="77"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="203"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="252"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="77"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="203"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="252"/>
         <source>motion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="289"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="289"/>
         <source>title bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="259"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="263"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="265"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="268"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="289"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="519"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="259"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="263"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="265"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="268"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="289"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="519"/>
         <source>decoration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="199"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="260"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="290"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="199"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="260"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="290"/>
         <source>appearance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="290"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="587"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="590"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="595"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="602"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="994"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="240"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="290"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="587"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="590"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="595"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="602"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="994"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="240"/>
         <source>gaps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="291"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="588"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="591"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="596"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="291"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="588"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="591"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="596"/>
         <source>padding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="291"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="588"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="591"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="596"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="291"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="588"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="591"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="596"/>
         <source>margin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="294"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="294"/>
         <source>rule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="294"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="294"/>
         <source>exclude</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="294"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="659"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="817"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="908"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="911"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="984"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1000"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1005"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="111"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="114"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="222"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="245"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="249"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="294"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="659"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="817"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="908"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="911"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="984"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1000"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1005"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="111"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="114"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="222"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="245"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="249"/>
         <source>float</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="295"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="295"/>
         <source>activity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="301"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="301"/>
         <source>design</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="65"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="302"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="65"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="302"/>
         <source>zones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="306"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="306"/>
         <source>about</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="306"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="306"/>
         <source>version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="306"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="306"/>
         <source>license</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="307"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="307"/>
         <source>credits</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="328"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="328"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="55"/>
         <source>Rendering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="332"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="332"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="99"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="105"/>
         <source>Rendering backend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="333"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="333"/>
         <source>graphics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="401"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="568"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1029"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="259"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="401"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="568"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1029"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="259"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/WindowFilterCard.qml.cpp" line="24"/>
         <source>Window filtering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="570"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1031"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="261"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="570"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1031"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="261"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/WindowFilterCard.qml.cpp" line="71"/>
         <source>Exclude transient windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="265"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="265"/>
         <source>tooltip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="408"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="408"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="618"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/ThemeFallbackColorControl.qml.cpp" line="177"/>
         <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="409"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="409"/>
         <source>reset to defaults</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="409"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1165"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="409"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1165"/>
         <source>defaults</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="409"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="653"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="904"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="908"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1165"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="108"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="111"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="217"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="219"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="242"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="409"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="653"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="904"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="908"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1165"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="108"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="111"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="217"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="219"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="242"/>
         <source>restore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="415"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="427"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="808"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="415"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="427"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="808"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDragInsertCard.qml.cpp" line="24"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="32"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingBehaviorPage.qml.cpp" line="36"/>
@@ -6910,24 +6910,24 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="417"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="196"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="417"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="196"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingZoneSpanCard.qml.cpp" line="22"/>
         <source>Zone span</source>
         <oldsource>Zone Span</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="84"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="419"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="84"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="419"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="127"/>
         <source>Display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="66"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="422"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="38"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="66"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="422"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="38"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationPopupsPage.qml.cpp" line="26"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="108"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="116"/>
@@ -6936,12 +6936,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="424"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="429"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="882"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="89"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="207"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="234"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="424"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="429"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="882"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="89"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="207"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="234"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="24"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="15"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingWindowHandlingCard.qml.cpp" line="15"/>
@@ -6950,10 +6950,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="425"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="430"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="227"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="252"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="425"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="430"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="227"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="252"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/NewLayoutDialog.qml.cpp" line="186"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingFocusCard.qml.cpp" line="13"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingFocusCard.qml.cpp" line="13"/>
@@ -6961,126 +6961,126 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="434"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="778"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="434"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="778"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="51"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="425"/>
         <source>Colors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="436"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="436"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="201"/>
         <source>Border</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="438"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="438"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="280"/>
         <source>Zone labels</source>
         <oldsource>Zone Labels</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="439"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="439"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="378"/>
         <source>Effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="334"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="334"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="149"/>
         <source>Shader Effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="446"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="450"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="454"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="466"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="497"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="501"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="516"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="785"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="789"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="794"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="862"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="871"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="446"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="450"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="454"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="466"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="497"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="501"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="516"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="785"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="789"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="794"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="862"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="871"/>
         <source>scheme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="349"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="444"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="349"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="444"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="67"/>
         <source>Highlight color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="445"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="785"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="445"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="785"/>
         <source>active</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="445"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="958"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="961"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="152"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="445"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="958"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="961"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="152"/>
         <source>hover</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="448"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="448"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="98"/>
         <source>Inactive color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="449"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="500"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="526"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="449"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="500"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="526"/>
         <source>unfocused</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="453"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="496"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="500"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="453"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="496"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="500"/>
         <source>outline</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1050"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1050"/>
         <source>load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="984"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="456"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="984"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="456"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="154"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="159"/>
         <source>Active opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="456"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="458"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="456"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="458"/>
         <source>alpha</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="984"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="458"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="984"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="458"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="172"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="177"/>
         <source>Inactive opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="460"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="483"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="873"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="460"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="483"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="873"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="235"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="242"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="209"/>
@@ -7091,144 +7091,144 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="460"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="483"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="765"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="875"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="460"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="483"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="765"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="875"/>
         <source>thickness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="404"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="407"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="460"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="471"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="483"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="576"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="580"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="684"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="897"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1039"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1042"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="102"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="215"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="404"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="407"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="460"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="471"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="483"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="576"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="580"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="684"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="897"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1039"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1042"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="102"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="215"/>
         <source>size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="462"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="485"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="879"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="462"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="485"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="879"/>
         <source>rounding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="775"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="878"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="775"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="878"/>
         <source>corner</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="464"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="464"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="288"/>
         <source>Label color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="465"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="471"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="465"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="471"/>
         <source>text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="465"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="751"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="465"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="751"/>
         <source>font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="467"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="750"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="467"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="750"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="304"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="181"/>
         <source>Font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="468"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="751"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="468"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="751"/>
         <source>typeface</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="468"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="468"/>
         <source>family</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="468"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="468"/>
         <source>style</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="470"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="470"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="348"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="353"/>
         <source>Label scale</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="471"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="471"/>
         <source>multiplier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="228"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="473"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="228"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="473"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="386"/>
         <source>Zone numbers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="474"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="707"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="720"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="72"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="474"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="707"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="720"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="72"/>
         <source>index</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="474"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="474"/>
         <source>digit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="474"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="752"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="474"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="752"/>
         <source>label</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="476"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="476"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="402"/>
         <source>Flash on layout switch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="476"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="476"/>
         <source>blink</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="336"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="336"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="160"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="165"/>
         <source>Frame rate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="50"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1153"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="50"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1153"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="43"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/KeyboardShortcutOverlay.qml.cpp" line="142"/>
         <location filename=".qml-stubs/plasmazones/src/ui/CheatsheetContent.qml.cpp" line="522"/>
@@ -7236,726 +7236,726 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="51"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="51"/>
         <source>Show the shortcut reference for this window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="52"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="52"/>
         <source>shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="53"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="53"/>
         <source>keybinding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="53"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="53"/>
         <source>keys</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="53"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="53"/>
         <source>cheatsheet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="54"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="54"/>
         <source>help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="69"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="106"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="69"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="106"/>
         <source>autotile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="103"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="103"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutManageCard.qml.cpp" line="50"/>
         <source>User layouts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="71"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="113"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="157"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="164"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="170"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="174"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="188"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="233"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="72"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="78"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="71"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="113"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="157"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="164"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="170"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="174"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="188"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="233"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="72"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="78"/>
         <source>scrolling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="71"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="112"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="157"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="233"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="698"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="711"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="760"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="885"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="894"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="901"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="905"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="944"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="948"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="72"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="64"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="92"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="99"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="108"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="138"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="141"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="71"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="112"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="157"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="233"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="698"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="711"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="760"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="885"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="894"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="901"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="905"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="944"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="948"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="72"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="64"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="92"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="99"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="108"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="138"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="141"/>
         <source>column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="72"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="113"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="170"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="175"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="233"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="740"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="810"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="813"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="837"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="894"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="934"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="962"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="72"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="80"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="99"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="132"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="153"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="72"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="113"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="170"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="175"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="233"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="740"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="810"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="813"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="837"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="894"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="934"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="962"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="72"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="80"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="99"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="132"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="153"/>
         <source>strip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="176"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="925"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="966"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="969"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="973"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="977"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="126"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="157"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="163"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="166"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="168"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="176"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="925"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="966"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="969"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="973"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="977"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="126"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="157"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="163"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="166"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="168"/>
         <source>wheel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="158"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="164"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="740"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="743"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="745"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="748"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="751"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="760"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="762"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="765"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="767"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="769"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="772"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="775"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="784"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="788"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="792"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="80"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="83"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="86"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="158"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="164"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="740"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="743"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="745"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="748"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="751"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="760"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="762"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="765"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="767"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="769"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="772"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="775"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="784"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="788"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="792"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="80"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="83"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="86"/>
         <source>tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="84"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="330"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="84"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="330"/>
         <source>graphics card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="260"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="282"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="260"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="282"/>
         <source>surface</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="145"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="251"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="278"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="145"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="251"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="278"/>
         <source>set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="279"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="282"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="279"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="282"/>
         <source>pack</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="284"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="562"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="284"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="562"/>
         <source>glass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="234"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="284"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="292"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="561"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="234"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="284"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="292"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="561"/>
         <source>blur</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="105"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="105"/>
         <source>script</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="105"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="105"/>
         <source>luau</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="106"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="106"/>
         <source>capability</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="107"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="107"/>
         <source>library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="171"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="171"/>
         <source>selector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="229"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="267"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="229"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="267"/>
         <source>shell</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="229"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="267"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="90"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="94"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="229"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="267"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="90"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="94"/>
         <source>plasma</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="268"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="268"/>
         <source>taskbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="231"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="268"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="231"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="268"/>
         <source>applet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="269"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="269"/>
         <source>applet popup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="230"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="269"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="89"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="93"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="230"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="269"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="89"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="93"/>
         <source>launcher</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="231"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="269"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="89"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="93"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="231"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="269"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="89"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="93"/>
         <source>tray</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="230"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="270"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="89"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="93"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="230"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="270"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="89"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="93"/>
         <source>system tray</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="145"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="145"/>
         <source>overlay set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="204"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="204"/>
         <source>place</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="230"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="230"/>
         <source>kickoff</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="251"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="251"/>
         <source>motion set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="270"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="270"/>
         <source>dock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="274"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="283"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="274"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="283"/>
         <source>cursor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="275"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="275"/>
         <source>trail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="275"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="275"/>
         <source>click</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="275"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="275"/>
         <source>ripple</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="276"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="276"/>
         <source>halo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="276"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="276"/>
         <source>sparks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="278"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="278"/>
         <source>decoration set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="297"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="297"/>
         <source>profiles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="299"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="299"/>
         <source>inherit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="299"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="299"/>
         <source>create</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="302"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="302"/>
         <source>background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="303"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="303"/>
         <source>duplicate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="327"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="327"/>
         <source>preview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="327"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="327"/>
         <source>thumbnail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="329"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="329"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="63"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="75"/>
         <source>Rendering device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="337"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="337"/>
         <source>fps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="337"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="337"/>
         <source>refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="347"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="347"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="189"/>
         <source>Audio Spectrum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="349"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="349"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="197"/>
         <source>Audio spectrum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="350"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="353"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="358"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="361"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="363"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="367"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="370"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="374"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="378"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="380"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="383"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="385"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="387"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="391"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="350"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="353"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="358"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="361"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="363"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="367"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="370"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="374"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="378"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="380"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="383"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="385"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="387"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="391"/>
         <source>cava</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="350"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="350"/>
         <source>music</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="350"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="350"/>
         <source>visualizer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="351"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="351"/>
         <source>sound</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="352"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="352"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="240"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="245"/>
         <source>Spectrum bars</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="353"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="353"/>
         <source>bands</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="353"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="370"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="374"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="353"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="370"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="374"/>
         <source>frequency</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="354"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="354"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="275"/>
         <source>Audio Analysis</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="357"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="357"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="285"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="290"/>
         <source>Noise reduction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="358"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="361"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="358"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="361"/>
         <source>smoothing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="358"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="361"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="383"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="358"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="361"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="383"/>
         <source>smooth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="360"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="360"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="302"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="307"/>
         <source>Extra smoothing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="362"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="362"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="320"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="328"/>
         <source>Automatic gain</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="363"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="363"/>
         <source>autosens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="363"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="363"/>
         <source>sensitivity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="364"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="367"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="364"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="367"/>
         <source>gain</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="366"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="366"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="336"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="341"/>
         <source>Sensitivity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="369"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="369"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="354"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="359"/>
         <source>Lowest frequency</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="370"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="374"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="370"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="374"/>
         <source>cutoff</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="370"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="370"/>
         <source>bass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="373"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="373"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="371"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="376"/>
         <source>Highest frequency</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="375"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="375"/>
         <source>treble</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="377"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="377"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="390"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="395"/>
         <source>Channels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="378"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="378"/>
         <source>stereo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="378"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="378"/>
         <source>mono</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="379"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="379"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="405"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="411"/>
         <source>Reverse bar order</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="380"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="380"/>
         <source>flip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="380"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="380"/>
         <source>mirror</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="382"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="382"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="421"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="427"/>
         <source>Monstercat filter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="383"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="385"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="383"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="385"/>
         <source>filter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="384"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="384"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="435"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="441"/>
         <source>Wave filter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="385"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="385"/>
         <source>wave</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="386"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="386"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="451"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="456"/>
         <source>Audio backend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="387"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="387"/>
         <source>pipewire</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="387"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="387"/>
         <source>pulseaudio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="388"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="392"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="388"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="392"/>
         <source>capture</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="390"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="390"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="466"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="478"/>
         <source>Audio source</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1156"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1156"/>
         <source>clone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1156"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1156"/>
         <source>copy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1158"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1160"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1158"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1160"/>
         <source>divide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1162"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1184"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1162"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1184"/>
         <source>expand</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1171"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1171"/>
         <source>neighbor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1180"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1180"/>
         <source>bypass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1187"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1187"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="313"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="318"/>
         <source>Background opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1188"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1188"/>
         <source>transparent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1188"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1188"/>
         <source>canvas</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="330"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="391"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="330"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="391"/>
         <source>device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="395"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="395"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="514"/>
         <source>Layout assignment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="397"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="397"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="522"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="528"/>
         <source>Don&apos;t assign a layout by default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="143"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="398"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="143"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="398"/>
         <source>default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="143"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="398"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="143"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="398"/>
         <source>assign</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="101"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="134"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="398"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="101"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="134"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="398"/>
         <source>snapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="479"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="479"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="192"/>
         <source>Borders</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="481"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="481"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="453"/>
         <source>Decorations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="462"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="485"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="774"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="877"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="462"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="485"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="774"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="877"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="262"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="269"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="242"/>
@@ -7967,295 +7967,295 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="487"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="487"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="222"/>
         <source>Apply borders to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="488"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="506"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="522"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="488"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="506"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="522"/>
         <source>scope</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="488"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="506"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="522"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="488"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="506"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="522"/>
         <source>which windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="495"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="495"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="293"/>
         <source>Active border color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="496"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="496"/>
         <source>focused</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="499"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="499"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="316"/>
         <source>Inactive border color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="503"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="503"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="343"/>
         <source>Opacity and tint</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="505"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="505"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="372"/>
         <source>Apply opacity and tint to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="510"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="510"/>
         <source>translucent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="513"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="515"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="513"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="515"/>
         <source>wash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="513"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="513"/>
         <source>blend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="446"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="497"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="501"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="515"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="446"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="497"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="501"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="515"/>
         <source>accent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="519"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="522"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="519"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="522"/>
         <source>titlebar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="519"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="519"/>
         <source>header</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="521"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="521"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="485"/>
         <source>Hide title bars on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="525"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="525"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="499"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="504"/>
         <source>Focus fade duration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1144"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1144"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/profiles/ProfilesPage.qml.cpp" line="181"/>
         <source>Save current settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1146"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1146"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/profiles/ProfilesPage.qml.cpp" line="285"/>
         <source>Import a profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1147"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1147"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/profiles/ProfilesPage.qml.cpp" line="308"/>
         <source>Profiles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="510"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="526"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="510"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="526"/>
         <source>fade</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="526"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="526"/>
         <source>dim</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="527"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="78"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="527"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="78"/>
         <source>cross-fade</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="534"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="534"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="662"/>
         <source>Performance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="536"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="536"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="672"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="678"/>
         <source>Animate only the active window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="292"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="537"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="542"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="548"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="562"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="292"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="537"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="542"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="548"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="562"/>
         <source>performance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="537"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="542"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="548"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="554"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="537"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="542"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="548"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="554"/>
         <source>power</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="537"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="548"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="554"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="537"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="548"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="554"/>
         <source>battery</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="84"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="330"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="538"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="542"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="549"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="562"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="84"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="330"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="538"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="542"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="549"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="562"/>
         <source>gpu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="143"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="143"/>
         <source>override</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="146"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="252"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="279"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="146"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="252"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="279"/>
         <source>bundle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="146"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="252"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="280"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="146"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="252"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="280"/>
         <source>share</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="235"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="235"/>
         <source>motion blur</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="538"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="549"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="538"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="549"/>
         <source>heat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="541"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="541"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="688"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="694"/>
         <source>Stop while a window is fullscreen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="543"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="543"/>
         <source>fullscreen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="543"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="543"/>
         <source>game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="543"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="543"/>
         <source>video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="547"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="547"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="700"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="706"/>
         <source>Pause while you are away</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="549"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="554"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="549"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="554"/>
         <source>idle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="553"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="553"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="712"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="718"/>
         <source>Idle after</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="554"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="554"/>
         <source>timeout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="586"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="586"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="621"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="42"/>
         <source>Inner gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="588"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="588"/>
         <source>inner</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="589"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="589"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="623"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="44"/>
         <source>Outer gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="591"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="591"/>
         <source>outer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="597"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="597"/>
         <source>side</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="601"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="892"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="97"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="239"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="601"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="892"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="97"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="239"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="215"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="221"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="68"/>
@@ -8266,43 +8266,43 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="603"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="893"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="98"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="603"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="893"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="98"/>
         <source>smart</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="603"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="743"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="893"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="948"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="98"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="141"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="603"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="743"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="893"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="948"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="98"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="141"/>
         <source>single</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="607"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="607"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="40"/>
         <source>Activate on every drag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="609"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="609"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingDragTriggerRow.qml.cpp" line="41"/>
         <source>Hold to activate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="609"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="609"/>
         <source>deactivate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="611"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="819"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="987"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="611"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="819"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="987"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDragInsertCard.qml.cpp" line="77"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="74"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="82"/>
@@ -8312,93 +8312,93 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="611"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="618"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="819"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="987"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="611"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="618"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="819"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="987"/>
         <source>tap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="611"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="611"/>
         <source>activation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="616"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="198"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="616"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="198"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingZoneSpanCard.qml.cpp" line="35"/>
         <source>Span modifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="616"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="200"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="203"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="616"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="200"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="203"/>
         <source>zone span</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="616"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="616"/>
         <source>paint</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="618"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="621"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="618"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="621"/>
         <source>span</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="623"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="205"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="623"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="205"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingZoneSpanCard.qml.cpp" line="88"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingZoneSpanCard.qml.cpp" line="95"/>
         <source>Edge threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="623"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1060"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1088"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="205"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="623"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1060"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1088"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="205"/>
         <source>distance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="623"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="198"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="205"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="623"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="198"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="205"/>
         <source>multi-zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="625"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="625"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="141"/>
         <source>Show zones on all monitors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="626"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="626"/>
         <source>screens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="628"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="628"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="151"/>
         <source>Filter by aspect ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="628"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="647"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="628"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="647"/>
         <source>layouts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="632"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="40"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="632"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="40"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="129"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowBehaviorPage.qml.cpp" line="45"/>
@@ -8407,250 +8407,250 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="633"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="635"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="638"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="40"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="633"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="635"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="638"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="40"/>
         <source>snap assist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="635"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="635"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowBehaviorPage.qml.cpp" line="63"/>
         <source>Hold to enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="640"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="209"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="640"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="209"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="23"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="29"/>
         <source>Re-snap on resolution change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="561"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="641"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="209"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="561"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="641"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="209"/>
         <source>resolution</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="643"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="211"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="643"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="211"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="39"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="45"/>
         <source>Open new windows in the last-used zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="644"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="667"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1009"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="211"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="229"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="254"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="644"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="667"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1009"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="211"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="229"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="254"/>
         <source>new window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="644"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="644"/>
         <source>last zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="646"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="213"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="646"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="213"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="55"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="61"/>
         <source>Auto-assign new windows for all layouts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="647"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="213"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="647"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="213"/>
         <source>auto-assign</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="723"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="723"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="354"/>
         <source>Width and height presets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="725"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="725"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="379"/>
         <source>Column widths</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="726"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="730"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="726"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="730"/>
         <source>cycle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="729"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="729"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="401"/>
         <source>Window heights</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="745"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="83"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="745"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="83"/>
         <source>chips</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="745"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="83"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="745"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="83"/>
         <source>bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="748"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="86"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="748"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="86"/>
         <source>left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="748"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="86"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="748"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="86"/>
         <source>right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="748"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="86"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="748"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="86"/>
         <source>top</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="749"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="87"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="749"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="87"/>
         <source>bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="742"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="742"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="126"/>
         <source>Hide it for a single window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="743"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="743"/>
         <source>hide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="759"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="759"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="251"/>
         <source>Make room inside the column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="760"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="760"/>
         <source>inside</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="761"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="761"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="265"/>
         <source>Gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="764"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="764"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="292"/>
         <source>Thickness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="767"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="767"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="313"/>
         <source>Length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="767"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="767"/>
         <source>length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="769"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="769"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="335"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="342"/>
         <source>Gap between tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="771"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="771"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="356"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="362"/>
         <source>Fully rounded tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="772"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="772"/>
         <source>rounded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="772"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="772"/>
         <source>pill</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="775"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="878"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="775"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="878"/>
         <source>radius</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="789"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="789"/>
         <source>inactive</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="165"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="793"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="165"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="793"/>
         <source>urgent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="793"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="793"/>
         <source>attention</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="941"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="135"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="941"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="35"/>
         <source>Focus and view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="943"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="137"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="943"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="137"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="43"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="48"/>
         <source>Center the focused column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="277"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="664"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="947"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="140"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="277"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="664"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="947"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="140"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="60"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="66"/>
         <source>Center a lone column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="965"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="156"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="965"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="156"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="149"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="157"/>
         <source>Scroll the strip with the mouse wheel</source>
@@ -8658,378 +8658,378 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="274"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="958"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="961"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="966"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="149"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="152"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="157"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="274"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="958"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="961"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="966"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="149"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="152"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="157"/>
         <source>mouse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="976"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="168"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="976"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="168"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="238"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="246"/>
         <source>Invert wheel direction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="977"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="168"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="977"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="168"/>
         <source>invert</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="977"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="977"/>
         <source>direction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="695"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="695"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="120"/>
         <source>New columns</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="697"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="63"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="697"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="63"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="144"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="123"/>
         <source>Default width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="112"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="158"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="698"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="702"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="704"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="707"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="726"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="765"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="874"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="918"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="64"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="67"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="69"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="72"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="119"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="112"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="158"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="698"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="702"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="704"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="707"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="726"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="765"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="874"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="918"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="64"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="67"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="69"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="72"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="119"/>
         <source>width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="699"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="704"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="717"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="837"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="69"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="699"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="704"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="717"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="837"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="69"/>
         <source>pixels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="702"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="67"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="702"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="67"/>
         <source>percent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="710"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="710"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="259"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="264"/>
         <source>Open new columns as</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="711"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="889"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="711"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="889"/>
         <source>tabbed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="711"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="889"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="95"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="711"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="889"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="95"/>
         <source>tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="715"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="717"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="720"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="730"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="921"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="122"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="715"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="717"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="720"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="730"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="921"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="122"/>
         <source>height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="714"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="714"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="278"/>
         <source>Default height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="161"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="167"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="737"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="161"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="167"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="737"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="104"/>
         <source>Tab indicator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="165"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="740"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="861"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="866"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="870"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="80"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="165"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="740"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="861"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="866"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="870"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="80"/>
         <source>indicator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="757"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="757"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="242"/>
         <source>Size and spacing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="783"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="783"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="439"/>
         <source>Active tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="787"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="787"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="453"/>
         <source>Inactive tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="791"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="791"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="468"/>
         <source>Urgent tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="812"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="812"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDragInsertCard.qml.cpp" line="54"/>
         <source>Hold to re-insert into strip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="819"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="822"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="819"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="822"/>
         <source>strip preview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="175"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="178"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="857"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="175"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="178"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="857"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDropIndicatorCard.qml.cpp" line="49"/>
         <source>Drop indicator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="614"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="621"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="638"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="822"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="860"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="865"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="869"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="874"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="878"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="990"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1184"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="36"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="614"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="621"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="638"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="822"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="860"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="865"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="869"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="874"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="878"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="990"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1184"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="36"/>
         <source>drop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="897"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="897"/>
         <source>resize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="903"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="107"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="903"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="107"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="116"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="122"/>
         <source>Restore columns on login</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="904"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="904"/>
         <source>session</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="907"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="110"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="907"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="110"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="132"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="138"/>
         <source>Restore floated windows to their previous position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="915"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="915"/>
         <source>all</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="915"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="116"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="915"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="116"/>
         <source>desktops</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="917"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="118"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="917"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="118"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="181"/>
         <source>Width adjustment step</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="920"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="121"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="920"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="121"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="203"/>
         <source>Height adjustment step</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="286"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="674"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="951"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="144"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="286"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="674"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="951"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="144"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="76"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="82"/>
         <source>Crop columns at the screen edge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="952"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="145"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="952"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="145"/>
         <source>crop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="952"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="145"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="952"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="145"/>
         <source>clip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="952"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="145"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="952"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="145"/>
         <source>cut off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="955"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="955"/>
         <source>new</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="31"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="31"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="51"/>
         <source>Show zones on every drag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="34"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="34"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="80"/>
         <source>Hold to show zones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="38"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="38"/>
         <source>fill zones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="181"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="181"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsSimplePage.qml.cpp" line="80"/>
         <source>Window opened &amp; closed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="184"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="184"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsSimplePage.qml.cpp" line="86"/>
         <source>Window minimized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="186"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="186"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsSimplePage.qml.cpp" line="96"/>
         <source>Window moved</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="188"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="188"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsSimplePage.qml.cpp" line="101"/>
         <source>Desktop switched</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="240"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="240"/>
         <source>single window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="251"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="251"/>
         <source>overflow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1104"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1104"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/QuickLayoutSlotsCard.qml.cpp" line="103"/>
         <source>Scrolling Quick Shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1123"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1129"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1135"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1123"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1129"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/shaders/ShaderSetsPage.qml.cpp" line="233"/>
         <source>User sets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="17"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="17"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWindowsPage.qml.cpp" line="26"/>
         <source>Opened</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="19"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="19"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWindowsPage.qml.cpp" line="31"/>
         <source>Closed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="27"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="27"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWindowDraggingPage.qml.cpp" line="23"/>
         <source>Dragged</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="34"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="34"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWindowMotionPage.qml.cpp" line="46"/>
         <source>Layout Switched</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="36"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="36"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOsdsPage.qml.cpp" line="25"/>
         <source>Shown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="37"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="37"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOsdsPage.qml.cpp" line="35"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutBrowserPage.qml.cpp" line="276"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutBrowserPage.qml.cpp" line="297"/>
@@ -9037,152 +9037,152 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="38"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="38"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOsdsPage.qml.cpp" line="30"/>
         <source>Emphasized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="41"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="41"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOverlaysPage.qml.cpp" line="22"/>
         <source>Zone Selector Shown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="43"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="43"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOverlaysPage.qml.cpp" line="27"/>
         <source>Zone Selector Hidden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="45"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="45"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOverlaysPage.qml.cpp" line="32"/>
         <source>Layout Picker Shown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="47"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="47"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOverlaysPage.qml.cpp" line="37"/>
         <source>Layout Picker Hidden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="49"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="49"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOverlaysPage.qml.cpp" line="42"/>
         <source>Snap Assist Shown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="51"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="51"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOverlaysPage.qml.cpp" line="47"/>
         <source>Snap Assist Hidden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="53"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="53"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOverlaysPage.qml.cpp" line="52"/>
         <source>Shortcut Cheatsheet Shown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="55"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="55"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsOverlaysPage.qml.cpp" line="57"/>
         <source>Shortcut Cheatsheet Hidden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="58"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="58"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsDesktopsPage.qml.cpp" line="34"/>
         <source>Desktop Switched</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="460"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="611"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="649"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="215"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="460"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="611"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="649"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="215"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="71"/>
         <source>Restore size on unsnap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="650"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="215"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="650"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="215"/>
         <source>unsnap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="650"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="650"/>
         <source>original size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="652"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="217"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="652"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="217"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="87"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="93"/>
         <source>Restore windows to their previous zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="653"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="904"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="108"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="653"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="904"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="108"/>
         <source>login</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="655"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="219"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="655"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="219"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="103"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="109"/>
         <source>Restore unsnapped windows to their previous position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="656"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="997"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="656"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="997"/>
         <source>floated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="656"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="885"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="908"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="992"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="997"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="92"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="111"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="236"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="656"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="885"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="908"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="992"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="997"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="92"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="111"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="236"/>
         <source>position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="662"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="224"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="662"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="224"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="141"/>
         <source>Unfloat to a zone when there is no previous zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="663"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="224"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="663"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="224"/>
         <source>unfloat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="663"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="663"/>
         <source>fallback</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="665"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="914"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1003"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="116"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="226"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="247"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="665"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="914"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1003"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="116"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="226"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="247"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="164"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="151"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="156"/>
@@ -9192,30 +9192,30 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="665"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1003"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="226"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="247"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="665"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1003"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="226"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="247"/>
         <source>all desktops</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="665"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="915"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1003"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="116"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="665"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="915"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1003"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="116"/>
         <source>sticky</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="289"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="678"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="667"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="954"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1009"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="147"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="229"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="254"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="289"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="678"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="667"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="954"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1009"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="147"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="229"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="254"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="92"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingFocusCard.qml.cpp" line="21"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingFocusCard.qml.cpp" line="21"/>
@@ -9223,36 +9223,36 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="175"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="201"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="538"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="667"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="669"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="944"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="955"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="958"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="961"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="970"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1009"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1011"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="138"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="147"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="149"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="152"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="229"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="231"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="254"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="256"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="175"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="201"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="538"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="667"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="669"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="944"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="955"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="958"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="961"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="970"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1009"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1011"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="138"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="147"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="149"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="152"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="229"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="231"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="254"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="256"/>
         <source>focus</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="669"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="957"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1011"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="149"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="231"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="256"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="669"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="957"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1011"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="149"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="231"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="256"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="108"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingFocusCard.qml.cpp" line="37"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingFocusCard.qml.cpp" line="37"/>
@@ -9260,61 +9260,61 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="274"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="283"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="544"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="669"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1011"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="231"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="256"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="274"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="283"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="544"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="669"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1011"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="231"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="256"/>
         <source>pointer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="53"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="112"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="672"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="53"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="112"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="672"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="221"/>
         <source>Algorithm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="674"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="55"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="674"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="55"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="300"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingSimplePage.qml.cpp" line="287"/>
         <source>Max windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="675"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="675"/>
         <source>windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="675"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="675"/>
         <source>maximum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="675"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="687"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1068"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="55"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="675"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="687"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1068"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="55"/>
         <source>count</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="676"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="962"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="55"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="153"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="676"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="962"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="55"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="153"/>
         <source>limit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="678"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="52"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="678"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="52"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="345"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="352"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingSimplePage.qml.cpp" line="240"/>
@@ -9323,61 +9323,61 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="175"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="679"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="687"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="901"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="944"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="948"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="53"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="105"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="138"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="141"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="175"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="679"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="687"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="901"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="944"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="948"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="53"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="105"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="138"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="141"/>
         <source>center</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="679"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="684"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="679"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="684"/>
         <source>ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="680"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="698"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="702"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="53"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="64"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="67"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="680"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="698"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="702"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="53"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="64"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="67"/>
         <source>proportion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="683"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="683"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="376"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="381"/>
         <source>Ratio step size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="684"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="918"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="921"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="925"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="119"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="122"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="126"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="684"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="918"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="921"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="925"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="119"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="122"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="126"/>
         <source>step</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="684"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="684"/>
         <source>increment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="62"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="686"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="62"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="686"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/NewAlgorithmDialog.qml.cpp" line="415"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="404"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="411"/>
@@ -9385,45 +9385,45 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="688"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="688"/>
         <source>number</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="810"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="981"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="810"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="981"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDragInsertCard.qml.cpp" line="32"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingBehaviorPage.qml.cpp" line="44"/>
         <source>Always re-insert on drag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="176"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="810"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="885"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="981"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="92"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="236"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="176"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="810"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="885"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="981"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="92"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="236"/>
         <source>insert</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="983"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="983"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingBehaviorPage.qml.cpp" line="66"/>
         <source>Hold to re-insert into stack</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="987"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="990"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="987"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="990"/>
         <source>stack preview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="884"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="992"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="91"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="236"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="884"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="992"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="91"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="236"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="35"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="40"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingWindowHandlingCard.qml.cpp" line="23"/>
@@ -9432,273 +9432,273 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="896"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="994"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="101"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="238"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="896"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="994"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="101"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="238"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="84"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingWindowHandlingCard.qml.cpp" line="40"/>
         <source>Respect minimum size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="897"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="994"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="102"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="238"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="897"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="994"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="102"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="238"/>
         <source>minimum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="996"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="242"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="996"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="242"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingWindowHandlingCard.qml.cpp" line="75"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingWindowHandlingCard.qml.cpp" line="81"/>
         <source>Restore untiled windows to their previous position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="71"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1005"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="249"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="71"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1005"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="249"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingWindowHandlingCard.qml.cpp" line="124"/>
         <source>Drag behavior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1005"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="249"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1005"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="249"/>
         <source>reorder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="68"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1007"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="251"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="68"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1007"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="251"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingWindowHandlingCard.qml.cpp" line="142"/>
         <source>Overflow behavior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1007"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1007"/>
         <source>max windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1007"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="251"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1007"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="251"/>
         <source>unlimited</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1018"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="175"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1018"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="175"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/GlobalTimingDefaultsCard.qml.cpp" line="154"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/GlobalTimingDefaultsCard.qml.cpp" line="188"/>
         <source>Global animation defaults</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1020"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1020"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsGeneralPage.qml.cpp" line="61"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsGeneralPage.qml.cpp" line="74"/>
         <source>Multiple windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1021"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1021"/>
         <source>sequence</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1021"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1021"/>
         <source>simultaneous</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1021"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1021"/>
         <source>one by one</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1023"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1023"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsGeneralPage.qml.cpp" line="95"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsGeneralPage.qml.cpp" line="100"/>
         <source>Stagger delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1024"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1024"/>
         <source>pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1024"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1024"/>
         <source>interval</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="614"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="844"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1024"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="614"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="844"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1024"/>
         <source>delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1026"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1026"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsGeneralPage.qml.cpp" line="117"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsGeneralPage.qml.cpp" line="124"/>
         <source>Minimum distance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="404"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="407"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="576"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="580"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1027"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1039"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1042"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="267"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="269"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="404"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="407"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="576"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="580"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1027"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1039"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1042"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="267"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="269"/>
         <source>threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1027"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1027"/>
         <source>skip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1027"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1027"/>
         <source>geometry</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="571"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1032"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="262"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="571"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1032"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="262"/>
         <source>dialogs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="571"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1032"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="262"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="571"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1032"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="262"/>
         <source>popups</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1032"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="262"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1032"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="262"/>
         <source>tooltips</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="571"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1033"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="571"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1033"/>
         <source>menus</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1035"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="264"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1035"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="264"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationWindowFilterCard.qml.cpp" line="62"/>
         <source>Exclude notifications and OSDs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1036"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="265"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1036"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="265"/>
         <source>volume</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1036"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="265"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1036"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="265"/>
         <source>brightness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="403"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="575"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1038"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="267"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="403"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="575"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1038"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="267"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="560"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/WindowFilterCard.qml.cpp" line="103"/>
         <source>Minimum window width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="404"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="576"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1039"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="267"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="404"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="576"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1039"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="267"/>
         <source>narrow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="406"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="579"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1041"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="269"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="406"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="579"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1041"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="269"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="570"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/WindowFilterCard.qml.cpp" line="143"/>
         <source>Minimum window height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="407"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="580"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="901"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1042"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="105"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="269"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="407"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="580"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="901"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1042"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="105"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="269"/>
         <source>short</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1046"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1046"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="580"/>
         <source>Configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1047"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1047"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="588"/>
         <source>Backup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="299"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1048"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="299"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1048"/>
         <source>save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="558"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="558"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="575"/>
         <source>Blur</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="560"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="560"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="594"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="599"/>
         <source>Blur quality</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="561"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="561"/>
         <source>quality</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="613"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="637"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="821"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="989"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="36"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="613"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="637"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="821"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="989"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="36"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDragInsertCard.qml.cpp" line="100"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="97"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="94"/>
@@ -9709,30 +9709,30 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="614"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="621"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="638"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="822"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="990"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="36"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="203"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="614"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="621"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="638"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="822"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="990"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="36"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="203"/>
         <source>mouse button</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="620"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="202"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="620"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="202"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingZoneSpanCard.qml.cpp" line="77"/>
         <source>Zone span release grace period</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="658"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="910"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="999"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="113"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="221"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="244"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="658"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="910"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="999"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="113"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="221"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="244"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="148"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="154"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="119"/>
@@ -9743,382 +9743,382 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="659"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="911"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1000"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="114"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="222"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="245"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="659"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="911"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1000"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="114"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="222"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="245"/>
         <source>above</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="659"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="911"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1000"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="659"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="911"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1000"/>
         <source>stacking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="660"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="912"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1001"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="114"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="222"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="245"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="660"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="912"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1001"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="114"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="222"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="245"/>
         <source>layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="699"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="715"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="699"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="715"/>
         <source>client</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="752"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="752"/>
         <source>title</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="752"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="752"/>
         <source>bold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="753"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="753"/>
         <source>italic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="753"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="753"/>
         <source>weight</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="753"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="753"/>
         <source>underline</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="754"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="754"/>
         <source>strikeout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="817"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="985"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="817"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="985"/>
         <source>float instead</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="817"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="985"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="817"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="985"/>
         <source>floating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="828"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="828"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingEdgeScrollCard.qml.cpp" line="38"/>
         <source>Edge auto-scroll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="830"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="830"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingEdgeScrollCard.qml.cpp" line="54"/>
         <source>Trigger width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="835"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="843"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="848"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="835"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="843"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="848"/>
         <source>auto scroll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="836"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="844"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="849"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="836"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="844"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="849"/>
         <source>drag scroll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="836"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="844"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="849"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="836"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="844"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="849"/>
         <source>edge scroll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="842"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="842"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingEdgeScrollCard.qml.cpp" line="83"/>
         <source>Start delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="845"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="845"/>
         <source>milliseconds</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="847"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="847"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingEdgeScrollCard.qml.cpp" line="110"/>
         <source>Maximum speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="850"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="850"/>
         <source>fast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="888"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="94"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="888"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="94"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="52"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="58"/>
         <source>Group windows of the same application as tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="889"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="95"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="889"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="95"/>
         <source>group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="890"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="95"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="890"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="95"/>
         <source>application</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="890"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="890"/>
         <source>same app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="898"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="102"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="898"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="102"/>
         <source>wider</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="898"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="103"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="898"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="103"/>
         <source>overlap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="924"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="125"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="924"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="125"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="225"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="230"/>
         <source>View scroll step</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="925"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="974"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="126"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="925"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="974"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="126"/>
         <source>view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="934"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="132"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="934"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="132"/>
         <source>axis</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="935"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="133"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="935"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="133"/>
         <source>portrait</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="298"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="960"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="151"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="298"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="960"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="151"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="127"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="134"/>
         <source>Limit how far the strip scrolls</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="968"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="162"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="968"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="162"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="185"/>
         <source>Scroll key for column focus</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="969"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="973"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="163"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="166"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="969"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="973"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="163"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="166"/>
         <source>scroll key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="972"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="165"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="972"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="165"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="212"/>
         <source>Scroll key for the view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="974"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="974"/>
         <source>pan</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1048"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1050"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1048"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1050"/>
         <source>data</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1049"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1049"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="603"/>
         <source>Restore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1054"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1054"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="113"/>
         <source>Zone selector popup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1055"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1083"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1055"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1083"/>
         <source>enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1055"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1083"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1055"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1083"/>
         <source>toggle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1057"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1085"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1057"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1085"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorPositionCard.qml.cpp" line="40"/>
         <source>Position and trigger</source>
         <oldsource>Position &amp; Trigger</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1059"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1087"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1059"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1087"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorPositionCard.qml.cpp" line="81"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorPositionCard.qml.cpp" line="95"/>
         <source>Trigger distance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1060"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1088"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1060"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1088"/>
         <source>proximity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1062"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1062"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="157"/>
         <source>Layout arrangement</source>
         <oldsource>Layout Arrangement</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1064"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1064"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="169"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="176"/>
         <source>Arrangement</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="935"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1065"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1174"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="133"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="935"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1065"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1174"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="133"/>
         <source>horizontal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="934"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1065"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1177"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="132"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="934"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1065"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1177"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="132"/>
         <source>vertical</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1067"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1067"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="193"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="200"/>
         <source>Grid columns</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1068"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1068"/>
         <source>columns</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1068"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1068"/>
         <source>per row</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1070"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1070"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="228"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="235"/>
         <source>Max visible rows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1071"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1071"/>
         <source>rows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="71"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="113"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="157"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="164"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="170"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="174"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="188"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="835"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="843"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="848"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="894"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="925"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="945"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="962"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="966"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1071"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="126"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="153"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="71"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="113"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="157"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="164"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="170"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="174"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="188"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="835"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="843"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="848"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="894"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="925"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="945"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="962"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="966"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1071"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="126"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="153"/>
         <source>scroll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="963"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="154"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="963"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="154"/>
         <source>cap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1071"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1071"/>
         <source>visible</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1073"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1090"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1073"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1090"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorPreviewSizeCard.qml.cpp" line="45"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorPreviewSizeCard.qml.cpp" line="168"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorPreviewSizeCard.qml.cpp" line="385"/>
@@ -10127,468 +10127,468 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1094"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1094"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOrderingPage.qml.cpp" line="13"/>
         <source>Snapping layout priority</source>
         <oldsource>Snapping Layout Priority</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1096"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1096"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingOrderingPage.qml.cpp" line="13"/>
         <source>Tiling algorithm priority</source>
         <oldsource>Tiling Algorithm Priority</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1098"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1098"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingOrderingPage.qml.cpp" line="13"/>
         <source>Scrolling template priority</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1100"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1100"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/QuickLayoutSlotsCard.qml.cpp" line="103"/>
         <source>Snapping Quick Shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1102"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1102"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/QuickLayoutSlotsCard.qml.cpp" line="103"/>
         <source>Tiling Quick Shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1111"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1113"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1115"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1111"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1113"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1115"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/shaders/ShaderBrowserPage.qml.cpp" line="498"/>
         <source>User shaders</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1117"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1117"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsPresetsPage.qml.cpp" line="147"/>
         <source>Easing presets</source>
         <oldsource>Easing Presets</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1119"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1119"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsPresetsPage.qml.cpp" line="282"/>
         <source>Spring presets</source>
         <oldsource>Spring Presets</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1121"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1127"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1133"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1121"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1127"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1133"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/shaders/ShaderSetsPage.qml.cpp" line="130"/>
         <source>Save current state</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1125"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1131"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1137"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1125"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1131"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1137"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/shaders/ShaderSetsPage.qml.cpp" line="251"/>
         <source>Saved sets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="66"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="66"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsDesktopsPage.qml.cpp" line="39"/>
         <source>Peeked at Desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="71"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="71"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsScrollingPage.qml.cpp" line="47"/>
         <source>Strip Scrolled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="78"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="78"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsScrollingPage.qml.cpp" line="52"/>
         <source>Tab Switched</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="88"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="88"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsShellPage.qml.cpp" line="30"/>
         <source>Applet Popup Shown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="92"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="92"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsShellPage.qml.cpp" line="35"/>
         <source>Applet Popup Hidden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="132"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="132"/>
         <source>Zone Highlight Pop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="134"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="134"/>
         <source>Zone Highlight Border</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="136"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="136"/>
         <source>Zone Overlay Layout-Switch Flash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="144"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="144"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsEditorPage.qml.cpp" line="27"/>
         <source>Snap Out of Zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="96"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="96"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsSidePanelsPage.qml.cpp" line="25"/>
         <source>Slide In</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="859"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="859"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDropIndicatorCard.qml.cpp" line="67"/>
         <source>Fill color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="304"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="861"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1184"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="304"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="861"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1184"/>
         <source>fill</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="864"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="864"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDropIndicatorCard.qml.cpp" line="97"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDropIndicatorCard.qml.cpp" line="102"/>
         <source>Fill opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="30"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="30"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWindowMotionPage.qml.cpp" line="36"/>
         <source>Placed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="32"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="32"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWindowMotionPage.qml.cpp" line="41"/>
         <source>Released</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="98"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="98"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsSidePanelsPage.qml.cpp" line="30"/>
         <source>Slide Out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="100"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="118"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="100"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="118"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsSidePanelsPage.qml.cpp" line="35"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="63"/>
         <source>Fade In</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="102"/>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="120"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="102"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="120"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsSidePanelsPage.qml.cpp" line="40"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="68"/>
         <source>Fade Out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="103"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="103"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="18"/>
         <source>Hover</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="104"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="104"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="23"/>
         <source>Press</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="106"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="106"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="28"/>
         <source>Toggle On</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="108"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="108"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="33"/>
         <source>Toggle Off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="110"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="110"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="38"/>
         <source>Show (badge)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="112"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="112"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="43"/>
         <source>Hide (badge)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="114"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="114"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="48"/>
         <source>Pulse (badge)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="115"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="115"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="53"/>
         <source>Tint</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="116"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="116"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="58"/>
         <source>Dim</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="122"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="122"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="73"/>
         <source>Reorder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="124"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="124"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="78"/>
         <source>Expand (accordion)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="126"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="126"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="83"/>
         <source>Collapse (accordion)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="128"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="128"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="88"/>
         <source>Progress</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="130"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="130"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="97"/>
         <source>Zone Highlight</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="138"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="138"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="119"/>
         <source>Cursor Hover</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="140"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="140"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsWidgetsPage.qml.cpp" line="124"/>
         <source>Cursor Click</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="142"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="142"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsEditorPage.qml.cpp" line="22"/>
         <source>Snap Into Zone (Fill Preview)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_animations.cpp" line="146"/>
+        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="146"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsEditorPage.qml.cpp" line="32"/>
         <source>Snap Resize (Drag Preview)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="771"/>
-        <location filename="../../src/editor/services/TemplateService.cpp" line="53"/>
-        <location filename="../../src/editor/services/ZoneManager.cpp" line="364"/>
-        <location filename="../../src/editor/services/zonemanager/zorder.cpp" line="105"/>
-        <location filename="../../src/editor/services/zonemanager/zorder.cpp" line="155"/>
-        <location filename="../../src/editor/services/zonemanager/zorder.cpp" line="162"/>
-        <location filename="../../src/settings/rules/rulepickeroptions.cpp" line="128"/>
-        <location filename="../../src/settings/utils/kzonesimporter.cpp" line="188"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="771"/>
+        <location filename="../../../editor/src/services/TemplateService.cpp" line="53"/>
+        <location filename="../../../editor/src/services/ZoneManager.cpp" line="364"/>
+        <location filename="../../../editor/src/services/zonemanager/zorder.cpp" line="105"/>
+        <location filename="../../../editor/src/services/zonemanager/zorder.cpp" line="155"/>
+        <location filename="../../../editor/src/services/zonemanager/zorder.cpp" line="162"/>
+        <location filename="../../../settings/src/rules/rulepickeroptions.cpp" line="128"/>
+        <location filename="../../../settings/src/utils/kzonesimporter.cpp" line="188"/>
         <location filename=".qml-stubs/plasmazones/src/ui/NavigationOsdContent.qml.cpp" line="457"/>
         <location filename=".qml-stubs/plasmazones/src/ui/NavigationOsdContent.qml.cpp" line="502"/>
         <source>Zone %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulepickeroptions.cpp" line="60"/>
+        <location filename="../../../settings/src/rules/rulepickeroptions.cpp" line="60"/>
         <source>%1 (%2)</source>
         <comment>a name, then a number telling it apart from others of the same name</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulepickeroptions.cpp" line="112"/>
+        <location filename="../../../settings/src/rules/rulepickeroptions.cpp" line="112"/>
         <source>Unnamed layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulepickeroptions.cpp" line="131"/>
+        <location filename="../../../settings/src/rules/rulepickeroptions.cpp" line="131"/>
         <source>%1 — %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="361"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="361"/>
         <source>Layout created, but aspect-ratio class could not be applied: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="375"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="375"/>
         <source>Could not create the layout. The daemon returned an empty layout ID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="383"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="383"/>
         <source>Could not create the layout. The daemon may not be running.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="403"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="403"/>
         <source>Could not delete layout: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="424"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="424"/>
         <source>Could not duplicate layout: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="462"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="462"/>
         <source>Could not read the template file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="457"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="471"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="477"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="457"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="471"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="477"/>
         <source>That file is not a scrolling template this app can read.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="515"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="515"/>
         <source>That template no longer exists.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/scrollingtemplate.cpp" line="207"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="573"/>
+        <location filename="../../../editor/src/controller/scrollingtemplate.cpp" line="207"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="573"/>
         <source>The daemon refused the template. Check that it has a name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/scrollingtemplate.cpp" line="220"/>
+        <location filename="../../../editor/src/controller/scrollingtemplate.cpp" line="220"/>
         <source>Could not save the template.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/scrollingtemplate.cpp" line="233"/>
+        <location filename="../../../editor/src/controller/scrollingtemplate.cpp" line="233"/>
         <source>Could not save the template. Check that it has a name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="575"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="575"/>
         <source>Could not save the template: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="595"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="595"/>
         <source>Could not delete the template: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="602"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="602"/>
         <source>Could not delete the template.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="614"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="614"/>
         <source>Could not duplicate the template: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="938"/>
-        <location filename="../../src/settings/rules/rulecontroller_views.cpp" line="494"/>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="160"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="938"/>
+        <location filename="../../../settings/src/rules/rulecontroller_views.cpp" line="494"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="160"/>
         <source>Scrolling (no template)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="449"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="699"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="848"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="205"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="610"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="449"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="699"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="848"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="205"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="610"/>
         <source>That file path is not allowed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="510"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="731"/>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="906"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="153"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="510"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="731"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="906"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="153"/>
         <source>That export path is not allowed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="624"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="624"/>
         <source>Could not duplicate the template.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="656"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="656"/>
         <source>Could not open the editor. The daemon may not be running.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="662"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="662"/>
         <source>Could not open the editor.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="776"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="776"/>
         <source>Failed to update layout visibility: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="789"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="789"/>
         <source>Failed to update auto-assign: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_layouts.cpp" line="803"/>
+        <location filename="../../../settings/src/controller/settingscontroller_layouts.cpp" line="803"/>
         <source>Failed to update aspect ratio: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="405"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="405"/>
         <source>Template: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_lifecycle.cpp" line="314"/>
+        <location filename="../../../settings/src/controller/settingscontroller_lifecycle.cpp" line="314"/>
         <source>A scrolling template you picked has been deleted, so that monitor kept its previous template. Pick one again on the Overview page.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/settings/controller/settingscontroller_lifecycle.cpp" line="316"/>
+        <location filename="../../../settings/src/controller/settingscontroller_lifecycle.cpp" line="316"/>
         <source>%n scrolling templates you picked have been deleted, so those monitors kept their previous templates. Pick them again on the Overview page.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -10596,82 +10596,82 @@
         </translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_lifecycle.cpp" line="325"/>
+        <location filename="../../../settings/src/controller/settingscontroller_lifecycle.cpp" line="325"/>
         <source>Failed to apply assignment changes: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="185"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="186"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="187"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="194"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="199"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="204"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="210"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="185"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="186"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="187"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="194"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="199"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="204"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="210"/>
         <source>General</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring.cpp" line="83"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="116"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="206"/>
+        <location filename="../../../settings/src/rules/ruleauthoring.cpp" line="83"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="116"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="206"/>
         <source>Placement</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="260"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="261"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="262"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="263"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="270"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="272"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="274"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="276"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="278"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="279"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="280"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="281"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="283"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="284"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="285"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="286"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="293"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="295"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="302"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="304"/>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="47"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="260"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="261"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="262"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="263"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="270"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="272"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="274"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="276"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="278"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="279"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="280"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="281"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="283"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="284"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="285"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="286"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="293"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="295"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="302"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="304"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="47"/>
         <source>Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="306"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="308"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="310"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="312"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="314"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="316"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="306"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="308"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="310"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="312"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="314"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="316"/>
         <source>Virtual Screens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="224"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="227"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="230"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="235"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="241"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="245"/>
-        <location filename="../../src/daemon/controllers/shortcutmanager_catalog.cpp" line="552"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="224"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="227"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="230"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="235"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="241"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="245"/>
+        <location filename="../../src/controllers/shortcutmanager_catalog.cpp" line="552"/>
         <source>Layouts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="117"/>
-        <location filename="../../src/settings/rules/ruleauthoring_actions.cpp" line="200"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="117"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="200"/>
         <source>Behavior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="68"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="68"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationPopupsPage.qml.cpp" line="32"/>
         <source>Zone Selector</source>
         <translation type="unfinished"></translation>
@@ -10685,30 +10685,30 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="77"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="77"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="242"/>
         <source>Tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="74"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="74"/>
         <source>Shell</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="96"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="96"/>
         <source>Pointer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="61"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="61"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="115"/>
         <location filename=".qml-stubs/plasmazones/src/ui/CheatsheetContent.qml.cpp" line="392"/>
         <source>Scrolling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="61"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="61"/>
         <source>OSDs</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10718,367 +10718,367 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/shaderpackinstaller.cpp" line="303"/>
+        <location filename="../../../settings/src/services/shaderpackinstaller.cpp" line="303"/>
         <source>Shader pack installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/shaderpackinstaller.cpp" line="305"/>
+        <location filename="../../../settings/src/services/shaderpackinstaller.cpp" line="305"/>
         <source>The dropped path is not a valid shader pack directory.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/shaderpackinstaller.cpp" line="307"/>
+        <location filename="../../../settings/src/services/shaderpackinstaller.cpp" line="307"/>
         <source>The shader pack is missing metadata.json (or it is a symlink).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/shaderpackinstaller.cpp" line="309"/>
+        <location filename="../../../settings/src/services/shaderpackinstaller.cpp" line="309"/>
         <source>The user shader directory could not be created.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/shaderpackinstaller.cpp" line="311"/>
+        <location filename="../../../settings/src/services/shaderpackinstaller.cpp" line="311"/>
         <source>A shader pack with this name is already installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/shaderpackinstaller.cpp" line="313"/>
+        <location filename="../../../settings/src/services/shaderpackinstaller.cpp" line="313"/>
         <source>The shader pack exceeds the maximum allowed size or file count.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/shaderpackinstaller.cpp" line="315"/>
+        <location filename="../../../settings/src/services/shaderpackinstaller.cpp" line="315"/>
         <source>Copying the shader pack failed. The partial install was rolled back.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/services/shaderpackinstaller.cpp" line="317"/>
+        <location filename="../../../settings/src/services/shaderpackinstaller.cpp" line="317"/>
         <source>Unknown shader pack installer error.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="207"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="207"/>
         <source>Could not write the set to disk.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="345"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="345"/>
         <source>“%1” could not be used here. It may be for another page, or it may need packs or entries this version does not have.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="358"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="358"/>
         <source>Could not finish applying “%1”. Some of it may have been applied, and Discard undoes the whole thing.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="370"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="370"/>
         <source>“%1” was saved by an older version, so it does not cover everything a set covers now. Anything it leaves out is unchanged.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="435"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="531"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="435"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="531"/>
         <source>That name cannot be used. Try one with letters or numbers in it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="455"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="455"/>
         <source>There is nothing to capture yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="428"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="524"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="428"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="524"/>
         <source>A set needs a name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="571"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="571"/>
         <source>Renamed the set, but the old file could not be removed. Delete it by hand from the sets folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="315"/>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1404"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="315"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1404"/>
         <source>Could not create the profiles folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="324"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="324"/>
         <source>Could not write the profile to disk.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1038"/>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1091"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1038"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1091"/>
         <source>Please enter a name for the profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1097"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1097"/>
         <source>Another profile is named “%1”, so this one is now “%2”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1153"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1153"/>
         <source>A profile cannot inherit from itself or from a profile that inherits from it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1239"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1239"/>
         <source>Could not delete the profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1287"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1287"/>
         <source>Could not apply this profile. Its settings do not match this version.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1310"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="589"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1310"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="589"/>
         <source>Could not write to that location.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1325"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1325"/>
         <source>Could not read that profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1333"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="615"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1333"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="615"/>
         <source>Could not write to %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1338"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1338"/>
         <source>Exported the profile “%1”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1349"/>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1361"/>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1367"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1349"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1361"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1367"/>
         <source>That file is not a readable profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1384"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1384"/>
         <source>Imported profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1387"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1387"/>
         <source>Could not find a free name for the imported profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore.cpp" line="1409"/>
+        <location filename="../../../settings/src/stores/profilestore.cpp" line="1409"/>
         <source>Could not open the profiles folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="635"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="641"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="635"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="641"/>
         <source>That file is not a readable set.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="645"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="645"/>
         <source>That set was written by a newer version of PlasmaZones.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="652"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="652"/>
         <source>That set is empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="672"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="672"/>
         <source>That set has no usable name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="475"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="679"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="697"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="475"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="679"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="697"/>
         <source>Could not create the sets folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="323"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="538"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="549"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="601"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="606"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="323"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="538"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="549"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="601"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="606"/>
         <source>Could not read the set “%1”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="327"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="327"/>
         <source>“%1” was written by a newer version of PlasmaZones.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="445"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="543"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="445"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="543"/>
         <source>A set named “%1” already exists.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="468"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="468"/>
         <source>Could not capture the current settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="505"/>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="510"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="505"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="510"/>
         <source>Could not delete “%1”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="660"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="660"/>
         <source>That set could not be imported here. It may be for another page, or it may need packs or entries this version does not have.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shadersetstore.cpp" line="702"/>
+        <location filename="../../../settings/src/stores/shadersetstore.cpp" line="702"/>
         <source>Could not open the sets folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/animationpresetlibrary.cpp" line="127"/>
-        <location filename="../../src/settings/stores/animationpresetlibrary.cpp" line="173"/>
+        <location filename="../../../settings/src/stores/animationpresetlibrary.cpp" line="127"/>
+        <location filename="../../../settings/src/stores/animationpresetlibrary.cpp" line="173"/>
         <source>A preset needs a name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/animationpresetlibrary.cpp" line="137"/>
+        <location filename="../../../settings/src/stores/animationpresetlibrary.cpp" line="137"/>
         <source>That name cannot be used for a preset.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/animationpresetlibrary.cpp" line="147"/>
-        <location filename="../../src/settings/stores/animationpresetlibrary.cpp" line="160"/>
+        <location filename="../../../settings/src/stores/animationpresetlibrary.cpp" line="147"/>
+        <location filename="../../../settings/src/stores/animationpresetlibrary.cpp" line="160"/>
         <source>Could not save the preset “%1”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/animationpresetlibrary.cpp" line="235"/>
+        <location filename="../../../settings/src/stores/animationpresetlibrary.cpp" line="235"/>
         <source>Could not find the preset “%1”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/animationpresetlibrary.cpp" line="240"/>
+        <location filename="../../../settings/src/stores/animationpresetlibrary.cpp" line="240"/>
         <source>Could not delete the preset “%1”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="144"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="144"/>
         <source>Settings can only be exported to a local file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="169"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="169"/>
         <source>That is the settings file this app is using. Export to a different file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="196"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="196"/>
         <source>Settings can only be imported from a local file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="217"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="217"/>
         <source>That settings file is no longer there.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="222"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="222"/>
         <source>That file is too large to be a settings file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="237"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="237"/>
         <source>Those are the settings this app is already using. Pick a different file to import.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="260"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="265"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="270"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="294"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="392"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="260"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="265"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="270"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="294"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="392"/>
         <source>That is not a settings file this app can read.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="318"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="318"/>
         <source>An old backup at %1 is in the way and could not be removed, so nothing was imported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="325"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="325"/>
         <source>Could not back up your current settings, so nothing was imported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="344"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="433"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="344"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="433"/>
         <source>That settings file is older than the window rules this profile already has, and importing it would drop them. Set up a new settings profile and import it there. Your window rules and quick layout slots are not part of an export, so copy them over by hand afterwards.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="370"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="370"/>
         <source>Could not read that older settings file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="378"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="378"/>
         <source>Could not read that settings file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="406"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="406"/>
         <source>That settings file is from a newer version of this app.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="417"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="417"/>
         <source>That settings file does not say which version of this app wrote it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="450"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="450"/>
         <source>Could not replace your settings with that file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="476"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="476"/>
         <source>Your settings file was read but the upgrade could not be saved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="509"/>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="514"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="509"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="514"/>
         <source>Your settings could not be put back. A copy is saved at %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="552"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="552"/>
         <source>Your settings were imported, but PlasmaZones is still running the old ones. Restart PlasmaZones, or the imported settings may be overwritten.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_transfer.cpp" line="565"/>
+        <location filename="../../../settings/src/controller/settingscontroller_transfer.cpp" line="565"/>
         <source>Your settings were imported, but the window rules could not be reloaded. Restart PlasmaZones before you change any rules, or the imported ones will be lost.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="55"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="55"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/Main.qml.cpp" line="586"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutFilterBar.qml.cpp" line="382"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/DisplayMap.qml.cpp" line="277"/>
@@ -11088,118 +11088,118 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="59"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="59"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/Main.qml.cpp" line="587"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutFilterBar.qml.cpp" line="386"/>
         <source>Standard (16:9)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="63"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="63"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/Main.qml.cpp" line="588"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutFilterBar.qml.cpp" line="390"/>
         <source>Ultrawide (21:9)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="67"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="67"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/Main.qml.cpp" line="589"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutFilterBar.qml.cpp" line="394"/>
         <source>Super-Ultrawide (32:9)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="71"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="71"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/Main.qml.cpp" line="590"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutFilterBar.qml.cpp" line="398"/>
         <source>Portrait (9:16)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="112"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="112"/>
         <source>None</source>
         <comment>the explicit no-template choice</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="114"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="114"/>
         <source>Use no template on this screen, so columns keep the built-in widths and heights</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="137"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="137"/>
         <source>Use no layout on this screen, so windows float and nothing snaps or tiles them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="141"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="141"/>
         <source>None</source>
         <comment>@title:group section holding the no-layout row</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchproviders.cpp" line="151"/>
+        <location filename="../../../settings/src/search/searchproviders.cpp" line="151"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/profiles/ProfileRow.qml.cpp" line="133"/>
         <source>Inherits from “%1”</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchproviders.cpp" line="153"/>
+        <location filename="../../../settings/src/search/searchproviders.cpp" line="153"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/profiles/ProfileRow.qml.cpp" line="133"/>
         <source>Based on defaults</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/profilestore_diff.cpp" line="270"/>
+        <location filename="../../../settings/src/stores/profilestore_diff.cpp" line="270"/>
         <source>Unnamed rule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="46"/>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="54"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="46"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="54"/>
         <source>Failed to load layout: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="64"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="64"/>
         <source>That layout is no longer available.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="75"/>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="101"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="75"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="101"/>
         <source>Layout JSON cannot be empty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="75"/>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="83"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="75"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="83"/>
         <source>Failed to create layout: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="88"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="88"/>
         <source>Created layout but received empty ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="101"/>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="109"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="101"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="109"/>
         <source>Failed to update layout: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="120"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="120"/>
         <source>The layout could not be saved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/DBusLayoutService.cpp" line="165"/>
+        <location filename="../../../editor/src/services/DBusLayoutService.cpp" line="165"/>
         <source>Failed to assign layout to screen: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/profilepagecontroller.cpp" line="105"/>
+        <location filename="../../../settings/src/pages/profilepagecontroller.cpp" line="105"/>
         <source>Could not save the active profile selection.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12034,7 +12034,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1161"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1161"/>
         <location filename=".qml-stubs/plasmazones/qml/editor/HelpDialogContent.qml.cpp" line="166"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="102"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="107"/>
@@ -13711,7 +13711,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1155"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1155"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="51"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="56"/>
         <source>Duplicate zone</source>
@@ -13723,7 +13723,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1158"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1158"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="68"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="73"/>
         <source>Split horizontally</source>
@@ -13735,7 +13735,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1160"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1160"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="85"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="90"/>
         <source>Split vertically</source>
@@ -13752,7 +13752,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1164"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1164"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="119"/>
         <source>Reset shortcuts</source>
         <translation type="unfinished"></translation>
@@ -13771,7 +13771,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1168"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1168"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="153"/>
         <source>Grid snapping</source>
         <translation type="unfinished"></translation>
@@ -13787,7 +13787,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1170"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1170"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="169"/>
         <source>Edge snapping</source>
         <translation type="unfinished"></translation>
@@ -13803,7 +13803,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1173"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1173"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="186"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="191"/>
         <source>Grid interval X</source>
@@ -13815,7 +13815,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1176"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1176"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="212"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="217"/>
         <source>Grid interval Y</source>
@@ -13827,7 +13827,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1179"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1179"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="239"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="244"/>
         <source>Override modifier</source>
@@ -13839,13 +13839,13 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1181"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1181"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="266"/>
         <source>Fill on Drop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1183"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1183"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="278"/>
         <source>Modifier key</source>
         <translation type="unfinished"></translation>
@@ -14741,9 +14741,9 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="159"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="744"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="82"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="159"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="744"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="82"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/dialogs/FontPickerDialog.qml.cpp" line="314"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingSimplePage.qml.cpp" line="264"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="145"/>
@@ -15676,9 +15676,9 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="104"/>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="933"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="131"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="104"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="933"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="131"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/CurveEditorDialog.qml.cpp" line="173"/>
         <source>Direction</source>
         <translation type="unfinished"></translation>
@@ -16006,7 +16006,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="314"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="314"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationOsdsPage.qml.cpp" line="15"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/OsdCard.qml.cpp" line="29"/>
         <source>On-Screen Display</source>
@@ -16155,7 +16155,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="316"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="316"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/OsdCard.qml.cpp" line="37"/>
         <source>Layout switch OSD</source>
         <translation type="unfinished"></translation>
@@ -16171,7 +16171,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="318"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="318"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/OsdCard.qml.cpp" line="53"/>
         <source>Desktop switch OSD</source>
         <translation type="unfinished"></translation>
@@ -16187,7 +16187,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="321"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="321"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/OsdCard.qml.cpp" line="69"/>
         <source>Keyboard navigation OSD</source>
         <translation type="unfinished"></translation>
@@ -16203,7 +16203,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="323"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="323"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/OsdCard.qml.cpp" line="85"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/OsdCard.qml.cpp" line="94"/>
         <source>OSD style</source>
@@ -16874,13 +16874,13 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="110"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="110"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutManageCard.qml.cpp" line="50"/>
         <source>User algorithms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="118"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="118"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutManageCard.qml.cpp" line="50"/>
         <source>User templates</source>
         <translation type="unfinished"></translation>
@@ -17012,7 +17012,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="93"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="93"/>
         <source>Scrolling Templates</source>
         <translation type="unfinished"></translation>
     </message>
@@ -17037,7 +17037,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/scrollingtemplate.cpp" line="140"/>
+        <location filename="../../../editor/src/controller/scrollingtemplate.cpp" line="140"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutBrowserPage.qml.cpp" line="420"/>
         <source>New Template</source>
         <translation type="unfinished"></translation>
@@ -17561,7 +17561,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/utils/unifiedlayoutlist.cpp" line="136"/>
+        <location filename="../../../libs/plasmazones-core/src/core/utils/unifiedlayoutlist.cpp" line="136"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutComboBox.qml.cpp" line="54"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/QuickLayoutSlotsCard.qml.cpp" line="202"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/profiles/ProfileRow.qml.cpp" line="301"/>
@@ -18168,8 +18168,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/controller/scrollingtemplate.cpp" line="148"/>
-        <location filename="../../src/editor/controller/scrollingtemplate.cpp" line="178"/>
+        <location filename="../../../editor/src/controller/scrollingtemplate.cpp" line="148"/>
+        <location filename="../../../editor/src/controller/scrollingtemplate.cpp" line="178"/>
         <source>That template is no longer available.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -18325,54 +18325,54 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="271"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="271"/>
         <source>Change Description</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="306"/>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="320"/>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="339"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="306"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="320"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="339"/>
         <source>Change Default Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="354"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="354"/>
         <source>Change Default Display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="377"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="377"/>
         <source>Change Width Presets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="390"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="390"/>
         <source>Change Height Presets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="411"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="411"/>
         <source>Add Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="424"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="424"/>
         <source>Remove Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="437"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="437"/>
         <source>Move Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="464"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="464"/>
         <source>Resize Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/EditorTemplateModel.cpp" line="486"/>
+        <location filename="../../../editor/src/EditorTemplateModel.cpp" line="486"/>
         <source>Change Column Display</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19919,7 +19919,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actionparams.cpp" line="443"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="443"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="312"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="190"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="201"/>
@@ -20151,8 +20151,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="618"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="200"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="618"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="200"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingZoneSpanCard.qml.cpp" line="62"/>
         <source>Zone span toggle mode</source>
         <translation type="unfinished"></translation>
@@ -20391,7 +20391,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="657"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="657"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/NewAlgorithmDialog.qml.cpp" line="425"/>
         <source>Split ratio</source>
         <translation type="unfinished"></translation>
@@ -22079,7 +22079,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_labels.cpp" line="805"/>
+        <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="805"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="318"/>
         <source>Tab indicator length</source>
         <translation type="unfinished"></translation>
@@ -22121,12 +22121,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../kwin-effect/tilinghandler/scrolltabs.cpp" line="711"/>
+        <location filename="../../../kwin-effect/tilinghandler/scrolltabs.cpp" line="711"/>
         <source>Untitled window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_groupwrites.cpp" line="335"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_groupwrites.cpp" line="335"/>
         <source>Some animation settings could not be saved.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22143,7 +22143,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulemodel_fieldtables.cpp" line="135"/>
+        <location filename="../../../settings/src/rules/rulemodel_fieldtables.cpp" line="135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/ThemeFallbackColorControl.qml.cpp" line="31"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/ThemeFallbackColorRow.qml.cpp" line="47"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/MatchLeafEditor.qml.cpp" line="737"/>
@@ -22277,12 +22277,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/generalpagecontroller.cpp" line="63"/>
+        <location filename="../../../settings/src/pages/generalpagecontroller.cpp" line="63"/>
         <source>Unavailable device (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/utils/gpudevicelist.cpp" line="235"/>
+        <location filename="../../../settings/src/utils/gpudevicelist.cpp" line="235"/>
         <source>GPU %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22297,573 +22297,573 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="31"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="31"/>
         <source>Sets which placement engine (snapping, tiling or scrolling) runs on the matched screen, desktop or activity.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="36"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="36"/>
         <source>Assigns a snapping layout to the matched screen, desktop or activity.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="39"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="39"/>
         <source>Assigns a tiling algorithm to the matched screen, desktop or activity.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="42"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="42"/>
         <source>Assigns a scrolling column template to the matched screen, desktop or activity.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="45"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="45"/>
         <source>Turns the named engine off for the matched screen, desktop or activity.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="48"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="48"/>
         <source>Locks the active layout for the matched context so it cannot be switched.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="51"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="51"/>
         <source>Allows or suppresses the automatic default layout for the matched context. Off means no engine activates there until you assign one yourself.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="56"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="56"/>
         <source>Shows or hides on-screen displays for the matched screen, desktop or activity. Off silences the layout and navigation popups there. On shows them even when the global toggles are off, though the None display style still hides everything.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="73"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="73"/>
         <source>Keeps matching windows out of snapping, tiling and scrolling while their decorations and animations still apply.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="78"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="78"/>
         <source>Turns off every PlasmaZones animation for matching windows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="81"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="81"/>
         <source>Turns off PlasmaZones borders and decoration packs for matching windows. Placement and animations are untouched.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="86"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="86"/>
         <source>Opens matching windows floating instead of placing them. A floated window can still be snapped or tiled by hand later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="97"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="97"/>
         <source>Moves matching windows to a chosen monitor when they open.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="100"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="100"/>
         <source>Moves matching windows to a chosen virtual desktop when they open.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="109"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="109"/>
         <source>Controls whether a matching window returns to its previous zone when it reopens, during the session or after a logout. Overrides the Restore windows to their previous zone setting, so an app like a browser can be left out while every other window still restores.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="115"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="115"/>
         <source>Controls whether a matching window gets its original size back when unsnapped, overriding the global setting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="120"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="120"/>
         <source>When a matching floating window is unfloated without a remembered zone, places it into a zone anyway. Overrides the global fallback setting for this window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="125"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="125"/>
         <source>Keeps matching windows above or below other windows, for example floating windows above tiled ones when paired with the Floating condition.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="131"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="131"/>
         <source>Sets how much of the strip a matching window&apos;s column takes on a scrolling screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="134"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="134"/>
         <source>Sets how much of its column a matching window takes when it opens.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="137"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="137"/>
         <source>Opens a matching window&apos;s column tabbed, or forces it normal where the default is tabbed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="142"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="142"/>
         <source>Chooses whether a matching window opens its own column or joins the focused one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="145"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="145"/>
         <source>Opens matching windows maximized, so their column fills the work area along the strip when they first appear.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="150"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="150"/>
         <source>Gives matching windows keyboard focus as soon as they open, or keeps focus where it was when set to off.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="155"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="155"/>
         <source>Opens matching windows as tabs of one column, named by the group. A new window joins the column that already holds a window of the same group, turning it into tabs if needed, and opens a column of its own when there is none yet. Windows from different rules share a column when the rules use the same group name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="162"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="162"/>
         <source>Opens matching windows in fullscreen mode. Off stops apps from starting in fullscreen on their own.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="173"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="173"/>
         <source>Uses a different animation shader for one event on matching windows. An empty choice turns that event&apos;s shader off for them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="178"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="178"/>
         <source>Uses a different animation duration for one event on matching windows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="181"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="181"/>
         <source>Uses a different easing curve for one event on matching windows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="184"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="184"/>
         <source>Replaces the decoration packs drawn on matching windows. An empty list removes their decorations.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="196"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="196"/>
         <source>Turns the opacity and tint layer on or off for matching windows. The Set opacity and tint rules need this layer on to have any effect.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="201"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="201"/>
         <source>Sets how strongly the tint colors matching windows. Takes effect only while the opacity and tint layer is on for the window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="206"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="206"/>
         <source>Sets the tint color for matching windows. Takes effect only while the opacity and tint layer is on for the window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="212"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="212"/>
         <source>Hides the title bar on matching windows, or forces it visible where a mode would hide it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="217"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="217"/>
         <source>Shows or hides the PlasmaZones border on matching windows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="220"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="220"/>
         <source>Sets the border thickness on matching windows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="223"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="223"/>
         <source>Sets the border corner radius on matching windows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="226"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="226"/>
         <source>Sets the border color for matching windows while they are focused.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="229"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="229"/>
         <source>Sets the border color for matching windows while they are not focused.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="233"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="233"/>
         <source>Uses a different zone overlay shader for the matched screen, desktop or activity.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="236"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="236"/>
         <source>Switches the zone overlay between zone rectangles and the layout preview for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="241"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="241"/>
         <source>Sets the highlighted zone color of the overlay for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="244"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="244"/>
         <source>Sets the inactive zone color of the overlay for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="247"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="247"/>
         <source>Sets the zone border color of the overlay for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="250"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="250"/>
         <source>Sets the highlighted zone opacity of the overlay for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="253"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="253"/>
         <source>Sets the inactive zone opacity of the overlay for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="256"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="256"/>
         <source>Sets the zone border thickness of the overlay for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="259"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="259"/>
         <source>Sets the zone corner radius of the overlay for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="262"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="262"/>
         <source>Shows or hides the zone numbers on the overlay for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="266"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="266"/>
         <source>Sets the gap between zones for the matched screen, desktop or activity.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="269"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="269"/>
         <source>Sets the uniform gap around the screen edge for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="272"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="272"/>
         <source>Switches the matched context between one uniform outer gap and per-side outer gaps.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="275"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="275"/>
         <source>Sets the top outer gap for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="278"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="278"/>
         <source>Sets the bottom outer gap for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="281"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="281"/>
         <source>Sets the left outer gap for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="284"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="284"/>
         <source>Sets the right outer gap for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="288"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="288"/>
         <source>Caps how many windows the tiling algorithm arranges on the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="291"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="291"/>
         <source>Sets the master area split ratio for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="294"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="294"/>
         <source>Sets how many windows the master area holds for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="297"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="297"/>
         <source>Chooses where newly opened windows enter the tiling stack for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="316"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="316"/>
         <source>Sets how much of the strip newly opened columns take on the matched scrolling context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="325"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="325"/>
         <source>Chooses whether new columns show their windows divided across the strip or tabbed on the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="333"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="333"/>
         <source>Sets how much of their column newly opened windows take for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="341"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="341"/>
         <source>Centers a column on the matched context when its windows do not fill the screen, rather than leaving the unused space at the end of the column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="373"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="373"/>
         <source>Caps how far the strip may scroll on the matched context when the pointer moves onto a column that is partly off screen. Past the cap the pointer is ignored and focus stays put. At 100% nothing is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="69"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="69"/>
         <source>Keeps matching windows out of PlasmaZones entirely, so they get no placement and no decorations.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="62"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="62"/>
         <source>Shows or hides the drag selector popup for the matched screen, desktop or activity. Off means dragging a window near the trigger edge offers no picker there. On offers it even when the global selector toggle for that screen is off.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="91"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="91"/>
         <source>Snaps matching windows into the given zones when they open. Zones can be picked by number or by name, and a name finds that zone in whichever layout is active. Several zones span their combined area.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="103"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="103"/>
         <source>Controls whether a matching floated window returns to its remembered position and monitor when it reopens, during the session or after a logout. Overrides the restore-previous-position setting of whichever engine owns the screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="167"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="167"/>
         <source>Scales mouse wheel and touchpad scrolling speed inside matching windows. Below 100% slows it down and above 100% speeds it up.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="189"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="189"/>
         <source>Dims matching windows to the given opacity. It takes effect only while the opacity and tint layer is on for the window, either from the global setting or from a Show opacity and tint rule. A window with its own decoration chain dims through that chain&apos;s pack parameters instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="300"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="300"/>
         <source>Chooses what happens to windows past the cap for the matched context. They can float, or the cap can be ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="305"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="305"/>
         <source>Chooses whether dragging a tiled window floats it out or swaps it within the stack for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="310"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="310"/>
         <source>Overrides a tiling algorithm&apos;s own parameters for the matched context. Applies only while that algorithm is active there.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="320"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="320"/>
         <source>Chooses when the scrolling view re-centers on the focused column for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="330"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="330"/>
         <source>Chooses where a new window&apos;s column enters the strip for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="336"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="336"/>
         <source>Centers a column on the matched context whenever it is the only one on the strip, whatever the centering policy says.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="346"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="346"/>
         <source>Keeps columns on the matched context at least as large as each window&apos;s minimum size, and grows a column to fit a window that stays larger than it. Off lets a column go smaller, which the compositor then clamps on its own.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="352"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="352"/>
         <source>Clips a column that hangs over the screen edge on the matched context so only the on-screen part is drawn. The column keeps its real size, so scrolling is unchanged.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="357"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="357"/>
         <source>Gives windows opening on the matched context keyboard focus. A per-window Focus when opened rule still wins over this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="362"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="362"/>
         <source>Removes the outer gaps on the matched context while a single column is on the strip. The column keeps its own width, so it sits against one screen edge instead of growing to fill the screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="367"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="367"/>
         <source>Focuses whichever column the pointer moves over on the matched context, without a click. Covers scrolling screens only, so snapping and tiling screens keep following the global setting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="379"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="379"/>
         <source>Chooses how the matched context treats windows shown on all desktops. Anything other than treating them as normal keeps them floating instead of in a column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="384"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="384"/>
         <source>Chooses which way the matched context&apos;s strip runs, overriding the Strip direction setting and any per-monitor choice. Match the screen shape resolves from the usable area, so the rule can hand a pinned monitor back to that option for one desktop or activity.</source>
         <comment>&apos;Match the screen shape&apos; must stay identical to the option label shown in the picker</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="393"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="393"/>
         <source>Shows or hides the tab indicator on tabbed columns for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="396"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="396"/>
         <source>Switches the tab indicator between a segment bar and titled chips for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="401"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="401"/>
         <source>Chooses which column edge the tab indicator runs along for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="404"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="404"/>
         <source>Hides the tab indicator when a tabbed column holds only one window, for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="409"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="409"/>
         <source>Reserves the tab indicator&apos;s space inside the column instead of drawing beside it, for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="414"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="414"/>
         <source>Sets the gap between the tab indicator and the window for the matched context. A negative gap draws it over the window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="419"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="419"/>
         <source>Sets the tab indicator&apos;s thickness for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="422"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="422"/>
         <source>Sets how much of the column edge the tab indicator spans for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="425"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="425"/>
         <source>Sets the gap between individual tabs for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="428"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="428"/>
         <source>Sets the corner radius of each tab for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="431"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="431"/>
         <source>Sets the active tab color for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="434"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="434"/>
         <source>Sets the inactive tab color for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="437"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="437"/>
         <source>Sets the color of a tab whose window asks for attention, for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="440"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="440"/>
         <source>Sets the font the tab labels are drawn in for the matched context. Leave it empty to use the system font. A segment bar draws no labels, so it ignores this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="445"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="445"/>
         <source>Sets how heavy the tab label text is for the matched context, from 100 for the thinnest weight up to 900 for the boldest. A segment bar draws no labels, so it ignores this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="451"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="451"/>
         <source>Draws the tab labels in italic for the matched context. A segment bar draws no labels, so it ignores this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="456"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="456"/>
         <source>Underlines the tab labels for the matched context. A segment bar draws no labels, so it ignores this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="461"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="461"/>
         <source>Draws a line through the tab labels for the matched context. A segment bar draws no labels, so it ignores this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="466"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="466"/>
         <source>Recolors a matching window&apos;s own tab while it is the active one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="469"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="469"/>
         <source>Recolors a matching window&apos;s own tab while another tab is active.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="472"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="472"/>
         <source>Recolors a matching window&apos;s own tab while it asks for attention.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="476"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="476"/>
         <source>Shows or hides the drop indicator during drag re-inserts for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="479"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="479"/>
         <source>Sets the drop indicator&apos;s fill color for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="482"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="482"/>
         <source>Sets the drop indicator&apos;s border color for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="485"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="485"/>
         <source>Sets the drop indicator&apos;s fill opacity for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="488"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="488"/>
         <source>Sets the drop indicator&apos;s border thickness for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="491"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="491"/>
         <source>Sets the drop indicator&apos;s corner radius for the matched context.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="494"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="494"/>
         <source>Recolors the drop indicator&apos;s fill while a matching window is being dragged.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/ruleauthoring_actiondescriptions.cpp" line="497"/>
+        <location filename="../../../settings/src/rules/ruleauthoring_actiondescriptions.cpp" line="497"/>
         <source>Recolors the drop indicator&apos;s border while a matching window is being dragged.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_rulelookups.cpp" line="252"/>
+        <location filename="../../../settings/src/controller/settingscontroller_rulelookups.cpp" line="252"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/rules/ActionListView.qml.cpp" line="248"/>
         <source>%1 · %2</source>
         <comment>animation section, then the event inside it</comment>
@@ -22991,7 +22991,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="1082"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1082"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ScrollingZoneSelectorSection.qml.cpp" line="99"/>
         <source>Strip selector popup</source>
         <translation type="unfinished"></translation>
@@ -23332,13 +23332,13 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="76"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="76"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationShellPage.qml.cpp" line="35"/>
         <source>Panels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/decorationpagecontroller_browser.cpp" line="78"/>
+        <location filename="../../../settings/src/pages/decorationpagecontroller_browser.cpp" line="78"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/DecorationShellPage.qml.cpp" line="41"/>
         <source>Applet Popups</source>
         <translation type="unfinished"></translation>
@@ -23364,8 +23364,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/search/searchcatalog.cpp" line="932"/>
-        <location filename="../../src/settings/search/searchcatalog_simple.cpp" line="130"/>
+        <location filename="../../../settings/src/search/searchcatalog.cpp" line="932"/>
+        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="130"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingStripDirectionCard.qml.cpp" line="25"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingStripDirectionCard.qml.cpp" line="53"/>
         <source>Strip direction</source>
@@ -23384,373 +23384,373 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="62"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="62"/>
         <source>Accordion Collapse</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="65"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="65"/>
         <source>Accordion Expand</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="68"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="68"/>
         <source>Appearance</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="71"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="71"/>
         <source>Applet Popup</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="74"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="74"/>
         <source>Badge Hide</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="77"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="77"/>
         <source>Badge Pulse</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="80"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="80"/>
         <source>Badge Show</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="83"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="83"/>
         <source>Border</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="86"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="86"/>
         <source>Cheatsheet</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="89"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="89"/>
         <source>Click</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="92"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="92"/>
         <source>Close</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="95"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="95"/>
         <source>Cursor</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="98"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="98"/>
         <source>Desktop</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="101"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="101"/>
         <source>Dim</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="104"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="104"/>
         <source>Editor</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="107"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="107"/>
         <source>Fade In</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="110"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="110"/>
         <source>Fade Out</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="113"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="113"/>
         <source>Fast</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="116"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="116"/>
         <source>Focus</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="119"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="119"/>
         <source>Global</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="122"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="122"/>
         <source>Hide</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="125"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="125"/>
         <source>Hover</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="128"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="128"/>
         <source>Layout Picker</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="131"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="131"/>
         <source>Layout Switch</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="134"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="134"/>
         <source>Maximize</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="137"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="137"/>
         <source>Minimize</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="140"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="140"/>
         <source>Move</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="143"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="143"/>
         <source>Movement</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="146"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="146"/>
         <source>Open</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="149"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="149"/>
         <source>OSD</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="152"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="152"/>
         <source>Overlays</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="155"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="155"/>
         <source>Panel</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="158"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="158"/>
         <source>Peek</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="161"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="161"/>
         <source>Pop</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="164"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="164"/>
         <source>Popup</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="167"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="167"/>
         <source>Press</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="170"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="170"/>
         <source>Progress</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="173"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="173"/>
         <source>Pulse</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="176"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="176"/>
         <source>Reorder</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="179"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="179"/>
         <source>Scrolling</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="182"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="182"/>
         <source>Shell</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="185"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="185"/>
         <source>Show</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="188"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="188"/>
         <source>Slide In</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="191"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="191"/>
         <source>Slide Out</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="194"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="194"/>
         <source>Slow</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="197"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="197"/>
         <source>Placed</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="200"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="200"/>
         <source>Released</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="203"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="203"/>
         <source>Snap Assist</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="206"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="206"/>
         <source>Snap In</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="209"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="209"/>
         <source>Snap Out</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="212"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="212"/>
         <source>Snap Resize</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="215"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="215"/>
         <source>Switch</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="218"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="218"/>
         <source>Tab Switch</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="221"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="221"/>
         <source>Tint</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="224"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="224"/>
         <source>Toggle Off</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="227"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="227"/>
         <source>Toggle On</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="230"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="230"/>
         <source>View</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="233"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="233"/>
         <source>Widget</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="236"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="236"/>
         <source>Window</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="239"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="239"/>
         <source>Zone Highlight</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="242"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="242"/>
         <source>Zone Overlay Flash</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationspagecontroller_paths.cpp" line="245"/>
+        <location filename="../../../settings/src/pages/animationspagecontroller_paths.cpp" line="245"/>
         <source>Zone Selector</source>
         <comment>animation event or section</comment>
         <translation type="unfinished"></translation>
@@ -23806,30 +23806,30 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller_views.cpp" line="179"/>
+        <location filename="../../../settings/src/rules/rulecontroller_views.cpp" line="179"/>
         <source>Virtual screen %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller_views.cpp" line="181"/>
+        <location filename="../../../settings/src/rules/rulecontroller_views.cpp" line="181"/>
         <source>%1 on %2</source>
         <comment>a virtual screen, then the monitor it is part of</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller_views.cpp" line="465"/>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="205"/>
+        <location filename="../../../settings/src/rules/rulecontroller_views.cpp" line="465"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="205"/>
         <source>Snapping (no layout)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller_views.cpp" line="472"/>
-        <location filename="../../src/settings/rules/rulemodel_matchlabels.cpp" line="187"/>
+        <location filename="../../../settings/src/rules/rulecontroller_views.cpp" line="472"/>
+        <location filename="../../../settings/src/rules/rulemodel_matchlabels.cpp" line="187"/>
         <source>Tiling (no algorithm)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/rules/rulecontroller_views.cpp" line="563"/>
+        <location filename="../../../settings/src/rules/rulecontroller_views.cpp" line="563"/>
         <source>%1 is %2 × %3 pixels right now, which is closest to %4.</source>
         <comment>monitor name, its width and height in device pixels, then its aspect ratio</comment>
         <translation type="unfinished"></translation>
@@ -23864,8 +23864,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationpreviewcontroller.cpp" line="547"/>
-        <location filename="../../src/settings/pages/animationpreviewcontroller.cpp" line="582"/>
+        <location filename="../../../settings/src/pages/animationpreviewcontroller.cpp" line="547"/>
+        <location filename="../../../settings/src/pages/animationpreviewcontroller.cpp" line="582"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/shaders/AnimationPreviewPane.qml.cpp" line="374"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/shaders/DecorationPreviewPane.qml.cpp" line="119"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/shaders/PackPreview.qml.cpp" line="93"/>
@@ -23874,13 +23874,13 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationpreviewcontroller.cpp" line="549"/>
+        <location filename="../../../settings/src/pages/animationpreviewcontroller.cpp" line="549"/>
         <source>Another Window</source>
         <comment>@title second stand-in window in a shader preview</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/animationpreviewcontroller.cpp" line="600"/>
+        <location filename="../../../settings/src/pages/animationpreviewcontroller.cpp" line="600"/>
         <source>Previous Tab</source>
         <comment>@title outgoing tab in the animation preview</comment>
         <translation type="unfinished"></translation>
@@ -24139,12 +24139,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/pages/overlayspagecontroller_sets.cpp" line="129"/>
+        <location filename="../../../settings/src/pages/overlayspagecontroller_sets.cpp" line="129"/>
         <source>Layout %1 (not on this computer)</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/settings/pages/overlayspagecontroller_sets.cpp" line="294"/>
+        <location filename="../../../settings/src/pages/overlayspagecontroller_sets.cpp" line="294"/>
         <source>%n layouts in this set are not on this computer, so they were skipped. Everything else was applied.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -24204,75 +24204,75 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="192"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="192"/>
         <source>That preset has an unusable name on disk.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="205"/>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="332"/>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="359"/>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="430"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="205"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="332"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="359"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="430"/>
         <source>That preset no longer exists.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="213"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="213"/>
         <source>Could not create the preset folder.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="255"/>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="265"/>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="272"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="255"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="265"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="272"/>
         <source>Could not write the preset to disk.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="292"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="292"/>
         <source>No shader pack selected.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="301"/>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="351"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="301"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="351"/>
         <source>Enter a name for the preset.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="302"/>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="352"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="302"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="352"/>
         <source>That name cannot be used. Try a shorter one, without special characters.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="336"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="336"/>
         <source>This preset comes with its pack and cannot be changed.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="363"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="363"/>
         <source>This preset comes with its pack and cannot be renamed.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="386"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="386"/>
         <source>This preset comes with its pack and cannot be deleted.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="410"/>
-        <location filename="../../src/settings/stores/shaderpresetbridge.cpp" line="417"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="410"/>
+        <location filename="../../../settings/src/stores/shaderpresetbridge.cpp" line="417"/>
         <source>Could not delete the preset.</source>
         <comment>@info</comment>
         <translation type="unfinished"></translation>
@@ -24401,359 +24401,359 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/undo/commands/UpdateFixedGeometryUnitCommand.cpp" line="15"/>
+        <location filename="../../../editor/src/undo/commands/UpdateFixedGeometryUnitCommand.cpp" line="15"/>
         <source>Toggle Physical Pixels for Fixed Sizes</source>
         <comment>@action</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/TemplateService.cpp" line="71"/>
+        <location filename="../../../editor/src/services/TemplateService.cpp" line="71"/>
         <source>Column %1</source>
         <comment>@item zone name, numbered column of a layout</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/TemplateService.cpp" line="88"/>
+        <location filename="../../../editor/src/services/TemplateService.cpp" line="88"/>
         <source>Row %1</source>
         <comment>@item zone name, numbered row of a layout</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/TemplateService.cpp" line="101"/>
+        <location filename="../../../editor/src/services/TemplateService.cpp" line="101"/>
         <source>Main</source>
         <comment>@item zone name, the large zone of a layout</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/TemplateService.cpp" line="103"/>
+        <location filename="../../../editor/src/services/TemplateService.cpp" line="103"/>
         <source>Secondary Top</source>
         <comment>@item zone name</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/TemplateService.cpp" line="106"/>
+        <location filename="../../../editor/src/services/TemplateService.cpp" line="106"/>
         <source>Secondary Bottom</source>
         <comment>@item zone name</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/TemplateService.cpp" line="120"/>
+        <location filename="../../../editor/src/services/TemplateService.cpp" line="120"/>
         <source>Left Panel</source>
         <comment>@item zone name</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/TemplateService.cpp" line="122"/>
+        <location filename="../../../editor/src/services/TemplateService.cpp" line="122"/>
         <source>Center</source>
         <comment>@item zone name, the middle zone of a layout</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/TemplateService.cpp" line="125"/>
+        <location filename="../../../editor/src/services/TemplateService.cpp" line="125"/>
         <source>Right Panel</source>
         <comment>@item zone name</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/editor/services/zonemanager/zorder.cpp" line="29"/>
+        <location filename="../../../editor/src/services/zonemanager/zorder.cpp" line="29"/>
         <source>%1 (Copy)</source>
         <comment>@item zone name of a duplicated zone, %1 is the original name</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="113"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="113"/>
         <source>Overview</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="120"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="120"/>
         <source>Profiles</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="125"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="239"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="310"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="365"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="446"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="560"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="125"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="239"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="310"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="365"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="446"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="560"/>
         <source>General</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="135"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="135"/>
         <source>Virtual Screens</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="143"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="143"/>
         <source>Placement</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="149"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="631"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="149"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="631"/>
         <source>Appearance</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="165"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="165"/>
         <source>Decorations</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="180"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="442"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="180"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="442"/>
         <source>Animations</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="187"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="187"/>
         <source>Rules</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="195"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="195"/>
         <source>Editor</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="198"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="198"/>
         <source>About</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="208"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="208"/>
         <source>Snapping</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="211"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="211"/>
         <source>Tiling</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="215"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="503"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="215"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="503"/>
         <source>Scrolling</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="250"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="644"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="250"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="644"/>
         <source>Layouts</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="259"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="259"/>
         <source>Overlay</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="269"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="269"/>
         <source>Zone Selector</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="278"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="333"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="402"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="278"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="333"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="402"/>
         <source>Window</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="284"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="347"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="422"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="284"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="347"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="422"/>
         <source>Configuration</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="287"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="350"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="425"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="287"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="350"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="425"/>
         <source>Priority</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="292"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="355"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="430"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="292"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="355"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="430"/>
         <source>Quick Shortcuts</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="325"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="468"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="569"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="649"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="325"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="468"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="569"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="649"/>
         <source>Library</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="342"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="342"/>
         <source>Algorithm</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="374"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="374"/>
         <source>Templates</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="387"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="387"/>
         <source>Columns</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="397"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="397"/>
         <source>Tabs</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="413"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="413"/>
         <source>Strip Selector</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="455"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="455"/>
         <source>Transitions</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="465"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="465"/>
         <source>Motion</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="472"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="573"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="472"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="573"/>
         <source>Windows</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="476"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="577"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="476"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="577"/>
         <source>OSDs</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="481"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="624"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="481"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="624"/>
         <source>Overlays</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="485"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="485"/>
         <source>Desktop</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="492"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="587"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="492"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="587"/>
         <source>Shell</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="508"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="508"/>
         <source>Window Motion</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="516"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="516"/>
         <source>Window Dragging</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="520"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="520"/>
         <source>Side Panels</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="524"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="524"/>
         <source>Widgets</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="529"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="529"/>
         <source>Layout Editor</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="534"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="534"/>
         <source>Presets</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="539"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="600"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="652"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="539"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="600"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="652"/>
         <source>Sets</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="543"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="604"/>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="656"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="543"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="604"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="656"/>
         <source>Shaders</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="566"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="566"/>
         <source>Surfaces</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="582"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="582"/>
         <source>Popups</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/settings/controller/settingscontroller_pageregistration.cpp" line="595"/>
+        <location filename="../../../settings/src/controller/settingscontroller_pageregistration.cpp" line="595"/>
         <source>Pointer</source>
         <comment>@title settings sidebar page</comment>
         <translation type="unfinished"></translation>

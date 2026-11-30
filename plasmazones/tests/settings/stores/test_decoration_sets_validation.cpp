@@ -52,8 +52,8 @@
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include "phosphor_i18n.h"
-#include "settings/pages/decorationpagecontroller.h"
-#include "settings/stores/shadersetstore.h"
+#include "pages/decorationpagecontroller.h"
+#include "stores/shadersetstore.h"
 #include "helpers/DecorationSetHelpers.h"
 #include "helpers/SetRowHelpers.h"
 #include "helpers/TreeStubSettings.h"

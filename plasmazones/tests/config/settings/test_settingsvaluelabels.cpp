@@ -482,7 +482,7 @@ private Q_SLOTS:
     /// those string literals.
     void everyQmlValueOptionsCallResolves()
     {
-        const QDir qmlDir(QStringLiteral(P_SOURCE_DIR) + QStringLiteral("/qml/settings"));
+        const QDir qmlDir(QStringLiteral(P_SOURCE_DIR) + QStringLiteral("/settings/qml"));
         QVERIFY2(qmlDir.exists(), qPrintable(QStringLiteral("no QML directory at %1").arg(qmlDir.path())));
 
         const PhosphorConfig::Schema schema = buildSettingsSchema();

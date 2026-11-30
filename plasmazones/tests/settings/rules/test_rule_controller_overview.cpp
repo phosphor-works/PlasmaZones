@@ -24,8 +24,8 @@
 #include <QTest>
 #include <QUuid>
 
-#include "settings/rules/rulecontroller.h"
-#include "settings/rules/rulemodel.h"
+#include "rules/rulecontroller.h"
+#include "rules/rulemodel.h"
 
 #include <PhosphorIdentity/VirtualScreenId.h>
 #include <PhosphorRules/MatchExpression.h>
@@ -1240,7 +1240,7 @@ void TestRuleControllerOverview::rulesSnapshotFeedsEveryRuleRowRequiredProperty(
     // Testing the model alone cannot see that, which is exactly how it shipped
     // once. This scrapes the QML and checks the real payload, the only place the
     // two halves meet.
-    const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/rules/RuleRow.qml");
+    const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/rules/RuleRow.qml");
     QFile file(qmlPath);
     QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(QStringLiteral("could not read ") + qmlPath));
     const QString src = QString::fromUtf8(file.readAll());

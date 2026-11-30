@@ -30,7 +30,7 @@ namespace {
 
 QJsonObject loadWhatsNew()
 {
-    QFile file(QStringLiteral(P_SOURCE_DIR "/data/whatsnew.json"));
+    QFile file(QStringLiteral(P_SOURCE_DIR "/plasmazones/data/whatsnew.json"));
     if (!file.open(QIODevice::ReadOnly)) {
         return {};
     }
@@ -68,7 +68,7 @@ void TestWhatsNewData::parsesAsJson()
 void TestWhatsNewData::validatesAgainstSchema()
 {
     const auto validator = PhosphorFsLoader::SchemaValidator::fromResource(
-        QStringLiteral(P_SOURCE_DIR "/data/schemas/whatsnew.schema.json"), lcWhatsNewTest());
+        QStringLiteral(P_SOURCE_DIR "/plasmazones/data/schemas/whatsnew.schema.json"), lcWhatsNewTest());
     const auto errors = validator.validate(loadWhatsNew());
     if (errors) {
         PhosphorFsLoader::logSchemaErrors(lcWhatsNewTest(), *errors);

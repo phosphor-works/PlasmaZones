@@ -20,7 +20,7 @@
 
 set -euo pipefail
 
-# These defaults mirror src/core/platform/supportreport.cpp — keep in sync.
+# These defaults mirror libs/plasmazones-core/src/core/platform/supportreport.cpp — keep in sync.
 SINCE_MINUTES=30       # DefaultSinceMinutes
 MAX_SINCE_MINUTES=120  # MaxSinceMinutes
 MAX_LOG_LINES=2000     # MaxLogLines
@@ -228,7 +228,7 @@ redact_home() {
         # LONGEST FIRST so a path nested under another is replaced by the more
         # specific variable rather than half-rewritten by the shorter one.
         # This mirrors SupportReport::buildRedactions in
-        # src/core/platform/supportreport.cpp, which the header of this script
+        # libs/plasmazones-core/src/core/platform/supportreport.cpp, which the header of this script
         # says to keep in sync: with either XDG var pointed outside home, the
         # daemon's own report.md was redacted while every file staged here
         # still carried the absolute path, username included.
@@ -453,7 +453,7 @@ if command -v journalctl &>/dev/null; then
 
     # Truncate to the most recent MaxLogLines (the entries around a failure),
     # then redact via temp file to avoid SIGPIPE. tail keeps the newest lines,
-    # matching capLogLines() in src/core/platform/supportreport.cpp.
+    # matching capLogLines() in libs/plasmazones-core/src/core/platform/supportreport.cpp.
     #
     # Guarded as a unit: under `set -e` a write failure here (a full disk, a
     # redactor that will not start) would abort the whole run after the report
@@ -482,7 +482,7 @@ if command -v journalctl &>/dev/null; then
     # Measured on a live session, that dropped 77% of them, and an archive with
     # no kwin-effect.log at all was read as "the effect logged nothing". The
     # tail below already bounds the file. See the matching note in
-    # src/core/platform/supportreport.cpp.
+    # libs/plasmazones-core/src/core/platform/supportreport.cpp.
     KWIN_JOURNAL=$(collect_journal --user -t kwin_wayland)
     if [[ -z "${KWIN_JOURNAL:-}" ]]; then
         KWIN_JOURNAL=$(collect_journal --user --identifier=kwin_wayland)

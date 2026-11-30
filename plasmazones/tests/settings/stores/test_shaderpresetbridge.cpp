@@ -45,7 +45,7 @@
 #include <PhosphorShaders/ShaderPresetRegistry.h>
 #include <PhosphorShaders/ShaderPresetStore.h>
 
-#include "settings/stores/shaderpresetbridge.h"
+#include "stores/shaderpresetbridge.h"
 
 using namespace PlasmaZones;
 using namespace PhosphorShaders;
@@ -526,7 +526,7 @@ void TestShaderPresetBridge::everyPresetBridgeCallFromTheSettingsQmlIsReachable(
     // swept rather than listed for the same reason given there: a hardcoded
     // file list rots, and a new editor that binds the bridge would simply go
     // unchecked, which is the failure the guard exists to prevent one level up.
-    const QString qmlRoot = QStringLiteral(P_SOURCE_DIR "/qml/settings");
+    const QString qmlRoot = QStringLiteral(P_SOURCE_DIR "/settings/qml");
 
     // Comments stripped before scraping, so a commented-out call cannot stand
     // in for a real one and a `//` inside a string cannot swallow the rest of a

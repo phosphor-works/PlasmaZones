@@ -81,7 +81,7 @@ set(QT_QML_GENERATE_QMLLS_INI ON CACHE BOOL "Generate QML language server config
 # intermittently fires against these directories. Instead of racing the
 # clean/autogen ordering from here at configure time (which `--clean-first`
 # would wipe again), the suppression is applied per target rather than
-# globally here. plasmazones/src/settings/CMakeLists.txt carries the
+# globally here. settings/CMakeLists.txt carries the
 # rationale. Dozens of CMakeLists across the tiers apply it, so do not read
 # this as "one file opts out". For the current set, grep for the full
 # `set_property(DIRECTORY APPEND PROPERTY COMPILE_OPTIONS "-Wno-missing-include-dirs")`
@@ -91,7 +91,7 @@ set(QT_QML_GENERATE_QMLLS_INI ON CACHE BOOL "Generate QML language server config
 
 # KDE/Qt requirements (Plasma 6.7 target: KF 6.26, Qt 6.10, KWin 6.7)
 # Plasma 6.8 is supported by the same source: the KWin effect adapts to either
-# version's paint API at compile time (plasmazones/kwin-effect/kwincompat.h), so these floors
+# version's paint API at compile time (kwin-effect/kwincompat.h), so these floors
 # stay at the oldest supported Plasma rather than the newest.
 set(QT_MIN_VERSION "6.10.0")
 set(KF_MIN_VERSION "6.26.0")
@@ -191,7 +191,7 @@ add_compile_definitions(QT_NO_CAST_FROM_ASCII)
 #      dynamic workspaces, which compile out under the PLASMAZONES_USE_KDE_FRAMEWORKS
 #      define below. It is not free of KDE dependencies: ECM is required
 #      in both modes (find_package(ECM) above), the settings app is built in
-#      both and requires KF6 Kirigami (plasmazones/src/settings/CMakeLists.txt),
+#      both and requires KF6 Kirigami (settings/CMakeLists.txt),
 #      and the editor's and settings app's QML import org.kde.kirigami at run
 #      time. Shortcuts use XDG Portal or D-Bus trigger fallback.
 # Activity support is not part of this switch: PhosphorWorkspaces looks for
@@ -300,18 +300,27 @@ include(KDEClangFormat)
 # `*` (anything except `/`). GLOB_RECURSE with a plain `*.cpp` pattern
 # already recurses into subdirectories, so the recursive form is what
 # we want; using `**/*.cpp` would require an intermediate path segment
-# and silently drop files directly under each root (e.g. plasmazones/src/phosphor_qml_i18n.cpp,
+# and silently drop files directly under each root (e.g. libs/plasmazones-core/src/phosphor_qml_i18n.cpp,
 # any top-level kwin-effect/.cpp).
 file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES
     ${PROJECT_SOURCE_DIR}/plasmazones/src/*.cpp
     ${PROJECT_SOURCE_DIR}/plasmazones/src/*.h
     ${PROJECT_SOURCE_DIR}/plasmazones/src/*.hpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/kcm/*.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/kcm/*.h
-    ${PROJECT_SOURCE_DIR}/plasmazones/kcm/*.hpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/kwin-effect/*.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/kwin-effect/*.h
-    ${PROJECT_SOURCE_DIR}/plasmazones/kwin-effect/*.hpp
+    ${PROJECT_SOURCE_DIR}/editor/src/*.cpp
+    ${PROJECT_SOURCE_DIR}/editor/src/*.h
+    ${PROJECT_SOURCE_DIR}/editor/src/*.hpp
+    ${PROJECT_SOURCE_DIR}/settings/src/*.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/*.h
+    ${PROJECT_SOURCE_DIR}/settings/src/*.hpp
+    ${PROJECT_SOURCE_DIR}/libs/*.cpp
+    ${PROJECT_SOURCE_DIR}/libs/*.h
+    ${PROJECT_SOURCE_DIR}/libs/*.hpp
+    ${PROJECT_SOURCE_DIR}/kcm/*.cpp
+    ${PROJECT_SOURCE_DIR}/kcm/*.h
+    ${PROJECT_SOURCE_DIR}/kcm/*.hpp
+    ${PROJECT_SOURCE_DIR}/kwin-effect/*.cpp
+    ${PROJECT_SOURCE_DIR}/kwin-effect/*.h
+    ${PROJECT_SOURCE_DIR}/kwin-effect/*.hpp
     ${PROJECT_SOURCE_DIR}/plasmazones/tests/*.cpp
     ${PROJECT_SOURCE_DIR}/plasmazones/tests/*.h
     # Built only with -DPLASMAZONES_BUILD_TOOLS=ON, but this glob is filesystem-based
@@ -331,8 +340,9 @@ kde_clang_format(${ALL_CLANG_FORMAT_SOURCE_FILES})
 # and two targets of one name stop its configure.
 find_program(QMLFORMAT qmlformat)
 file(GLOB_RECURSE ALL_QML_FILES
-    ${PROJECT_SOURCE_DIR}/plasmazones/qml/*.qml
-    ${PROJECT_SOURCE_DIR}/plasmazones/kcm/*.qml
+    ${PROJECT_SOURCE_DIR}/editor/qml/*.qml
+    ${PROJECT_SOURCE_DIR}/settings/qml/*.qml
+    ${PROJECT_SOURCE_DIR}/kcm/*.qml
 )
 if(PROJECT_IS_TOP_LEVEL AND QMLFORMAT AND ALL_QML_FILES)
     # Run qmlformat via helper script; per-file failures are ignored (one bad QML won't fail target)
@@ -354,7 +364,7 @@ endif()
 # and included in this scope. Other self-contained blocks can be extracted the
 # same way. See that file for the update-ts / lrelease detail.
 # ---------------------------------------------------------------------------
-# Must stay ABOVE add_subdirectory(plasmazones): the unit tests there make
+# Must stay ABOVE add_subdirectory(plasmazones/tests): the unit tests there make
 # test_runtime_translations depend on phosphor_engine_runtime_translations,
 # which this module declares, behind an if(TARGET). Moved below it, the target
 # does not exist yet and the test silently loses the dependency.
@@ -362,21 +372,50 @@ include(cmake/PhosphorTranslations.cmake)
 
 # Generate version header with compile-time version info
 configure_file(
-    "${PROJECT_SOURCE_DIR}/plasmazones/src/core/version.h.in"
+    "${PROJECT_SOURCE_DIR}/libs/plasmazones-core/src/core/version.h.in"
     "${PROJECT_BINARY_DIR}/generated/version.h"
     @ONLY
 )
 include_directories("${PROJECT_BINARY_DIR}/generated")
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# Tiers
+# Programs and libraries
 # ═══════════════════════════════════════════════════════════════════════════════
-# The tree is one product tier, plasmazones/: the PlasmaZones daemon, editor,
-# settings, KCM, KWin effect, bundled data and tests. It builds on
-# phosphor-libs and phosphor-engine-libs, added above. The engine QML firewall
-# runs inside phosphor-engine-libs, next to the engines it guards.
+# Each program has a folder of its own, as Afterglow has afterglow/ and mux/:
+# plasmazones/ (plasmazonesd, the daemon, with the test suite), editor/
+# (plasmazones-editor), settings/ (plasmazones-settings), and, with KDE
+# Frameworks, kwin-effect/ (the KWin effect) and kcm/ (the System Settings
+# module). The code that more than one of them links is a library in libs/.
+# They build on phosphor-libs and phosphor-engine-libs, added above.
 
+# The shader packs, fetched above: every PlasmaZones target gets the surface
+# install subdir as PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR, which each process hands
+# to PhosphorSurfaceShaders::setSurfacePackDataSubdir() at startup and uses to
+# build its own pack search list.
+add_compile_definitions(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR="${PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR}")
+
+add_subdirectory(libs/plasmazones-core)
+add_subdirectory(libs/plasmazones-mesh-sim)
 add_subdirectory(plasmazones)
+add_subdirectory(editor)
+# The settings app runs outside a Plasma session, but it is not free of KDE
+# Frameworks: it needs Kirigami, in the PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build too.
+add_subdirectory(settings)
+
+option(PLASMAZONES_BUILD_KWIN_EFFECT "Build KWin C++ effect plugin (needs KWin 6.7+; 6.7 and 6.8 both supported)" ON)
+if(PLASMAZONES_USE_KDE_FRAMEWORKS)
+    if(PLASMAZONES_BUILD_KWIN_EFFECT)
+        add_subdirectory(kwin-effect)
+    endif()
+    add_subdirectory(kcm)
+endif()
+
+# The test suite, after every program and library that it links. The option is
+# declared above KDECMakeSettings, which is what makes the OFF default win.
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(plasmazones/tests)
+endif()
 
 # The developer tools (tools/CMakeLists.txt adds each one). Off by default,
 # so that packagers do not get programs that they did not ask for.

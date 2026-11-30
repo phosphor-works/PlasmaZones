@@ -53,7 +53,7 @@
 
 #include <PhosphorEngineRuntime/Settings.h>
 #include "helpers/IsolatedConfigGuard.h"
-#include "settings/pages/animationspagecontroller.h"
+#include "pages/animationspagecontroller.h"
 #include "helpers/AnimationsControllerFixture.h"
 
 using namespace PlasmaZones;
@@ -985,7 +985,7 @@ private Q_SLOTS:
     /// Pin the shader-leg-support predicate against the call sites that
     /// actually consume a leg. `supportsShaderLeg` is the predicate the QML
     /// shader-picker visibility is bound to; if the surface set in
-    /// `src/core/types/animationshadersupportedpaths.h` drifts away from those call
+    /// `libs/plasmazones-core/src/core/types/animationshadersupportedpaths.h` drifts away from those call
     /// sites, the QML would either expose pickers that do nothing (drift in one
     /// direction) or hide pickers for events that DO produce shader legs (drift
     /// in the other). Per that header, consumption runs through three

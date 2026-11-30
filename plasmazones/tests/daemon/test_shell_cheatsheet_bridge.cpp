@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "daemon/host/shellcheatsheetbridge.h"
+#include "host/shellcheatsheetbridge.h"
 #include "common/engineruntimenamespace.h"
 
 #include <QJsonDocument>

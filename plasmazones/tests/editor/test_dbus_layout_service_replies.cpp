@@ -34,7 +34,7 @@
 
 #include <PhosphorProtocol/ServiceConstants.h>
 
-#include "editor/services/DBusLayoutService.h"
+#include "services/DBusLayoutService.h"
 
 // =========================================================================
 // Stub LayoutRegistry. Only the two methods under test are exposed, and each

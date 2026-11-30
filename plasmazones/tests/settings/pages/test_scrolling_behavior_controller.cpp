@@ -34,8 +34,8 @@
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/Enums.h>
 #include "helpers/IsolatedConfigGuard.h"
-#include "settings/pages/scrollingbehaviorcontroller.h"
-#include "settings/utils/triggerutils.h"
+#include "pages/scrollingbehaviorcontroller.h"
+#include "utils/triggerutils.h"
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;

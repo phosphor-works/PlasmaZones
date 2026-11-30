@@ -38,9 +38,9 @@
 #include <QRegularExpression>
 #include <QSet>
 
-#include "settings/pages/animationpagescope.h"
-#include "settings/pages/animationpreviewcontroller.h"
-#include "settings/pages/animationspagecontroller.h"
+#include "pages/animationpagescope.h"
+#include "pages/animationpreviewcontroller.h"
+#include "pages/animationspagecontroller.h"
 #include "helpers/AnimationsControllerFixture.h"
 
 using namespace PlasmaZones;
@@ -67,7 +67,7 @@ private Q_SLOTS:
 
     void everyAnimationsPageCallFromQmlIsReachable()
     {
-        static const QStringList kQmlRoots{QStringLiteral(P_SOURCE_DIR "/qml/settings"),
+        static const QStringList kQmlRoots{QStringLiteral(P_SOURCE_DIR "/settings/qml"),
                                            QStringLiteral(P_SOURCE_DIR "/kcm")};
 
         // `<receiver>.<name>`, with or without a call paren. Word-boundary
@@ -185,7 +185,7 @@ private Q_SLOTS:
     /// prove that the switch calls it.
     void overrideToggleArmsMatchTheirQmlOnlyContracts()
     {
-        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/animations/AnimationEventCard.qml");
+        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/animations/AnimationEventCard.qml");
         const QString src = readFile(qmlPath);
         QVERIFY2(!src.isEmpty(), qPrintable(QStringLiteral("could not read ") + qmlPath));
 
@@ -328,7 +328,7 @@ private Q_SLOTS:
     /// the suite green.
     void revertLatchContractsHoldInTheEventCard()
     {
-        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/animations/AnimationEventCard.qml");
+        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/animations/AnimationEventCard.qml");
         QString src = readFile(qmlPath);
         QVERIFY2(!src.isEmpty(), qPrintable(QStringLiteral("could not read ") + qmlPath));
         static const QRegularExpression lineCommentRe(QStringLiteral("(?<![:\"'])//[^\\n]*"));
@@ -383,9 +383,9 @@ private Q_SLOTS:
             return src.replace(wsRe, QStringLiteral(" "));
         };
 
-        const QString cardPath = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/animations/AnimationEventCard.qml");
+        const QString cardPath = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/animations/AnimationEventCard.qml");
         const QString editorPath =
-            QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/animations/AnimationProfileEditor.qml");
+            QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/animations/AnimationProfileEditor.qml");
         const QString card = flattened(cardPath);
         const QString editor = flattened(editorPath);
         // Read failures first: without this every contains() below fails with a
@@ -454,7 +454,7 @@ private Q_SLOTS:
     /// vocabulary test_animationshadereffect pins on the C++ side.
     void shaderBrowserTypeCatalogCoversEveryEventClass()
     {
-        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders/ShaderBrowserPage.qml");
+        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/shaders/ShaderBrowserPage.qml");
         // Comments stripped before the window is taken, like every sibling
         // scrape in this file. Without it a commented-out or merely
         // explanatory `// "key": "..."` inside the block satisfies the
@@ -505,7 +505,7 @@ private Q_SLOTS:
     /// silently reintroduce the asymmetry, so guard the shape.
     void shaderBrowserTypeKeyIsIndependentOfDeclarationOrder()
     {
-        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders/ShaderBrowserPage.qml");
+        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/shaders/ShaderBrowserPage.qml");
         const QString src = readFile(qmlPath);
         QVERIFY2(!src.isEmpty(), qPrintable(QStringLiteral("could not read ") + qmlPath));
 
@@ -565,7 +565,7 @@ private Q_SLOTS:
         // but is a DIFFERENT route with a set-capable bridge the animations
         // controller never provides, so sweeping the whole directory would
         // demand its API of the wrong controller.
-        const QString shadersDir = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders");
+        const QString shadersDir = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/shaders");
         const QStringList routeFiles{shadersDir + QStringLiteral("/ShaderBrowserPage.qml"),
                                      shadersDir + QStringLiteral("/ShaderBrowserCard.qml"),
                                      shadersDir + QStringLiteral("/ShaderBrowserDetailDialog.qml")};
@@ -670,7 +670,7 @@ private Q_SLOTS:
     /// style from turning this into a test that asserts nothing.
     void simpleScopeCoversEverySimplePageCard()
     {
-        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/animations/AnimationsSimplePage.qml");
+        const QString qmlPath = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/animations/AnimationsSimplePage.qml");
         const QString src = readFile(qmlPath);
         QVERIFY2(!src.isEmpty(), qPrintable(QStringLiteral("could not read ") + qmlPath));
 
@@ -786,7 +786,7 @@ private Q_SLOTS:
         QStringList problems;
         for (const PageUnderTest& page : pages) {
             const QString qmlPath =
-                QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/animations/") + QLatin1String(page.qmlFile);
+                QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/animations/") + QLatin1String(page.qmlFile);
             const QString src = readFile(qmlPath);
             QVERIFY2(!src.isEmpty(), qPrintable(QStringLiteral("could not read ") + qmlPath));
 
@@ -853,7 +853,7 @@ private Q_SLOTS:
     /// a blank animation preview, not a build failure.
     void everyPreviewControllerCallFromTheAnimationPaneIsReachable()
     {
-        const QString path = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders/AnimationPreviewPane.qml");
+        const QString path = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/shaders/AnimationPreviewPane.qml");
         QString src = readFile(path);
         QVERIFY2(!src.isEmpty(), qPrintable(QStringLiteral("cannot read ") + path));
 
@@ -893,7 +893,7 @@ private Q_SLOTS:
 
     void theDetailDialogArmsTheZoneRendererOnOpenedNotAboutToShow()
     {
-        const QString path = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders/ShaderBrowserDetailDialog.qml");
+        const QString path = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/shaders/ShaderBrowserDetailDialog.qml");
         QString src = readFile(path);
         QVERIFY2(!src.isEmpty(), qPrintable(QStringLiteral("cannot read ") + path));
 
@@ -1004,7 +1004,7 @@ private Q_SLOTS:
         QVERIFY2(!src.contains(QLatin1String("active: root.visible && root._appActive")),
                  "the decoration pane's `active` must not fold in _appActive: focus loss tears the "
                  "chain down instead of freezing it");
-        const QString browserDir = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders");
+        const QString browserDir = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/shaders");
         for (const QString& browserFile :
              {QStringLiteral("/ShaderBrowserPage.qml"), QStringLiteral("/ShaderBrowserCard.qml")}) {
             const QString bsrc = readFile(browserDir + browserFile);

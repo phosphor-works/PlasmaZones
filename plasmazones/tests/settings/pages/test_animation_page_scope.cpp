@@ -23,7 +23,7 @@
 #include <PhosphorAnimation/ShaderProfile.h>
 #include <PhosphorAnimation/ShaderProfileTree.h>
 
-#include "settings/pages/animationpagescope.h"
+#include "pages/animationpagescope.h"
 
 using namespace PlasmaZones;
 using PhosphorAnimationShaders::ShaderProfile;

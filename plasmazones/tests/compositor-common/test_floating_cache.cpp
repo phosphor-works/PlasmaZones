@@ -297,7 +297,7 @@ private Q_SLOTS:
         QVERIFY(!checkModifier(99, Qt::ShiftModifier)); // Unknown
         // This table is meant to be exhaustive over the DragModifier wire
         // values, so it has to grow with the enum. MaxDragModifier (12 today,
-        // in src/core/types/enums.h) is the authority on where it ends.
+        // in libs/plasmazones-core/src/core/types/enums.h) is the authority on where it ends.
     }
 
     // =================================================================

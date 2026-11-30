@@ -20,8 +20,8 @@
 #include <QSet>
 #include <QTest>
 
-#include "settings/rules/ruleauthoring.h"
-#include "settings/rules/rulecontroller.h"
+#include "rules/ruleauthoring.h"
+#include "rules/rulecontroller.h"
 
 #include <PhosphorRules/ActionParams.h>
 #include <PhosphorRules/ActionTypes.h>

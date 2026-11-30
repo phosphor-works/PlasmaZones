@@ -31,7 +31,7 @@
 
 #include <PhosphorEngineRuntime/Settings.h>
 #include "helpers/IsolatedConfigGuard.h"
-#include "settings/pages/animationspagecontroller.h"
+#include "pages/animationspagecontroller.h"
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;

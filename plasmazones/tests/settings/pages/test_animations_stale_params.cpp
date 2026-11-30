@@ -41,7 +41,7 @@
 
 #include <PhosphorEngineRuntime/Settings.h>
 #include "helpers/AnimationsControllerFixture.h"
-#include "settings/pages/animationspagecontroller.h"
+#include "pages/animationspagecontroller.h"
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::ControllerFixture;

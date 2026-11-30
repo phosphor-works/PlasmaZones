@@ -37,7 +37,7 @@ namespace {
 /// cannot be read, is not a JSON object, or the runtime parser refuses it.
 std::optional<PhosphorConfig::HostDescriptor> loadShippedDescriptor(QString* why)
 {
-    const QString path = QStringLiteral(P_SOURCE_DIR "/data/placement-hosts/plasmazones.json");
+    const QString path = QStringLiteral(P_SOURCE_DIR "/plasmazones/data/placement-hosts/plasmazones.json");
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
         *why = QStringLiteral("cannot open %1: %2").arg(path, file.errorString());

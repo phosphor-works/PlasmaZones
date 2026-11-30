@@ -19,7 +19,7 @@
 #include <PhosphorSurface/DecorationProfileTree.h>
 #include <PhosphorSurface/DecorationSupportedPaths.h>
 
-#include "settings/pages/decorationpagescope.h"
+#include "pages/decorationpagescope.h"
 
 using namespace PlasmaZones;
 using PhosphorSurfaceShaders::DecorationProfile;

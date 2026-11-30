@@ -22,7 +22,7 @@
  * tests pin that resolution so the gap cannot silently reopen.
  */
 
-#include "daemon/waylandsessioncheck.h"
+#include "waylandsessioncheck.h"
 #include <PhosphorWayland/LayerShellPluginLoader.h>
 
 #include <QByteArray>

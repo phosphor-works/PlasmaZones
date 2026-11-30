@@ -352,7 +352,7 @@ QSet<QString> allAnchorsIn(const QString& qmlPath)
 QSet<QString> validPageIds(QString* why)
 {
     const QString topology = stripLineComments(
-        readAll(QStringLiteral(P_SOURCE_DIR "/src/settings/controller/settingscontroller_pagetopology.cpp")));
+        readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pagetopology.cpp")));
     if (topology.isEmpty()) {
         *why = QStringLiteral("settingscontroller_pagetopology.cpp unreadable");
         return {};
@@ -567,13 +567,13 @@ class TestSearchCatalogTiers : public QObject
 private Q_SLOTS:
     void initTestCase()
     {
-        m_qmlDir = QStringLiteral(P_SOURCE_DIR "/qml/settings");
-        m_catalog = QStringLiteral(P_SOURCE_DIR "/src/settings/search/searchcatalog.cpp");
+        m_qmlDir = QStringLiteral(P_SOURCE_DIR "/settings/qml");
+        m_catalog = QStringLiteral(P_SOURCE_DIR "/settings/src/search/searchcatalog.cpp");
         // The catalogue is seeded from TWO TUs since the animation-event
         // anchors split into their own file; every check below must parse the
         // union or the split silently removes those entries from coverage.
-        m_catalogAnimations = QStringLiteral(P_SOURCE_DIR "/src/settings/search/searchcatalog_animations.cpp");
-        m_catalogSimple = QStringLiteral(P_SOURCE_DIR "/src/settings/search/searchcatalog_simple.cpp");
+        m_catalogAnimations = QStringLiteral(P_SOURCE_DIR "/settings/src/search/searchcatalog_animations.cpp");
+        m_catalogSimple = QStringLiteral(P_SOURCE_DIR "/settings/src/search/searchcatalog_simple.cpp");
         QVERIFY2(QFileInfo::exists(m_catalog), qPrintable(m_catalog));
         QVERIFY2(QFileInfo::exists(m_catalogAnimations), qPrintable(m_catalogAnimations));
         QVERIFY2(QFileInfo::exists(m_catalogSimple), qPrintable(m_catalogSimple));
@@ -919,7 +919,7 @@ private Q_SLOTS:
     void catalogueAnchorsExistOnTheirPage()
     {
         const QString registration =
-            readAll(QStringLiteral(P_SOURCE_DIR "/src/settings/controller/settingscontroller_pageregistration.cpp"));
+            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp"));
         QVERIFY2(!registration.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
         const QString regSrc = stripLineComments(registration);
 
@@ -1122,7 +1122,7 @@ private Q_SLOTS:
     void everyRegisteredLeafPageIsNavigable()
     {
         const QString registration = stripLineComments(
-            readAll(QStringLiteral(P_SOURCE_DIR "/src/settings/controller/settingscontroller_pageregistration.cpp")));
+            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp")));
         QVERIFY2(!registration.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
         QString why;
         const QSet<QString> valid = validPageIds(&why);
@@ -1186,7 +1186,7 @@ private Q_SLOTS:
         const QString catalogSrc =
             stripLineComments(readAll(m_catalog) + readAll(m_catalogAnimations) + readAll(m_catalogSimple));
         const QString registration = stripLineComments(
-            readAll(QStringLiteral(P_SOURCE_DIR "/src/settings/controller/settingscontroller_pageregistration.cpp")));
+            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp")));
         QVERIFY2(!catalogSrc.isEmpty(), "search catalogue sources unreadable");
         QVERIFY2(!registration.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
 
@@ -1280,7 +1280,7 @@ private Q_SLOTS:
     void registrationTopologyIsConsistent()
     {
         const QString regSrc = stripLineComments(
-            readAll(QStringLiteral(P_SOURCE_DIR "/src/settings/controller/settingscontroller_pageregistration.cpp")));
+            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp")));
         QVERIFY2(!regSrc.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
 
         enum class Tier {
@@ -1388,7 +1388,7 @@ private Q_SLOTS:
     void passesContextMatchesRequiredControllerPages()
     {
         const QString regSrc = stripLineComments(
-            readAll(QStringLiteral(P_SOURCE_DIR "/src/settings/controller/settingscontroller_pageregistration.cpp")));
+            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp")));
         QVERIFY2(!regSrc.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
 
         const QList<Registration> regs = registrationsInOrder(regSrc);

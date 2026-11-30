@@ -21,7 +21,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
         The six-arg signature below is hand-maintained in three places that
         must agree: this file, EditorAppAdaptor.h's slot, and the
-        QVariantList forward in src/editor/main.cpp (activateRunningInstance).
+        QVariantList forward in editor/src/main.cpp (activateRunningInstance).
         EditorApp.xml is on the contract test's documented out-of-scope list,
         so nothing mechanical checks the trio — change all three together.
 

@@ -100,8 +100,8 @@ QStringList unreachableOn(const QMetaObject* meta, const QSet<QString>& used)
     return unreachable;
 }
 
-const QString kShadersQml = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders");
-const QString kPagesDir = QStringLiteral(P_SOURCE_DIR "/src/settings/pages");
+const QString kShadersQml = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/shaders");
+const QString kPagesDir = QStringLiteral(P_SOURCE_DIR "/settings/src/pages");
 
 /// The files the pointer route scrapes. The pane and the canvas are the
 /// pointer route proper, and the notice strip reads packInfo for both hosts.

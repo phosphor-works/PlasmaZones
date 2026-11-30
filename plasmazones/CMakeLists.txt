@@ -1,38 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Phosphor Works Team
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# PlasmaZones: the daemon, layout editor, settings app, KCM, KWin effect,
-# bundled data assets and the unit tests. Builds on the
-# phosphor-libs tree.
+# plasmazonesd, the PlasmaZones daemon: its sources in src/ (with the D-Bus
+# adaptors of plasmazones_dbus), the data that it installs in data/, and the
+# test suite in tests/, which the root CMakeLists.txt adds after every program.
+# The data here also holds what the whole app shares: the translation catalogs,
+# the What's New list and the placement host descriptor.
 
-# The shader packs, fetched in the root CMakeLists ahead of the libraries:
-# PHOSPHOR_<FAMILY>_PACKS_DIR are the pack trees the tests and the validator
-# gates read, and every target here gets the surface install subdir as
-# PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR, which each process hands to
-# PhosphorSurfaceShaders::setSurfacePackDataSubdir() at startup and uses to
-# build its own pack search list.
-add_compile_definitions(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR="${PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR}")
-
-# Source directories
 add_subdirectory(src)
-
-option(PLASMAZONES_BUILD_KWIN_EFFECT "Build KWin C++ effect plugin (needs KWin 6.7+; 6.7 and 6.8 both supported)" ON)
-if(PLASMAZONES_USE_KDE_FRAMEWORKS)
-    if(PLASMAZONES_BUILD_KWIN_EFFECT)
-        add_subdirectory(kwin-effect)  # KWin C++ Effect (KDE-only)
-    endif()
-    add_subdirectory(kcm)          # KDE System Settings modules (KDE-only)
-endif()
-
-# Tests - enable with -DBUILD_TESTING=ON. The option is declared in the ROOT
-# CMakeLists before KDECMakeSettings, which is what makes the OFF default
-# win; declaring it here would be a no-op, because include(CTest) has
-# already locked BUILD_TESTING into the cache by the time this file runs.
-# This block just gates the test subdirectory.
-if(BUILD_TESTING)
-    enable_testing()
-    add_subdirectory(tests)
-endif()
 
 # Install D-Bus interface XMLs (one per interface). Keep in sync with
 # data/dbus/*.xml on disk, third-party clients (and qdbus-qt6 introspection)

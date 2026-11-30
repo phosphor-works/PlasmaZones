@@ -41,7 +41,7 @@
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
-#include "settings/controller/settingscontroller.h"
+#include "controller/settingscontroller.h"
 
 using namespace PlasmaZones;
 

@@ -21,10 +21,10 @@ find_package(Qt6LinguistTools QUIET)
 # catalog at runtime via PlasmaZones::loadTranslations(), so they share one
 # translation context and one source set. That set is the whole app tree, not
 # a per-binary list: partitioning it by binary is what produced every
-# extraction gap this file has had. plasmazones/src/daemon/daemon/lifecycle.cpp lost a
+# extraction gap this file has had. plasmazones/src/daemon/lifecycle.cpp lost a
 # user-facing notification when the daemon.cpp split moved it out of a listed
-# file, and plasmazones/src/editor/EditorGapsModel.cpp, src/editor/helpers/
-# BatchOperationScope.h and plasmazones/src/config/settingsvaluelabels.cpp were
+# file, and editor/src/EditorGapsModel.cpp, editor/src/helpers/
+# BatchOperationScope.h and libs/plasmazones-core/src/config/settingsvaluelabels.cpp were
 # each unreachable until someone happened to notice. Headers are included
 # because PhosphorI18n::tr() calls live in them too.
 #
@@ -41,13 +41,19 @@ find_package(Qt6LinguistTools QUIET)
 file(GLOB_RECURSE PLASMAZONES_I18N_SOURCES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/plasmazones/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/plasmazones/src/*.h"
-    "${PROJECT_SOURCE_DIR}/plasmazones/kcm/*.cpp"
-    "${PROJECT_SOURCE_DIR}/plasmazones/kcm/*.h"
+    "${PROJECT_SOURCE_DIR}/editor/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/editor/src/*.h"
+    "${PROJECT_SOURCE_DIR}/settings/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/settings/src/*.h"
+    "${PROJECT_SOURCE_DIR}/libs/*.cpp"
+    "${PROJECT_SOURCE_DIR}/libs/*.h"
+    "${PROJECT_SOURCE_DIR}/kcm/*.cpp"
+    "${PROJECT_SOURCE_DIR}/kcm/*.h"
     # The KWin effect carries user-facing text of its own since the scrolling
     # tab indicators moved into it (the untitled-tab placeholder); it loads
     # the same "plasmazones" catalog at construction.
-    "${PROJECT_SOURCE_DIR}/plasmazones/kwin-effect/*.cpp"
-    "${PROJECT_SOURCE_DIR}/plasmazones/kwin-effect/*.h"
+    "${PROJECT_SOURCE_DIR}/kwin-effect/*.cpp"
+    "${PROJECT_SOURCE_DIR}/kwin-effect/*.h"
     # phosphor-control's C++ carries user-facing text too: the async
     # Save/Discard errors ApplicationController reports through tr(), and
     # the built-in category names ModuleHost marks with
@@ -71,7 +77,8 @@ file(GLOB_RECURSE PHOSPHOR_ENGINE_RUNTIME_I18N_SOURCES CONFIGURE_DEPENDS
     "${phosphor-engine-libs_SOURCE_DIR}/libs/phosphor-engine-runtime/qml/*.qml"
 )
 file(GLOB_RECURSE PLASMAZONES_I18N_QML CONFIGURE_DEPENDS
-    "${PROJECT_SOURCE_DIR}/plasmazones/qml/*.qml"
+    "${PROJECT_SOURCE_DIR}/editor/qml/*.qml"
+    "${PROJECT_SOURCE_DIR}/settings/qml/*.qml"
     # phosphor-control extracts nothing HERE today — its chrome calls qsTr(),
     # which lupdate reads natively via the qsTr glob below, and the one `i18n`
     # string in that tree is inside a code comment (Sidebar.qml). Listed anyway
@@ -98,11 +105,11 @@ file(GLOB_RECURSE PLASMAZONES_I18N_QML CONFIGURE_DEPENDS
 # About KCM is a plugin inside systemsettings, which installs no
 # PhosphorLocalizedContext, so i18n() there had no backing at all and its nine
 # extracted messages could never be served. Its QML calls qsTr() and the plugin
-# installs a plain QTranslator itself (plasmazones/kcm/about/kcmabout.cpp), which needs no
+# installs a plain QTranslator itself (kcm/about/kcmabout.cpp), which needs no
 # link against plasmazones_core.
 file(GLOB_RECURSE PLASMAZONES_I18N_QML_QSTR CONFIGURE_DEPENDS
     "${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/qml/*.qml"
-    "${PROJECT_SOURCE_DIR}/plasmazones/kcm/*.qml"
+    "${PROJECT_SOURCE_DIR}/kcm/*.qml"
 )
 
 # QML is NOT handed to lupdate directly. lupdate's QML parser only recognizes
@@ -176,6 +183,9 @@ if(Qt6LinguistTools_FOUND AND Python3_Interpreter_FOUND)
         COMMAND Qt6::lupdate
             -no-obsolete
             -I ${PROJECT_SOURCE_DIR}/plasmazones/src
+            -I ${PROJECT_SOURCE_DIR}/libs/plasmazones-core/src
+            -I ${PROJECT_SOURCE_DIR}/settings/src
+            -I ${PROJECT_SOURCE_DIR}/editor/src
             -I ${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/include
             ${PLASMAZONES_I18N_SOURCES}
             ${PLASMAZONES_I18N_QML_QSTR}
@@ -185,6 +195,9 @@ if(Qt6LinguistTools_FOUND AND Python3_Interpreter_FOUND)
         COMMAND Qt6::lupdate
             -no-obsolete
             -I ${PROJECT_SOURCE_DIR}/plasmazones/src
+            -I ${PROJECT_SOURCE_DIR}/libs/plasmazones-core/src
+            -I ${PROJECT_SOURCE_DIR}/settings/src
+            -I ${PROJECT_SOURCE_DIR}/editor/src
             ${PHOSPHOR_ENGINE_RUNTIME_I18N_SOURCES}
             -ts ${_runtime_ts_files}
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}

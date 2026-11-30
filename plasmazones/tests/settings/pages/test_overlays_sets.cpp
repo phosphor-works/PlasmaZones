@@ -44,7 +44,7 @@
 #include "helpers/LayoutRegistryTestHelpers.h"
 #include "helpers/SetRowHelpers.h"
 #include "helpers/StubSettings.h"
-#include "settings/pages/overlayspagecontroller.h"
+#include "pages/overlayspagecontroller.h"
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;

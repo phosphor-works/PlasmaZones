@@ -14,7 +14,7 @@
  * and waiting on its pid would stall a start on an unrelated process.
  */
 
-#include "daemon/replaceincumbent.h"
+#include "replaceincumbent.h"
 #include <QByteArray>
 #include <QString>
 #include <QTest>

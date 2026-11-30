@@ -19,7 +19,7 @@
  * to exercise the reset, which happens before the registry lookup.
  */
 
-#include "settings/pages/animationpreviewcontroller.h"
+#include "pages/animationpreviewcontroller.h"
 #include <PhosphorAnimation/AnimationLimits.h>
 #include <PhosphorRendering/ShaderEffect.h>
 

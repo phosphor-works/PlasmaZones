@@ -49,7 +49,7 @@
 
 #include <PhosphorEngineRuntime/Settings.h>
 #include "helpers/IsolatedConfigGuard.h"
-#include "settings/pages/animationspagecontroller.h"
+#include "pages/animationspagecontroller.h"
 #include "helpers/AnimationsControllerFixture.h"
 
 using namespace PlasmaZones;

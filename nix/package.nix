@@ -26,8 +26,8 @@
 # BUILD FLAGS
 # ───────────
 # We always pass -DPLASMAZONES_USE_KDE_FRAMEWORKS=ON. This enables:
-#   • The KWin C++ effect plugin (plasmazones/kwin-effect/)
-#   • The KDE System Settings module / KCM (plasmazones/kcm/)
+#   • The KWin C++ effect plugin (kwin-effect/)
+#   • The KDE System Settings module / KCM (kcm/)
 #   • KGlobalAccel shortcut integration
 # There is no reason to build without KDE frameworks on NixOS — the portable
 # Qt-only mode exists for non-KDE compositors (Hyprland, Sway, GNOME). If
@@ -219,7 +219,7 @@ stdenv.mkDerivation (finalAttrs: {
     vulkan-headers
 
     # ── Kirigami (build-time AND runtime, both builds) ────────────────────────
-    # Unconditional on purpose. plasmazones/src/settings/CMakeLists.txt opens with
+    # Unconditional on purpose. settings/CMakeLists.txt opens with
     # find_package(KF6Kirigami REQUIRED) and links KF6::Kirigami, and
     # plasmazones/src/CMakeLists.txt adds the settings subdirectory unconditionally — it is
     # not behind PLASMAZONES_USE_KDE_FRAMEWORKS. So this is a hard configure-time dependency
@@ -240,7 +240,7 @@ stdenv.mkDerivation (finalAttrs: {
     kdePackages.kcolorscheme      # KColorScheme: the KWin effect resolves the tab pills' theme colours
 
     # ── KWin (for the C++ effect plugin) ─────────────────────────────────────
-    # The plasmazones/kwin-effect/ subdirectory compiles a plugin that is loaded directly
+    # The kwin-effect/ subdirectory compiles a plugin that is loaded directly
     # by KWin. KWin exposes a private Effects API that the plugin links against.
     # THIS IS THE CRITICAL DEPENDENCY: the plugin's IID embeds the exact KWin
     # version. If this kwin package doesn't match the running KWin, the plugin

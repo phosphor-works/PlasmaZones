@@ -44,7 +44,7 @@
 #include <PhosphorSurface/SurfaceShaderRegistry.h>
 
 #include "helpers/StubSettings.h"
-#include "settings/pages/decorationpreviewcontroller.h"
+#include "pages/decorationpreviewcontroller.h"
 
 using namespace PlasmaZones;
 
@@ -625,7 +625,7 @@ private Q_SLOTS:
         // ShaderPreviewController. Holding
         // this controller to those would demand the wrong route's API, which is
         // the same mistake the animations guard makes in the other direction.
-        const QString settingsQml = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders");
+        const QString settingsQml = QStringLiteral(P_SOURCE_DIR "/settings/qml/pages/shaders");
         const QStringList files{settingsQml + QStringLiteral("/DecorationChainPreview.qml"),
                                 settingsQml + QStringLiteral("/DecorationPreviewPane.qml")};
 

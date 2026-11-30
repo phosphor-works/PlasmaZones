@@ -300,16 +300,17 @@ GPL3 = "GPL-3.0-or-later"
 # Anchored to the real data tree. An unanchored "(^|/)data/" also
 # swallowed plasmazones/tests/**/data/, quietly un-governing real GPL-3
 # sources that happened to sit in a directory called data.
-LICENSE_UNGOVERNED = re.compile(r"^plasmazones/data/")
+LICENSE_UNGOVERNED = re.compile(r"^(?:plasmazones|editor|settings|kcm)/data/")
 
 
 def expected_license(path: str) -> str | None:
     if LICENSE_UNGOVERNED.search(path):
         return None
-    # The app tier, plasmazones (daemon, editor, settings, KCM, KWin effect,
-    # tests), plus the repository tools. The LGPL libraries live in
-    # the phosphor-libs repository, which checks its own headers.
-    if path.startswith(("plasmazones/", "tools/")):
+    # The programs (plasmazones/ with the tests, editor/, settings/, kcm/,
+    # kwin-effect/), their internal libraries in libs/ and the repository
+    # tools. The LGPL libraries live in the phosphor-libs repository, which
+    # checks its own headers.
+    if path.startswith(("plasmazones/", "editor/", "settings/", "kcm/", "kwin-effect/", "libs/", "tools/")):
         return GPL3
     return None
 
@@ -351,9 +352,9 @@ def rule_license(files: list[str]) -> list[Violation]:
 # The i18n bridge itself necessarily names and wraps KLocalizedString; the rule
 # targets ordinary call sites, not the implementation of the abstraction.
 I18N_BRIDGE_ALLOW = {
-    "plasmazones/src/phosphor_i18n.h",
-    "plasmazones/src/phosphor_qml_i18n.h",
-    "plasmazones/src/phosphor_qml_i18n.cpp",
+    "libs/plasmazones-core/src/phosphor_i18n.h",
+    "libs/plasmazones-core/src/phosphor_qml_i18n.h",
+    "libs/plasmazones-core/src/phosphor_qml_i18n.cpp",
 }
 
 I18N_CALL = re.compile(r"(?<![\w:.])(i18n|i18nc|i18np|i18ncp)\s*\(")

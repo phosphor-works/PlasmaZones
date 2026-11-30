@@ -49,7 +49,7 @@
 #include "helpers/IsolatedConfigGuard.h"
 #include "helpers/LayoutRegistryTestHelpers.h"
 #include "helpers/StubSettings.h"
-#include "settings/pages/overlayspagecontroller.h"
+#include "pages/overlayspagecontroller.h"
 
 using namespace PlasmaZones;
 

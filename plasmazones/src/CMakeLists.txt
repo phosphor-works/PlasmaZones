@@ -1,7 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Phosphor Works Team
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# PlasmaZones Core Library and Daemon
+# plasmazonesd, the PlasmaZones daemon, and plasmazones_dbus, the D-Bus adaptors
+# that only the daemon (and the tests) link.
+
+include(GenerateExportHeader)
 
 include(GenerateExportHeader)
 
@@ -13,199 +16,6 @@ include(GenerateExportHeader)
 if(QT_KNOWN_POLICY_QTP0004)
     qt_policy(SET QTP0004 NEW)
 endif()
-
-# Wayland layer-shell protocol code generation lives in the PhosphorWayland
-# library; nothing in this tier runs wayland-scanner.
-
-# Core library sources
-set(plasmazones_core_SRCS
-    phosphor_qml_i18n.h
-    phosphor_qml_i18n.cpp
-    core/utils/translationloader.h
-    core/utils/translationloader.cpp
-    # wallpaperprovider moved to PhosphorShaders
-    # ilayoutmanager / izonedetector shims removed. Consumers include
-    # <PhosphorZones/IZoneLayoutRegistry.h> and
-    # <PhosphorZones/IZoneDetector.h> directly. (There is no
-    # PhosphorZones/ILayoutManager.h; that name survives only in prose.)
-    # virtualscreenswapper.{h,cpp} lifted to phosphor-libs/libs/phosphor-screens/Swapper.h -
-    # callers include <PhosphorScreens/Swapper.h> directly.
-    core/utils/dbusvariantutils.cpp
-    core/utils/dbusvariantutils.h
-    # zone, layout, layoututils, zonedetector, zonehighlighter, LayoutRegistry,
-    # AssignmentEntry, LayoutAssignmentKey live in phosphor-engine-libs/libs/phosphor-zones/ -
-    # consumers include <PhosphorZones/...> directly and construct the registry
-    # with a borrowed PhosphorRules::RuleStore* + the
-    # ConfigKeys::layoutsSubdir() subdir.
-    common/engineruntimenamespace.h
-    common/hostsettings.cpp
-    common/plasmazoneslogging.cpp
-    common/plasmazoneslogging.h
-    common/hostsettings.h
-    common/kwinperoutputdesktops.cpp
-    common/kwinperoutputdesktops.h
-    core/platform/supportreport.cpp
-    core/platform/supportreport.h
-    # layersurface moved to PhosphorWayland; shaderregistry/params moved to PhosphorShaders
-    core/platform/singleinstanceservice.cpp
-    core/platform/singleinstanceservice.h
-    # Header-only: the environment the daemon's spawn sites hand the editor and
-    # the settings app.
-    # screen_resolver.{h,cpp} and screenmanager.{h,cpp} + screenmanager/
-    # lifted to phosphor-libs/libs/phosphor-screens. Daemon consumers take
-    # PhosphorScreens::ScreenManager* via constructor injection -
-    # no service-locator intermediary.
-    # shaderregistry.cpp + shaderincluderesolver moved to PhosphorShaders
-    core/utils/modifierutils.cpp
-    core/utils/modifierutils.h
-    config/settingsvaluelabels.cpp
-    config/settingsvaluelabels.h
-    # snapnavigationtargets moved to phosphor-engine-libs/libs/phosphor-snap-engine/
-    # TilingAlgorithm, TilingState, SplitTree, AlgorithmRegistry, scripted-algo
-    # machinery live in phosphor-engine-libs/libs/phosphor-tiles/. Consumers include canonical
-    # <PhosphorTiles/...> headers directly; no forwarding shims remain.
-    # AutotileEngine + supporting files moved to phosphor-engine-libs/libs/phosphor-tile-engine/.
-    # SnapEngine + SnapState + supporting files moved to phosphor-engine-libs/libs/phosphor-snap-engine/.
-)
-
-# Create core library
-add_library(plasmazones_core SHARED ${plasmazones_core_SRCS})
-
-# Generate export header
-generate_export_header(plasmazones_core
-    EXPORT_FILE_NAME plasmazones_export.h
-    EXPORT_MACRO_NAME PLASMAZONES_EXPORT
-)
-
-# Layer-shell: implementation moved to PhosphorWayland library.
-# The compatibility wrappers were removed with the move; nothing remains here.
-# PhosphorWayland provides the QPA plugin, protocol code, and LayerSurface implementation.
-
-# PhosphorShaders + PhosphorWayland headers are available via PUBLIC link dependencies
-
-target_link_libraries(plasmazones_core
-    PUBLIC
-        # PlasmaZones' folder of the suite (initPlasmaZonesHost(), the
-        # translation loader); the tests and executables name paths through it.
-        PhosphorPaths::PhosphorPaths
-        Qt6::Core
-        Qt6::Quick
-        Qt6::Gui
-        Qt6::DBus
-        # PhosphorAnimation PUBLIC because Settings::animationProfile()
-        # exposes PhosphorAnimation::Profile in the header - consumers
-        # that #include <settings.h> need the core library for the
-        # return type (Phase 4 sub-commit 6).
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorConfig::PhosphorConfig
-        PhosphorEngine::PhosphorEngine
-        PhosphorGeometry::PhosphorGeometry
-        PhosphorWorkspaces::PhosphorWorkspaces
-        PhosphorPlacement::PhosphorPlacement
-        PhosphorTileEngine::PhosphorTileEngine
-        PhosphorSnapEngine::PhosphorSnapEngine
-        PhosphorScrollEngine::PhosphorScrollEngine
-        PhosphorIdentity::PhosphorIdentity
-        PhosphorLayoutApi::PhosphorLayoutApi
-        PhosphorProtocol::PhosphorProtocol
-        PhosphorScreens::PhosphorScreens
-        PhosphorShaders::PhosphorShaders
-        # The engine runtime's settings model (Settings, ISettings, ConfigDefaults,
-        # the schema and migrations), from phosphor-libs. PUBLIC: every consumer of
-        # plasmazones_core reads settings through it.
-        PhosphorEngineRuntime::PhosphorEngineRuntime
-        PhosphorWayland::PhosphorWayland
-        PhosphorTiles::PhosphorTiles
-        PhosphorZones::PhosphorZones
-        # PhosphorCompositor: DecorationDefaults — the shared window-decoration
-        # default constants ConfigDefaults delegates to (PUBLIC because
-        # configdefaults.h includes the header).
-        PhosphorCompositor::PhosphorCompositor
-        # PhosphorSurface: DecorationProfileTree / DecorationProfile — the
-        # per-surface decoration tree type. PUBLIC because the engine runtime's
-        # ConfigDefaults.h, Settings.h and ISettings.h expose the type by value in
-        # their public API (the decorationProfileTree accessors + the
-        # ConfigDefaults baseline), so consumers linking plasmazones_core need
-        # the include path + link edge.
-        PhosphorSurface::PhosphorSurface
-        # PhosphorRegistry: PathKeyedOverrides — the shared baseline + keyed
-        # overrides container. PUBLIC because PhosphorEngineRuntime/OverlayShaderTree.h
-        # includes the header and holds one BY VALUE as a member, so anything that
-        # #includes that header needs the include path and the link edge.
-        PhosphorRegistry::PhosphorRegistry
-        # PhosphorRules: the unified LGPL rule engine. PUBLIC since
-        # Phase 3 — the engine runtime's Settings owns a RuleStore for the
-        # per-mode disable lists, the RuleService serves the store, and its
-        # migrations build rules during the v3→v4 conversion,
-        # so consumers of plasmazones_core need the include path + link edge.
-        PhosphorRules::PhosphorRules
-        # Frozen-snapshot per-screen mode + disable/lock resolver. PUBLIC
-        # because runtime classes compiled into plasmazones_core
-        # (DragResolver, WindowTracker, SnapService) hold
-        # `PhosphorContext::IContextResolver*` members; consumers linking
-        # plasmazones_core need the include path + link edge to read those.
-        PhosphorContextResolver::PhosphorContextResolver
-    PRIVATE
-        # PhosphorZoneRendering: setOverlayPackDataSubdir, which
-        # initPlasmaZonesHost() (common/hostsettings.cpp) calls for every
-        # PlasmaZones process.
-        PhosphorZoneRendering::PhosphorZoneRendering
-        Wayland::Client
-        Qt6::Concurrent
-        Qt6::WaylandClientPrivate
-)
-
-# Activities are not linked here: Plasma's activity backend lives in
-# PhosphorWorkspaces::Plasma, which finds PlasmaActivities itself and keeps the
-# link PRIVATE, and nothing in this target includes an activities header.
-
-# kwinrc read and the consented write of PerOutputVirtualDesktops
-# (common/kwinperoutputdesktops.cpp), the only KConfig user under plasmazones/:
-# the daemon and the settings app reach it through this library and need no
-# link of their own. Dynamic workspaces compile out of the
-# PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build, so the link exists only where the feature
-# does. PRIVATE: no plasmazones_core header exposes a KConfig type.
-if(PLASMAZONES_USE_KDE_FRAMEWORKS)
-    target_link_libraries(plasmazones_core PRIVATE KF6::ConfigCore)
-endif()
-
-target_include_directories(plasmazones_core
-    PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
-        $<INSTALL_INTERFACE:include/plasmazones>
-)
-
-set_target_properties(plasmazones_core PROPERTIES
-    VERSION ${PROJECT_VERSION}
-    SOVERSION 1
-    EXPORT_NAME Core
-)
-
-# Precompiled headers for core library - dramatically reduces compile time
-if(ENABLE_PCH)
-    target_precompile_headers(plasmazones_core
-        PRIVATE
-            <QObject>
-            <QString>
-            <QList>
-            <QVariant>
-            <QRect>
-            <QPoint>
-            <QSize>
-            <QDebug>
-            <QJsonObject>
-            <QJsonArray>
-            <memory>
-            <vector>
-            <functional>
-    )
-endif()
-
-# Beside the embedded Phosphor libraries it links, which it finds in its own
-# directory.
-set_target_properties(plasmazones_core PROPERTIES INSTALL_RPATH "$ORIGIN")
-install(TARGETS plasmazones_core LIBRARY DESTINATION ${PLASMAZONES_PRIVATE_LIBDIR} NAMELINK_SKIP)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # D-Bus adaptors (plasmazonesd's bus surface over the runtime's services)
@@ -285,95 +95,41 @@ set_target_properties(plasmazones_dbus PROPERTIES
 set_target_properties(plasmazones_dbus PROPERTIES INSTALL_RPATH "$ORIGIN")
 install(TARGETS plasmazones_dbus LIBRARY DESTINATION ${PLASMAZONES_PRIVATE_LIBDIR} NAMELINK_SKIP)
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# Layer Shell Qt Plugin - now provided by PhosphorWayland library
-# ═══════════════════════════════════════════════════════════════════════════════
-# The QPA plugin (phosphorwayland-qpa) is built and installed by phosphor-libs/libs/phosphor-wayland/CMakeLists.txt.
-# PhosphorWayland::registerLayerShellPlugin() sets
-# QT_WAYLAND_SHELL_INTEGRATION=phosphorwayland. There is no PlasmaZones::
-# forwarder; callers use the PhosphorWayland symbol directly.
-
-# plasmazones_shaderpreview: shared zone-shader live-preview feed. Used by the
-# settings app (which injects its own IShaderPreviewBackend). The daemon does NOT
-# link it because it hosts no preview, not to keep dependencies out: every one of
-# this target's PUBLIC deps (plasmazones_core, PhosphorZoneRendering,
-# PhosphorAudio, Qt6::Gui) already reaches plasmazonesd below, CAVA included,
-# since the daemon runs its own CavaSpectrumProvider. The first three are named
-# on it directly. Qt6::Gui is not named, and arrives two ways: through Qt6::Quick,
-# and one hop from the Qt6::GuiPrivate the daemon links further down.
-set(plasmazones_shaderpreview_SRCS
-    shaderpreview/ishaderpreviewbackend.h
-    shaderpreview/shaderpreviewcontroller.h
-    shaderpreview/shaderpreviewcontroller.cpp
-)
-
-add_library(plasmazones_shaderpreview SHARED ${plasmazones_shaderpreview_SRCS})
-
-generate_export_header(plasmazones_shaderpreview
-    EXPORT_FILE_NAME plasmazones_shaderpreview_export.h
-    EXPORT_MACRO_NAME PLASMAZONES_SHADERPREVIEW_EXPORT
-)
-
-target_link_libraries(plasmazones_shaderpreview
-    PUBLIC
-        plasmazones_core  # brings PhosphorShaders + PhosphorZones PUBLIC
-        PhosphorZoneRendering::PhosphorZoneRendering  # ZoneLabelTextureBuilder + ZoneShaderItem (phosphor-libs)
-        PhosphorAudio::PhosphorAudio  # CAVA spectrum provider
-        Qt6::Gui
-)
-
-target_include_directories(plasmazones_shaderpreview
-    PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
-        $<INSTALL_INTERFACE:include/plasmazones>
-)
-
-set_target_properties(plasmazones_shaderpreview PROPERTIES
-    VERSION ${PROJECT_VERSION}
-    SOVERSION 1
-)
-
-# Beside the embedded Phosphor libraries it links, which it finds in its own
-# directory.
-set_target_properties(plasmazones_shaderpreview PROPERTIES INSTALL_RPATH "$ORIGIN")
-install(TARGETS plasmazones_shaderpreview LIBRARY DESTINATION ${PLASMAZONES_PRIVATE_LIBDIR} NAMELINK_SKIP)
-
 # Daemon executable
 set(plasmazones_daemon_SRCS
-    daemon/main.cpp
-    daemon/rendering/vulkansupport.cpp
-    daemon/rendering/vulkansupport.h
-    daemon/daemon.cpp
-    daemon/daemon.h
-    daemon/bridgewatchdog.cpp
-    daemon/plasmaworkspace.cpp
+    main.cpp
+    rendering/vulkansupport.cpp
+    rendering/vulkansupport.h
+    daemon.cpp
+    daemon.h
+    bridgewatchdog.cpp
+    plasmaworkspace.cpp
     # Zero-copy GPU thumbnail path (PHOSPHOR_DMABUF_THUMBNAILS): imports
     # dma-bufs handed from the kwin-effect as Vulkan-backed QSGTextures. The
     # overlays reach it through the presentation host below.
-    daemon/host/kwinsurfacepresentation.cpp
-    daemon/host/kwinsurfacepresentation.h
-    daemon/rendering/dmabuftextureprovider.cpp
-    daemon/rendering/dmabuftextureprovider.h
-    daemon/rendering/dmabuffencewaiter.cpp
-    daemon/rendering/dmabuffencewaiter.h
+    host/kwinsurfacepresentation.cpp
+    host/kwinsurfacepresentation.h
+    rendering/dmabuftextureprovider.cpp
+    rendering/dmabuftextureprovider.h
+    rendering/dmabuffencewaiter.cpp
+    rendering/dmabuffencewaiter.h
     # OpenGL-RHI fallback import (EGL dma-buf -> GL texture). Isolated TU so its
     # epoxy GL/EGL headers don't mix with the Vulkan + Qt RHI headers.
-    daemon/rendering/dmabufglimport.cpp
-    daemon/rendering/dmabufglimport.h
-    daemon/host/shellcheatsheetbridge.cpp
-    daemon/host/shellcheatsheetbridge.h
-    daemon/host/waylandidlesource.cpp
-    daemon/host/waylandidlesource.h
+    rendering/dmabufglimport.cpp
+    rendering/dmabufglimport.h
+    host/shellcheatsheetbridge.cpp
+    host/shellcheatsheetbridge.h
+    host/waylandidlesource.cpp
+    host/waylandidlesource.h
     # Dynamic per-monitor workspaces: KWin's side
-    daemon/host/kwinworkspacehost.cpp
-    daemon/host/kwinworkspacehost.h
-    daemon/host/plasmasystemosd.cpp
-    daemon/host/plasmasystemosd.h
+    host/kwinworkspacehost.cpp
+    host/kwinworkspacehost.h
+    host/plasmasystemosd.cpp
+    host/plasmasystemosd.h
     # The host's own apps (IHostApps): settings and the layout editor
-    daemon/host/childprocessenvironment.h
-    daemon/host/plasmazonesapps.cpp
-    daemon/host/plasmazonesapps.h
+    host/childprocessenvironment.h
+    host/plasmazonesapps.cpp
+    host/plasmazonesapps.h
 )
 
 add_executable(plasmazonesd ${plasmazones_daemon_SRCS})
@@ -459,7 +215,7 @@ target_link_libraries(plasmazonesd PRIVATE PkgConfig::Epoxy)
 # first GL include and refuses to coexist with GL/gl.h, which jumbo-grouping
 # with the Vulkan + Qt RHI sources would pull in. Standalone TU keeps its
 # EGL/GL headers fully isolated.
-set_source_files_properties(daemon/rendering/dmabufglimport.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+set_source_files_properties(rendering/dmabufglimport.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 
 install(TARGETS plasmazonesd DESTINATION ${KDE_INSTALL_BINDIR})
 # The embedded Phosphor libraries that it links are installed with it.
@@ -508,223 +264,6 @@ configure_file(
     ${CMAKE_CURRENT_BINARY_DIR}/org.phosphor_works.Placement.service
     @ONLY
 )
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# Layout Editor
-# ═══════════════════════════════════════════════════════════════════════════════
-
-set(plasmazones_editor_SRCS
-    editor/main.cpp
-    editor/EditorController.cpp
-    editor/EditorGapsModel.cpp
-    editor/EditorGapsModel.h
-    editor/EditorTemplateModel.cpp
-    editor/EditorTemplateModel.h
-    editor/EditorLaunchController.cpp
-    editor/EditorLaunchController.h
-    editor/EditorAppAdaptor.cpp
-    editor/EditorAppAdaptor.h
-    editor/controller/gaps.cpp
-    editor/controller/layout.cpp
-    editor/controller/selection.cpp
-    editor/controller/multiselect.cpp
-    editor/controller/visibility.cpp
-    editor/controller/clipboard.cpp
-    editor/controller/zones.cpp
-    editor/controller/zoneops.cpp
-    editor/controller/settings.cpp
-    editor/controller/scrollingtemplate.cpp
-    editor/EditorController.h
-    editor/helpers/BatchOperationScope.h
-    editor/helpers/EditorOwnedConfig.cpp
-    editor/helpers/EditorOwnedConfig.h
-    editor/helpers/ZoneSerialization.cpp
-    editor/helpers/ZoneSerialization.h
-    editor/helpers/SettingsDbusQueries.cpp
-    editor/helpers/SettingsDbusQueries.h
-    editor/services/ILayoutService.h
-    editor/services/DBusLayoutService.cpp
-    editor/services/DBusLayoutService.h
-    editor/services/ZoneManager.cpp
-    editor/services/zonemanager/divider.cpp
-    editor/services/zonemanager/zorder.cpp
-    editor/services/zonemanager/serialization.cpp
-    editor/services/ZoneManager.h
-    editor/services/ZoneAutoFiller.cpp
-    editor/services/ZoneAutoFiller.h
-    editor/services/SnappingService.cpp
-    editor/services/SnappingService.h
-    editor/services/TemplateService.cpp
-    editor/services/TemplateService.h
-    editor/services/TemplateStrategy.h
-    editor/undo/UndoController.cpp
-    editor/undo/UndoController.h
-    editor/undo/commands/BaseZoneCommand.cpp
-    editor/undo/commands/BaseZoneCommand.h
-    editor/undo/commands/CommandId.h
-    editor/undo/commands/AddZoneCommand.cpp
-    editor/undo/commands/AddZoneCommand.h
-    editor/undo/commands/DeleteZoneCommand.cpp
-    editor/undo/commands/DeleteZoneCommand.h
-    editor/undo/commands/UpdateZoneGeometryCommand.cpp
-    editor/undo/commands/UpdateZoneGeometryCommand.h
-    editor/undo/commands/UpdateZoneNameCommand.cpp
-    editor/undo/commands/UpdateZoneNameCommand.h
-    editor/undo/commands/UpdateZoneNumberCommand.cpp
-    editor/undo/commands/UpdateZoneNumberCommand.h
-    editor/undo/commands/UpdateZoneAppearanceCommand.cpp
-    editor/undo/commands/UpdateZoneAppearanceCommand.h
-    editor/undo/commands/DuplicateZoneCommand.cpp
-    editor/undo/commands/DuplicateZoneCommand.h
-    editor/undo/commands/SplitZoneCommand.cpp
-    editor/undo/commands/SplitZoneCommand.h
-    editor/undo/commands/FillZoneCommand.cpp
-    editor/undo/commands/FillZoneCommand.h
-    editor/undo/commands/DeleteZoneWithFillCommand.cpp
-    editor/undo/commands/DeleteZoneWithFillCommand.h
-    editor/undo/commands/DividerResizeCommand.cpp
-    editor/undo/commands/DividerResizeCommand.h
-    editor/undo/commands/ChangeZOrderCommand.cpp
-    editor/undo/commands/ChangeZOrderCommand.h
-    editor/undo/commands/ApplyTemplateCommand.cpp
-    editor/undo/commands/ApplyTemplateCommand.h
-    editor/undo/commands/ClearAllZonesCommand.cpp
-    editor/undo/commands/ClearAllZonesCommand.h
-    editor/undo/commands/UpdateLayoutNameCommand.cpp
-    editor/undo/commands/UpdateLayoutNameCommand.h
-    editor/undo/commands/ChangeSelectionCommand.cpp
-    editor/undo/commands/ChangeSelectionCommand.h
-    editor/undo/commands/BatchUpdateAppearanceCommand.cpp
-    editor/undo/commands/BatchUpdateAppearanceCommand.h
-    editor/undo/commands/PasteZonesCommand.cpp
-    editor/undo/commands/PasteZonesCommand.h
-    editor/undo/commands/UpdateGapOverrideCommand.cpp
-    editor/undo/commands/UpdateGapOverrideCommand.h
-    editor/undo/commands/UpdateFullScreenGeometryCommand.cpp
-    editor/undo/commands/UpdateFullScreenGeometryCommand.h
-    editor/undo/commands/UpdateFixedGeometryUnitCommand.cpp
-    editor/undo/commands/UpdateFixedGeometryUnitCommand.h
-    editor/undo/commands/ToggleGeometryModeCommand.cpp
-    editor/undo/commands/ToggleGeometryModeCommand.h
-    editor/undo/commands/UpdateFixedGeometryCommand.cpp
-    editor/undo/commands/UpdateFixedGeometryCommand.h
-    editor/undo/commands/UpdateVisibilityCommand.cpp
-    editor/undo/commands/UpdateVisibilityCommand.h
-    editor/undo/commands/UpdateTemplateCommand.cpp
-    editor/undo/commands/UpdateTemplateCommand.h
-)
-
-# Create the executable first
-add_executable(plasmazones-editor ${plasmazones_editor_SRCS})
-
-# The QML of the editor is in plasmazones/qml/editor/, beside src/ as Afterglow
-# keeps afterglow/qml/. Each file keeps the resource path that it had when it
-# was in this directory (editor/qml/<file>), so qrc URLs, the qmldir and the
-# page registry do not change.
-set(_pz_editor_qml ${PROJECT_SOURCE_DIR}/plasmazones/qml/editor)
-file(GLOB_RECURSE _pz_editor_qml_files RELATIVE ${_pz_editor_qml} CONFIGURE_DEPENDS ${_pz_editor_qml}/*.qml ${_pz_editor_qml}/*.js)
-foreach(_pz_qml_file IN LISTS _pz_editor_qml_files)
-    set_source_files_properties(${_pz_editor_qml}/${_pz_qml_file} PROPERTIES QT_RESOURCE_ALIAS editor/qml/${_pz_qml_file})
-endforeach()
-
-# ColorUtils.js is imported by relative path from each QML file that uses it, so it needs
-# no qmldir entry. NOT about re-evaluation: the file's own `.pragma library` is what makes
-# it shared, and it declares one inside Qt's 128-byte scan window. ThemeHelpers.js is
-# imported the same way and declares its pragma at the same byte offset, but carries no
-# such CMAKE SOURCE PROPERTY, so the two files are inconsistent. The inconsistency stays,
-# deliberately and in this direction. The property's whole effect is visible in the
-# generated qmldir, which lists ThemeHelpers.js and not ColorUtils.js, and nothing imports
-# either through the module URI. Levelling it either way would change what qmllint and
-# qmlls read, and no gate in this repo runs them, so there is nothing that would catch a
-# regression from the change.
-set_source_files_properties(${_pz_editor_qml}/ColorUtils.js PROPERTIES
-    QT_QML_SKIP_QMLDIR_ENTRY TRUE
-)
-
-# Suppress -Wmissing-include-dirs for the QML module's Qt-managed AUTOMOC
-# scratch dirs. KDECompilerSettings enables the warning globally, and
-# qt_add_qml_module adds `<target>_autogen/include` to each generated
-# sub-target's -I list; the no-Q_OBJECT sub-targets (qmltyperegistration,
-# resource init) leave it empty or — after `--clean-first` — missing, so
-# cc1plus fires before AUTOMOC recreates it. Set here (after the core /
-# rendering / shaderpreview / daemon targets above, which are unaffected). NOTE: directory
-# COMPILE_OPTIONS are read at TARGET-CREATION time, so they apply only to targets
-# created AFTER this point in the scope. plasmazones-editor is declared ABOVE it and
-# therefore does NOT carry the flag (verified in the generated flags.make); what does
-# is the add_subdirectory(settings) tree further down. The suppression is harmless for those (it only silences the
-# missing-AUTOMOC-include-dir warning class). Mirrors
-# plasmazones/src/settings/CMakeLists.txt.
-set_property(DIRECTORY APPEND PROPERTY COMPILE_OPTIONS "-Wno-missing-include-dirs")
-
-# Add QML module to the executable
-qt_add_qml_module(plasmazones-editor
-    URI org.plasmazones.editor
-    VERSION 1.0
-    RESOURCE_PREFIX /qt/qml
-    QML_FILES
-        ${_pz_editor_qml}/EditorWindow.qml
-        ${_pz_editor_qml}/EditorZone.qml
-        ${_pz_editor_qml}/TopBar.qml
-        ${_pz_editor_qml}/PropertyPanel.qml
-        ${_pz_editor_qml}/ControlBar.qml
-        ${_pz_editor_qml}/DividerManager.qml
-        ${_pz_editor_qml}/DividerHandle.qml
-        ${_pz_editor_qml}/ResizeHandles.qml
-        ${_pz_editor_qml}/ZoneContent.qml
-        ${_pz_editor_qml}/ActionButtons.qml
-        ${_pz_editor_qml}/ZoneActionButton.qml
-        ${_pz_editor_qml}/ThemeHelpers.js
-        ${_pz_editor_qml}/SnapIndicator.qml
-        ${_pz_editor_qml}/DimensionTooltip.qml
-        ${_pz_editor_qml}/EditorNotifications.qml
-        ${_pz_editor_qml}/NotificationBanner.qml
-        ${_pz_editor_qml}/ZoneContextMenu.qml
-        ${_pz_editor_qml}/EditorShortcuts.qml
-        ${_pz_editor_qml}/KeyboardNavigation.qml
-        ${_pz_editor_qml}/ZoneDragHandler.qml
-        ${_pz_editor_qml}/ZoneFillAnimation.qml
-        ${_pz_editor_qml}/ZoneGeometrySync.qml
-        ${_pz_editor_qml}/GridOverlay.qml
-        ${_pz_editor_qml}/CanvasMouseHandler.qml
-        ${_pz_editor_qml}/ZoneOperations.qml
-        ${_pz_editor_qml}/HelpDialogContent.qml
-        ${_pz_editor_qml}/TemplatePreview.qml
-        ${_pz_editor_qml}/TemplateStripCanvas.qml
-        ${_pz_editor_qml}/TemplatePropertyPanel.qml
-        ${_pz_editor_qml}/PresetChipEditor.qml
-        ${_pz_editor_qml}/VisibilitySettingsDialog.qml
-        ${_pz_editor_qml}/LayoutSettingsDialog.qml
-        ${_pz_editor_qml}/SectionHeader.qml
-        # SRP-extracted components from PropertyPanel
-        ${_pz_editor_qml}/ColorUtils.js
-        ${_pz_editor_qml}/ColorPickerRow.qml
-        ${_pz_editor_qml}/OpacitySliderRow.qml
-        ${_pz_editor_qml}/AppearanceSpinBox.qml
-        ${_pz_editor_qml}/ZoneColorDialog.qml
-    )
-
-target_link_libraries(plasmazones-editor
-    PRIVATE
-        plasmazones_core
-        PhosphorComponents::PhosphorComponentsQml
-        PhosphorComponentsQmlplugin  # Generated by qt_add_qml_module (STATIC)
-        PhosphorAnimation::PhosphorAnimation  # motion runtime + QML module
-        PhosphorAnimationQmlplugin  # Generated by qt_add_qml_module (STATIC)
-        # Qt6::Widgets is REQUIRED even though src/editor has no direct QWidget
-        # usage: the editor runs under QApplication and uses the org.kde.desktop
-        # QtQuick Controls style (qqc2-desktop-style), which renders controls
-        # through a QtWidgets QStyle. Dropping Widgets here and constructing a
-        # QGuiApplication is what crashed third-party styles like Darkly on first
-        # paint (discussion #262). The daemon stays QGuiApplication-only — it
-        # uses no Kirigami/Controls — so it deliberately does NOT link Widgets.
-        Qt6::Widgets
-        Qt6::Quick
-        Qt6::QuickControls2
-        Qt6::DBus
-)
-
-install(TARGETS plasmazones-editor DESTINATION ${KDE_INSTALL_BINDIR})
-phosphor_install_embedded(FOR plasmazones-editor)
 
 # phosphor-pack-validate, the offline checker of the shader packs, comes from
 # the pinned phosphor-engine-libs tree (tools/phosphor-pack-validate). PlasmaZones
@@ -780,33 +319,6 @@ if(BUILD_TESTING)
     phosphor_put_glslang_on_test_path(shader_validate_animations shader_validate_surface shader_validate_pointer)
 endif()
 
-# Standalone settings app: independent of KDE System Settings, so it runs
-# outside a Plasma session. It is NOT framework-free — src/settings/CMakeLists.txt
-# does find_package(KF6Kirigami REQUIRED) and links KF6::Kirigami, and this
-# add_subdirectory is unconditional, so Kirigami is a hard configure-time
-# dependency of the portable PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build too.
-add_subdirectory(settings)
-
-# Separate precompiled headers for executables (different PIC/PIE settings than shared lib)
-if(ENABLE_PCH)
-    target_precompile_headers(plasmazones-editor
-        PRIVATE
-            <QObject>
-            <QString>
-            <QList>
-            <QVariant>
-            <QRect>
-            <QDebug>
-            <memory>
-    )
-endif()
-
-# Desktop file for the editor (org.kde naming for portal integration)
-install(FILES
-    ${PROJECT_SOURCE_DIR}/plasmazones/data/org.phosphor_works.PlasmaZones.Editor.desktop
-    DESTINATION ${KDE_INSTALL_APPDIR}
-)
-
 # Desktop file for the daemon (for XDG portal registration, NoDisplay=true).
 # Uses configured .desktop with full Exec path for KWin screenshot auth.
 install(FILES
@@ -818,15 +330,6 @@ install(FILES
 install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/org.phosphor_works.Placement.service
     DESTINATION ${KDE_INSTALL_DBUSSERVICEDIR}
-)
-
-# AppStream metainfo: so Discover / GNOME Software / KDE store list the
-# editor + settings apps with summary, screenshots, and content rating.
-# Validated by `appstreamcli validate <file>` if `appstream` is installed.
-install(FILES
-    ${PROJECT_SOURCE_DIR}/plasmazones/data/org.phosphor_works.PlasmaZones.Editor.metainfo.xml
-    ${PROJECT_SOURCE_DIR}/plasmazones/data/org.phosphor_works.Facet.metainfo.xml
-    DESTINATION ${KDE_INSTALL_METAINFODIR}
 )
 
 # KGlobalAccel component desktop file - provides display name + icon in

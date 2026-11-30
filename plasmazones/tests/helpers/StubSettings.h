@@ -2514,8 +2514,8 @@ public:
     // Every setter below pairs the field-specific signal with the umbrella
     // `settingsChanged()` emit. The concrete Settings class does the same
     // via the P_STORE_SET_{BOOL,STRING,INT,DOUBLE} macros
-    // (src/config/settings/settings_detail.h) — the stub matches so tests can rely on `settingsChanged()`
-    // firing on any setter, regardless of which ISettings backend is wired.
+    // (libs/plasmazones-core/src/config/settings/settings_detail.h) — the stub matches so tests can rely on
+    // `settingsChanged()` firing on any setter, regardless of which ISettings backend is wired.
     //
     // DELIBERATE OMISSION: the snap-interval and modifier setters store their
     // argument as given, without the schema's clampDouble / modifier-mask

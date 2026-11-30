@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // REUSE-IgnoreStart: the SPDX tags below are data that this file writes or checks.
 
-#include "settings/services/algorithmscaffold.h"
+#include "services/algorithmscaffold.h"
 #include <QDir>
 #include <QFile>
 #include <QtTest>

@@ -204,16 +204,18 @@ QStringList guardedProperties()
 /// outside the sweep's sight.
 ///
 /// TWO roots, because the guarded properties are declared on ShaderEffect and its
-/// hosts do not all live in one tier. plasmazones/qml holds the editor and settings
-/// hosts; phosphor-surface-quick's qml/ holds SurfaceDecoration.qml, the only
+/// hosts do not all live in one tier. editor/qml and settings/qml hold the editor and
+/// settings hosts; phosphor-surface-quick's qml/ holds SurfaceDecoration.qml, the only
 /// library host that drives a guarded property, and the file the silent-Binding
-/// regression this test exists for actually lived in. Scoped to plasmazones/qml
+/// regression this test exists for actually lived in. Scoped to the app QML
 /// alone the sweep stayed green while that file could reintroduce it, and three
 /// comments in the tree named the sweep as the guard against exactly that.
 QStringList shippingQmlFiles()
 {
     QStringList files;
-    for (const QString& root : {QStringLiteral(P_SOURCE_DIR "/qml"), QStringLiteral(P_SURFACE_QUICK_QML_DIR)}) {
+    for (const QString& root :
+         {QStringLiteral(P_SOURCE_DIR "/editor/qml"), QStringLiteral(P_SOURCE_DIR "/settings/qml"),
+          QStringLiteral(P_SURFACE_QUICK_QML_DIR)}) {
         QDirIterator it(root, QStringList{QStringLiteral("*.qml")}, QDir::Files, QDirIterator::Subdirectories);
         while (it.hasNext())
             files.append(it.next());
@@ -275,7 +277,7 @@ private Q_SLOTS:
 
         const QStringList files = shippingQmlFiles();
         QVERIFY2(files.size() > 10, qPrintable(QStringLiteral("swept %1 files").arg(files.size())));
-        // PER-ROOT, because a total cannot see the smaller root vanish. plasmazones/qml
+        // PER-ROOT, because a total cannot see the smaller root vanish. The app QML
         // holds hundreds of .qml and the surface-quick root holds exactly one, so if
         // P_SURFACE_QUICK_QML_DIR is wrong, renamed, or the file moves, QDirIterator
         // yields nothing, the total barely changes, `> 10` still passes, and the guard

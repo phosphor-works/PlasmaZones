@@ -28,9 +28,9 @@
 #include <QUndoStack>
 #include <QtTest>
 
-#include "editor/EditorController.h"
-#include "editor/EditorTemplateModel.h"
-#include "editor/undo/commands/UpdateTemplateCommand.h"
+#include "EditorController.h"
+#include "EditorTemplateModel.h"
+#include "undo/commands/UpdateTemplateCommand.h"
 
 using PlasmaZones::EditorTemplateModel;
 using PlasmaZones::UpdateTemplateCommand;

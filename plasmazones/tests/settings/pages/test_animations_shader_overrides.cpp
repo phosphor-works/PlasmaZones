@@ -44,7 +44,7 @@
 #include <PhosphorAnimation/ShaderProfileTree.h>
 
 #include <PhosphorEngineRuntime/Settings.h>
-#include "settings/pages/animationspagecontroller.h"
+#include "pages/animationspagecontroller.h"
 #include "helpers/AnimationsControllerFixture.h"
 
 using namespace PlasmaZones;

@@ -40,7 +40,7 @@ using namespace PhosphorTiles;
 namespace {
 QString goldenPath()
 {
-    return QStringLiteral(P_SOURCE_DIR "/tests/scripting/data/golden_zones.txt");
+    return QStringLiteral(P_SOURCE_DIR "/plasmazones/tests/scripting/data/golden_zones.txt");
 }
 
 QString zonesToStr(const QVector<QRect>& zones)

@@ -150,7 +150,7 @@ private Q_SLOTS:
 
     void daemonReleasesTheBusNameOnlyWhenTheServicesClose()
     {
-        const QString source = readSource(QStringLiteral("/src/daemon/daemon.cpp"));
+        const QString source = readSource(QStringLiteral("/plasmazones/src/daemon.cpp"));
         QVERIFY2(!source.isEmpty(), "could not read daemon/daemon.cpp");
 
         const QString withdraw = functionBody(source, QStringLiteral("void Daemon::withdrawFromBus()"));
@@ -179,7 +179,7 @@ private Q_SLOTS:
 
     void mainReadsTheBackendAfterTheMigration()
     {
-        const QString source = readSource(QStringLiteral("/src/daemon/main.cpp"));
+        const QString source = readSource(QStringLiteral("/plasmazones/src/main.cpp"));
         QVERIFY2(!source.isEmpty(), "could not read daemon/main.cpp");
         const QString mainBody = functionBody(source, QStringLiteral("int main(int argc, char* argv[])"));
         QVERIFY2(!mainBody.isEmpty(), "main() not found in daemon/main.cpp");
@@ -199,7 +199,7 @@ private Q_SLOTS:
 
     void sessionNotServedStatusIsNotRestarted()
     {
-        const QString source = readSource(QStringLiteral("/src/daemon/main.cpp"));
+        const QString source = readSource(QStringLiteral("/plasmazones/src/main.cpp"));
         QVERIFY2(!source.isEmpty(), "could not read daemon/main.cpp");
         static const QRegularExpression statusRe(QStringLiteral(R"(constexpr int kExitSessionNotServed = (\d+);)"));
         const QRegularExpressionMatch status = statusRe.match(source);
@@ -213,9 +213,9 @@ private Q_SLOTS:
         const QString systemdForm = QStringLiteral(R"(^RestartPreventExitStatus=(.*)$)");
         const QString nixForm = QStringLiteral("^\\s*RestartPreventExitStatus = \"([^\"]*)\";$");
         const QList<std::pair<QString, QString>> units{
-            {QStringLiteral("/data/plasmazones.service.in"), systemdForm},
-            {QStringLiteral("/../nix/module.nix"), nixForm},
-            {QStringLiteral("/../nix/hm-module.nix"), nixForm},
+            {QStringLiteral("/plasmazones/data/plasmazones.service.in"), systemdForm},
+            {QStringLiteral("/nix/module.nix"), nixForm},
+            {QStringLiteral("/nix/hm-module.nix"), nixForm},
         };
         for (const auto& [path, pattern] : units) {
             const QString unit = readSource(path);

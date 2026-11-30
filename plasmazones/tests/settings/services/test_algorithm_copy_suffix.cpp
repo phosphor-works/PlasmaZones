@@ -30,7 +30,7 @@
 
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/Constants.h>
-#include "settings/services/algorithmservice.h"
+#include "services/algorithmservice.h"
 #include "helpers/IsolatedConfigGuard.h"
 
 #include <PhosphorFsLoader/WatchedDirectorySet.h>

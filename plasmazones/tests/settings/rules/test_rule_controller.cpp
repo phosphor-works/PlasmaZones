@@ -23,9 +23,9 @@
 
 #include <algorithm>
 
-#include "settings/rules/ruleauthoring.h"
-#include "settings/rules/rulecontroller.h"
-#include "settings/rules/rulemodel.h"
+#include "rules/ruleauthoring.h"
+#include "rules/rulecontroller.h"
+#include "rules/rulemodel.h"
 
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/RuleAction.h>

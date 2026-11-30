@@ -44,11 +44,11 @@
 #include <utility>
 
 #include <PhosphorEngineRuntime/Constants.h>
-#include "editor/helpers/ZoneSerialization.h"
-#include "editor/services/ZoneManager.h"
-#include "editor/undo/commands/DeleteZoneCommand.h"
-#include "editor/undo/commands/DividerResizeCommand.h"
-#include "editor/undo/commands/FillZoneCommand.h"
+#include "helpers/ZoneSerialization.h"
+#include "services/ZoneManager.h"
+#include "undo/commands/DeleteZoneCommand.h"
+#include "undo/commands/DividerResizeCommand.h"
+#include "undo/commands/FillZoneCommand.h"
 #include <PhosphorZones/Zone.h>
 
 using namespace PlasmaZones;

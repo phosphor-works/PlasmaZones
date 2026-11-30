@@ -35,7 +35,7 @@
 #include <PhosphorAnimation/AnimationShaderRegistry.h>
 
 #include <PhosphorEngineRuntime/Settings.h>
-#include "settings/pages/animationspagecontroller.h"
+#include "pages/animationspagecontroller.h"
 #include "helpers/IsolatedConfigGuard.h"
 
 namespace PlasmaZones::TestHelpers {

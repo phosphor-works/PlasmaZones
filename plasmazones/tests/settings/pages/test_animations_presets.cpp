@@ -36,7 +36,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 
-#include "settings/pages/animationspagecontroller.h"
+#include "pages/animationspagecontroller.h"
 #include "helpers/AnimationsControllerFixture.h"
 
 using namespace PlasmaZones;

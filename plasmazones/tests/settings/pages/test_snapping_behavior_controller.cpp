@@ -23,8 +23,8 @@
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Enums.h>
-#include "settings/pages/snappingbehaviorcontroller.h"
-#include "settings/utils/triggerutils.h"
+#include "pages/snappingbehaviorcontroller.h"
+#include "utils/triggerutils.h"
 #include "helpers/IsolatedConfigGuard.h"
 
 using namespace PlasmaZones;

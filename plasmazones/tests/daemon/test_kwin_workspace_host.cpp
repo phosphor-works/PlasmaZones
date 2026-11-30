@@ -13,7 +13,7 @@
 #include <PhosphorPaths/SuiteDirectories.h>
 #include <PhosphorEngineRuntime/ShortcutManager.h>
 #include "common/engineruntimenamespace.h"
-#include "daemon/host/kwinworkspacehost.h"
+#include "host/kwinworkspacehost.h"
 
 #include "common/hostsettings.h"
 #include <PhosphorEngineRuntime/Settings.h>

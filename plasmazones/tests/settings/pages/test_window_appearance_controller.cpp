@@ -23,7 +23,7 @@
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include "settings/pages/windowappearancecontroller.h"
+#include "pages/windowappearancecontroller.h"
 #include "helpers/StubSettings.h"
 
 using namespace PlasmaZones;

@@ -47,7 +47,7 @@
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/ConfigMigration.h>
 #include "phosphor_i18n.h"
-#include "settings/stores/profilestore.h"
+#include "stores/profilestore.h"
 
 using namespace PlasmaZones;
 using namespace PhosphorRules;

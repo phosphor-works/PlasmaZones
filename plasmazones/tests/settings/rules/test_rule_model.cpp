@@ -24,7 +24,7 @@
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/Rule.h>
 
-#include "settings/rules/rulemodel.h"
+#include "rules/rulemodel.h"
 
 using namespace PlasmaZones;
 using namespace PhosphorRules;

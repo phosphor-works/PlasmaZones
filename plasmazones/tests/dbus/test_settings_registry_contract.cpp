@@ -266,7 +266,7 @@ private Q_SLOTS:
      * property whose name ends in "Shortcut" must resolve through getSetting.
      *
      * The `editor*` prefix is reserved: the editor keeps its own shortcuts in
-     * its own config store (src/editor/controller/settings.cpp) and never reads
+     * its own config store (editor/src/controller/settings.cpp) and never reads
      * them over this bus, so any such property added to Settings later would be
      * out of scope here. None exist today, so the clause excludes nothing yet.
      */

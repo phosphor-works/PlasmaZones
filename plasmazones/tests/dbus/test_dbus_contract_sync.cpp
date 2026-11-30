@@ -11,7 +11,7 @@
  * PR-608 audit caught exactly the drift class that invites: a capability
  * documented against a deleted method, internal helpers exposed as bus slots,
  * and renamed args. This test pins, for every linkable handwritten
- * (XML, adaptor) pair — the daemon's fourteen src/dbus interfaces plus
+ * (XML, adaptor) pair — the daemon's fourteen plasmazones/src/dbus interfaces plus
  * phosphor-screens' org.phosphor_works.Placement.Screen (fifteen in total):
  *
  *  1. Every XML method exists as a bus-exposed metaobject method with

@@ -582,7 +582,7 @@ def _remaining_rule_failures(partition_readable) -> list[str]:
         i18n_call = write("src/call.cpp", 'void f() { auto s = i18nc("ctx", "text"); }\n')
         i18n_comment = write("src/comment.cpp", '// i18n("in a comment") and <KLocalizedString>\nvoid f() {}\n')
         i18n_test = write("plasmazones/tests/t.cpp", 'void f() { auto s = i18n("text"); }\n')
-        i18n_allowed = write("plasmazones/src/phosphor_qml_i18n.cpp", 'void f() { auto s = i18n("text"); }\n')
+        i18n_allowed = write("libs/plasmazones-core/src/phosphor_qml_i18n.cpp", 'void f() { auto s = i18n("text"); }\n')
         # A method whose NAME ends in i18n must not match: the lookbehind is what stops
         # `obj.i18n(` and `Ns::i18n(` from reading as the free function.
         i18n_member = write("src/member.cpp", "void f() { ctx.i18n(1); Ns::i18n(2); }\n")
@@ -591,7 +591,7 @@ def _remaining_rule_failures(partition_readable) -> list[str]:
         # phosphor-libs'.
         cfg_bad = write("src/daemon/x.cpp", 'auto g = QStringLiteral("Snapping.Behavior.ZoneSpan");\n')
         cfg_accessor = write("src/daemon/y.cpp", "auto g = ConfigDefaults::snappingBehaviorGroup();\n")
-        cfg_def = write("plasmazones/src/config/configkeys.h",
+        cfg_def = write("libs/plasmazones-core/src/config/configkeys.h",
                         'inline QString g() { return QStringLiteral("Snapping.Behavior.ZoneSpan"); }\n')
         cfg_test = write("plasmazones/tests/cfg.cpp", 'auto g = QStringLiteral("Snapping.Behavior.ZoneSpan");\n')
         # A dot-path that is not one of the known v2 groups must not match, or the rule

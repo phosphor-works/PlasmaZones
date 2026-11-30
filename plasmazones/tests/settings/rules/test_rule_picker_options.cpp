@@ -19,7 +19,7 @@
 #include <QUuid>
 #include <QVariantMap>
 
-#include "settings/rules/rulepickeroptions.h"
+#include "rules/rulepickeroptions.h"
 
 #include <PhosphorZones/Layout.h>
 #include <PhosphorZones/Zone.h>

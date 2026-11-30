@@ -26,7 +26,7 @@
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
-#include "editor/helpers/EditorOwnedConfig.h"
+#include "helpers/EditorOwnedConfig.h"
 #include "helpers/IsolatedConfigGuard.h"
 
 using namespace PlasmaZones;
