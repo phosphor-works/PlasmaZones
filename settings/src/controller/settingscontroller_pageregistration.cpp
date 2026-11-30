@@ -325,10 +325,11 @@ void SettingsController::buildApplicationController()
                QStringLiteral("pages/snapping/SnappingOrderingPage.qml"), QStringLiteral("view-sort"),
                /*collapsible=*/false,
                /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("snapping-shortcuts"), QStringLiteral("snapping-config-cat"),
-               PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
-               QStringLiteral("pages/snapping/SnappingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_snappingShortcutsPage, QStringLiteral("snapping-config-cat"),
+            PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
+            QStringLiteral("pages/snapping/SnappingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     // (The overlay shader pages are registered under Appearance → Overlays.)
     // Tiling children — organised by subject (Window / Algorithm / Configuration)
     // to match the snapping reorg. Tiling has no drag-overlay or selector popup,
@@ -388,10 +389,11 @@ void SettingsController::buildApplicationController()
                QStringLiteral("pages/tiling/TilingOrderingPage.qml"), QStringLiteral("view-sort"),
                /*collapsible=*/false,
                /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("tiling-shortcuts"), QStringLiteral("tiling-config-cat"),
-               PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
-               QStringLiteral("pages/tiling/TilingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_tilingShortcutsPage, QStringLiteral("tiling-config-cat"),
+            PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
+            QStringLiteral("pages/tiling/TilingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 
     // Scrolling children — the third placement mode's own section, the peer
     // of Snapping and Tiling above (its sidebar row carries the same inline
@@ -462,10 +464,11 @@ void SettingsController::buildApplicationController()
                QStringLiteral("pages/scrolling/ScrollingOrderingPage.qml"), QStringLiteral("view-sort"),
                /*collapsible=*/false,
                /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("scrolling-shortcuts"), QStringLiteral("scrolling-config-cat"),
-               PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
-               QStringLiteral("pages/scrolling/ScrollingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_scrollingShortcutsPage, QStringLiteral("scrolling-config-cat"),
+            PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
+            QStringLiteral("pages/scrolling/ScrollingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 
     // Animations children — Transitions / Motion / Library categories expand
     // inline (collapsible).

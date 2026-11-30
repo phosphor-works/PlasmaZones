@@ -195,6 +195,8 @@ set(plasmazones_settings_SRCS
     src/pages/fontstyles.cpp
     src/pages/scrollingconstants.h
     src/pages/scrollingconstants.cpp
+    src/pages/quicklayoutslots.h
+    src/pages/quicklayoutslots.cpp
     src/pages/generalpagecontroller.h
     src/pages/generalpagecontroller.cpp
     src/pages/snappingzonescontroller.h

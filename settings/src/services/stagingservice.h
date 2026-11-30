@@ -189,37 +189,24 @@ public:
 
     // ── Quick layout slots ────────────────────────────────────────────
 
-    void stageSnappingQuickSlot(int slotNumber, const QString& layoutId);
-    void stageTilingQuickSlot(int slotNumber, const QString& layoutId);
-    void stageScrollingQuickSlot(int slotNumber, const QString& templateId);
+    // Each takes the wire mode of the slot map (QuickSlotMode* in
+    // settingscontroller_pagekeys.h). An unknown mode has no slots: a write
+    // to it does nothing, with a warning.
+
+    void stageQuickSlot(int mode, int slotNumber, const QString& layoutId);
 
     /// Returns true if slot has a staged value. Fills @p out with the
     /// staged layout ID (possibly empty).
-    bool stagedSnappingQuickSlot(int slotNumber, QString& out) const;
-    bool stagedTilingQuickSlot(int slotNumber, QString& out) const;
-    bool stagedScrollingQuickSlot(int slotNumber, QString& out) const;
+    bool stagedQuickSlot(int mode, int slotNumber, QString& out) const;
 
     /// True if any quick-slot edit is staged for the mode. Backs the per-page
     /// dirty check for the Quick Shortcuts pages.
-    bool hasStagedSnappingQuickSlots() const
-    {
-        return !m_snappingQuickSlots.isEmpty();
-    }
-    bool hasStagedTilingQuickSlots() const
-    {
-        return !m_tilingQuickSlots.isEmpty();
-    }
-    bool hasStagedScrollingQuickSlots() const
-    {
-        return !m_scrollingQuickSlots.isEmpty();
-    }
+    bool hasStagedQuickSlots(int mode) const;
 
     /// Drop all staged quick-slot edits for the mode (per-page Discard reverts
     /// to the daemon's saved slots; the getters fall back to the daemon when a
     /// slot is not staged).
-    void clearSnappingQuickSlots();
-    void clearTilingQuickSlots();
-    void clearScrollingQuickSlots();
+    void clearQuickSlots(int mode);
 
     /// Push staged quick-layout slots (snapping, tiling and scrolling modes)
     /// to the daemon's mode-keyed LayoutRegistry via D-Bus. Runs AFTER
@@ -236,6 +223,11 @@ private:
     const StagedAssignment* assignmentEntryConst(const QString& screen, int desktop, const QString& activity) const;
 
     static QString assignmentCacheKey(const QString& screen, int desktop, const QString& activity);
+
+    /// The staged slots of the wire mode @p mode, or nullptr for an unknown
+    /// mode.
+    QHash<int, QString>* quickSlotsFor(int mode);
+    const QHash<int, QString>* quickSlotsFor(int mode) const;
 
     QHash<QString, StagedAssignment> m_assignments;
     QHash<QString, QVariantList> m_virtualScreenConfigs;

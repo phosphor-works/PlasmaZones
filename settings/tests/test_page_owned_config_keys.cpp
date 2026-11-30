@@ -29,6 +29,8 @@
  * checks the opposite: no page owns them and no exemption names them.
  */
 
+#include <QList>
+#include <QPair>
 #include <QSet>
 #include "common/engineruntimenamespace.h"
 #include <QString>
@@ -42,6 +44,7 @@
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
 #include "controller/settingscontroller.h"
+#include "controller/settingscontroller_pagekeys.h"
 
 using namespace PlasmaZones;
 
@@ -493,6 +496,27 @@ private Q_SLOTS:
         // carries a real picker for it, so its Reset is honest.
         QVERIFY(
             !exemptQualified.contains(qualify(ConfigDefaults::tilingAlgorithmGroup(), ConfigDefaults::defaultKey())));
+    }
+
+    /// The three Quick Shortcuts pages and the wire modes of their slots map
+    /// to each other both ways, so Reset, Discard and the dirty check of a
+    /// page touch the slots of its own mode. No other page is one of them,
+    /// the Workspaces one included (its slots are config keys).
+    void quickShortcutsPagesMapToTheirSlotModes()
+    {
+        const QList<QPair<int, QString>> pages{
+            {QuickSlotModeSnapping, QStringLiteral("snapping-shortcuts")},
+            {QuickSlotModeTiling, QStringLiteral("tiling-shortcuts")},
+            {QuickSlotModeScrolling, QStringLiteral("scrolling-shortcuts")},
+        };
+        for (const auto& [wireMode, page] : pages) {
+            QCOMPARE(quickShortcutsPageId(wireMode), page);
+            QCOMPARE(quickSlotModeForPage(page), wireMode);
+            QVERIFY(isShortcutsPage(page));
+        }
+        QCOMPARE(quickSlotModeForPage(QStringLiteral("workspaces-shortcuts")), -1);
+        QVERIFY(!isShortcutsPage(QStringLiteral("workspaces-shortcuts")));
+        QVERIFY(quickShortcutsPageId(-1).isEmpty());
     }
 };
 

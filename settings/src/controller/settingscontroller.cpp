@@ -17,6 +17,7 @@
 
 #include "pages/choiceoptions.h"
 #include "pages/pagedata.h"
+#include "settingscontroller_pagekeys.h"
 #include "pages/scrollingconstants.h"
 #include "pages/generalpagecontroller.h"
 #include "utils/registryshaderpreviewbackend.h"
@@ -586,6 +587,17 @@ SettingsController::SettingsController(QObject* parent)
                        {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)},
                         {QStringLiteral("scrollingConstants"), scrollingConstants()}},
                        this);
+    // The Quick Shortcuts pages have no settings: the daemon keeps the slots,
+    // and the dirty tracking of the staged slots is isPageDirty's.
+    const auto quickShortcutsPage = [this](int wireMode) {
+        return new ConfigPage(quickShortcutsPageId(wireMode), *m_settingsValues, {},
+                              {{QStringLiteral("quickLayoutSlots"),
+                                QVariant::fromValue<QObject*>(new QuickLayoutSlots(*this, wireMode, this))}},
+                              this);
+    };
+    m_snappingShortcutsPage = quickShortcutsPage(QuickSlotModeSnapping);
+    m_tilingShortcutsPage = quickShortcutsPage(QuickSlotModeTiling);
+    m_scrollingShortcutsPage = quickShortcutsPage(QuickSlotModeScrolling);
 
     // Snapping→Behavior + Tiling→Behavior + Scrolling→Window page sub-controllers. Their
     // underlying settings ARE Q_PROPERTY on Settings, so the meta-object

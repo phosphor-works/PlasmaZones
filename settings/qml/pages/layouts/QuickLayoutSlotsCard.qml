@@ -23,57 +23,35 @@ import org.kde.kirigami as Kirigami
 SettingsCard {
     id: root
 
-    // The settings controller. Slot reads/writes and the shortcut caption are
-    // controller invokables; `settings` is the shared Settings object the
-    // combo bridge below reads the global auto-assign toggle from.
-    required property var appSettings
+    // The slots of one placement mode: the QuickLayoutSlots part of the
+    // page's ConfigPage (controller.parts.quickLayoutSlots). It reads and
+    // stages the slots, gives the shortcut captions, and is the source of the
+    // LayoutComboBox below (layouts, autoAssignAllLayouts, layoutsChanged).
+    // defaultLayoutId / defaultAutotileAlgorithm / defaultScrollingTemplate
+    // are deliberately absent: every combo below pins resolvedDefaultId to ""
+    // (a slot has no default layout), so the combo never reads them.
+    required property QtObject quickSlots
     // 0 = snapping (zone layouts), 1 = tiling (autotile algorithms),
-    // 2 = scrolling (native templates)
-    property int viewMode: 0
+    // 2 = scrolling (native templates): the wire mode of the slots.
+    readonly property int viewMode: quickSlots.mode
 
-    // Bridge for LayoutComboBox — exposes only what it accesses, in the shape
-    // it expects. Handing it the controller directly looked right (`layouts`
-    // lives there) but silently lost the preview's auto-assign badge:
-    // autoAssignAllLayouts lives on Settings, so the combo read undefined and
-    // the badge never lit. Same pattern as MonitorStatePage's _layoutBridge.
-    // The `layouts` binding auto-generates the layoutsChanged signal the
-    // combo's Connections target listens for. defaultLayoutId /
-    // defaultAutotileAlgorithm / defaultScrollingTemplate are deliberately
-    // absent: every combo below pins resolvedDefaultId to "" (a slot has no
-    // default layout), so the combo never reads them.
-    readonly property QtObject _comboBridge: QtObject {
-        readonly property var layouts: root.appSettings.layouts
-        readonly property bool autoAssignAllLayouts: root.appSettings.settings ? root.appSettings.settings.autoAssignAllLayouts : false
-    }
-
-    // Bumped on EXTERNAL (daemon) quick-layout-slot changes. All three slot
-    // families (snapping, tiling, scrolling templates) are daemon-backed
-    // through the same mode-keyed registry and the daemon emits
-    // quickLayoutSlotsChanged for any slot change, so a single bump here
-    // re-evaluates every slot delegate's currentLayoutId binding. One Connections
-    // at root, not one per delegate, so an external change fires a single handler.
+    // Bumped on quick-layout slot changes. All three slot families (snapping,
+    // tiling, scrolling templates) are daemon-backed through the same
+    // mode-keyed registry and the part emits slotsChanged for any slot
+    // change, so a single bump here re-evaluates every slot delegate's
+    // currentLayoutId binding. One Connections at root, not one per delegate,
+    // so an external change fires a single handler.
     property int slotRevision: 0
-
-    function getSlot(slotNumber) {
-        if (viewMode === 2)
-            return appSettings.getScrollingQuickLayoutSlot(slotNumber);
-        return viewMode === 1 ? appSettings.getTilingQuickLayoutSlot(slotNumber) : appSettings.getQuickLayoutSlot(slotNumber);
-    }
 
     function setSlot(slotNumber, value) {
         // A pick that matches what the slot already holds is not an edit.
         // Staging it anyway dirtied the whole app (footer badge, Discard
         // offer) for re-selecting the row that was already selected, or for
         // clearing a slot that was already empty.
-        if (getSlot(slotNumber) === value)
+        if (quickSlots.layoutId(slotNumber) === value)
             return;
 
-        if (viewMode === 2)
-            appSettings.setScrollingQuickLayoutSlot(slotNumber, value);
-        else if (viewMode === 1)
-            appSettings.setTilingQuickLayoutSlot(slotNumber, value);
-        else
-            appSettings.setQuickLayoutSlot(slotNumber, value);
+        quickSlots.setLayoutId(slotNumber, value);
     }
 
     // Catch-up half of the visibility gate below: one bump when the card comes
@@ -85,9 +63,9 @@ SettingsCard {
     }
 
     Connections {
-        target: root.appSettings
+        target: root.quickSlots
 
-        function onQuickLayoutSlotsChanged() {
+        function onSlotsChanged() {
             // A bump costs nine BLOCKING slot reads plus nine shortcut reads.
             // The page host keeps visited pages alive and merely hides them, so
             // an event every cached page reacts to (a global Discard) paid that
@@ -120,17 +98,17 @@ SettingsCard {
 
                 required property int index
                 property int slotNumber: index + 1
-                // Revision-driven: getQuickLayoutShortcut is an invokable, so
+                // Revision-driven: shortcut() is an invokable, so
                 // this binding has no reactive dependency of its own.
-                // slotRevision bumps on the daemon's quickLayoutSlotsChanged,
-                // the only slot-related change signal the controller exposes,
+                // slotRevision bumps on the part's slotsChanged, the only
+                // slot-related change signal the part exposes,
                 // so the caption re-reads alongside the slot combos. The
                 // shortcut itself is config-backed and rebound on another page,
                 // and no signal ties the two, so a fresh rebind shows here on
                 // the next slot change or the next time the card is shown.
                 property string shortcutText: {
                     void root.slotRevision;
-                    return root.appSettings.getQuickLayoutShortcut(slotNumber);
+                    return root.quickSlots.shortcut(slotNumber);
                 }
                 // Secondary-text dimming for the shortcut caption, and the
                 // deeper dimming the "no shortcut" state carries.
@@ -198,7 +176,7 @@ SettingsCard {
 
                             Layout.fillWidth: true
                             Layout.minimumWidth: Kirigami.Units.gridUnit * 10
-                            appSettings: root._comboBridge
+                            appSettings: root.quickSlots
                             noneText: i18nc("the explicit no-layout choice", "None")
                             showPreview: true
                             layoutFilter: root.viewMode === 2 ? 2 : (root.viewMode === 1 ? 1 : 0)
@@ -210,7 +188,7 @@ SettingsCard {
                             Accessible.name: root.viewMode === 2 ? i18n("Scrolling template for quick shortcut %1", slotDelegate.slotNumber) : (root.viewMode === 1 ? i18n("Tiling algorithm for quick shortcut %1", slotDelegate.slotNumber) : i18n("Zone layout for quick shortcut %1", slotDelegate.slotNumber))
                             currentLayoutId: {
                                 void (root.slotRevision);
-                                return root.getSlot(slotDelegate.slotNumber);
+                                return root.quickSlots.layoutId(slotDelegate.slotNumber);
                             }
                             onActivated: {
                                 // Guard against a transient index/model mismatch.

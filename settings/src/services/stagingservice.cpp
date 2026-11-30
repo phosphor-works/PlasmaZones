@@ -26,6 +26,8 @@
 #include <QLoggingCategory>
 #include <QStringLiteral>
 
+#include <utility>
+
 namespace PlasmaZones {
 
 namespace {
@@ -361,64 +363,60 @@ void StagingService::clearVirtualScreenConfigs()
 
 // ─── Quick layout slots ──────────────────────────────────────────────
 
-void StagingService::stageSnappingQuickSlot(int slotNumber, const QString& layoutId)
+const QHash<int, QString>* StagingService::quickSlotsFor(int mode) const
 {
-    m_snappingQuickSlots[slotNumber] = layoutId;
+    switch (mode) {
+    case QuickSlotModeSnapping:
+        return &m_snappingQuickSlots;
+    case QuickSlotModeTiling:
+        return &m_tilingQuickSlots;
+    case QuickSlotModeScrolling:
+        return &m_scrollingQuickSlots;
+    default:
+        return nullptr;
+    }
 }
 
-void StagingService::stageTilingQuickSlot(int slotNumber, const QString& layoutId)
+QHash<int, QString>* StagingService::quickSlotsFor(int mode)
 {
-    m_tilingQuickSlots[slotNumber] = layoutId;
+    return const_cast<QHash<int, QString>*>(std::as_const(*this).quickSlotsFor(mode));
 }
 
-void StagingService::stageScrollingQuickSlot(int slotNumber, const QString& templateId)
+void StagingService::stageQuickSlot(int mode, int slotNumber, const QString& layoutId)
 {
-    m_scrollingQuickSlots[slotNumber] = templateId;
+    QHash<int, QString>* slotMap = quickSlotsFor(mode);
+    if (!slotMap) {
+        qCWarning(lcCore) << "stageQuickSlot: unknown quick slot mode" << mode;
+        return;
+    }
+    (*slotMap)[slotNumber] = layoutId;
 }
 
-bool StagingService::stagedSnappingQuickSlot(int slotNumber, QString& out) const
+bool StagingService::stagedQuickSlot(int mode, int slotNumber, QString& out) const
 {
-    auto it = m_snappingQuickSlots.constFind(slotNumber);
-    if (it == m_snappingQuickSlots.constEnd()) {
+    const QHash<int, QString>* slotMap = quickSlotsFor(mode);
+    if (!slotMap) {
+        return false;
+    }
+    auto it = slotMap->constFind(slotNumber);
+    if (it == slotMap->constEnd()) {
         return false;
     }
     out = *it;
     return true;
 }
 
-bool StagingService::stagedTilingQuickSlot(int slotNumber, QString& out) const
+bool StagingService::hasStagedQuickSlots(int mode) const
 {
-    auto it = m_tilingQuickSlots.constFind(slotNumber);
-    if (it == m_tilingQuickSlots.constEnd()) {
-        return false;
+    const QHash<int, QString>* slotMap = quickSlotsFor(mode);
+    return slotMap && !slotMap->isEmpty();
+}
+
+void StagingService::clearQuickSlots(int mode)
+{
+    if (QHash<int, QString>* slotMap = quickSlotsFor(mode)) {
+        slotMap->clear();
     }
-    out = *it;
-    return true;
-}
-
-bool StagingService::stagedScrollingQuickSlot(int slotNumber, QString& out) const
-{
-    auto it = m_scrollingQuickSlots.constFind(slotNumber);
-    if (it == m_scrollingQuickSlots.constEnd()) {
-        return false;
-    }
-    out = *it;
-    return true;
-}
-
-void StagingService::clearSnappingQuickSlots()
-{
-    m_snappingQuickSlots.clear();
-}
-
-void StagingService::clearTilingQuickSlots()
-{
-    m_tilingQuickSlots.clear();
-}
-
-void StagingService::clearScrollingQuickSlots()
-{
-    m_scrollingQuickSlots.clear();
 }
 
 bool StagingService::flushQuickSlotsToDaemon()

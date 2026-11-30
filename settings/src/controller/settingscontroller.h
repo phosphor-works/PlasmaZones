@@ -97,6 +97,7 @@ class RegistryShaderPreviewBackend;
 #include "stores/shaderpresetbridge.h"
 #include "pages/configpage.h"
 #include "pages/fontstyles.h"
+#include "pages/quicklayoutslots.h"
 #include "pages/settingsvaluesource.h"
 #include "services/externaleditscope.h"
 #include "pages/generalpagecontroller.h"
@@ -651,14 +652,12 @@ public:
         return m_fontStyles;
     }
 
-    // Quick layout slots (D-Bus to daemon)
-    Q_INVOKABLE QString getQuickLayoutSlot(int slotNumber) const;
-    Q_INVOKABLE QString getScrollingQuickLayoutSlot(int slotNumber) const;
-    Q_INVOKABLE void setScrollingQuickLayoutSlot(int slotNumber, const QString& templateId);
-    Q_INVOKABLE void setQuickLayoutSlot(int slotNumber, const QString& layoutId);
-    Q_INVOKABLE QString getQuickLayoutShortcut(int slotNumber) const;
-    Q_INVOKABLE QString getTilingQuickLayoutSlot(int slotNumber) const;
-    Q_INVOKABLE void setTilingQuickLayoutSlot(int slotNumber, const QString& layoutId);
+    // Quick layout slots (D-Bus to daemon). @p wireMode is a QuickSlotMode*
+    // (settingscontroller_pagekeys.h), and a slot is 1..QUICK_LAYOUT_SLOT_COUNT.
+    // The Quick Shortcuts pages reach them through their QuickLayoutSlots part.
+    QString quickLayoutSlot(int wireMode, int slotNumber) const;
+    void setQuickLayoutSlot(int wireMode, int slotNumber, const QString& layoutId);
+    QString quickLayoutShortcut(int slotNumber) const;
 
     /// Convert a file:// URL from Qt's FileDialog to a local filesystem
     /// path. Replaces ad-hoc regex stripping in QML — QUrl::toLocalFile()
@@ -1278,6 +1277,11 @@ private:
     /// Scrolling > Tabs, a ConfigPage over m_settingsValues and
     /// scrollingTabsPageEntries().
     ConfigPage* m_scrollingTabsPage = nullptr;
+    /// The Quick Shortcuts pages of snapping, tiling and scrolling: each a
+    /// ConfigPage with no settings and a QuickLayoutSlots part of its mode.
+    ConfigPage* m_snappingShortcutsPage = nullptr;
+    ConfigPage* m_tilingShortcutsPage = nullptr;
+    ConfigPage* m_scrollingShortcutsPage = nullptr;
     SnappingBehaviorController* m_snappingBehaviorPage = nullptr;
     TilingBehaviorController* m_tilingBehaviorPage = nullptr;
     ScrollingBehaviorController* m_scrollingBehaviorPage = nullptr;

@@ -105,6 +105,14 @@ constexpr int QuickSlotModeSnapping = static_cast<int>(PhosphorZones::Assignment
 constexpr int QuickSlotModeTiling = static_cast<int>(PhosphorZones::AssignmentEntry::Autotile);
 constexpr int QuickSlotModeScrolling = static_cast<int>(PhosphorZones::AssignmentEntry::Scrolling);
 
+/// The wire mode of the Quick Shortcuts page @p page, or -1 when @p page is
+/// not one of the three (isShortcutsPage()).
+int quickSlotModeForPage(const QString& page);
+
+/// The id of the Quick Shortcuts page of the wire mode @p wireMode, or an
+/// empty string for an unknown mode. The inverse of quickSlotModeForPage().
+QString quickShortcutsPageId(int wireMode);
+
 /// Quick-layout slots are numbered 1..QUICK_LAYOUT_SLOT_COUNT. Shared by the
 /// slot accessors' bounds checks (settingscontroller_session.cpp) and the
 /// Quick Shortcuts reset loop (settingscontroller_pagereset.cpp), so the bound

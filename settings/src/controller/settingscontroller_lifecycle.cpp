@@ -515,10 +515,7 @@ void SettingsController::defaults()
     for (const int wireMode : {QuickSlotModeSnapping, QuickSlotModeTiling, QuickSlotModeScrolling}) {
         bool staged = false;
         if (!stageQuickSlotClears(wireMode, staged)) {
-            const QString page = wireMode == QuickSlotModeSnapping ? QStringLiteral("snapping-shortcuts")
-                : wireMode == QuickSlotModeScrolling               ? QStringLiteral("scrolling-shortcuts")
-                                                                   : QStringLiteral("tiling-shortcuts");
-            Q_EMIT pageResetFailed(page, QString(ReasonDaemonUnreachable));
+            Q_EMIT pageResetFailed(quickShortcutsPageId(wireMode), QString(ReasonDaemonUnreachable));
             continue;
         }
         quickSlotsStaged = quickSlotsStaged || staged;

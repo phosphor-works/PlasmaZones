@@ -453,11 +453,11 @@ QString stringLiteralIn(const QString& expr)
     return m.hasMatch() ? m.captured(1) : QString();
 }
 
-/// The eight `regPage` registrations name their page through a PageController
+/// The `regPage` registrations name their page through a PageController
 /// member, whose id lives in that controller's constructor rather than in the
 /// registration call. Mirrored here so the (pageId, anchor) walk can resolve
 /// them; catalogueAnchorsExistOnTheirPage asserts every regPage call in the
-/// registration file is covered, so adding a ninth forces an entry.
+/// registration file is covered, so a new one forces an entry.
 const QHash<QString, QString>& regPageMemberToPageId()
 {
     static const QHash<QString, QString> kMap{
@@ -466,6 +466,9 @@ const QHash<QString, QString>& regPageMemberToPageId()
         {QStringLiteral("m_rulesPage"), QStringLiteral("rules")},
         {QStringLiteral("m_editorPage"), QStringLiteral("editor")},
         {QStringLiteral("m_scrollingTabsPage"), QStringLiteral("scrolling-tabs")},
+        {QStringLiteral("m_snappingShortcutsPage"), QStringLiteral("snapping-shortcuts")},
+        {QStringLiteral("m_tilingShortcutsPage"), QStringLiteral("tiling-shortcuts")},
+        {QStringLiteral("m_scrollingShortcutsPage"), QStringLiteral("scrolling-shortcuts")},
         {QStringLiteral("m_overlaysPage"), QStringLiteral("overlays-shaders")},
         {QStringLiteral("m_tilingBehaviorPage"), QStringLiteral("tiling-behavior")},
         {QStringLiteral("m_tilingAlgorithmPage"), QStringLiteral("tiling-algorithm")},

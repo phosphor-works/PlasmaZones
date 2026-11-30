@@ -155,7 +155,7 @@ QString SettingsController::urlToLocalFile(const QUrl& url) const
 
 namespace {
 
-/// Shared tail for the three quick-slot getters: read the slot id out of @p
+/// The tail of quickLayoutSlot: read the slot id out of @p
 /// reply, warning when the reply carried nothing usable.
 ///
 /// Warned rather than silent because an unreachable daemon and an unassigned
@@ -168,12 +168,12 @@ namespace {
 /// Anonymous namespace keeps this TU-local, the same convention the
 /// settingscontroller_ordering.cpp helpers follow, so unity-build batching
 /// cannot produce a duplicate-symbol surprise.
-QString quickSlotFromReply(const QDBusMessage& reply, const char* what, int slotNumber)
+QString quickSlotFromReply(const QDBusMessage& reply, int wireMode, int slotNumber)
 {
     if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()) {
         return reply.arguments().first().toString();
     }
-    qCWarning(lcCore) << what << "slot" << slotNumber
+    qCWarning(lcCore) << "quickLayoutSlot: mode" << wireMode << "slot" << slotNumber
                       << (reply.type() == QDBusMessage::ErrorMessage
                               ? QStringLiteral("D-Bus call failed: %1").arg(reply.errorMessage())
                               : QStringLiteral("reply carried no arguments"));
@@ -182,34 +182,36 @@ QString quickSlotFromReply(const QDBusMessage& reply, const char* what, int slot
 
 } // namespace
 
-QString SettingsController::getQuickLayoutSlot(int slotNumber) const
+QString SettingsController::quickLayoutSlot(int wireMode, int slotNumber) const
 {
     if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
         return {};
     QString staged;
-    if (m_staging.stagedSnappingQuickSlot(slotNumber, staged))
+    if (m_staging.stagedQuickSlot(wireMode, slotNumber, staged))
         return staged;
+    // The quick slots of every mode are daemon-backed (mode-keyed
+    // LayoutRegistry): snapping slots hold zone layouts, tiling slots hold
+    // autotile algorithms, scrolling slots hold native template ids.
     return quickSlotFromReply(DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
-                                                     QStringLiteral("getQuickLayoutSlot"),
-                                                     {QuickSlotModeSnapping, slotNumber}),
-                              "getQuickLayoutSlot:", slotNumber);
+                                                     QStringLiteral("getQuickLayoutSlot"), {wireMode, slotNumber}),
+                              wireMode, slotNumber);
 }
 
-void SettingsController::setQuickLayoutSlot(int slotNumber, const QString& layoutId)
+void SettingsController::setQuickLayoutSlot(int wireMode, int slotNumber, const QString& layoutId)
 {
     if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
         return;
-    m_staging.stageSnappingQuickSlot(slotNumber, layoutId);
+    m_staging.stageQuickSlot(wireMode, slotNumber, layoutId);
     setNeedsSave(true);
     // The staged value has no NOTIFY of its own, so without this the slot cards
     // never re-read and the pick reverted on screen at the next model rebuild
-    // while Apply still wrote it. getQuickLayoutSlot is staging-aware, so the
+    // while Apply still wrote it. quickLayoutSlot is staging-aware, so the
     // re-read this triggers shows the staged pick rather than the daemon's
     // saved slot. Same emit the per-page Reset path uses.
     Q_EMIT quickLayoutSlotsChanged();
 }
 
-QString SettingsController::getQuickLayoutShortcut(int slotNumber) const
+QString SettingsController::quickLayoutShortcut(int slotNumber) const
 {
     if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
         return {};
@@ -221,59 +223,6 @@ QString SettingsController::getQuickLayoutShortcut(int slotNumber) const
     // 0-based (it indexes the same slot array ShortcutManager walks), while
     // slots are 1-based at every UI and D-Bus surface.
     return m_settings.quickLayoutShortcut(slotNumber - 1);
-}
-
-QString SettingsController::getTilingQuickLayoutSlot(int slotNumber) const
-{
-    if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
-        return {};
-    QString staged;
-    if (m_staging.stagedTilingQuickSlot(slotNumber, staged))
-        return staged;
-    // Tiling quick slots are daemon-backed (mode-keyed LayoutRegistry), same as
-    // snapping slots.
-    return quickSlotFromReply(DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
-                                                     QStringLiteral("getQuickLayoutSlot"),
-                                                     {QuickSlotModeTiling, slotNumber}),
-                              "getTilingQuickLayoutSlot:", slotNumber);
-}
-
-void SettingsController::setTilingQuickLayoutSlot(int slotNumber, const QString& layoutId)
-{
-    if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
-        return;
-    m_staging.stageTilingQuickSlot(slotNumber, layoutId);
-    setNeedsSave(true);
-    // See setQuickLayoutSlot above — the staged value has no NOTIFY of its own,
-    // and getTilingQuickLayoutSlot is staging-aware, so this re-read is what
-    // keeps the pick on screen until Apply.
-    Q_EMIT quickLayoutSlotsChanged();
-}
-
-QString SettingsController::getScrollingQuickLayoutSlot(int slotNumber) const
-{
-    if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
-        return {};
-    QString staged;
-    if (m_staging.stagedScrollingQuickSlot(slotNumber, staged))
-        return staged;
-    // Scrolling quick slots hold native template ids.
-    return quickSlotFromReply(DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
-                                                     QStringLiteral("getQuickLayoutSlot"),
-                                                     {QuickSlotModeScrolling, slotNumber}),
-                              "getScrollingQuickLayoutSlot:", slotNumber);
-}
-
-void SettingsController::setScrollingQuickLayoutSlot(int slotNumber, const QString& templateId)
-{
-    if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
-        return;
-    m_staging.stageScrollingQuickSlot(slotNumber, templateId);
-    setNeedsSave(true);
-    // See setQuickLayoutSlot above — the staged value has no NOTIFY of its
-    // own, and the getter is staging-aware, so this re-read is what keeps
-    // the pick on screen until Apply.
-    Q_EMIT quickLayoutSlotsChanged();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════

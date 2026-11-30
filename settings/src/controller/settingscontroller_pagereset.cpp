@@ -177,22 +177,14 @@ bool SettingsController::stageQuickSlotClears(int wireMode, bool& stagedAny)
         // Staged value wins over the daemon's, matching the per-slot accessors'
         // precedence.
         QString current;
-        const bool haveStaged = wireMode == QuickSlotModeSnapping ? m_staging.stagedSnappingQuickSlot(slot, current)
-            : wireMode == QuickSlotModeScrolling                  ? m_staging.stagedScrollingQuickSlot(slot, current)
-                                                                  : m_staging.stagedTilingQuickSlot(slot, current);
-        if (!haveStaged)
+        if (!m_staging.stagedQuickSlot(wireMode, slot, current))
             current = allSlots.value(QString::number(slot)).toString();
         // An already-empty slot needs no change, so resetting an all-default
         // page stages nothing (the page stays clean) and Save flushes no no-op
         // clears.
         if (current.isEmpty())
             continue;
-        if (wireMode == QuickSlotModeSnapping)
-            m_staging.stageSnappingQuickSlot(slot, QString());
-        else if (wireMode == QuickSlotModeScrolling)
-            m_staging.stageScrollingQuickSlot(slot, QString());
-        else
-            m_staging.stageTilingQuickSlot(slot, QString());
+        m_staging.stageQuickSlot(wireMode, slot, QString());
         stagedAny = true;
     }
     return true;
@@ -292,10 +284,7 @@ void SettingsController::resetPage(const QString& page)
     // clears. quickLayoutSlotsChanged refreshes the slot cards.
     if (isShortcutsPage(page)) {
         bool staged = false;
-        const int wireMode = page == QLatin1String("snapping-shortcuts") ? QuickSlotModeSnapping
-            : page == QLatin1String("scrolling-shortcuts")               ? QuickSlotModeScrolling
-                                                                         : QuickSlotModeTiling;
-        if (!stageQuickSlotClears(wireMode, staged)) {
+        if (!stageQuickSlotClears(quickSlotModeForPage(page), staged)) {
             // Reconcile before leaving so a pre-existing stale dirty entry for
             // this page is cleaned on this exit too, matching every other path.
             reconcilePageDirty(page);
@@ -550,18 +539,9 @@ void SettingsController::discardPage(const QString& page)
     // Quick Shortcuts: drop the mode's staged quick-slot edits so the getters
     // fall back to the daemon's saved slots.
     if (isShortcutsPage(page)) {
-        const bool snapping = (page == QLatin1String("snapping-shortcuts"));
-        const bool scrolling = (page == QLatin1String("scrolling-shortcuts"));
-        const bool hadStaged = snapping ? m_staging.hasStagedSnappingQuickSlots()
-            : scrolling                 ? m_staging.hasStagedScrollingQuickSlots()
-                                        : m_staging.hasStagedTilingQuickSlots();
-        if (hadStaged) {
-            if (snapping)
-                m_staging.clearSnappingQuickSlots();
-            else if (scrolling)
-                m_staging.clearScrollingQuickSlots();
-            else
-                m_staging.clearTilingQuickSlots();
+        const int wireMode = quickSlotModeForPage(page);
+        if (m_staging.hasStagedQuickSlots(wireMode)) {
+            m_staging.clearQuickSlots(wireMode);
             Q_EMIT quickLayoutSlotsChanged();
         }
         reconcilePageDirty(page);

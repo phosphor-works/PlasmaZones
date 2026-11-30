@@ -45,8 +45,31 @@ OrderingPageKind orderingPageKind(const QString& page)
 // through the page manifest like any other config page.
 bool isShortcutsPage(const QString& page)
 {
-    return page == QLatin1String("snapping-shortcuts") || page == QLatin1String("tiling-shortcuts")
-        || page == QLatin1String("scrolling-shortcuts");
+    return quickSlotModeForPage(page) != -1;
+}
+
+int quickSlotModeForPage(const QString& page)
+{
+    for (const int wireMode : {QuickSlotModeSnapping, QuickSlotModeTiling, QuickSlotModeScrolling}) {
+        if (page == quickShortcutsPageId(wireMode)) {
+            return wireMode;
+        }
+    }
+    return -1;
+}
+
+QString quickShortcutsPageId(int wireMode)
+{
+    switch (wireMode) {
+    case QuickSlotModeSnapping:
+        return QStringLiteral("snapping-shortcuts");
+    case QuickSlotModeTiling:
+        return QStringLiteral("tiling-shortcuts");
+    case QuickSlotModeScrolling:
+        return QStringLiteral("scrolling-shortcuts");
+    default:
+        return QString();
+    }
 }
 
 // The per-mode library pages. Their stores (layouts / algorithms / templates)
