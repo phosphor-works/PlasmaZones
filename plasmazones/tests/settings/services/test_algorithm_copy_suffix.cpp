@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
+// REUSE-IgnoreStart: the SPDX tags below are data that this file writes or checks.
 
 /**
  * @file test_algorithm_copy_suffix.cpp
@@ -189,3 +190,4 @@ private Q_SLOTS:
 // platform plugin in use makes no difference to the result.
 QTEST_MAIN(TestAlgorithmCopySuffix)
 #include "test_algorithm_copy_suffix.moc"
+// REUSE-IgnoreEnd

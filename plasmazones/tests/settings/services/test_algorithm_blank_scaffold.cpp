@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
+// REUSE-IgnoreStart: the SPDX tags below are data that this file writes or checks.
 
 #include "settings/services/algorithmscaffold.h"
 #include <PhosphorTiles/AutotileConstants.h>
@@ -208,3 +209,4 @@ void TestAlgorithmBlankScaffold::sanitizeStripsBreakoutCharacters()
 QTEST_GUILESS_MAIN(TestAlgorithmBlankScaffold)
 
 #include "test_algorithm_blank_scaffold.moc"
+// REUSE-IgnoreEnd

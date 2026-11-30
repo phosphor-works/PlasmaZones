@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
+// REUSE-IgnoreStart: the SPDX tags below are data that this file writes or checks.
 
 #include "settings/services/algorithmscaffold.h"
 #include <QDir>
@@ -989,3 +990,4 @@ void TestAlgorithmScaffold::spliceAllBundledAlgorithms()
 
 QTEST_GUILESS_MAIN(TestAlgorithmScaffold)
 #include "test_algorithm_scaffold.moc"
+// REUSE-IgnoreEnd

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Phosphor Works Team
 # SPDX-License-Identifier: GPL-3.0-or-later
+# REUSE-IgnoreStart: the SPDX tags below are data that this file writes or checks.
 """Mechanical enforcement of the CLAUDE.md conventions that are grep-decidable.
 
 These rules were previously enforced only by reviewer attention, which means
@@ -1125,3 +1126,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+# REUSE-IgnoreEnd

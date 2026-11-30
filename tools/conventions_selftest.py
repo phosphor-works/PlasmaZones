@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Phosphor Works Team
 # SPDX-License-Identifier: GPL-3.0-or-later
+# REUSE-IgnoreStart: the SPDX tags below are data that this file writes or checks.
 """Self-test for check-conventions.py's two pure detectors, its two split rules and its
 readability precondition.
 
@@ -1061,3 +1062,4 @@ def run_selftest(prose_problems, iter_json_prose, partition_readable) -> int:
         return 1
     print("selftest: ok")
     return 0
+# REUSE-IgnoreEnd

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
+// REUSE-IgnoreStart: the SPDX tags below are data that this file writes or checks.
 
 #include "algorithmservice.h"
 #include "common/engineruntimenamespace.h"
@@ -886,3 +887,4 @@ QString AlgorithmService::createNewAlgorithm(const QString& name, const QString&
 }
 
 } // namespace PlasmaZones
+// REUSE-IgnoreEnd

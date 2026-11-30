@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Phosphor Works Team
 # SPDX-License-Identifier: GPL-3.0-or-later
+# REUSE-IgnoreStart: the SPDX tags below are data that this file writes or checks.
 """Rule-COVERAGE arms of the gate self-test: each one drives a real rule over a fake tree.
 
 Split from conventions_selftest.py, which grew too long once the wiring call sites and the
@@ -776,3 +777,4 @@ def rule_coverage_failures(partition_readable) -> list[str]:
             *_dead_stanza_failures(),
             *_prose_extraction_failures(partition_readable),
             *_recipe_rules_failures(partition_readable)]
+# REUSE-IgnoreEnd

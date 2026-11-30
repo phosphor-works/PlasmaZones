@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Phosphor Works Team
 # SPDX-License-Identifier: GPL-3.0-or-later
+# REUSE-IgnoreStart: the SPDX tags below are data that this file writes or checks.
 """The DEP-5 copyright rule for check-conventions.py.
 
 Split out of the gate for the reason its two siblings record: the gate had grown
@@ -346,3 +347,4 @@ def _dead_stanza_problems(stanzas: list[dict], dep5, repo, *,
                     )
                 )
     return out
+# REUSE-IgnoreEnd
