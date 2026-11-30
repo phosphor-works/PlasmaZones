@@ -140,15 +140,11 @@ Item {
     // opening a spatial popover to switch outputs. The card body is expected to
     // bind its values to the scope via a PerScreenOverrideHelper, so it
     // reflects the chosen monitor. Give the chip the `scope` and `overrides`
-    // parts of the page and the section of this card (see MonitorScopeChip),
-    // or, in the old form, SettingsController and its method names.
+    // parts of the page and the section of this card (see MonitorScopeChip).
     property bool scopeEnabled: false
     property QtObject scope: null
     property QtObject scopeOverrides: null
     property string scopeSection: ""
-    property var scopeAppSettings: null
-    property string scopeHasOverridesMethod: ""
-    property string scopeClearerMethod: ""
 
     signal toggleClicked(bool checked)
 
@@ -399,10 +395,10 @@ Item {
 
                     // Per-monitor scope chip, title-adjacent. Kept clear of the
                     // collapse chevron / enable toggle on the right edge. Loaded
-                    // only on scoped cards so its appSettings bindings never
+                    // only on scoped cards so its scope bindings never
                     // evaluate against null on the (many) non-scoped cards.
                     Loader {
-                        active: root.scopeEnabled && (root.scope !== null || root.scopeAppSettings !== null)
+                        active: root.scopeEnabled && root.scope !== null && root.scopeOverrides !== null
                         visible: active
                         Layout.leftMargin: active ? Kirigami.Units.smallSpacing : 0
                         Layout.alignment: Qt.AlignVCenter
@@ -411,9 +407,6 @@ Item {
                                 scope: root.scope
                                 overrides: root.scopeOverrides
                                 section: root.scopeSection
-                                appSettings: root.scopeAppSettings
-                                hasOverridesMethod: root.scopeHasOverridesMethod
-                                clearerMethod: root.scopeClearerMethod
                             }
                         }
                     }

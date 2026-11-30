@@ -17,8 +17,7 @@ import org.phosphor.animation
  * "All" chip clears it back to the global default.
  *
  * The selected output glows in the accent color; any output carrying
- * overrides shows a corner dot (polled via `overrides`, or via
- * `hasOverridesMethod` in the old form). Labels lead
+ * overrides shows a corner dot (polled via `overrides`). Labels lead
  * with the connector name (DP-2) the way Hyprland/niri configs reference
  * outputs; the full display label (vendor + model, or resolution as a
  * fallback) lives in the tooltip when one is known — a connector-only output
@@ -41,13 +40,10 @@ ColumnLayout {
     property bool physicalOnly: true
     // The overrides part of the page's domain (PerScreenOverrides) and the
     // section of the card: the dot of a screen shows
-    // overrides.hasOverrides(screen, overridesSection).
+    // overrides.hasOverrides(screen, overridesSection). Without it, there are
+    // no override dots.
     property QtObject overrides: null
     property string overridesSection: ""
-    // The old form: a Q_INVOKABLE name (on SettingsController as appSettings)
-    // returning bool "this screen has overrides" for the page's domain, e.g.
-    // "hasPerScreenGapOverride". With neither form, there are no override dots.
-    property string hasOverridesMethod: ""
 
     // Current selection, for the highlight. The default tracks the shared scope
     // for the chip-popover use; monitor-subject hosts (Monitor State, Virtual
@@ -209,21 +205,16 @@ ColumnLayout {
         // when physicalOnly is true (per-monitor settings groups always scope
         // by physical output). Disable them otherwise rather than mis-keying a
         // raw virtual id against a physical-scoped override lookup.
-        if ((overrides === null && hasOverridesMethod === "") || !physicalOnly) {
+        if (overrides === null || !physicalOnly) {
             _overrides = {};
             return;
         }
         var s = _filteredScreens, map = {};
-        for (var i = 0; i < s.length; i++) {
-            if (overrides !== null)
-                map[s[i].name] = overrides.hasOverrides(s[i].name, overridesSection) === true;
-            else
-                map[s[i].name] = appSettings[hasOverridesMethod](s[i].name) === true;
-        }
+        for (var i = 0; i < s.length; i++)
+            map[s[i].name] = overrides.hasOverrides(s[i].name, overridesSection) === true;
         _overrides = map;
     }
     Component.onCompleted: _refreshOverrides()
-    onHasOverridesMethodChanged: _refreshOverrides()
     onOverridesChanged: _refreshOverrides()
     onOverridesSectionChanged: _refreshOverrides()
     // physicalOnly gates the whole dot computation above, so a mode flip must
@@ -233,13 +224,6 @@ ColumnLayout {
     Connections {
         target: root.overrides
         function onChanged() {
-            root._refreshOverrides();
-        }
-    }
-    // The old form: SettingsController emits one signal for every domain.
-    Connections {
-        target: root.overrides === null && root.hasOverridesMethod !== "" ? root.appSettings : null
-        function onPerScreenOverridesChanged() {
             root._refreshOverrides();
         }
     }

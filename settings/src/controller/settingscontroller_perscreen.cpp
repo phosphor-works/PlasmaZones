@@ -1,21 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Per-screen override accessors for SettingsController: the autotile and
-// scrolling maps plus the gap-override pair. The zone selector and strip
-// selector pages read their overrides through their `overrides` part
-// (PerScreenOverrides) instead. The actual
-// storage lives in Settings; this file's Q_INVOKABLE wrappers thin-forward to
-// it. There is no snapping wrapper here — that one is a Q_INVOKABLE on
-// Settings itself, which QML reaches directly.
-// Dirty tracking and the perScreenOverridesChanged() refresh are NOT done
-// here: Settings emits perScreen{Autotile,Scrolling,ZoneSelector,ScrollingZoneSelector}SettingsChanged
-// only when an override actually changes, and the controller constructor
-// wires those signals to onValueBlindSettingsChanged() (dirty, with the
-// value-blind latch — per-screen values are manifest-invisible, so the
-// value-based reconcile is suspended rather than run) and
-// perScreenOverridesChanged() (UI refresh). Emitting from these wrappers
-// would mark the page dirty even for no-op or rejected writes.
+// The per-monitor scope forwards of SettingsController and the strip
+// direction of a screen. The per-monitor pages read and write their overrides
+// through their `overrides` part (PerScreenOverrides), and their scope through
+// the `scope` part (MonitorScope). The pages that are not ConfigPages yet
+// (MonitorStatePage, VirtualScreensPage) still read the scope here.
 //
 // All methods here are members of PlasmaZones::SettingsController and use its
 // private state. Same class, separate translation unit, no API change.
@@ -47,71 +37,7 @@ QString SettingsController::physicalScreenId(const QString& name) const
     return m_monitorScope->physicalScreenId(name);
 }
 
-// ── Per-screen autotile overrides ────────────────────────────────────────
-
-QVariantMap SettingsController::getPerScreenAutotileSettings(const QString& screenName) const
-{
-    return m_settings.getPerScreenAutotileSettings(screenName);
-}
-
-void SettingsController::setPerScreenAutotileSetting(const QString& screenName, const QString& key,
-                                                     const QVariant& value)
-{
-    m_settings.setPerScreenAutotileSetting(screenName, key, value);
-}
-
-void SettingsController::clearPerScreenAutotileSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenAutotileSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenAutotileSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenAutotileSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenAutotileAlgorithmSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenAutotileAlgorithmSettings(screenName);
-}
-
-void SettingsController::clearPerScreenAutotileAlgorithmSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenAutotileAlgorithmSettings(screenName);
-}
-
-// ── Per-screen scrolling overrides ───────────────────────────────────────
-
-QVariantMap SettingsController::getPerScreenScrollingSettings(const QString& screenName) const
-{
-    return m_settings.getPerScreenScrollingSettings(screenName);
-}
-
-void SettingsController::setPerScreenScrollingSetting(const QString& screenName, const QString& key,
-                                                      const QVariant& value)
-{
-    m_settings.setPerScreenScrollingSetting(screenName, key, value);
-}
-
-void SettingsController::clearPerScreenScrollingSizingSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenScrollingSizingSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenScrollingSizingSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenScrollingSizingSettings(screenName);
-}
-
-void SettingsController::clearPerScreenScrollingAxisSettings(const QString& screenName)
-{
-    m_settings.clearPerScreenScrollingAxisSettings(screenName);
-}
-
-bool SettingsController::hasPerScreenScrollingAxisSettings(const QString& screenName) const
-{
-    return m_settings.hasPerScreenScrollingAxisSettings(screenName);
-}
+// ── Per-screen strip direction ───────────────────────────────────────────
 
 bool SettingsController::scrollingStripVerticalForScreen(const QString& screenName) const
 {
@@ -151,25 +77,6 @@ bool SettingsController::scrollingStripVerticalForScreen(const QString& screenNa
         return false;
     const QSize size = screen->geometry().size();
     return PhosphorProtocol::autoScrollAxisFor(size.width(), size.height()) == PhosphorProtocol::ScrollAxis::Vertical;
-}
-
-// ── Per-screen gap overrides (config-backed) ─────────────────────────────
-// A per-monitor gap override is the gap-dimension sub-domain of the per-screen
-// autotile config store (unified — one value per monitor drives both snap and
-// tile). The old form of the monitor scope chip drives has/clear through these.
-// The Gaps card uses the "gap" section of the autotile overrides part.
-
-bool SettingsController::hasPerScreenGapOverride(const QString& screenName) const
-{
-    return m_settings.hasPerScreenGapOverride(screenName);
-}
-
-void SettingsController::clearPerScreenGapOverride(const QString& screenName)
-{
-    // Settings::clearPerScreenGapOverride emits perScreenAutotileSettingsChanged →
-    // perScreenOverridesChanged (wired in settingscontroller.cpp), so no manual
-    // emit is needed here.
-    m_settings.clearPerScreenGapOverride(screenName);
 }
 
 } // namespace PlasmaZones

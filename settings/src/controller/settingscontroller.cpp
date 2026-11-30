@@ -518,12 +518,11 @@ SettingsController::SettingsController(QObject* parent)
     // would otherwise clear a page whose edit is real but invisible to it
     // (load() populates the maps directly, never via the setters, so this
     // stays quiet during load).
-    // Re-emitting perScreenOverridesChanged() refreshes the scope-chip
-    // override dots and the bound per-screen card values. The Q_INVOKABLE
-    // wrappers in settingscontroller_perscreen.cpp therefore do NOT mark
-    // dirty or emit themselves — this change signal is the single source of
-    // truth, which is also why clicking a value already set no longer flips
-    // the page to "unsaved changes".
+    // Re-emitting perScreenOverridesChanged() refreshes MonitorStatePage.
+    // The `overrides` parts (PerScreenOverrides) do NOT mark dirty or emit
+    // themselves — this change signal is the single source of truth, which is
+    // also why clicking a value already set no longer flips the page to
+    // "unsaved changes".
     const auto wirePerScreenOverrideSignal = [this](void (Settings::*signal)()) {
         connect(&m_settings, signal, this, &SettingsController::onValueBlindSettingsChanged);
         connect(&m_settings, signal, this, &SettingsController::perScreenOverridesChanged);

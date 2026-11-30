@@ -802,33 +802,8 @@ public:
     // NOTE: customParamsForAlgorithm / setCustomParam / customParamChanged
     // have moved to AlgorithmTuning.
 
-    // ── Per-screen autotile overrides ────────────────────────────────────────
-    Q_INVOKABLE QVariantMap getPerScreenAutotileSettings(const QString& screenName) const;
-    Q_INVOKABLE void setPerScreenAutotileSetting(const QString& screenName, const QString& key, const QVariant& value);
-    Q_INVOKABLE void clearPerScreenAutotileSettings(const QString& screenName);
-    Q_INVOKABLE bool hasPerScreenAutotileSettings(const QString& screenName) const;
-    // The Algorithm sub-domain of the shared autotile map, so the Tiling Algorithm
-    // card's scope chip dot/reset only touches its own keys.
-    Q_INVOKABLE bool hasPerScreenAutotileAlgorithmSettings(const QString& screenName) const;
-    Q_INVOKABLE void clearPerScreenAutotileAlgorithmSettings(const QString& screenName);
-
-    // ── Per-screen scrolling overrides ───────────────────────────────────────
-    Q_INVOKABLE QVariantMap getPerScreenScrollingSettings(const QString& screenName) const;
-    Q_INVOKABLE void setPerScreenScrollingSetting(const QString& screenName, const QString& key, const QVariant& value);
-    // Each chip drives its own sub-domain pair below (sizing / axis). NO
-    // whole-domain clear/has pair on purpose: callerless, and wipe-prone.
-    Q_INVOKABLE void clearPerScreenScrollingSizingSettings(const QString& screenName);
-    Q_INVOKABLE bool hasPerScreenScrollingSizingSettings(const QString& screenName) const;
-    Q_INVOKABLE void clearPerScreenScrollingAxisSettings(const QString& screenName);
-    Q_INVOKABLE bool hasPerScreenScrollingAxisSettings(const QString& screenName) const;
+    // ── Per-screen strip direction (MonitorStatePage) ───────────────────────────
     Q_INVOKABLE bool scrollingStripVerticalForScreen(const QString& screenName) const;
-
-    // Per-screen gaps are config-backed: a per-monitor override is the gap-
-    // dimension sub-domain of the per-screen autotile store (unified snap+tile).
-    // The old form of the monitor scope chip calls these. The Gaps card uses
-    // the "gap" section of the autotile overrides part.
-    Q_INVOKABLE bool hasPerScreenGapOverride(const QString& screenName) const;
-    Q_INVOKABLE void clearPerScreenGapOverride(const QString& screenName);
 
     // ── Virtual screen configuration ──────────────────────────────────────────
     Q_INVOKABLE QVariantList getVirtualScreenConfig(const QString& physicalScreenId) const;
@@ -941,9 +916,8 @@ Q_SIGNALS:
     void screenStatesChanged();
     void scopeScreenNameChanged();
     /// Emitted whenever any per-screen override map changes (set or clear,
-    /// any domain). The monitor scope map re-polls hasPerScreen*Settings()
-    /// to refresh its per-output override dots, which a plain WRITE on an
-    /// individual key can't drive on its own.
+    /// any domain). MonitorStatePage re-reads the strip direction of the
+    /// screen on it.
     void perScreenOverridesChanged();
     void lastSeenWhatsNewVersionChanged();
 

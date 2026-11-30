@@ -434,12 +434,9 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         // in flat config keys, so — like the Tiling Algorithm page's per-monitor
         // split/master/max overrides — they are NOT part of this page's per-page
         // dirty/Reset/Discard. Per-monitor gaps are reset through the Gaps card's
-        // scope chip (its override dot + clearPerScreenGapOverride), matching the
-        // established per-monitor-override UX; the global footer Save/Discard
+        // scope chip (the "gap" section of the autotile overrides part), matching
+        // the established per-monitor-override UX; the global footer Save/Discard
         // handles them via the per-screen save path.
-        // The Windows.*, Gaps.* and decoration keys of the page. The per-monitor
-        // gap overrides are in the per-screen autotile store, not in flat
-        // config keys: the scope chip of the Gaps card clears them.
         {QStringLiteral("window-appearance"), PhosphorControl::configKeys(windowAppearancePageEntries())},
         // The keys of a ConfigPage come from its page data.
         {QStringLiteral("editor"), PhosphorControl::configKeys(editorPageEntries())},

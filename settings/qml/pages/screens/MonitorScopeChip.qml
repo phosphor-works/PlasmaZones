@@ -18,34 +18,22 @@ import org.phosphor.animation
  * every per-monitor card and page. Lives in SettingsCard's header next to the
  * title (see SettingsCard `scopeEnabled`).
  *
- * The chip has two forms while the per-monitor pages move to page data. The
- * first form takes the `scope` part of the page (MonitorScope), its
- * `overrides` part (PerScreenOverrides) and the `section` of the card. The
- * old form takes SettingsController as `appSettings` and the names of its
- * has and clear methods.
+ * The chip takes the `scope` part of the page (MonitorScope), its `overrides`
+ * part (PerScreenOverrides) and the `section` of the card.
  */
 Item {
     id: chip
 
-    // The first form.
-    property QtObject scope: null
-    property QtObject overrides: null
-    property string section: ""
-    // The old form: the SettingsController (NOT the raw Settings object), and
-    // the Q_INVOKABLE names on it for this card's per-screen domain.
-    property var appSettings: null
-    property string hasOverridesMethod: ""
-    property string clearerMethod: ""
+    required property QtObject scope
+    required property QtObject overrides
+    required property string section
 
-    // What holds the scope, the screens and physicalScreenId(): the scope
-    // part, or SettingsController in the old form.
-    readonly property var _scopeSource: scope ?? appSettings
     // The shared scope token. Invariant: it is always a physical-output id
     // (the popover's DisplayMap is physical-only, so every value written here
     // is physical-collapsed). The override poll below keys by it directly, so a
     // future caller that writes a virtual ("id/vs:N") scope would break the
     // override-dot lookup — keep scope physical.
-    readonly property string screenName: _scopeSource.scopeScreenName
+    readonly property string screenName: scope.scopeScreenName
     readonly property bool isPerScreen: screenName !== ""
     property bool _hasOverride: false
 
@@ -53,10 +41,10 @@ Item {
     readonly property string label: {
         if (screenName === "")
             return i18n("All Monitors");
-        var arr = _scopeSource.screens || [];
+        var arr = scope.screens || [];
         for (var i = 0; i < arr.length; i++) {
             var nm = arr[i].name || "";
-            var phys = _scopeSource.physicalScreenId(nm);
+            var phys = scope.physicalScreenId(nm);
             if (nm === screenName || phys === screenName)
                 return arr[i].connectorName || phys || screenName;
         }
@@ -73,25 +61,16 @@ Item {
         // scoped monitor that has overrides (discussion #661).
         if (screenName === "")
             _hasOverride = false;
-        else if (overrides)
-            _hasOverride = overrides.hasOverrides(screenName, section) === true;
         else
-            _hasOverride = hasOverridesMethod !== "" && appSettings[hasOverridesMethod](screenName) === true;
+            _hasOverride = overrides.hasOverrides(screenName, section) === true;
     }
     onScreenNameChanged: _refresh()
-    onHasOverridesMethodChanged: _refresh()
     onSectionChanged: _refresh()
     Component.onCompleted: _refresh()
 
     Connections {
         target: chip.overrides
         function onChanged() {
-            chip._refresh();
-        }
-    }
-    Connections {
-        target: chip.overrides ? null : chip.appSettings
-        function onPerScreenOverridesChanged() {
             chip._refresh();
         }
     }
@@ -222,13 +201,12 @@ Item {
 
             DisplayMap {
                 Layout.alignment: Qt.AlignHCenter
-                appSettings: chip._scopeSource
-                hasOverridesMethod: chip.hasOverridesMethod
+                appSettings: chip.scope
                 overrides: chip.overrides
                 overridesSection: chip.section
                 // Highlight the shared scope; a pick writes it back.
                 selectedScreenName: chip.screenName
-                onScreenPicked: name => chip._scopeSource.scopeScreenName = name
+                onScreenPicked: name => chip.scope.scopeScreenName = name
             }
 
             Button {
@@ -238,10 +216,7 @@ Item {
                 icon.name: "edit-clear"
                 flat: true
                 onClicked: {
-                    if (chip.overrides)
-                        chip.overrides.clearOverrides(chip.screenName, chip.section);
-                    else if (chip.clearerMethod !== "")
-                        chip.appSettings[chip.clearerMethod](chip.screenName);
+                    chip.overrides.clearOverrides(chip.screenName, chip.section);
                 }
             }
         }
