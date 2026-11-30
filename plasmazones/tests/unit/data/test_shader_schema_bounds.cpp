@@ -11,7 +11,7 @@
 // editing maxItems in three places in the surface schema, and lowering
 // kMinBufferScale from 0.125 to 0.03125 meant editing minimum in three more
 // across two schemas. Both were done correctly, by hand, with nothing checking.
-// scripts/validate-json-schemas.py cannot help: it validates DATA against a
+// tools/validate-json-schemas.py cannot help: it validates DATA against a
 // schema and never reads a C++ constant.
 //
 // So this file is the missing direction. It reads the committed schemas out of

@@ -55,13 +55,11 @@ Shared placement policy lives in `libs/phosphor-engine` in phosphor-engine-libs.
 | `plasmazones/kwin-effect/` | The KWin effect (C++): overlays, decorations, tab indicators and transitions |
 | `plasmazones/kcm/` | The System Settings module, a launcher of the settings app |
 | `plasmazones/tests/unit/` | The Qt Test suite |
-| `plasmazones/tools/` | Developer tools (`shader-render`, `settings-schema-dump`), built with `PLASMAZONES_BUILD_TOOLS` |
 | `plasmazones/data/` | The desktop entries, the AppStream metadata, the systemd user unit and the D-Bus activation file, the What's New list, the placement host descriptor, and the schema of `whatsnew.json` |
 | `plasmazones/dbus/` | The D-Bus interface XML that installs with the daemon |
 | `plasmazones/translations/` | The Qt translation files |
-| `plasmazones/scripts/` | `plasmazones-report.sh`, which installs as `plasmazones-report` |
 | `cmake/` | `PlasmaZonesDependencies.cmake`, which pins the libraries, the branding release and the shader packs, and the CPack, translation and uninstall modules |
-| `scripts/` | Repository checks (`check-conventions.py`, `validate-json-schemas.py`) and the nested KWin harness (`nested-kwin/`) |
+| `tools/` | The developer tools that build with `PLASMAZONES_BUILD_TOOLS` (`shader-render`, `settings-schema-dump`), the repository checks (`check-conventions.py`, `validate-json-schemas.py`), the nested KWin harness (`nested-kwin/`), and `plasmazones-report.sh`, which installs as `plasmazones-report` |
 | `nix/` | The Nix recipe and modules that `flake.nix` imports |
 | `docs/` | The user documents, the D-Bus reference and the architecture decisions |
 | `LICENSES/` | The license texts. `REUSE.toml` licenses the files that cannot hold a header |
@@ -85,7 +83,7 @@ release, and the packs and curves from the pinned phosphor-shader-packs commit. 
 | --- | --- | --- |
 | `USE_KDE_FRAMEWORKS` | `ON` | Builds the KDE integration: the KWin effect, the KCM and dynamic workspaces |
 | `PLASMAZONES_BUILD_KWIN_EFFECT` | `ON` | Builds the KWin effect, which needs KWin 6.7 or later. Only with `USE_KDE_FRAMEWORKS` |
-| `PLASMAZONES_BUILD_TOOLS` | `OFF` | Builds the developer tools in `plasmazones/tools/`. Every preset turns it on |
+| `PLASMAZONES_BUILD_TOOLS` | `OFF` | Builds the developer tools in `tools/`. Every preset turns it on |
 | `PLASMAZONES_INSTALL_SHADER_RENDER_TOOL` | `OFF` | Installs `plasmazones-shader-render`. Only with `PLASMAZONES_BUILD_TOOLS` |
 | `PLASMAZONES_INSTALL_SHADER_PACKS` | `ON` | Installs the shader packs and curves. A distribution that packages phosphor-shader-packs turns it off |
 | `PLASMAZONES_UNITY_BUILD` | `ON` | In a superbuild, builds this tree and the libraries it adds as unity. As the top-level project, the switch is `CMAKE_UNITY_BUILD` |
@@ -121,17 +119,17 @@ ctest --test-dir build --output-on-failure --no-tests=error -R <name>   # one te
 
 ### Conventions checker
 
-`scripts/check-conventions.py` checks the rules of this file that a script can decide: the SPDX headers and the
+`tools/check-conventions.py` checks the rules of this file that a script can decide: the SPDX headers and the
 license split, `PhosphorI18n::tr()` over `i18n()` in C++, `ConfigDefaults::` accessors over inline config paths,
 `.pragma library` in the first 128 bytes of a QML `.js` library, the writing rules on the user-facing text that it
 can reach, the DEP-5 file of the recipes (`dep5`), the archive pins of every recipe (`dep-pins`, in
-`scripts/conventions_dep_pins.py`) and the shared description of a chain-resolved shader parameter
-(`scripts/conventions_shared_text.py`). It runs on pre-commit for the staged files and in CI for the whole tree.
+`tools/conventions_dep_pins.py`) and the shared description of a chain-resolved shader parameter
+(`tools/conventions_shared_text.py`). It runs on pre-commit for the staged files and in CI for the whole tree.
 
 ```bash
-python3 scripts/check-conventions.py              # the whole tree
-python3 scripts/check-conventions.py --list-rules
-python3 scripts/check-conventions.py --selftest
+python3 tools/check-conventions.py              # the whole tree
+python3 tools/check-conventions.py --list-rules
+python3 tools/check-conventions.py --selftest
 ```
 
 - The `dep5`, `dep-pins` and `recipe-prose` rules read the recipes in `plasmazones/` of the packaging repository,
@@ -154,7 +152,7 @@ python3 scripts/check-conventions.py --selftest
 
 ### Licenses
 
-- The app (`plasmazones/**`, `scripts/**`) is `GPL-3.0-or-later`. `cmake/PlasmaZonesDependencies.cmake` is
+- The app (`plasmazones/**`, `tools/**`) is `GPL-3.0-or-later`. `cmake/PlasmaZonesDependencies.cmake` is
   `LGPL-2.1-or-later`, and the configuration files and the AppStream metadata are `CC0-1.0`.
 - JSON has no comment syntax. Never add a header to a `.json` file: it makes the file invalid. `REUSE.toml` licenses
   the JSON data, the translations and the other files that cannot hold a header. Add a new one there.
@@ -291,8 +289,8 @@ The `phosphor-works` plugin's PreToolUse guard (`workspace/plugins/phosphor-work
 The Phosphor libraries (rendering, layer-shell, animation, config, screens, rules, ipc, ...) live in their own repository, [phosphor-works/phosphor-libs](https://github.com/phosphor-works/phosphor-libs), checked out beside this one as `../phosphor-libs`. The placement engines, their models (zones, tiles, workspaces, placement) and the engine runtime live in [phosphor-works/phosphor-engine-libs](https://github.com/phosphor-works/phosphor-engine-libs), checked out as `../phosphor-engine-libs`, which builds on phosphor-libs. PlasmaZones builds both from source, each from the one commit `cmake/PlasmaZonesDependencies.cmake` pins, added with CPM as subprojects (`plasmazones_add_phosphor_libs()`, then `plasmazones_add_phosphor_engine_libs()`), and installs its own copy of the libraries that its programs use in `lib/phosphor-works/plasmazones` (phosphor-libs' `PHOSPHOR_EMBED_APP`). Everything below about phosphor-libs applies to phosphor-engine-libs the same way: `-DCPM_phosphor-engine-libs_SOURCE=<dir>` for a local checkout, `PHOSPHOR_ENGINE_LIBS_DIR=<checkout>` for the scripts, `${phosphor-engine-libs_SOURCE_DIR}` in CMake.
 - A change to a library is a phosphor-libs PR. Build PlasmaZones against your checkout of it with `-DCPM_phosphor-libs_SOURCE=../phosphor-libs` (an absolute path is safest), or against a branch with `-DPHOSPHOR_LIBS_GIT_REF=<ref>`.
 - Once the library change is merged, bump the pin: the commit, URL, FILE and SHA-256 together, then the same archive in every recipe the dep-pins rule names. A bump can move the library tree's own Luau and jsoncons pins too, and the rule reports those. It also reports a recipe that still fetches an archive no pin names, which is what a bump that replaces a dependency leaves behind.
-- The scripts that read library files without a build (the JSON schema gate, the dep-pins rule) find the pinned tree with `scripts/pinned_phosphor_libs.py`, which unpacks the pinned archive into `.cache/phosphor-libs/`. `PHOSPHOR_LIBS_DIR=<checkout>` points them at a local tree instead.
+- The scripts that read library files without a build (the JSON schema gate, the dep-pins rule) find the pinned tree with `tools/pinned_phosphor_libs.py`, which unpacks the pinned archive into `.cache/phosphor-libs/`. `PHOSPHOR_LIBS_DIR=<checkout>` points them at a local tree instead.
 - In CMake the library tree is `${phosphor-libs_SOURCE_DIR}` and its build tree `${phosphor-libs_BINARY_DIR}`. Its shared helper modules (`PhosphorTestIsolation`, `PhosphorTestPch`) are in `${PHOSPHOR_LIBS_CMAKE_DIR}`, which is also on `CMAKE_MODULE_PATH`.
-- The shader packs (surface, animation, overlay and pointer) and the animation curves are [phosphor-works/phosphor-shader-packs](https://github.com/phosphor-works/phosphor-shader-packs), shared with the other apps that draw them and checked out as `../phosphor-shader-packs`. PlasmaZones pins one commit of it in `cmake/PlasmaZonesDependencies.cmake`, fetches it like the branding release and installs every family under `share/phosphor-works/` with its `cmake/PhosphorShaderPacks.cmake` (`phosphor_install_shader_packs()`). User packs go in the same folders under `~/.local/share/phosphor-works/`. In CMake the trees are `${PHOSPHOR_<FAMILY>_PACKS_DIR}` and `${PHOSPHOR_CURVES_DIR}`, which the tests and the `shader_validate_*` gates read, and the surface install subdir `${PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR}` goes to `PhosphorSurfaceShaders::setSurfacePackDataSubdir()` at startup. A pack change is a phosphor-shader-packs PR followed by a pin bump here. `scripts/pinned_shader_packs.py` finds the pinned tree for the scripts that read it without a build, and `PHOSPHOR_SHADER_PACKS_DIR=<checkout>` points them at a local checkout.
+- The shader packs (surface, animation, overlay and pointer) and the animation curves are [phosphor-works/phosphor-shader-packs](https://github.com/phosphor-works/phosphor-shader-packs), shared with the other apps that draw them and checked out as `../phosphor-shader-packs`. PlasmaZones pins one commit of it in `cmake/PlasmaZonesDependencies.cmake`, fetches it like the branding release and installs every family under `share/phosphor-works/` with its `cmake/PhosphorShaderPacks.cmake` (`phosphor_install_shader_packs()`). User packs go in the same folders under `~/.local/share/phosphor-works/`. In CMake the trees are `${PHOSPHOR_<FAMILY>_PACKS_DIR}` and `${PHOSPHOR_CURVES_DIR}`, which the tests and the `shader_validate_*` gates read, and the surface install subdir `${PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR}` goes to `PhosphorSurfaceShaders::setSurfacePackDataSubdir()` at startup. A pack change is a phosphor-shader-packs PR followed by a pin bump here. `tools/pinned_shader_packs.py` finds the pinned tree for the scripts that read it without a build, and `PHOSPHOR_SHADER_PACKS_DIR=<checkout>` points them at a local checkout.
 - The pack checker `phosphor-pack-validate` is phosphor-engine-libs' `tools/phosphor-pack-validate`. It builds with the pinned engine tree, and PlasmaZones installs it.
 - The release recipes (Arch, Debian, RPM and OBS), the release workflow (`plasmazones-release.yml`) and the KWin rebuild watch (`plasmazones-rebuild-watch.yml`) live in [phosphor-works/packaging](https://github.com/phosphor-works/packaging), in `plasmazones/` and `.github/workflows/`, checked out as `../packaging`. A push of a `v*` tag here starts the release there through `.github/workflows/release-dispatch.yml`. The release builds this tree at the tag with the recipes of the packaging repository, and makes the GitHub release here. The Nix recipe and modules stay in `nix/` here, beside the flake. A change that touches a recipe and this tree is a change set: the same branch name in both repositories. CI here reads the packaging branch of the same name when there is one, and the packaging repository's CI reads the PlasmaZones branch of the same name.

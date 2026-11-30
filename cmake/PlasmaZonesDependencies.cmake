@@ -9,7 +9,7 @@
 # jsoncons) in its cmake/PhosphorDependencies.cmake, at the commit pinned here.
 # The packaging recipes (nix/package.nix here, and plasmazones/ of the
 # phosphor-works/packaging repository) repeat the URL and hash of every archive
-# they fetch, both these and the library tree's, and scripts/check-conventions.py
+# they fetch, both these and the library tree's, and tools/check-conventions.py
 # (the dep-pins rule) fails when one of them no longer matches its pin.
 #
 # How phosphor-libs is obtained, in order:

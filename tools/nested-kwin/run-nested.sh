@@ -9,7 +9,7 @@
 # starts fresh every time.
 #
 # Usage:
-#   scripts/nested-kwin/run-nested.sh [output-count] [width height] [scale]
+#   tools/nested-kwin/run-nested.sh [output-count] [width height] [scale]
 #
 # width/height apply to EVERY output (kwin_wayland's flags are global).
 # scale is passed only to the visible window (PZ_NESTED_VISIBLE). The headless
@@ -90,7 +90,7 @@
 # wayland socket". PZ_NESTED_SESSION is the one-variable way to run a second
 # session: it gives both a distinct default state dir and a distinct default
 # socket, and the sibling scripts resolve the same dir from it:
-#   PZ_NESTED_SESSION=foo scripts/nested-kwin/run-nested.sh
+#   PZ_NESTED_SESSION=foo tools/nested-kwin/run-nested.sh
 # PZ_NESTED_SOCKET and PZ_NESTED_DIR still override either default.
 #
 # Gotchas learned the hard way:
@@ -164,7 +164,7 @@ esac
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 # RUNTIME_DIR and the default NEST, resolved the one way every sibling script
 # resolves them.
-. "$REPO/scripts/nested-kwin/nest-dir.sh"
+. "$REPO/tools/nested-kwin/nest-dir.sh"
 
 # Validate and canonicalise PZ_NESTED_DIR before deriving HOME_N or touching
 # any state: it is deleted under, and it is written into generated files.
@@ -531,14 +531,14 @@ mkdir -p "$HOME_N/config" "$HOME_N/data" "$HOME_N/cache" "$HOME_N/state"
 # data, not this checkout's: they come from the pinned phosphor-engine-libs tree,
 # or from the checkout PHOSPHOR_ENGINE_LIBS_DIR names, which is the tree to use
 # for a build against a local checkout (-DCPM_phosphor-engine-libs_SOURCE).
-if ! ENGINE_LIBS="$(python3 "$REPO/scripts/pinned_phosphor_libs.py" --engine)"; then
+if ! ENGINE_LIBS="$(python3 "$REPO/tools/pinned_phosphor_libs.py" --engine)"; then
     echo "refusing: cannot find the phosphor-engine-libs tree (see the error above)" >&2
     exit 1
 fi
 # The curves and the shader packs are not in this checkout either: they come
 # from the pinned phosphor-shader-packs commit, or from the checkout
 # PHOSPHOR_SHADER_PACKS_DIR names.
-if ! SHADER_PACKS="$(python3 "$REPO/scripts/pinned_shader_packs.py")"; then
+if ! SHADER_PACKS="$(python3 "$REPO/tools/pinned_shader_packs.py")"; then
     echo "refusing: cannot find the shader packs (see the error above)" >&2
     exit 1
 fi

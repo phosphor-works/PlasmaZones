@@ -7,7 +7,7 @@ The schemas live in three trees: data/schemas/ in phosphor-libs holds the
 shared contracts, data/schemas/ in phosphor-engine-libs the layout and
 scrolling-template files', and plasmazones/data/schemas/ the app-only ones. Both library trees are the commits
 cmake/PlasmaZonesDependencies.cmake pins, found by
-scripts/pinned_phosphor_libs.py (PHOSPHOR_LIBS_DIR and PHOSPHOR_ENGINE_LIBS_DIR
+tools/pinned_phosphor_libs.py (PHOSPHOR_LIBS_DIR and PHOSPHOR_ENGINE_LIBS_DIR
 override them with local checkouts), and a SCHEMA_MAP key written
 `phosphor-libs:<path>` or `phosphor-engine-libs:<path>` is relative to its tree.
 A data glob written the same way is too: the bundled layouts and scrolling
@@ -15,7 +15,7 @@ templates are phosphor-engine-libs' data, which this checkout ships.
 The shader packs and curves are data of their own repository,
 phosphor-shader-packs, at the commit the same file pins: a data glob written
 `shader-packs:<glob>` is relative to the root of that tree, found by
-scripts/pinned_shader_packs.py (PHOSPHOR_SHADER_PACKS_DIR overrides it). The
+tools/pinned_shader_packs.py (PHOSPHOR_SHADER_PACKS_DIR overrides it). The
 packs are validated here, against the pinned schema, because that pair is what
 this checkout ships together. Some are the
 single source of truth shared with runtime validation: phosphor-fsloader's

@@ -6,7 +6,7 @@
 The packs and curves live in phosphor-works/phosphor-shader-packs, at the
 commit cmake/PlasmaZonesDependencies.cmake pins. The checks that read them
 without a configured build (the JSON schema gate, the pack prose rule and the
-shared-param-text rule) find them here, the way scripts/pinned_phosphor_libs.py
+shared-param-text rule) find them here, the way tools/pinned_phosphor_libs.py
 finds the library tree.
 
 In order:
@@ -20,7 +20,7 @@ In order:
 
 Run as a script it prints the root of the tree, for shell callers:
 
-    packs=$(python3 scripts/pinned_shader_packs.py)/packs
+    packs=$(python3 tools/pinned_shader_packs.py)/packs
 
 Stdlib only.
 """

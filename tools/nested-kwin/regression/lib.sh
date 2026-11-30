@@ -655,7 +655,7 @@ drestart() {
     _pzr_block_activation
     on_exit _pzr_restore_activation
     cat "$NEST/daemon.log" >> "$NEST/daemon.log.earlier" 2>/dev/null
-    PZ_NESTED_DIR="$NEST" "$PZR_REPO/scripts/nested-kwin/daemon.sh" 2>&1 | tail -1
+    PZ_NESTED_DIR="$NEST" "$PZR_REPO/tools/nested-kwin/daemon.sh" 2>&1 | tail -1
     dpid >/dev/null || stage_fail "the nested daemon did not come back"
     # The restarted daemon is a new pid: the snapshot is cleared so dlogged checks it against
     # daemon.pid alone, then retaken from the pid that check validated.

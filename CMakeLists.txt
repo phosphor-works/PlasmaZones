@@ -318,9 +318,9 @@ file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES
     # rather than target-based, so the entry is unconditional. Without it
     # the clang-format target skipped shader-render and
     # settings-schema-dump entirely; only lefthook reached them.
-    ${PROJECT_SOURCE_DIR}/plasmazones/tools/*.cpp
-    ${PROJECT_SOURCE_DIR}/plasmazones/tools/*.h
-    ${PROJECT_SOURCE_DIR}/plasmazones/tools/*.hpp
+    ${PROJECT_SOURCE_DIR}/tools/*.cpp
+    ${PROJECT_SOURCE_DIR}/tools/*.h
+    ${PROJECT_SOURCE_DIR}/tools/*.hpp
 )
 kde_clang_format(${ALL_CLANG_FORMAT_SOURCE_FILES})
 
@@ -377,6 +377,12 @@ include_directories("${PROJECT_BINARY_DIR}/generated")
 # runs inside phosphor-engine-libs, next to the engines it guards.
 
 add_subdirectory(plasmazones)
+
+# The developer tools (tools/CMakeLists.txt adds each one). Off by default,
+# so that packagers do not get programs that they did not ask for.
+if(PLASMAZONES_BUILD_TOOLS)
+    add_subdirectory(tools)
+endif()
 
 # One precompiled header shared by every test target in this tree and the
 # library trees it adds, attached after all of them are declared because it

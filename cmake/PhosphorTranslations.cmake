@@ -109,7 +109,7 @@ file(GLOB_RECURSE PLASMAZONES_I18N_QML_QSTR CONFIGURE_DEPENDS
 # qsTr()/qsTranslate(), and our QML calls i18n()/i18nc()/i18np()/i18ncp() via
 # PhosphorLocalizedContext, so lupdate read every .qml and extracted nothing:
 # the whole QML UI was untranslatable for as long as this file has existed.
-# scripts/qml-i18n-stubs.py transcribes each call into a C++ stub that lupdate
+# tools/qml-i18n-stubs.py transcribes each call into a C++ stub that lupdate
 # does understand, and those stubs go to lupdate instead. See that script for
 # why -tr-function-alias cannot express the shape we need.
 #
@@ -149,7 +149,7 @@ if(Qt6LinguistTools_FOUND AND Python3_Interpreter_FOUND)
     add_custom_target(update-ts
         COMMENT "Updating .ts translation files from source (lupdate)"
         COMMAND ${CMAKE_COMMAND} -E rm -rf ${_qml_stub_dir}
-        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/qml-i18n-stubs.py
+        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/qml-i18n-stubs.py
             --source-root ${PROJECT_SOURCE_DIR}
             --out-dir ${_qml_stub_dir}
             --list ${_qml_stub_dir}/stubs.txt

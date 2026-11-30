@@ -16,7 +16,7 @@ pre-commit:
   parallel: true
   commands:
     json-schema:
-      # Explicit per-type globs mirroring scripts/validate-json-schemas.py's
+      # Explicit per-type globs mirroring tools/validate-json-schemas.py's
       # SCHEMA_MAP, plus the app's schema directory and the pin file that picks
       # the phosphor-libs commit the shared schemas come from and the shader
       # packs commit, so editing a schema or bumping a pin re-checks its data,
@@ -29,9 +29,9 @@ pre-commit:
         - "plasmazones/data/schemas/*.json"
         - "plasmazones/data/whatsnew.json"
         - "plasmazones/data/placement-hosts/*.json"
-        - "scripts/validate-json-schemas.py"
-        - "scripts/pinned_phosphor_libs.py"
-        - "scripts/pinned_shader_packs.py"
+        - "tools/validate-json-schemas.py"
+        - "tools/pinned_phosphor_libs.py"
+        - "tools/pinned_shader_packs.py"
       # Hard gate: when a schema-governed data file, a schema or the gate
       # script is staged, validate the whole mapped set against the committed
       # JSON Schemas and fail the commit on any mismatch, so data and schemas
@@ -46,7 +46,7 @@ pre-commit:
       # or the validator genuinely can't be obtained (e.g. offline first run),
       # and never skips. A cached venv on another jsonschema release is rebuilt
       # at the pin, and kept with a warning when the rebuild cannot run.
-      run: python3 scripts/validate-json-schemas.py
+      run: python3 tools/validate-json-schemas.py
     conventions:
       # The CLAUDE.md rules that are decidable by inspection: SPDX headers, the
       # GPL-3 app / LGPL-2.1 libs/phosphor-* split (any tier's libs/ directory),
@@ -61,7 +61,7 @@ pre-commit:
       # rules: each reads every file it governs whenever this hook runs at all,
       # so it can name a file this commit did not stage. dep5, dep-pins and
       # recipe-prose read the recipes from the packaging checkout beside this
-      # one (scripts/conventions_packaging.py). Without one, this hook prints a
+      # one (tools/conventions_packaging.py). Without one, this hook prints a
       # note and skips them, and CI checks them. A commit that stages
       # nothing matching the globs below runs none of them, because lefthook
       # skips a command whose glob filters every staged path away; the gate's
@@ -135,7 +135,7 @@ pre-commit:
         - "*.dockerignore"
         - "*.gitattributes"
         - "*.gitignore"
-      run: python3 scripts/check-conventions.py --staged {staged_files}
+      run: python3 tools/check-conventions.py --staged {staged_files}
     conventions-selftest:
       # Only when the gate itself is edited. A rule that narrows reports a clean
       # tree, so neither the staged-files run above nor CI's whole-tree run can
@@ -147,6 +147,6 @@ pre-commit:
       # sibling under --selftest. CI was the sole net. The second glob is a wildcard
       # rather than a list precisely so a split does not have to be remembered here.
       glob:
-        - "scripts/check-conventions.py"
-        - "scripts/conventions_*.py"
-      run: python3 scripts/check-conventions.py --selftest
+        - "tools/check-conventions.py"
+        - "tools/conventions_*.py"
+      run: python3 tools/check-conventions.py --selftest

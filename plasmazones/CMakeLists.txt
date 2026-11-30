@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # PlasmaZones: the daemon, layout editor, settings app, KCM, KWin effect,
-# developer tools, bundled data assets and the unit tests. Builds on the
+# bundled data assets and the unit tests. Builds on the
 # phosphor-libs tree.
 
 # The shader packs, fetched in the root CMakeLists ahead of the libraries:
@@ -15,13 +15,6 @@ add_compile_definitions(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR="${PHOSPHOR_SURFACE_P
 
 # Source directories
 add_subdirectory(src)
-
-# Developer tools - opt-in via -DPLASMAZONES_BUILD_TOOLS=ON.  Each tool is a
-# subdirectory that tools/CMakeLists.txt adds.  Skipped by default so
-# packagers don't pick up CLI tools they didn't ask for.
-if(PLASMAZONES_BUILD_TOOLS)
-    add_subdirectory(tools)
-endif()
 
 option(PLASMAZONES_BUILD_KWIN_EFFECT "Build KWin C++ effect plugin (needs KWin 6.7+; 6.7 and 6.8 both supported)" ON)
 if(USE_KDE_FRAMEWORKS)
@@ -76,7 +69,7 @@ install(FILES
 # which reads this directory whether or not plasmazonesd is running. Installed
 # as a directory with the *.json filter, like the data rules around it, so the
 # descriptors at its top level that ship are the ones
-# scripts/validate-json-schemas.py checks and HostDirectory reads.
+# tools/validate-json-schemas.py checks and HostDirectory reads.
 install(DIRECTORY data/placement-hosts/
     DESTINATION ${KDE_INSTALL_DATADIR}/${PHOSPHOR_SUITE_DIRECTORY_NAME}/placement-hosts
     FILES_MATCHING PATTERN "*.json"
@@ -105,7 +98,7 @@ if(PLASMAZONES_INSTALL_SHADER_PACKS)
 endif()
 
 # Install support report script
-install(PROGRAMS scripts/plasmazones-report.sh
+install(PROGRAMS ${PROJECT_SOURCE_DIR}/tools/plasmazones-report.sh
     DESTINATION ${KDE_INSTALL_BINDIR}
     RENAME plasmazones-report
 )

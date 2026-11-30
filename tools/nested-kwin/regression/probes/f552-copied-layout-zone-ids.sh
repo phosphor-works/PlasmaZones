@@ -68,7 +68,7 @@ for z in d["zones"]:
 c["zones"] = zones
 json.dump(c, open(copy, "w"), indent=2)
 json.dump(dict(d, id=impid, name="P13 Import"), open(imp, "w"), indent=2)
-' "$(python3 "$PZR_REPO/scripts/pinned_phosphor_libs.py" --engine)/data/layouts/columns-3.json" "$COPY" "$IMPORT" "$COPYID" "$IMPID" \
+' "$(python3 "$PZR_REPO/tools/pinned_phosphor_libs.py" --engine)/data/layouts/columns-3.json" "$COPY" "$IMPORT" "$COPYID" "$IMPID" \
     || stage_fail "could not write the copy and the import file"
 drestart
 sleep 4

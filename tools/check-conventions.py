@@ -9,12 +9,12 @@ violation was written. Every rule here is a ratchet: the tree currently passes,
 so any failure is a genuine regression introduced by the change under review.
 
 Usage:
-    scripts/check-conventions.py               # check the whole tree
-    scripts/check-conventions.py FILE...       # check only these files
-    scripts/check-conventions.py --rules R,R   # run only the named rules
-    scripts/check-conventions.py --staged F... # the pre-commit form lefthook invokes
-    scripts/check-conventions.py --selftest    # the form CI invokes beside the gate
-    scripts/check-conventions.py --list-rules
+    tools/check-conventions.py               # check the whole tree
+    tools/check-conventions.py FILE...       # check only these files
+    tools/check-conventions.py --rules R,R   # run only the named rules
+    tools/check-conventions.py --staged F... # the pre-commit form lefthook invokes
+    tools/check-conventions.py --selftest    # the form CI invokes beside the gate
+    tools/check-conventions.py --list-rules
 
 Exit status is 1 if any violation was found, 0 otherwise.
 """
@@ -306,9 +306,9 @@ def expected_license(path: str) -> str | None:
     if LICENSE_UNGOVERNED.search(path):
         return None
     # The app tier, plasmazones (daemon, editor, settings, KCM, KWin effect,
-    # tools, tests), plus the repo-level scripts. The LGPL libraries live in
+    # tests), plus the repository tools. The LGPL libraries live in
     # the phosphor-libs repository, which checks its own headers.
-    if path.startswith(("plasmazones/", "scripts/")):
+    if path.startswith(("plasmazones/", "tools/")):
         return GPL3
     return None
 
@@ -1024,7 +1024,7 @@ RULES = {
 
 def selftest() -> int:
     # The sibling is found by THIS FILE's directory, not by sys.path[0]. Those
-    # coincide for `python3 scripts/check-conventions.py`, which is how lefthook and
+    # coincide for `python3 tools/check-conventions.py`, which is how lefthook and
     # CI invoke it, and diverge for anything that runs a copy from elsewhere — where
     # the failure would be an ImportError that reads like a selftest failure.
     _add_script_dir_to_path()

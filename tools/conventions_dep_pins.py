@@ -7,7 +7,7 @@ SHA-256). cmake/PlasmaZonesDependencies.cmake pins PlasmaZones' own: the
 phosphor-libs commit it builds against and the branding release. That phosphor-libs
 commit's cmake/PhosphorDependencies.cmake pins the library tree's third-party
 sources (Luau, jsoncons), and this rule reads it from the pinned tree itself
-(scripts/pinned_phosphor_libs.py), so a phosphor-libs bump that moves one of those
+(tools/pinned_phosphor_libs.py), so a phosphor-libs bump that moves one of those
 pins is checked too. With PHOSPHOR_LIBS_DIR set, that tree is the checkout it names
 instead, and the messages say so rather than naming the pinned commit. An offline
 packaging build cannot download, so each recipe in PIN_RECIPES (in this repository)
@@ -44,7 +44,7 @@ PIN_FILE = "cmake/PlasmaZonesDependencies.cmake"
 LIBS_PIN_FILE = "cmake/PhosphorDependencies.cmake"
 # The PlasmaZones pin naming the phosphor-libs commit, whose own pins are checked too.
 LIBS_DEP = "phosphor-libs"
-# The environment variable scripts/pinned_phosphor_libs.py takes a local tree from.
+# The environment variable tools/pinned_phosphor_libs.py takes a local tree from.
 LIBS_OVERRIDE_ENV = "PHOSPHOR_LIBS_DIR"
 
 # Every recipe that fetches the archives itself and so must repeat each pin: the Nix
@@ -171,7 +171,7 @@ def dep_pin_problems(repo: Path,
     # An empty recipe list is the quiet way to switch the rule off while it stays in
     # --list-rules, so it has to announce itself.
     if not recipes:
-        out.append(("scripts/conventions_dep_pins.py",
+        out.append(("tools/conventions_dep_pins.py",
                     "PIN_RECIPES is empty, so this rule checks nothing; delete the rule outright "
                     "rather than emptying its list"))
     for recipe, path in recipes:

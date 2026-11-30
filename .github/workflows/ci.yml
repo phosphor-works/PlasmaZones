@@ -87,7 +87,7 @@ jobs:
   # curves of the pinned phosphor-shader-packs commit, against the committed
   # schemas under data/schemas/ in the pinned phosphor-libs tree and
   # plasmazones/data/schemas/. The script fetches both pinned trees itself
-  # (scripts/pinned_phosphor_libs.py, scripts/pinned_shader_packs.py). Runtime
+  # (tools/pinned_phosphor_libs.py, tools/pinned_shader_packs.py). Runtime
   # validation compiles some of these schema files too (phosphor-fsloader's
   # SchemaValidator via jsoncons); the others are an author-time contract that
   # no runtime loader compiles. Either way it keeps malformed layouts (and future
@@ -113,12 +113,12 @@ jobs:
         # The [format] extra matches the lefthook bootstrap venv and enables
         # string-format checks (e.g. format:"date"), so CI and the hook's venv
         # validate identical surfaces. The version is JSONSCHEMA_VERSION in
-        # scripts/validate-json-schemas.py, which that venv installs. Change
+        # tools/validate-json-schemas.py, which that venv installs. Change
         # both together.
         run: pip install "jsonschema[format]==4.26.0"
 
       - name: Validate bundled data against schemas
-        run: python3 scripts/validate-json-schemas.py
+        run: python3 tools/validate-json-schemas.py
 
   # ─── Conventions: the CLAUDE.md rules that are decidable by inspection
   # (SPDX headers, the GPL-3 app / LGPL-2.1 libs split,
@@ -142,7 +142,7 @@ jobs:
           python-version: "3.x"
 
       # The dep5, dep-pins and recipe-prose rules read the release recipes in
-      # phosphor-works/packaging (scripts/conventions_packaging.py). A change set
+      # phosphor-works/packaging (tools/conventions_packaging.py). A change set
       # has one branch name in each repository, so a pull request reads the
       # packaging branch of its own name when there is one, and main otherwise.
       - name: Pick the packaging branch
@@ -169,12 +169,12 @@ jobs:
       # see what it governs reports a CLEAN tree. The prose rule shipped unable to
       # read data/whatsnew.json's highlights and this job passed the whole time.
       - name: Check the convention rules can still see what they govern
-        run: python3 scripts/check-conventions.py --selftest
+        run: python3 tools/check-conventions.py --selftest
 
       - name: Check CLAUDE.md conventions
         env:
           PLASMAZONES_PACKAGING_DIR: ${{ github.workspace }}/.packaging
-        run: python3 scripts/check-conventions.py
+        run: python3 tools/check-conventions.py
 
   # ─── Luau static analysis: type-check + lint the bundled tiling algorithms
   # and the pluau standard library with luau-analyze. Catches parse and type

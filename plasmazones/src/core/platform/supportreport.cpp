@@ -31,7 +31,7 @@
 
 namespace PlasmaZones {
 
-// These constants are mirrored in scripts/plasmazones-report.sh — keep in sync.
+// These constants are mirrored in tools/plasmazones-report.sh — keep in sync.
 static constexpr int DefaultSinceMinutes = 30;
 static constexpr int MaxLogLines = 2000;
 static constexpr int MaxSinceMinutes = 120;
@@ -568,7 +568,7 @@ static QByteArray collectJournal(const QString& identifier, int sinceMinutes)
 // Caps `lines` to the most recent MaxLogLines, prepending a truncation notice
 // when lines were dropped. Keeping the *newest* lines mirrors what a support
 // archive needs (the entries around a failure) and stays consistent with
-// scripts/plasmazones-report.sh.
+// tools/plasmazones-report.sh.
 static QString capLogLines(const QStringList& lines)
 {
     if (lines.size() <= MaxLogLines)

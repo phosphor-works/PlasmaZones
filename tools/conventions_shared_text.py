@@ -45,7 +45,7 @@ from pathlib import Path
 # param id -> glob of the metadata files that must agree on its description, relative
 # to the directory the caller passes in. The surface packs live in their own repository,
 # phosphor-shader-packs, and the gate passes the packs/surface directory of the commit
-# cmake/PlasmaZonesDependencies.cmake pins (scripts/pinned_shader_packs.py), because
+# cmake/PlasmaZonesDependencies.cmake pins (tools/pinned_shader_packs.py), because
 # that is the set this checkout ships.
 SHARED_PARAM_TEXT = {
     "roundBottomCorners": "*/metadata.json",
@@ -64,7 +64,7 @@ def shared_param_problems(repo: Path) -> list[tuple[str, str]]:
     # listed in --list-rules, so it cannot be the quiet path. Deleting the last entry
     # to silence a finding has to announce itself.
     if not SHARED_PARAM_TEXT:
-        out.append(("scripts/conventions_shared_text.py",
+        out.append(("tools/conventions_shared_text.py",
                     "SHARED_PARAM_TEXT is empty, so this rule checks nothing; delete the "
                     "rule outright rather than emptying its table"))
     for param, pattern in SHARED_PARAM_TEXT.items():

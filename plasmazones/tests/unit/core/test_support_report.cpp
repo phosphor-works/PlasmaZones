@@ -403,19 +403,19 @@ private Q_SLOTS:
     void testConstantSync_defaultSinceMinutes()
     {
         // Verify the default sinceMinutes used by generate() matches the
-        // documented default of 30 (mirrored in scripts/plasmazones-report.sh).
+        // documented default of 30 (mirrored in tools/plasmazones-report.sh).
         const QString report = SupportReport::generate(nullptr, nullptr, nullptr, 0);
         QVERIFY2(report.contains(QStringLiteral("last 30 minutes")),
-                 "Default sinceMinutes diverged from expected 30 — update scripts/plasmazones-report.sh too");
+                 "Default sinceMinutes diverged from expected 30 — update tools/plasmazones-report.sh too");
     }
 
     void testConstantSync_maxSinceMinutes()
     {
         // Verify the max sinceMinutes cap matches the documented max of 120
-        // (mirrored in scripts/plasmazones-report.sh).
+        // (mirrored in tools/plasmazones-report.sh).
         const QString report = SupportReport::generate(nullptr, nullptr, nullptr, 9999);
         QVERIFY2(report.contains(QStringLiteral("last 120 minutes")),
-                 "MaxSinceMinutes diverged from expected 120 — update scripts/plasmazones-report.sh too");
+                 "MaxSinceMinutes diverged from expected 120 — update tools/plasmazones-report.sh too");
     }
 };
 

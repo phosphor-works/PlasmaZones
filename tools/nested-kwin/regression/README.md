@@ -11,10 +11,10 @@ table calls a control, a smoke check or a regression row. They guard a fix but d
 ## Use
 
 ```bash
-scripts/nested-kwin/regression/run.sh --list                  # the probe table
-scripts/nested-kwin/regression/run.sh f1151-touch-forgets-claim f1022-new-desktop-move
-scripts/nested-kwin/regression/run.sh all                     # every probe, a few hours
-scripts/nested-kwin/regression/run.sh --out DIR --build build-nounity all
+tools/nested-kwin/regression/run.sh --list                  # the probe table
+tools/nested-kwin/regression/run.sh f1151-touch-forgets-claim f1022-new-desktop-move
+tools/nested-kwin/regression/run.sh all                     # every probe, a few hours
+tools/nested-kwin/regression/run.sh --out DIR --build build-nounity all
 ```
 
 - Each probe gets a new session, on socket `pzregress` and state dir `$XDG_RUNTIME_DIR/pz-regress-nest`. Thus an

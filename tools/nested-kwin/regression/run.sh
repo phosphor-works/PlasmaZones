@@ -5,8 +5,8 @@
 # run.sh: run nested-KWin regression probes, each in a fresh nested session.
 #
 # Usage:
-#   scripts/nested-kwin/regression/run.sh [--out DIR] [--build DIR] PROBE... | all
-#   scripts/nested-kwin/regression/run.sh --list
+#   tools/nested-kwin/regression/run.sh [--out DIR] [--build DIR] PROBE... | all
+#   tools/nested-kwin/regression/run.sh --list
 #
 #   --out DIR    where the logs go (default $XDG_RUNTIME_DIR/pz-regression/<date>-<time>)
 #   --build DIR  the configure dir under test, relative to the repo root (default build, or
@@ -361,7 +361,7 @@ launch() {
     for attempt in $(seq 8); do
         X11_BEFORE=$(ls /tmp/.X11-unix 2>/dev/null | tr '\n' ' ')
         env -u PZ_NESTED_VISIBLE -u PZ_NESTED_XWAYLAND -u PZ_NESTED_KEEP_STATE -u KWIN_WAYLAND_NO_PERMISSION_CHECKS \
-            "${envs[@]}" setsid "$REPO/scripts/nested-kwin/run-nested.sh" "$outputs" "${size[@]}" \
+            "${envs[@]}" setsid "$REPO/tools/nested-kwin/run-nested.sh" "$outputs" "${size[@]}" \
             > "$klog" 2>&1 < /dev/null &
         SESSION_PID=$!
         for _ in $(seq 60); do
@@ -396,7 +396,7 @@ launch() {
     # and with activation blocked nothing can take its place.
     local try ok=0
     for try in 1 2 3; do
-        PZ_NESTED_DIR="$NEST" PZ_NESTED_BUILD="$BUILD" "$REPO/scripts/nested-kwin/daemon.sh" >> "$slog" 2>&1
+        PZ_NESTED_DIR="$NEST" PZ_NESTED_BUILD="$BUILD" "$REPO/tools/nested-kwin/daemon.sh" >> "$slog" 2>&1
         for _ in $(seq 10); do
             if daemon_is_ours; then
                 ok=1

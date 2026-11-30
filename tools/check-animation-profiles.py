@@ -7,7 +7,7 @@ Validates that every `"curve": "..."` reference inside a profile JSON
 under plasmazones/data/profiles/ resolves — either to a built-in curve
 type (bare 4-comma bezier, or `typeId:params` using a built-in typeId)
 or to a named curve in curves/ of the pinned phosphor-shader-packs tree
-(scripts/pinned_shader_packs.py).
+(tools/pinned_shader_packs.py).
 
 NOT wired to anything. It used to run as a CMake custom-command; that
 target was removed when the tree stopped shipping per-leaf profile JSONs
