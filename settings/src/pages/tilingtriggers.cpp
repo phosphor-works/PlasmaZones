@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "tilingbehaviorcontroller.h"
+#include "tilingtriggers.h"
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -10,8 +10,8 @@
 
 namespace PlasmaZones {
 
-TilingBehaviorController::TilingBehaviorController(ISettings& settings, QObject* parent)
-    : PhosphorControl::PageController(QStringLiteral("tiling-behavior"), parent)
+TilingTriggers::TilingTriggers(ISettings& settings, QObject* parent)
+    : QObject(parent)
     , m_settings(&settings)
 {
     m_lastAlwaysReinsertIntoStack = alwaysReinsertIntoStack();
@@ -35,12 +35,12 @@ TilingBehaviorController::TilingBehaviorController(ISettings& settings, QObject*
     });
 }
 
-bool TilingBehaviorController::alwaysReinsertIntoStack() const
+bool TilingTriggers::alwaysReinsertIntoStack() const
 {
     return TriggerUtils::hasAlwaysActiveTrigger(m_settings->autotileDragInsertTriggers());
 }
 
-QVariantList TilingBehaviorController::autotileDragInsertTriggers() const
+QVariantList TilingTriggers::autotileDragInsertTriggers() const
 {
     // Strip the AlwaysActive sentinel BEFORE converting so QML never sees
     // a phantom "no-modifier, no-mouse-button" chip when the master
@@ -54,22 +54,12 @@ QVariantList TilingBehaviorController::autotileDragInsertTriggers() const
         TriggerUtils::stripAlwaysActiveTrigger(m_settings->autotileDragInsertTriggers()));
 }
 
-QVariantList TilingBehaviorController::defaultAutotileDragInsertTriggers() const
+QVariantList TilingTriggers::defaultAutotileDragInsertTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(ConfigDefaults::autotileDragInsertTriggers());
 }
 
-int TilingBehaviorController::triggerGraceMsMin() const
-{
-    return ConfigDefaults::triggerGraceMsMin();
-}
-
-int TilingBehaviorController::triggerGraceMsMax() const
-{
-    return ConfigDefaults::triggerGraceMsMax();
-}
-
-void TilingBehaviorController::setAlwaysReinsertIntoStack(bool enabled)
+void TilingTriggers::setAlwaysReinsertIntoStack(bool enabled)
 {
     if (alwaysReinsertIntoStack() == enabled) {
         return;
@@ -82,7 +72,7 @@ void TilingBehaviorController::setAlwaysReinsertIntoStack(bool enabled)
     m_settings->setAutotileDragInsertTriggers(next);
 }
 
-void TilingBehaviorController::setAutotileDragInsertTriggers(const QVariantList& triggers)
+void TilingTriggers::setAutotileDragInsertTriggers(const QVariantList& triggers)
 {
     // Same helper as SnappingTriggers::setDragActivationTriggers.
     const QVariantList next = TriggerUtils::normaliseExplicitEdit(triggers, alwaysReinsertIntoStack());

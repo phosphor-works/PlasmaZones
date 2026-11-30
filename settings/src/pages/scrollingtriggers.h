@@ -86,7 +86,7 @@ Q_SIGNALS:
 
 private:
     ISettings* m_settings = nullptr;
-    /// Cached derived boolean; see TilingBehaviorController's twin members
+    /// Cached derived boolean; see the twin members of TilingTriggers
     /// for the emit-on-flip rationale.
     bool m_lastAlwaysReinsertIntoStrip = false;
     /// Cached AlwaysActive-stripped trigger list (master-flag toggles leave

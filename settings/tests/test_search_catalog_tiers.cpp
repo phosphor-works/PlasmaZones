@@ -479,6 +479,7 @@ const QHash<QString, QString>& regPageMemberToPageId()
         {QStringLiteral("m_scrollingOrderingPage"), QStringLiteral("scrolling-ordering")},
         {QStringLiteral("m_overlaysPage"), QStringLiteral("overlays-shaders")},
         {QStringLiteral("m_tilingBehaviorPage"), QStringLiteral("tiling-behavior")},
+        {QStringLiteral("m_tilingSimplePage"), QStringLiteral("tiling-simple")},
         {QStringLiteral("m_tilingAlgorithmPage"), QStringLiteral("tiling-algorithm")},
         {QStringLiteral("m_windowAppearancePage"), QStringLiteral("window-appearance")},
     };

@@ -345,11 +345,10 @@ void SettingsController::buildApplicationController()
     // windows). In advanced mode it is filtered out and the full per-page tree
     // shows instead; it and the Algorithm page are counterparts so mode
     // flips and deep links land sensibly.
-    regVirtual(QStringLiteral("tiling-simple"), QStringLiteral("tiling"),
-               PhosphorI18n::tr("General", "@title settings sidebar page"),
-               QStringLiteral("pages/tiling/TilingSimplePage.qml"), QStringLiteral("window-duplicate"),
-               /*collapsible=*/false,
-               /*divider=*/true, SimpleOnly, QStringLiteral("tiling-algorithm"));
+    regPage(m_tilingSimplePage, QStringLiteral("tiling"), PhosphorI18n::tr("General", "@title settings sidebar page"),
+            QStringLiteral("pages/tiling/TilingSimplePage.qml"), QStringLiteral("window-duplicate"),
+            /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("tiling-algorithm"),
+            /*passesContext=*/true);
     // The tiling-algorithm library — the browser formerly tabbed into
     // Display → Layouts, now this mode's own leaf. Manages the INSTALLED
     // algorithms (import/create/delete/hide); the Algorithm page below

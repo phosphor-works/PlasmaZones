@@ -240,8 +240,8 @@ set(plasmazones_settings_SRCS
     src/pages/decoration_controller_detail.h
     src/pages/tilingalgorithmcontroller.h
     src/pages/tilingalgorithmcontroller.cpp
-    src/pages/tilingbehaviorcontroller.h
-    src/pages/tilingbehaviorcontroller.cpp
+    src/pages/tilingtriggers.h
+    src/pages/tilingtriggers.cpp
     src/pages/scrollingtriggers.h
     src/pages/scrollingtriggers.cpp
     # PhosphorControl integration scaffold. PageAdapter wraps existing

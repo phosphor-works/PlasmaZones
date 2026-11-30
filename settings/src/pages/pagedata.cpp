@@ -62,6 +62,37 @@ Entries snappingFocusCardEntries()
     };
 }
 
+// The shared cards of the Tiling pages (TilingWindowHandlingCard.qml and
+// TilingFocusCard.qml), which Tiling > Window and the simple Tiling page host.
+
+Entries tilingWindowHandlingCardEntries()
+{
+    using CD = ConfigDefaults;
+    const QString group = CD::tilingBehaviorGroup();
+    const QString card = QStringLiteral("windowHandling");
+    return {
+        {QStringLiteral("newWindowPlacement"), group, CD::insertPositionKey(), card},
+        {QStringLiteral("respectMinimumSize"), group, CD::respectMinimumSizeKey(), card},
+        // Smart gaps is per mode, so tiling keeps its own key under Tiling.Gaps.
+        {QStringLiteral("smartGaps"), CD::tilingGapsGroup(), CD::smartGapsKey(), card},
+        {QStringLiteral("restoreUntiledWindowsPosition"), group, CD::restoreFloatedOnLoginKey(), card},
+        {QStringLiteral("keepFloatingAbove"), group, CD::keepFloatingAboveKey(), card},
+        {QStringLiteral("stickyWindows"), group, CD::stickyWindowHandlingKey(), card},
+        {QStringLiteral("dragBehavior"), group, CD::dragBehaviorKey(), card},
+        {QStringLiteral("overflowBehavior"), group, CD::overflowBehaviorKey(), card},
+    };
+}
+
+Entries tilingFocusCardEntries()
+{
+    using CD = ConfigDefaults;
+    const QString card = QStringLiteral("focus");
+    return {
+        {QStringLiteral("focusNewWindows"), CD::tilingBehaviorGroup(), CD::focusNewWindowsKey(), card},
+        {QStringLiteral("focusFollowsMouse"), CD::tilingBehaviorGroup(), CD::focusFollowsMouseKey(), card},
+    };
+}
+
 Entries scrollingWindowHandlingCardEntries()
 {
     using CD = ConfigDefaults;
@@ -256,6 +287,39 @@ const QList<PhosphorControl::ConfigEntry>& snappingSimplePageEntries()
         out += snappingFocusCardEntries();
         return out;
     }();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& tilingBehaviorPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString group = CD::tilingBehaviorGroup();
+        const QString triggers = QStringLiteral("triggers");
+        Entries out{
+            // The enable switch of the mode. No row of the page shows it: the
+            // sidebar toggle of Tiling writes it. The page owns it so that a
+            // pending flip of the toggle takes part in the dirty mark and in
+            // Discard. Per-page Reset leaves it alone
+            // (SettingsController::resetExemptModeEnableKeys).
+            {QStringLiteral("tilingEnabled"), CD::tilingGroup(), CD::enabledKey()},
+            // The list is bound through the triggers part (TilingTriggers).
+            // Its AlwaysActive sentinel is the "Always re-insert on drag"
+            // switch.
+            {QStringLiteral("holdToReinsert"), group, CD::triggersKey(), triggers},
+            {QStringLiteral("triggersToggleMode"), group, CD::toggleActivationKey(), triggers},
+            {QStringLiteral("releaseGracePeriod"), group, CD::releaseGraceMsKey(), triggers},
+        };
+        out += tilingWindowHandlingCardEntries();
+        out += tilingFocusCardEntries();
+        return out;
+    }();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& tilingSimplePageEntries()
+{
+    static const Entries entries = tilingWindowHandlingCardEntries() + tilingFocusCardEntries();
     return entries;
 }
 

@@ -7,9 +7,15 @@ import org.kde.kirigami as Kirigami
 
 /**
  * @brief The tiling Focus card, shared between the advanced
- * Tiling → Window page and the simple-mode Tiling page.
+ * Tiling → Window page and the simple-mode Tiling page. The hosting page
+ * passes its ConfigPage in, and each row binds its setting by anchor.
  */
 SettingsCard {
+    id: root
+
+    /// The ConfigPage of the hosting page.
+    required property QtObject controller
+
     headerText: i18n("Focus")
     searchAnchor: "focus"
     collapsible: true
@@ -22,12 +28,10 @@ SettingsCard {
             searchAnchor: "focusNewWindows"
             description: i18n("Focus a window when it opens")
 
-            SettingsSwitch {
-                checked: appSettings.autotileFocusNewWindows
+            ConfigSwitch {
                 accessibleName: i18n("Focus newly opened windows")
-                onToggled: function (newValue) {
-                    appSettings.autotileFocusNewWindows = newValue;
-                }
+                controller: root.controller
+                anchor: "focusNewWindows"
             }
         }
 
@@ -38,12 +42,10 @@ SettingsCard {
             searchAnchor: "focusFollowsMouse"
             description: i18n("Moving the mouse pointer over a window gives it focus")
 
-            SettingsSwitch {
-                checked: appSettings.autotileFocusFollowsMouse
+            ConfigSwitch {
                 accessibleName: i18n("Focus follows mouse pointer")
-                onToggled: function (newValue) {
-                    appSettings.autotileFocusFollowsMouse = newValue;
-                }
+                controller: root.controller
+                anchor: "focusFollowsMouse"
             }
         }
     }

@@ -58,7 +58,7 @@ QVariantList mergeAlwaysActiveTrigger(const QVariantList& nonSentinelTriggers);
 /// non-sentinel triggers left), or returns the bare non-sentinel list
 /// (toggle off with surviving user triggers). Centralises the logic shared
 /// by SnappingTriggers::setAlwaysActivateOnDrag and
-/// TilingBehaviorController::setAlwaysReinsertIntoStack — both wrap the
+/// TilingTriggers::setAlwaysReinsertIntoStack — both wrap the
 /// same sentinel-cap + fallback dance around the master-toggle bit.
 QVariantList applyAlwaysActiveToggle(const QVariantList& currentStored, bool enabled,
                                      const QVariantList& factoryDefault);

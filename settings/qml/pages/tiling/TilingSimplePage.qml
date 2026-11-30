@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 import "../../js/AlgorithmCapabilities.js" as AlgoCaps
 
 /**
@@ -37,6 +38,18 @@ import "../../js/AlgorithmCapabilities.js" as AlgoCaps
  */
 SettingsFlickable {
     id: root
+
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context (PageRegistry::Entry::passesContext).
+    // `controller` is this page's ConfigPage, with the data
+    // tilingSimplePageEntries() in pagedata.cpp. The two shared cards bind
+    // each setting by its anchor through it. The rows of the page itself
+    // still bind appSettings and the Algorithm page controller, because they
+    // read the per-monitor overrides. settingsApp is declared even though this
+    // page does not read it: PageHost passes it to every such page, and
+    // assigning it to a page that lacks the property logs an error.
+    required property QtObject controller
+    required property ApplicationController settingsApp
 
     readonly property var settingsBridge: settingsController.tilingAlgorithmPage
     readonly property int algorithmPreviewWidth: Kirigami.Units.gridUnit * 18
@@ -330,10 +343,12 @@ SettingsFlickable {
         // no forked rows.
         TilingWindowHandlingCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
 
         TilingFocusCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
     }
 }

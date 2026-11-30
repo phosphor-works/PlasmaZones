@@ -88,7 +88,7 @@ void SnappingTriggers::setAlwaysActivateOnDrag(bool enabled)
     }
     // Centralised in TriggerUtils::applyAlwaysActiveToggle so the
     // sentinel-cap + empty-list fallback dance stays in lockstep with
-    // TilingBehaviorController::setAlwaysReinsertIntoStack. The factory
+    // TilingTriggers::setAlwaysReinsertIntoStack. The factory
     // default protects users from a toggle-off + already-empty list
     // collapsing to a no-trigger state.
     const QVariantList next = TriggerUtils::applyAlwaysActiveToggle(m_settings->dragActivationTriggers(), enabled,

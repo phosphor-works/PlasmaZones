@@ -20,7 +20,7 @@ ScrollingTriggers::ScrollingTriggers(ISettings& settings, QObject* parent)
     // Cache the AlwaysActive-stripped trigger list so a master-flag toggle
     // (which flips only the sentinel) doesn't re-emit
     // scrollingDragInsertTriggersChanged to QML when the visible list is
-    // identical. Symmetric with TilingBehaviorController.
+    // identical. Symmetric with TilingTriggers.
     connect(m_settings, &ISettings::scrollingDragInsertTriggersChanged, this, [this]() {
         const QVariantList newTriggers = scrollingDragInsertTriggers();
         if (newTriggers != m_lastScrollingDragInsertTriggers) {

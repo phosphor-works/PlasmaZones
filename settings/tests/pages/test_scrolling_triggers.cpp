@@ -4,7 +4,7 @@
 /**
  * @file test_scrolling_triggers.cpp
  * @brief Coverage for ScrollingTriggers, the scrolling twin of
- *        SnappingTriggers and TilingBehaviorController.
+ *        SnappingTriggers and TilingTriggers.
  *
  * The controller shipped with no tests while both siblings had them. What is
  * pinned here is the behaviour a user can actually reach from the Triggers

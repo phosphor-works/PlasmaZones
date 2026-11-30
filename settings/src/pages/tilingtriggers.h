@@ -5,7 +5,6 @@
 
 #include "common/engineruntimenamespace.h"
 
-#include <PhosphorControl/PageController.h>
 #include <QObject>
 #include <QVariantList>
 
@@ -15,23 +14,22 @@ class ISettings;
 
 namespace PlasmaZones {
 
-/// Q_PROPERTY surface for the "Tiling → Window" settings page (page id
-/// "tiling-behavior").
+/// The tiling trigger list: the drag re-insert triggers of the Triggers card
+/// on Tiling > Window. That page gives it to its QML as its `triggers` part
+/// (ConfigPage::parts). The tiling twin of SnappingTriggers and
+/// ScrollingTriggers.
 ///
-/// PageHost hands it to TilingBehaviorPage.qml as the page's `controller`
-/// (its registry entry passes context), so QML reads
-/// `root.controller.autotileDragInsertTriggers` etc.
-/// Covers the autotile drag-insert trigger list plus its derived
-/// `alwaysReinsertIntoStack` boolean and the shared trigger release-grace
-/// bounds. Trigger-list conversion lives in
-/// `PlasmaZones::TriggerUtils`, shared with SnappingTriggers.
+/// The list is not a plain setting of the page: it has a hand-written setter
+/// that converts between the storage form and the Qt bitmask that the QML
+/// widgets take (TriggerUtils). It also carries the derived
+/// `alwaysReinsertIntoStack` switch (the AlwaysActive sentinel stored inside
+/// the list).
 ///
-/// Dirty tracking: the underlying `autotileDragInsertTriggers` property
-/// IS Q_PROPERTY on Settings, so SettingsController's meta-object-loop
-/// already wires the NOTIFY to `onSettingsPropertyChanged()`. This class
-/// just forwards the NOTIFY to QML and caches the derived boolean so it
-/// only fires when it actually flips.
-class TilingBehaviorController : public PhosphorControl::PageController
+/// Dirty tracking: the list is Q_PROPERTY on Settings, so the meta-object loop
+/// of SettingsController already drives the dirty mark. This object only
+/// forwards the change signal to QML, and caches the derived values so that
+/// they fire only when they change.
+class TilingTriggers : public QObject
 {
     Q_OBJECT
 
@@ -40,28 +38,13 @@ class TilingBehaviorController : public PhosphorControl::PageController
     Q_PROPERTY(QVariantList autotileDragInsertTriggers READ autotileDragInsertTriggers WRITE
                    setAutotileDragInsertTriggers NOTIFY autotileDragInsertTriggersChanged)
     Q_PROPERTY(QVariantList defaultAutotileDragInsertTriggers READ defaultAutotileDragInsertTriggers CONSTANT)
-    Q_PROPERTY(int triggerGraceMsMin READ triggerGraceMsMin CONSTANT)
-    Q_PROPERTY(int triggerGraceMsMax READ triggerGraceMsMax CONSTANT)
 
 public:
-    explicit TilingBehaviorController(ISettings& settings, QObject* parent = nullptr);
-
-    bool isDirty() const override
-    {
-        return false;
-    }
-    void apply() override
-    {
-    }
-    void discard() override
-    {
-    }
+    explicit TilingTriggers(ISettings& settings, QObject* parent = nullptr);
 
     bool alwaysReinsertIntoStack() const;
     QVariantList autotileDragInsertTriggers() const;
     QVariantList defaultAutotileDragInsertTriggers() const;
-    int triggerGraceMsMin() const;
-    int triggerGraceMsMax() const;
 
     void setAlwaysReinsertIntoStack(bool enabled);
     void setAutotileDragInsertTriggers(const QVariantList& triggers);

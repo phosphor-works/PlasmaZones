@@ -27,7 +27,7 @@
 #include "pages/snappingzoneselectorcontroller.h"
 #include "pages/tilingalgorithmcontroller.h"
 #include "pages/scrollingtriggers.h"
-#include "pages/tilingbehaviorcontroller.h"
+#include "pages/tilingtriggers.h"
 #include "pages/windowappearancecontroller.h"
 #include "utils/virtualscreenutils.h"
 #include <PhosphorEngineRuntime/ConfigBackends.h>
@@ -587,8 +587,8 @@ SettingsController::SettingsController(QObject* parent)
                        {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)},
                         {QStringLiteral("scrollingConstants"), scrollingConstants()}},
                        this);
-    // The Snapping and the Scrolling pages that share the trigger lists of
-    // their mode, as their `triggers` part. Their settings are Q_PROPERTY on
+    // The Snapping, Tiling and Scrolling pages that share the trigger lists
+    // of their mode, as their `triggers` part. Their settings are Q_PROPERTY on
     // Settings, so their changed() is not connected either.
     const auto triggersPage = [this](const QString& id, const QList<PhosphorControl::ConfigEntry>& entries,
                                      QObject* triggers) {
@@ -602,6 +602,13 @@ SettingsController::SettingsController(QObject* parent)
                                                  snappingOverlayBehaviorPageEntries(), m_snappingTriggers);
     m_snappingWindowBehaviorPage = triggersPage(QStringLiteral("snapping-window-behavior"),
                                                 snappingWindowBehaviorPageEntries(), m_snappingTriggers);
+    m_tilingTriggers = new TilingTriggers(m_settings, this);
+    m_tilingBehaviorPage =
+        triggersPage(QStringLiteral("tiling-behavior"), tilingBehaviorPageEntries(), m_tilingTriggers);
+    // The simple Tiling page binds only the shared cards, which use no
+    // trigger list, so it has no part.
+    m_tilingSimplePage =
+        new ConfigPage(QStringLiteral("tiling-simple"), *m_settingsValues, tilingSimplePageEntries(), this);
     m_scrollingTriggers = new ScrollingTriggers(m_settings, this);
     m_scrollingWindowPage =
         triggersPage(QStringLiteral("scrolling-window"), scrollingWindowPageEntries(), m_scrollingTriggers);
@@ -675,12 +682,6 @@ SettingsController::SettingsController(QObject* parent)
                           return hasCustomScrollingOrder();
                       }},
                      &SettingsController::layoutsChanged, &SettingsController::stagedScrollingOrderChanged);
-
-    // Tiling→Behavior page sub-controller. Its underlying settings ARE
-    // Q_PROPERTY on Settings, so the meta-object loop above already wires
-    // them to onSettingsPropertyChanged(); the sub-controller only provides
-    // the QML-facing forwarders + storage/QML trigger-list conversion.
-    m_tilingBehaviorPage = new TilingBehaviorController(m_settings, this);
 
     // Snapping→Zone Selector page sub-controller. Pure CONSTANT bounds
     // facade over ConfigDefaults — no Settings wiring required.

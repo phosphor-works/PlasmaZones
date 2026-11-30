@@ -11,11 +11,12 @@ SettingsFlickable {
 
     // PageHost sets both before the page's bindings run, because this page's
     // registry entry passes context (PageRegistry::Entry::passesContext).
-    // `controller` is this page's TilingBehaviorController. appSettings
-    // references stay direct (those are Settings Q_PROPERTYs not wrapped
-    // there). settingsApp is declared even though this page does not read it:
-    // PageHost passes it to every such page, and assigning it to a page that
-    // lacks the property logs an error on every build.
+    // `controller` is this page's ConfigPage, with the data
+    // tilingBehaviorPageEntries() in pagedata.cpp. The rows bind each setting
+    // by its anchor through it, and the trigger list through its `triggers`
+    // part (TilingTriggers). settingsApp is declared even though this page
+    // does not read it: PageHost passes it to every such page, and assigning
+    // it to a page that lacks the property logs an error.
     required property QtObject controller
     required property ApplicationController settingsApp
 
@@ -48,10 +49,10 @@ SettingsFlickable {
                     SettingsSwitch {
                         id: alwaysReinsertSwitch
 
-                        checked: root.controller.alwaysReinsertIntoStack
+                        checked: root.controller.parts.triggers.alwaysReinsertIntoStack
                         accessibleName: i18n("Always re-insert into stack on drag")
                         onToggled: function (newValue) {
-                            root.controller.alwaysReinsertIntoStack = newValue;
+                            root.controller.parts.triggers.alwaysReinsertIntoStack = newValue;
                         }
                     }
                 }
@@ -73,11 +74,11 @@ SettingsFlickable {
                         // See the scrolling twin: the sentinel eats a stored
                         // slot that this list does not show.
                         reservedTriggerSlots: alwaysReinsertSwitch.checked ? 1 : 0
-                        triggers: root.controller.autotileDragInsertTriggers
-                        defaultTriggers: root.controller.defaultAutotileDragInsertTriggers
+                        triggers: root.controller.parts.triggers.autotileDragInsertTriggers
+                        defaultTriggers: root.controller.parts.triggers.defaultAutotileDragInsertTriggers
                         tooltipEnabled: false
                         onTriggersModified: triggers => {
-                            root.controller.autotileDragInsertTriggers = triggers;
+                            root.controller.parts.triggers.autotileDragInsertTriggers = triggers;
                         }
                     }
                 }
@@ -89,14 +90,12 @@ SettingsFlickable {
                     searchAnchor: "triggersToggleMode"
                     description: alwaysReinsertSwitch.checked ? i18n("Tap the trigger once to float the dragged window instead. Tap it again to insert it.") : i18n("Tap the re-insert trigger once to activate the stack preview. Tap it again to deactivate.")
 
-                    SettingsSwitch {
+                    ConfigSwitch {
                         id: insertToggleSwitch
 
-                        checked: appSettings.autotileDragInsertToggle
                         accessibleName: alwaysReinsertSwitch.checked ? i18n("Toggle mode for floating instead of inserting") : i18n("Toggle mode for re-insert into stack")
-                        onToggled: function (newValue) {
-                            appSettings.autotileDragInsertToggle = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "triggersToggleMode"
                     }
                 }
 
@@ -106,16 +105,13 @@ SettingsFlickable {
                     enabled: !insertToggleSwitch.checked
                 }
 
-                TriggerGraceRow {
+                ConfigTriggerGraceRow {
                     title: i18n("Release grace period")
                     searchAnchor: "releaseGracePeriod"
                     description: alwaysReinsertSwitch.checked ? i18n("How long a window stays out of the stack after the trigger is released, so a window dropped just after letting go of the trigger still floats. Helps when the trigger is a mouse button released with the drop. Set 0 to turn it off.") : i18n("How long the stack preview stays active after the re-insert trigger is released, so a window dropped just after letting go of the trigger still lands in the stack. Helps when the trigger is a mouse button released with the drop. Set 0 to turn it off.")
                     accessibleName: alwaysReinsertSwitch.checked ? i18n("Release grace period for floating instead of inserting") : i18n("Release grace period for re-insert into stack")
                     enabled: !insertToggleSwitch.checked
-                    minMs: root.controller.triggerGraceMsMin
-                    maxMs: root.controller.triggerGraceMsMax
-                    graceMs: appSettings.autotileDragInsertGraceMs
-                    onGraceModified: value => appSettings.autotileDragInsertGraceMs = value
+                    controller: root.controller
                 }
             }
         }
@@ -125,6 +121,7 @@ SettingsFlickable {
         // =================================================================
         TilingWindowHandlingCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
 
         // =================================================================
@@ -132,6 +129,7 @@ SettingsFlickable {
         // =================================================================
         TilingFocusCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
     }
 }

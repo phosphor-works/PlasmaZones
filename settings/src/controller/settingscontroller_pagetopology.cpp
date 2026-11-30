@@ -419,25 +419,7 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         // dirty, save and Discard, and resetExemptDefaultSelectionKeys() keeps
         // it out of per-page Reset.
         {QStringLiteral("snapping-window-behavior"), PhosphorControl::configKeys(snappingWindowBehaviorPageEntries())},
-        {QStringLiteral("tiling-behavior"),
-         {
-             // Enable master switch: same ownership/exemption contract as the
-             // snapping-overlay-behavior entry documents.
-             {CD::tilingGroup(), CD::enabledKey()},
-             {CD::tilingBehaviorGroup(), CD::toggleActivationKey()},
-             {CD::tilingBehaviorGroup(), CD::releaseGraceMsKey()},
-             {CD::tilingBehaviorGroup(), CD::triggersKey()},
-             {CD::tilingBehaviorGroup(), CD::insertPositionKey()},
-             {CD::tilingBehaviorGroup(), CD::respectMinimumSizeKey()},
-             {CD::tilingBehaviorGroup(), CD::stickyWindowHandlingKey()},
-             {CD::tilingBehaviorGroup(), CD::dragBehaviorKey()},
-             {CD::tilingBehaviorGroup(), CD::overflowBehaviorKey()},
-             {CD::tilingBehaviorGroup(), CD::focusNewWindowsKey()},
-             {CD::tilingBehaviorGroup(), CD::focusFollowsMouseKey()},
-             {CD::tilingBehaviorGroup(), CD::restoreFloatedOnLoginKey()},
-             {CD::tilingBehaviorGroup(), CD::keepFloatingAboveKey()},
-             {CD::tilingGapsGroup(), CD::smartGapsKey()},
-         }},
+        {QStringLiteral("tiling-behavior"), PhosphorControl::configKeys(tilingBehaviorPageEntries())},
         {QStringLiteral("tiling-algorithm"),
          {
              {CD::tilingAlgorithmGroup(), CD::defaultKey()},

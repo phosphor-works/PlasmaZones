@@ -34,6 +34,15 @@ const QList<PhosphorControl::ConfigEntry>& snappingWindowBehaviorPageEntries();
 /// the Overlay and Window pages, which own their keys.
 const QList<PhosphorControl::ConfigEntry>& snappingSimplePageEntries();
 
+/// Tiling > Window (TilingBehaviorPage.qml): the drag triggers, window
+/// handling and focus.
+const QList<PhosphorControl::ConfigEntry>& tilingBehaviorPageEntries();
+
+/// The settings of the simple Tiling page (TilingSimplePage.qml) that a
+/// ConfigPage binds: the Window handling and the Focus cards, which it shares
+/// with Tiling > Window. That page owns their keys.
+const QList<PhosphorControl::ConfigEntry>& tilingSimplePageEntries();
+
 /// Scrolling > Window (ScrollingWindowPage.qml): the drag triggers, edge
 /// auto-scroll, the drop indicator, window handling, the strip direction, and
 /// focus and view.

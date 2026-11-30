@@ -111,7 +111,7 @@ class RegistryShaderPreviewBackend;
 #include "services/stagingservice.h"
 #include "pages/tilingalgorithmcontroller.h"
 #include "pages/scrollingtriggers.h"
-#include "pages/tilingbehaviorcontroller.h"
+#include "pages/tilingtriggers.h"
 #include "pages/windowappearancecontroller.h"
 #include "rules/rulecontroller.h"
 
@@ -1294,7 +1294,13 @@ private:
     ConfigPage* m_snappingSimplePage = nullptr;
     ConfigPage* m_snappingOverlayBehaviorPage = nullptr;
     ConfigPage* m_snappingWindowBehaviorPage = nullptr;
-    TilingBehaviorController* m_tilingBehaviorPage = nullptr;
+    /// The trigger list of Tiling > Window, its `triggers` part.
+    TilingTriggers* m_tilingTriggers = nullptr;
+    /// Tiling > Window, a ConfigPage over m_settingsValues and its page data,
+    /// with the m_tilingTriggers part, and the simple Tiling page, a
+    /// ConfigPage for the two cards that it shares with Tiling > Window.
+    ConfigPage* m_tilingBehaviorPage = nullptr;
+    ConfigPage* m_tilingSimplePage = nullptr;
     /// The trigger lists of the Scrolling pages, their `triggers` part.
     ScrollingTriggers* m_scrollingTriggers = nullptr;
     /// Scrolling > Window and the simple Scrolling page: each a ConfigPage
