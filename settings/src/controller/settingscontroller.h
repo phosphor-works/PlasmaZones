@@ -1263,14 +1263,16 @@ private:
     TilingTriggers* m_tilingTriggers = nullptr;
     /// Tiling > Window, a ConfigPage over m_settingsValues and its page data,
     /// with the m_tilingTriggers part, and the simple Tiling page, a
-    /// ConfigPage for the two cards that it shares with Tiling > Window.
+    /// ConfigPage for the two cards that it shares with Tiling > Window, with
+    /// the parts `scope` and `overrides` (m_autotileOverrides).
     ConfigPage* m_tilingBehaviorPage = nullptr;
     ConfigPage* m_tilingSimplePage = nullptr;
     /// The trigger lists of the Scrolling pages, their `triggers` part.
     ScrollingTriggers* m_scrollingTriggers = nullptr;
     /// Scrolling > Window and the simple Scrolling page: each a ConfigPage
     /// over m_settingsValues and its page data, with the m_scrollingTriggers
-    /// part.
+    /// part. The simple page also has the parts `scope`, `overrides`
+    /// (m_scrollingOverrides) and `scrollingConstants`.
     ConfigPage* m_scrollingWindowPage = nullptr;
     ConfigPage* m_scrollingSimplePage = nullptr;
     /// Snapping > Zone Selector and Scrolling > Strip Selector: each a
@@ -1279,8 +1281,9 @@ private:
     /// selector) and `previewSizes`.
     ConfigPage* m_snappingZoneSelectorPage = nullptr;
     ConfigPage* m_scrollingZoneSelectorPage = nullptr;
-    /// The per-screen scrolling overrides, the `overrides` part of the
-    /// per-monitor Scrolling pages.
+    /// The per-screen autotile and scrolling overrides, the `overrides` part
+    /// of the per-monitor pages of their mode.
+    PerScreenOverrides* m_autotileOverrides = nullptr;
     PerScreenOverrides* m_scrollingOverrides = nullptr;
     /// Scrolling > Columns, a ConfigPage over m_settingsValues and its page
     /// data, with the parts `scope` (m_monitorScope), `overrides`

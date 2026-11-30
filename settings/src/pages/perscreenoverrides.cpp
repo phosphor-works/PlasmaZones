@@ -81,6 +81,27 @@ PerScreenOverrides* PerScreenOverrides::scrollingZoneSelector(Settings& settings
     return part;
 }
 
+PerScreenOverrides* PerScreenOverrides::autotile(Settings& settings, QObject* parent)
+{
+    auto* part = new PerScreenOverrides(
+        {[&settings](const QString& screen) {
+             return settings.getPerScreenAutotileSettings(screen);
+         },
+         [&settings](const QString& screen, const QString& key, const QVariant& value) {
+             settings.setPerScreenAutotileSetting(screen, key, value);
+         },
+         {
+             {QStringLiteral("algorithm"),
+              settingsSection(settings, &Settings::hasPerScreenAutotileAlgorithmSettings,
+                              &Settings::clearPerScreenAutotileAlgorithmSettings)},
+             {QStringLiteral("gap"),
+              settingsSection(settings, &Settings::hasPerScreenGapOverride, &Settings::clearPerScreenGapOverride)},
+         }},
+        parent);
+    connect(&settings, &Settings::perScreenAutotileSettingsChanged, part, &PerScreenOverrides::changed);
+    return part;
+}
+
 PerScreenOverrides* PerScreenOverrides::scrolling(Settings& settings, QObject* parent)
 {
     auto* part = new PerScreenOverrides({[&settings](const QString& screen) {

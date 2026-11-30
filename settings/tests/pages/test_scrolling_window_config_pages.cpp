@@ -115,12 +115,13 @@ private Q_SLOTS:
     }
 
     /// The simple page owns no key: each key that its ConfigPage binds is
-    /// owned by Scrolling > Window.
-    void simpleData_bindsOnlyKeysOfTheWindowPage()
+    /// owned by Scrolling > Window, Columns or Tabs.
+    void simpleData_bindsOnlyKeysOfTheAdvancedPages()
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        const KeySet owned = keySet(scrollingWindowPageEntries());
+        const KeySet owned = keySet(scrollingWindowPageEntries()) + keySet(scrollingColumnsPageEntries())
+            + keySet(scrollingTabsPageEntries());
         for (const PhosphorControl::ConfigEntry& entry : scrollingSimplePageEntries()) {
             QVERIFY2(owned.contains({entry.group, entry.key}), qPrintable(entry.anchor));
         }
@@ -241,7 +242,14 @@ private Q_SLOTS:
         }
         for (const PhosphorControl::ConfigEntry& entry :
              window ? scrollingWindowPageEntries() : scrollingSimplePageEntries()) {
-            QVERIFY2(text.contains(QStringLiteral("\"%1\"").arg(entry.anchor)), qPrintable(entry.anchor));
+            // A key with no row (the preset list that the simple page only
+            // reads) has no section.
+            if (entry.section.isEmpty()) {
+                continue;
+            }
+            QVERIFY2(text.contains(QStringLiteral("\"%1\"").arg(entry.anchor))
+                         || text.contains(QStringLiteral("values.%1").arg(entry.anchor)),
+                     qPrintable(entry.anchor));
             QVERIFY2(text.contains(QStringLiteral("searchAnchor: \"%1\"").arg(entry.section)),
                      qPrintable(entry.section));
         }

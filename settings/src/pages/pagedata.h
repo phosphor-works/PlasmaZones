@@ -54,9 +54,10 @@ const QList<PhosphorControl::ConfigEntry>& scrollingColumnsPageEntries();
 /// focus and view.
 const QList<PhosphorControl::ConfigEntry>& scrollingWindowPageEntries();
 
-/// The settings of the simple Scrolling page (ScrollingSimplePage.qml) that a
-/// ConfigPage binds: the Window handling and the Focus and view cards, which
-/// it shares with Scrolling > Window. That page owns their keys.
+/// The simple Scrolling page (ScrollingSimplePage.qml): the global column
+/// width (owned by Scrolling > Columns), three settings of the tab indicator
+/// (owned by Scrolling > Tabs), and the Window handling and the Focus and
+/// view cards, which it shares with Scrolling > Window. The page owns no key.
 const QList<PhosphorControl::ConfigEntry>& scrollingSimplePageEntries();
 
 /// Snapping > Zone Selector (SnappingZoneSelectorPage.qml): the drag popup

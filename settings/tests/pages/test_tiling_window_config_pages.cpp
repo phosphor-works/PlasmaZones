@@ -20,6 +20,7 @@
 #include <QJSEngine>
 #include <QQmlPropertyMap>
 #include <QSet>
+#include <QSignalSpy>
 #include <QTest>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -28,6 +29,7 @@
 #include "pages/choiceoptions.h"
 #include "pages/configpage.h"
 #include "pages/pagedata.h"
+#include "pages/perscreenoverrides.h"
 #include "pages/settingsvaluesource.h"
 
 using namespace PlasmaZones;
@@ -192,6 +194,47 @@ private Q_SLOTS:
             QVERIFY2(text.contains(QStringLiteral("searchAnchor: \"%1\"").arg(entry.section)),
                      qPrintable(entry.section));
         }
+    }
+
+    /// The autotile overrides part keeps the overrides of each screen apart,
+    /// the algorithm section reports and clears only the algorithm keys, and
+    /// the gap section only the gaps. The simple page shows its override
+    /// notice from the algorithm section.
+    void overrides_areKeptPerScreenAndSection()
+    {
+        IsolatedConfigGuard guard;
+        Settings settings;
+        PerScreenOverrides* overrides = PerScreenOverrides::autotile(settings, &settings);
+        QSignalSpy changed(overrides, &PerScreenOverrides::changed);
+        const QString first = QStringLiteral("DP-1");
+        const QString second = QStringLiteral("HDMI-A-1");
+        const QString masterCount = QStringLiteral("MasterCount");
+        const QString innerGap = QStringLiteral("InnerGap");
+
+        overrides->setOverride(first, masterCount, 2);
+        QVERIFY(changed.count() > 0);
+        QCOMPARE(overrides->overrides(first).value(masterCount).toInt(), 2);
+        QVERIFY(overrides->overrides(second).isEmpty());
+        QVERIFY(overrides->hasOverrides(first, QStringLiteral("algorithm")));
+        QVERIFY(!overrides->hasOverrides(first, QStringLiteral("gap")));
+        QVERIFY(!overrides->hasOverrides(second, QStringLiteral("algorithm")));
+
+        overrides->setOverride(first, innerGap, 12);
+        overrides->setOverride(second, innerGap, 4);
+        QVERIFY(overrides->hasOverrides(first, QStringLiteral("gap")));
+        QVERIFY(!overrides->hasOverrides(second, QStringLiteral("algorithm")));
+
+        changed.clear();
+        overrides->clearOverrides(first, QStringLiteral("algorithm"));
+        QVERIFY(changed.count() > 0);
+        QVERIFY(!overrides->hasOverrides(first, QStringLiteral("algorithm")));
+        QVERIFY(overrides->hasOverrides(first, QStringLiteral("gap")));
+
+        overrides->clearOverrides(first, QStringLiteral("gap"));
+        QVERIFY(overrides->overrides(first).isEmpty());
+        QVERIFY(overrides->hasOverrides(second, QStringLiteral("gap")));
+        // The global value does not move.
+        QCOMPARE(settings.autotileMasterCount(), ConfigDefaults::autotileMasterCount());
     }
 };
 

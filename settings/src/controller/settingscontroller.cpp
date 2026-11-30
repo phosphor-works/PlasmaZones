@@ -614,13 +614,31 @@ SettingsController::SettingsController(QObject* parent)
         triggersPage(QStringLiteral("tiling-behavior"), tilingBehaviorPageEntries(), m_tilingTriggers);
     // The simple Tiling page binds only the shared cards, which use no
     // trigger list, so it has no part.
+    // The per-screen overrides of autotile and of scrolling, which the
+    // per-monitor cards of their mode share as their `overrides` part.
+    m_autotileOverrides = PerScreenOverrides::autotile(m_settings, this);
+    m_scrollingOverrides = PerScreenOverrides::scrolling(m_settings, this);
+    // The simple Tiling page shows a notice while a monitor has an override
+    // of the "algorithm" section, so it has the `scope` and `overrides`
+    // parts.
     m_tilingSimplePage =
-        new ConfigPage(QStringLiteral("tiling-simple"), *m_settingsValues, tilingSimplePageEntries(), this);
+        new ConfigPage(QStringLiteral("tiling-simple"), *m_settingsValues, tilingSimplePageEntries(),
+                       {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                        {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)}},
+                       this);
     m_scrollingTriggers = new ScrollingTriggers(m_settings, this);
     m_scrollingWindowPage =
         triggersPage(QStringLiteral("scrolling-window"), scrollingWindowPageEntries(), m_scrollingTriggers);
+    // The simple Scrolling page shows a notice while a monitor has an
+    // override of the "sizing" section, and its width rows take their ranges
+    // from the scrolling constants.
     m_scrollingSimplePage =
-        triggersPage(QStringLiteral("scrolling-simple"), scrollingSimplePageEntries(), m_scrollingTriggers);
+        new ConfigPage(QStringLiteral("scrolling-simple"), *m_settingsValues, scrollingSimplePageEntries(),
+                       {{QStringLiteral("triggers"), QVariant::fromValue<QObject*>(m_scrollingTriggers)},
+                        {QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                        {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_scrollingOverrides)},
+                        {QStringLiteral("scrollingConstants"), scrollingConstants()}},
+                       this);
     // The Quick Shortcuts pages have no settings: the daemon keeps the slots,
     // and the dirty tracking of the staged slots is isPageDirty's.
     const auto quickShortcutsPage = [this](int wireMode) {
@@ -714,11 +732,9 @@ SettingsController::SettingsController(QObject* parent)
     m_scrollingZoneSelectorPage =
         zoneSelectorPage(QStringLiteral("scrolling-zoneselector"), scrollingZoneSelectorPageEntries(),
                          PerScreenOverrides::scrollingZoneSelector(m_settings, this));
-    // The per-screen scrolling overrides, which the per-monitor Scrolling
-    // cards share as their `overrides` part. Scrolling > Columns binds the
-    // "sizing" section. Its settings are Q_PROPERTY on Settings, so its
-    // changed() is not connected.
-    m_scrollingOverrides = PerScreenOverrides::scrolling(m_settings, this);
+    // Scrolling > Columns binds the "sizing" section of the scrolling
+    // overrides. Its settings are Q_PROPERTY on Settings, so its changed() is
+    // not connected.
     m_scrollingColumnsPage =
         new ConfigPage(QStringLiteral("scrolling-columns"), *m_settingsValues, scrollingColumnsPageEntries(),
                        {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},

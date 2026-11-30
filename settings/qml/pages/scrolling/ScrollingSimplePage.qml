@@ -16,9 +16,9 @@ import "../../js/PresetList.js" as PresetList
  * (scrolling-columns); dirtiness, Reset, and Discard delegate to all three
  * advanced leaves via simplePageBackingPages.
  *
- * Scope: every row this page OWNS binds appSettings directly, like
- * TilingSimplePage. The shared Window Handling and Focus cards bind through
- * the page's ConfigPage. The one deliberate exception is the shared Strip
+ * Scope: every row of this page binds the global value through the page's
+ * ConfigPage, and so do the shared Window Handling and Focus cards. The one
+ * deliberate exception is the shared Strip
  * direction card, which carries its per-monitor scope chip on both hosting
  * pages — a portrait monitor is exactly the everyday case the card exists
  * for, so simple mode edits the per-monitor axis in place. Column SIZING
@@ -35,21 +35,36 @@ SettingsFlickable {
     // PageHost sets both before the page's bindings run, because this page's
     // registry entry passes context (PageRegistry::Entry::passesContext).
     // `controller` is this page's ConfigPage, with the data
-    // scrollingSimplePageEntries() in pagedata.cpp. The cards bind each setting
-    // by its anchor through it, and the trigger lists through its `triggers`
-    // part (ScrollingTriggers). The rows of the page itself still bind
-    // appSettings. settingsApp is declared even though this page does not read
-    // it: PageHost passes it to every such page, and assigning it to a page
-    // that lacks the property logs an error.
+    // scrollingSimplePageEntries() in pagedata.cpp. The rows and the cards
+    // bind each setting by its anchor through it, and the trigger lists
+    // through its `triggers` part (ScrollingTriggers). The parts `scope` and
+    // `overrides` (the scrolling overrides) give the override notice, and
+    // `scrollingConstants` the ranges of the width rows. settingsApp is
+    // declared even though this page does not read it: PageHost passes it to
+    // every such page, and assigning it to a page that lacks the property
+    // logs an error.
     required property QtObject controller
     required property ApplicationController settingsApp
 
-    readonly property var _scrollConsts: settingsController.scrollingConstants()
+    readonly property var _scrollConsts: root.controller.parts.scrollingConstants
     readonly property int widthKindProportion: _scrollConsts.kindProportion
     readonly property int widthKindFixed: _scrollConsts.kindFixed
     readonly property int widthKindPreset: _scrollConsts.kindPreset
 
-    readonly property int presetCount: PresetList.count(appSettings.scrollingPresetColumnWidths)
+    readonly property int presetCount: PresetList.count(root.controller.values.presetColumnWidths)
+    readonly property int widthKind: root.controller.values.defaultColumnWidthKind
+
+    // The global setters of the column width kind and value are hand-written
+    // on Settings: a kind change seeds a value that fits the new kind, and
+    // the value is clamped to the range of the kind. So the two width keys
+    // write through them, not through the values of the page.
+    function setWidthKind(v) {
+        appSettings.scrollingDefaultColumnWidthKind = v;
+    }
+
+    function setWidthValue(v) {
+        appSettings.scrollingDefaultColumnWidthValue = v;
+    }
 
     // Largest 1-based preset number the spin may offer: the shorter of the
     // live list and the schema's stored-index ceiling. Same rule as the
@@ -69,18 +84,18 @@ SettingsFlickable {
     // preset list can shrink under a stored index, and the spin would then
     // display-clamp without firing onValueModified, leaving config holding an
     // index the user can no longer see. This page is global-scope only, so
-    // the write goes straight to appSettings.
+    // the write goes straight to the global value.
     onPresetCountChanged: {
         if (!root.built)
             return;
         var maxIndex = root.presetSpinCeiling(root.presetCount) - 1;
-        if (appSettings.scrollingDefaultColumnWidthPresetIndex > maxIndex)
-            appSettings.scrollingDefaultColumnWidthPresetIndex = maxIndex;
+        if (root.controller.values.defaultColumnWidthPresetIndex > maxIndex)
+            root.controller.values.defaultColumnWidthPresetIndex = maxIndex;
     }
 
     // Bumped on every override change so the check below re-runs:
-    // hasPerScreenScrollingSizingSettings is a plain invokable with no NOTIFY,
-    // so a binding over it would never re-evaluate on its own.
+    // hasOverrides() is a plain invokable with no NOTIFY, so a binding over
+    // it would never re-evaluate on its own.
     property int overrideRevision: 0
 
     // True while any monitor carries a column-SIZING override, which would
@@ -90,9 +105,9 @@ SettingsFlickable {
     // visible and editable in place rather than warned about.
     readonly property bool anyScreenOverridden: {
         void root.overrideRevision;
-        var list = settingsController.screens || [];
+        var list = root.controller.parts.scope.screens || [];
         for (var i = 0; i < list.length; i++) {
-            if (settingsController.hasPerScreenScrollingSizingSettings(list[i].name))
+            if (root.controller.parts.overrides.hasOverrides(list[i].name, "sizing"))
                 return true;
         }
         return false;
@@ -104,11 +119,11 @@ SettingsFlickable {
     // Recompute the override notice when an override is added or cleared on
     // another page.
     Connections {
-        function onPerScreenOverridesChanged() {
+        function onChanged() {
             root.overrideRevision++;
         }
 
-        target: settingsController
+        target: root.controller.parts.overrides
     }
 
     ColumnLayout {
@@ -138,13 +153,11 @@ SettingsFlickable {
                     searchAnchor: "simpleDefaultColumnWidthKind"
                     description: i18n("How wide a column is when it first opens")
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Default column width")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Scrolling", "DefaultColumnWidthKind")
-                        storedValue: appSettings.scrollingDefaultColumnWidthKind
-                        onActivated: appSettings.scrollingDefaultColumnWidthKind = currentValue
+                        controller: root.controller
+                        anchor: "defaultColumnWidthKind"
+                        setter: root.setWidthKind
                     }
                 }
 
@@ -159,7 +172,7 @@ SettingsFlickable {
                     title: i18n("Proportion of the strip")
                     searchAnchor: "simpleDefaultColumnWidthProportion"
                     description: i18n("How much of the strip a new column takes")
-                    enabled: appSettings.scrollingDefaultColumnWidthKind === root.widthKindProportion
+                    enabled: root.widthKind === root.widthKindProportion
                     visible: true
 
                     SettingsSlider {
@@ -171,12 +184,12 @@ SettingsFlickable {
                         to: Math.round(root._scrollConsts.proportionMax * 100)
                         stepSize: Math.max(1, Math.round(root._scrollConsts.proportionStep * 100))
                         tickMarkStepSize: 5
-                        value: appSettings.scrollingDefaultColumnWidthValue * 100
+                        value: root.controller.values.defaultColumnWidthValue * 100
                         formatValue: function (v) {
                             return i18nc("a whole-number percentage", "%1%", Math.round(v));
                         }
                         onMoved: function (newValue) {
-                            appSettings.scrollingDefaultColumnWidthValue = Math.round(newValue) / 100;
+                            root.setWidthValue(Math.round(newValue) / 100);
                         }
                     }
                 }
@@ -185,7 +198,7 @@ SettingsFlickable {
                     title: i18n("Fixed width")
                     searchAnchor: "simpleDefaultColumnWidthFixed"
                     description: i18n("How many pixels a new column takes along the strip")
-                    enabled: appSettings.scrollingDefaultColumnWidthKind === root.widthKindFixed
+                    enabled: root.widthKind === root.widthKindFixed
                     visible: true
 
                     SettingsSpinBox {
@@ -195,13 +208,13 @@ SettingsFlickable {
                         from: root._scrollConsts.fixedMin
                         to: root._scrollConsts.fixedMax
                         stepSize: root._scrollConsts.fixedStep
-                        onValueModified: value => appSettings.scrollingDefaultColumnWidthValue = value
+                        onValueModified: value => root.setWidthValue(value)
                         // Guarded Binding, not a plain `value:` one:
                         // SettingsSpinBox echoes each edit back into its own
                         // `value`, which would destroy a plain binding after
                         // the first edit.
                         Binding on value {
-                            value: Math.round(appSettings.scrollingDefaultColumnWidthValue)
+                            value: Math.round(root.controller.values.defaultColumnWidthValue)
                             when: !fixedWidthSpin.editing
                             restoreMode: Binding.RestoreNone
                         }
@@ -212,7 +225,7 @@ SettingsFlickable {
                     title: i18n("Preset width")
                     searchAnchor: "simpleDefaultColumnWidthPresetIndex"
                     description: i18n("Which width a new column opens at, counted from 1 into the widths of the screen's layout template. Screens with no template of their own use the default template from Scrolling → Templates, and with no template at all the built-in width steps apply.")
-                    enabled: appSettings.scrollingDefaultColumnWidthKind === root.widthKindPreset
+                    enabled: root.widthKind === root.widthKindPreset
                     visible: true
 
                     SettingsSpinBox {
@@ -226,9 +239,9 @@ SettingsFlickable {
                         stepSize: 1
                         // Stored 0-based, shown 1-based to match the preset
                         // cycling OSD.
-                        onValueModified: value => appSettings.scrollingDefaultColumnWidthPresetIndex = value - 1
+                        onValueModified: value => root.controller.values.defaultColumnWidthPresetIndex = value - 1
                         Binding on value {
-                            value: appSettings.scrollingDefaultColumnWidthPresetIndex + 1
+                            value: root.controller.values.defaultColumnWidthPresetIndex + 1
                             when: !presetIndexSpin.editing
                             restoreMode: Binding.RestoreNone
                         }
@@ -265,12 +278,10 @@ SettingsFlickable {
                     searchAnchor: "simpleTabIndicatorEnabled"
                     description: i18n("Mark a tabbed column's windows on screen. Tabbed columns keep working without it.")
 
-                    SettingsSwitch {
-                        checked: appSettings.scrollingTabIndicatorEnabled
+                    ConfigSwitch {
+                        controller: root.controller
+                        anchor: "tabIndicatorEnabled"
                         accessibleName: i18n("Show the tab indicator")
-                        onToggled: function (newValue) {
-                            appSettings.scrollingTabIndicatorEnabled = newValue;
-                        }
                     }
                 }
 
@@ -278,15 +289,12 @@ SettingsFlickable {
                     title: i18n("Style")
                     searchAnchor: "simpleTabIndicatorStyle"
                     description: i18n("Titled chips label each window. A segment bar is thinner and shows only how many there are.")
-                    enabled: appSettings.scrollingTabIndicatorEnabled
+                    enabled: root.controller.values.tabIndicatorEnabled
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Tab indicator style")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Scrolling.TabIndicator", "Style")
-                        storedValue: appSettings.scrollingTabIndicatorStyle
-                        onActivated: appSettings.scrollingTabIndicatorStyle = currentValue
+                        controller: root.controller
+                        anchor: "tabIndicatorStyle"
                     }
                 }
 
@@ -294,15 +302,12 @@ SettingsFlickable {
                     title: i18n("Position")
                     searchAnchor: "simpleTabIndicatorPosition"
                     description: i18n("Which edge of the column the indicator runs along.")
-                    enabled: appSettings.scrollingTabIndicatorEnabled
+                    enabled: root.controller.values.tabIndicatorEnabled
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Tab indicator position")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Scrolling.TabIndicator", "Position")
-                        storedValue: appSettings.scrollingTabIndicatorPosition
-                        onActivated: appSettings.scrollingTabIndicatorPosition = currentValue
+                        controller: root.controller
+                        anchor: "tabIndicatorPosition"
                     }
                 }
             }

@@ -60,6 +60,9 @@ public:
     /// The Scrolling.ZoneSelector overrides (the strip selector). The sections
     /// are "position" and "size", as for the Snapping zone selector.
     static PerScreenOverrides* scrollingZoneSelector(PhosphorEngineRuntime::Settings& settings, QObject* parent);
+    /// The Autotile overrides. The sections are "algorithm" (the algorithm
+    /// and its tuning) and "gap" (the gaps of the screen).
+    static PerScreenOverrides* autotile(PhosphorEngineRuntime::Settings& settings, QObject* parent);
     /// The Scrolling overrides. The sections are "sizing" (the default width,
     /// height and display of a new column) and "axis" (the strip direction).
     static PerScreenOverrides* scrolling(PhosphorEngineRuntime::Settings& settings, QObject* parent);

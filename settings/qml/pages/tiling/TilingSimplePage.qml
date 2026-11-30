@@ -43,9 +43,11 @@ SettingsFlickable {
     // registry entry passes context (PageRegistry::Entry::passesContext).
     // `controller` is this page's ConfigPage, with the data
     // tilingSimplePageEntries() in pagedata.cpp. The two shared cards bind
-    // each setting by its anchor through it. The rows of the page itself
-    // still bind appSettings and the Algorithm page controller, because they
-    // read the per-monitor overrides. settingsApp is declared even though this
+    // each setting by its anchor through it. Its parts `scope` and
+    // `overrides` (the autotile overrides) give the override notice. The rows
+    // of the page itself still bind appSettings and the Algorithm page
+    // controller, which the per-algorithm tuning goes through. settingsApp is
+    // declared even though this
     // page does not read it: PageHost passes it to every such page, and
     // assigning it to a page that lacks the property logs an error.
     required property QtObject controller
@@ -83,9 +85,9 @@ SettingsFlickable {
     property var algoSettings: ({})
     property var previewCustomParams: ({})
     // Bumped whenever the per-screen store changes, so the override probe
-    // below re-runs. hasPerScreenAutotileAlgorithmSettings is a Q_INVOKABLE
-    // with no NOTIFY of its own, and the screen list alone does not change
-    // when an override is added or cleared.
+    // below re-runs. hasOverrides() is a Q_INVOKABLE with no NOTIFY of its
+    // own, and the screen list alone does not change when an override is
+    // added or cleared.
     property int _perScreenRevision: 0
     // True when ANY connected monitor carries an Algorithm-subdomain override.
     // Those shadow every write this page makes, and simple mode shows no scope
@@ -94,20 +96,20 @@ SettingsFlickable {
     readonly property bool hasPerMonitorAlgorithmOverride: {
         // Named so the binding registers a dependency on it.
         const revision = root._perScreenRevision;
-        const list = revision >= 0 ? (settingsController.screens || []) : [];
+        const list = revision >= 0 ? (root.controller.parts.scope.screens || []) : [];
         for (let i = 0; i < list.length; ++i) {
-            if (settingsController.hasPerScreenAutotileAlgorithmSettings(list[i].name) === true)
+            if (root.controller.parts.overrides.hasOverrides(list[i].name, "algorithm") === true)
                 return true;
         }
         return false;
     }
 
     Connections {
-        function onPerScreenAutotileSettingsChanged() {
+        function onChanged() {
             root._perScreenRevision++;
         }
 
-        target: appSettings
+        target: root.controller.parts.overrides
     }
 
     function _seedFromAlgorithm() {

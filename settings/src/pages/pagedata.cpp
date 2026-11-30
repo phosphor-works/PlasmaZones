@@ -426,7 +426,30 @@ const QList<PhosphorControl::ConfigEntry>& scrollingWindowPageEntries()
 
 const QList<PhosphorControl::ConfigEntry>& scrollingSimplePageEntries()
 {
-    static const Entries entries = scrollingWindowHandlingCardEntries() + scrollingFocusCardEntries();
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString group = CD::scrollingGroup();
+        const QString tabs = CD::scrollingTabIndicatorGroup();
+        const QString scrolling = QStringLiteral("scrollingSimple");
+        const QString simpleTabs = QStringLiteral("simpleTabs");
+        return Entries{
+                   // The global column width. Scrolling > Columns owns the
+                   // keys, and its anchors are the same.
+                   {QStringLiteral("defaultColumnWidthKind"), group, CD::defaultColumnWidthKindKey(), scrolling},
+                   {QStringLiteral("defaultColumnWidthValue"), group, CD::defaultColumnWidthValueKey(), scrolling},
+                   {QStringLiteral("defaultColumnWidthPresetIndex"), group, CD::defaultColumnWidthPresetIndexKey(),
+                    scrolling},
+                   // No row shows the list: the page reads it for the range of
+                   // the preset spin box.
+                   {QStringLiteral("presetColumnWidths"), group, CD::presetColumnWidthsKey()},
+                   // Three settings of the tab indicator. Scrolling > Tabs owns
+                   // the keys, and its anchors are the same.
+                   {QStringLiteral("tabIndicatorEnabled"), tabs, CD::enabledKey(), simpleTabs},
+                   {QStringLiteral("tabIndicatorStyle"), tabs, CD::styleKey(), simpleTabs},
+                   {QStringLiteral("tabIndicatorPosition"), tabs, CD::positionKey(), simpleTabs},
+               }
+        + scrollingWindowHandlingCardEntries() + scrollingFocusCardEntries();
+    }();
     return entries;
 }
 

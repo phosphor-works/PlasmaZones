@@ -496,13 +496,14 @@ private Q_SLOTS:
             QStringLiteral("valueOptions\\s*\\(\\s*[\"']([^\"']+)[\"']\\s*,\\s*[\"']([^\"']+)[\"']\\s*\\)"));
 
         QStringList problems;
-        int calls = 0;
+        int files = 0;
         // Recursive on purpose: nearly every page lives under qml/pages/**, so
         // a flat entryInfoList walk saw only the handful of top-level files and
         // silently guarded 3 of the ~23 real call sites while reading green.
-        QDirIterator files(qmlDir.path(), {QStringLiteral("*.qml")}, QDir::Files, QDirIterator::Subdirectories);
-        while (files.hasNext()) {
-            const QFileInfo info(files.next());
+        QDirIterator walk(qmlDir.path(), {QStringLiteral("*.qml")}, QDir::Files, QDirIterator::Subdirectories);
+        while (walk.hasNext()) {
+            const QFileInfo info(walk.next());
+            ++files;
             QFile file(info.absoluteFilePath());
             if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
                 continue;
@@ -513,7 +514,6 @@ private Q_SLOTS:
                 const QRegularExpressionMatch match = it.next();
                 const QString group = match.captured(1);
                 const QString key = match.captured(2);
-                ++calls;
                 const PhosphorConfig::KeyDef* def = schema.findKey(group, key);
                 if (!def) {
                     problems.append(QStringLiteral("%1: %2/%3 is not in the schema").arg(info.fileName(), group, key));
@@ -526,12 +526,13 @@ private Q_SLOTS:
 
         problems.sort();
         QVERIFY2(problems.isEmpty(), qPrintable(problems.join(QLatin1String("\n  "))));
-        // A floor a single-file scan cannot satisfy: the settings QML carries
-        // over twenty valueOptions() calls, so a count this low means the walk
-        // regressed to a subset of the tree, not that pickers were removed.
-        QVERIFY2(calls > 10,
-                 qPrintable(QStringLiteral("only %1 valueOptions() calls found in QML — the scan is broken, not clean")
-                                .arg(calls)));
+        // A floor that a walk of only the top two levels cannot reach: the
+        // settings QML has over two hundred files, nearly all under
+        // qml/pages/**. The count of valueOptions() calls is no floor, because
+        // the pages that become page data read their options through
+        // ConfigPage::options() and drop their calls.
+        QVERIFY2(files > 100,
+                 qPrintable(QStringLiteral("only %1 QML files found — the scan is broken, not clean").arg(files)));
     }
 
     /// Every UI-subset token must name a choice its key actually declares —

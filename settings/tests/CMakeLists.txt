@@ -93,6 +93,9 @@ target_sources(test_zone_selector_config_pages PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/monitorscope.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp
 )
+target_sources(test_tiling_window_config_pages PRIVATE
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp
+)
 target_sources(test_scrolling_columns_config_page PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp
 )
