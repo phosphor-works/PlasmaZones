@@ -31,7 +31,7 @@ import "../../js/PresetList.js" as PresetList
 ColumnLayout {
     id: editor
 
-    /// Canonical comma-joined fraction string (bind an appSettings property).
+    /// Canonical comma-joined fraction string (bind the value of the page).
     required property string presets
     /// Called with the new comma-joined string on every edit.
     required property var commit
@@ -47,10 +47,12 @@ ColumnLayout {
     /// default) as a horizontal one.
     property bool vertical: false
 
+    /// The canonicalizer's entry cap: one more than the schema's stored-index
+    /// ceiling (presetIndexMax of the scrollingConstants part), so the button
+    /// gate cannot drift from the store's.
+    required property int maxEntries
+
     readonly property var _values: PresetList.values(presets)
-    /// The canonicalizer's entry cap, derived from the schema's stored-index
-    /// ceiling so the button gate cannot drift from the store's.
-    readonly property int _maxEntries: settingsController.scrollingConstants().presetIndexMax + 1
     /// The percentages already on screen. An add that rounds onto one of
     /// these would render a second, indistinguishable card.
     readonly property var _shownPercents: {
@@ -59,7 +61,7 @@ ColumnLayout {
             out.push(PresetList.percent(editor._values[i]));
         return out;
     }
-    readonly property bool _atCap: editor._values.length >= editor._maxEntries
+    readonly property bool _atCap: editor._values.length >= editor.maxEntries
     readonly property bool _wouldCollide: editor._shownPercents.indexOf(addSpin.value) >= 0
 
     spacing: Kirigami.Units.smallSpacing
@@ -97,7 +99,7 @@ ColumnLayout {
         visible: editor._atCap || editor._wouldCollide || editor._values.length === 1
         text: {
             if (editor._atCap)
-                return i18n("This list is full at %1 presets. Remove one to add another.", editor._maxEntries);
+                return i18n("This list is full at %1 presets. Remove one to add another.", editor.maxEntries);
             if (editor._wouldCollide)
                 return i18n("There is already a preset at this percentage.");
             // The floor the Remove buttons are greyed at. Explained here

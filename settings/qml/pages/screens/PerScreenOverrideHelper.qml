@@ -108,9 +108,12 @@ QtObject {
     }
 
     // Writes the setting at `anchor`: the override `key` of the screen in
-    // scope, or the global value under "All Monitors".
-    function write(anchor, key, newValue) {
-        writeSetting(key, newValue, function (globalValue) {
+    // scope, or the global value under "All Monitors". Give `setter` for a
+    // key whose global setter is hand-written, because it clamps or writes
+    // more than one key. Without it, the global write goes to the values of
+    // the page.
+    function write(anchor, key, newValue, setter) {
+        writeSetting(key, newValue, setter ? setter : function (globalValue) {
             helper.controller.values[anchor] = globalValue;
         });
     }

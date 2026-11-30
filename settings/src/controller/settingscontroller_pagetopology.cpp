@@ -407,47 +407,19 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         // keys by concern; the one-owner invariant holds per (group, key).
         // The master switch (Scrolling.enabled) is owned by scrolling-columns
         // under the same ownership/exemption contract the
-        // snapping-overlay-behavior entry documents.
+        // snapping-overlay-behavior entry documents, and so is the default
+        // template (resetExemptDefaultSelectionKeys).
         //
-        // Only the GLOBAL Scrolling.* keys are listed. The New columns card's
-        // per-monitor overrides live in the per-screen scrolling store, not in
-        // flat config keys, so — like the Tiling Algorithm page's per-monitor
-        // split/master/max overrides and the Gaps card's — they are NOT part of
-        // this page's per-page dirty/Reset/Discard. They are cleared through the
-        // card's scope chip, and the global footer Save/Discard handles them via
-        // the per-screen save path. Each card owns its own sub-domain of that
-        // store: the New columns card's chip clears the sizing keys
-        // (clearPerScreenScrollingSizingSettings), and the Strip direction card
-        // on the Window page clears the axis key alone
-        // (clearPerScreenScrollingAxisSettings).
-        {QStringLiteral("scrolling-columns"),
-         {
-             {CD::scrollingGroup(), CD::enabledKey()},
-             {CD::scrollingGroup(), CD::defaultColumnWidthKindKey()},
-             {CD::scrollingGroup(), CD::defaultColumnWidthValueKey()},
-             {CD::scrollingGroup(), CD::defaultColumnWidthPresetIndexKey()},
-             {CD::scrollingGroup(), CD::defaultColumnDisplayKey()},
-             {CD::scrollingGroup(), CD::defaultWindowHeightKindKey()},
-             {CD::scrollingGroup(), CD::defaultWindowHeightValueKey()},
-             {CD::scrollingGroup(), CD::defaultWindowHeightPresetIndexKey()},
-             // The two global preset lists: this page edits them, so it owns
-             // them. They are the vocabulary the cycling shortcuts walk on a
-             // screen with no template, which a screen can now be set to
-             // explicitly, so they are a live setting rather than the dormant
-             // fallback they briefly looked like.
-             {CD::scrollingGroup(), CD::presetColumnWidthsKey()},
-             {CD::scrollingGroup(), CD::presetWindowHeightsKey()},
-             // The default template. No editor row exists for it on this page —
-             // a template is made default (or cleared) from its card's context
-             // menu on Scrolling → Templates — but the library page carries no
-             // staged config state of its own (isLibraryPage), so the key
-             // belongs to the page that owns the rest of the Scrolling group,
-             // and the context menu attributes the write here through an
-             // external-edit envelope. Ownership covers dirty/save/Discard
-             // only: per-page Reset skips it via
-             // resetExemptDefaultSelectionKeys().
-             {CD::scrollingGroup(), CD::defaultTemplateKey()},
-         }},
+        // The keys of a ConfigPage come from its page data. Only the GLOBAL
+        // Scrolling.* keys are listed. The per-monitor overrides of the New
+        // columns card are in the per-screen scrolling store, not in flat
+        // config keys, so they are NOT part of this page's per-page
+        // dirty/Reset/Discard. The scope chip of the card clears them (the
+        // "sizing" section of the scrolling overrides part), and the global
+        // footer Save/Discard handles them via the per-screen save path. The
+        // Strip direction card on the Window page clears the axis section
+        // alone.
+        {QStringLiteral("scrolling-columns"), PhosphorControl::configKeys(scrollingColumnsPageEntries())},
         // The Tabs leaf owns the whole Scrolling.TabIndicator subtree and
         // nothing else, so its per-page Reset covers the indicator's
         // visibility, layout and colours together rather than leaving a third

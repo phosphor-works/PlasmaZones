@@ -422,11 +422,11 @@ void SettingsController::buildApplicationController()
     // Configuration category (Priority + Quick Shortcuts) registered further
     // down. Columns is the simple page's counterpart, like tiling-simple ↔
     // tiling-algorithm.
-    regVirtual(QStringLiteral("scrolling-columns"), QStringLiteral("scrolling"),
-               PhosphorI18n::tr("Columns", "@title settings sidebar page"),
-               QStringLiteral("pages/scrolling/ScrollingColumnsPage.qml"), QStringLiteral("view-file-columns"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly, QStringLiteral("scrolling-simple"));
+    regPage(m_scrollingColumnsPage, QStringLiteral("scrolling"),
+            PhosphorI18n::tr("Columns", "@title settings sidebar page"),
+            QStringLiteral("pages/scrolling/ScrollingColumnsPage.qml"), QStringLiteral("view-file-columns"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, QStringLiteral("scrolling-simple"),
+            /*passesContext=*/true);
     // Ordered between Columns and Window because that is the order they
     // read in: which columns are tabbed (Columns), how a tabbed one is
     // marked (Tabs), how the strip treats windows generally (Window) — with

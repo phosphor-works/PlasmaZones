@@ -98,6 +98,7 @@ class RegistryShaderPreviewBackend;
 #include "pages/configpage.h"
 #include "pages/fontstyles.h"
 #include "pages/monitorscope.h"
+#include "pages/perscreenoverrides.h"
 #include "pages/placementorder.h"
 #include "pages/quicklayoutslots.h"
 #include "pages/settingsvaluesource.h"
@@ -1278,6 +1279,13 @@ private:
     /// selector) and `previewSizes`.
     ConfigPage* m_snappingZoneSelectorPage = nullptr;
     ConfigPage* m_scrollingZoneSelectorPage = nullptr;
+    /// The per-screen scrolling overrides, the `overrides` part of the
+    /// per-monitor Scrolling pages.
+    PerScreenOverrides* m_scrollingOverrides = nullptr;
+    /// Scrolling > Columns, a ConfigPage over m_settingsValues and its page
+    /// data, with the parts `scope` (m_monitorScope), `overrides`
+    /// (m_scrollingOverrides) and `scrollingConstants`.
+    ConfigPage* m_scrollingColumnsPage = nullptr;
     SnappingZonesController* m_snappingZonesPage = nullptr;
     WindowAppearanceController* m_windowAppearancePage = nullptr;
     GeneralPageController* m_generalPage = nullptr;

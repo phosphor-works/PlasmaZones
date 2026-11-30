@@ -24,7 +24,6 @@
 #include "pages/snappingzonescontroller.h"
 #include "shaderpreview/shaderpreviewcontroller.h"
 #include "pages/snappingtriggers.h"
-#include "pages/perscreenoverrides.h"
 #include "pages/tilingalgorithmcontroller.h"
 #include "pages/scrollingtriggers.h"
 #include "pages/tilingtriggers.h"
@@ -715,6 +714,17 @@ SettingsController::SettingsController(QObject* parent)
     m_scrollingZoneSelectorPage =
         zoneSelectorPage(QStringLiteral("scrolling-zoneselector"), scrollingZoneSelectorPageEntries(),
                          PerScreenOverrides::scrollingZoneSelector(m_settings, this));
+    // The per-screen scrolling overrides, which the per-monitor Scrolling
+    // cards share as their `overrides` part. Scrolling > Columns binds the
+    // "sizing" section. Its settings are Q_PROPERTY on Settings, so its
+    // changed() is not connected.
+    m_scrollingOverrides = PerScreenOverrides::scrolling(m_settings, this);
+    m_scrollingColumnsPage =
+        new ConfigPage(QStringLiteral("scrolling-columns"), *m_settingsValues, scrollingColumnsPageEntries(),
+                       {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                        {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_scrollingOverrides)},
+                        {QStringLiteral("scrollingConstants"), scrollingConstants()}},
+                       this);
 
     // Snapping→Zones page sub-controller (the drag-time zone overlay). Pure
     // CONSTANT bounds facade over ConfigDefaults — no Settings wiring required.

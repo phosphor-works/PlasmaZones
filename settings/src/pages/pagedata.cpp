@@ -344,6 +344,40 @@ const QList<PhosphorControl::ConfigEntry>& tilingSimplePageEntries()
     return entries;
 }
 
+const QList<PhosphorControl::ConfigEntry>& scrollingColumnsPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString group = CD::scrollingGroup();
+        const QString newColumns = QStringLiteral("newColumns");
+        const QString presets = QStringLiteral("scrollingPresets");
+        return Entries{
+            // The enable switch of the mode is in the sidebar. The page owns
+            // its key.
+            {QStringLiteral("scrollingEnabled"), group, CD::enabledKey()},
+            {QStringLiteral("defaultColumnWidthKind"), group, CD::defaultColumnWidthKindKey(), newColumns},
+            // The "Proportion of the strip" slider and the "Fixed width" spin
+            // box both write this key. The kind tells which one is live.
+            {QStringLiteral("defaultColumnWidthValue"), group, CD::defaultColumnWidthValueKey(), newColumns},
+            {QStringLiteral("defaultColumnWidthPresetIndex"), group, CD::defaultColumnWidthPresetIndexKey(),
+             newColumns},
+            {QStringLiteral("defaultColumnDisplay"), group, CD::defaultColumnDisplayKey(), newColumns},
+            {QStringLiteral("defaultWindowHeightKind"), group, CD::defaultWindowHeightKindKey(), newColumns},
+            {QStringLiteral("defaultWindowHeightValue"), group, CD::defaultWindowHeightValueKey(), newColumns},
+            {QStringLiteral("defaultWindowHeightPresetIndex"), group, CD::defaultWindowHeightPresetIndexKey(),
+             newColumns},
+            {QStringLiteral("presetColumnWidths"), group, CD::presetColumnWidthsKey(), presets},
+            {QStringLiteral("presetWindowHeights"), group, CD::presetWindowHeightsKey(), presets},
+            // No row edits the default template: the context menu of a
+            // template card on Scrolling > Templates sets it. The page owns
+            // the key for its dirty mark and Discard, and Reset leaves it out
+            // (resetExemptDefaultSelectionKeys).
+            {QStringLiteral("scrollingDefaultTemplate"), group, CD::defaultTemplateKey()},
+        };
+    }();
+    return entries;
+}
+
 const QList<PhosphorControl::ConfigEntry>& scrollingWindowPageEntries()
 {
     using CD = ConfigDefaults;

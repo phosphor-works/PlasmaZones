@@ -43,6 +43,12 @@ const QList<PhosphorControl::ConfigEntry>& tilingBehaviorPageEntries();
 /// with Tiling > Window. That page owns their keys.
 const QList<PhosphorControl::ConfigEntry>& tilingSimplePageEntries();
 
+/// Scrolling > Columns (ScrollingColumnsPage.qml): the size and the display
+/// of a new column, and the preset lists. The New columns card is
+/// per-monitor: the page QML reads the override of the screen in scope before
+/// the global value of each anchor.
+const QList<PhosphorControl::ConfigEntry>& scrollingColumnsPageEntries();
+
 /// Scrolling > Window (ScrollingWindowPage.qml): the drag triggers, edge
 /// auto-scroll, the drop indicator, window handling, the strip direction, and
 /// focus and view.

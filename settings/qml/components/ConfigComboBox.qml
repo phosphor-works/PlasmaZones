@@ -10,6 +10,10 @@ import QtQuick
 // For a per-monitor setting, give the PerScreenOverrideHelper of the card as
 // scopeHelper and the key of the per-screen override as overrideKey, as for
 // ConfigSpinBox.
+//
+// For a key whose global setter is hand-written, because it clamps or writes
+// more than one key, give that setter as `setter`. The control then writes
+// the global value through it, not through controller.values.
 WideComboBox {
     id: root
 
@@ -17,6 +21,7 @@ WideComboBox {
     required property string anchor
     property QtObject scopeHelper: null
     property string overrideKey: ""
+    property var setter: null
 
     textRole: "text"
     valueRole: "value"
@@ -24,7 +29,9 @@ WideComboBox {
     storedValue: root.scopeHelper ? root.scopeHelper.value(root.anchor, root.overrideKey) : root.controller.values[root.anchor]
     onActivated: {
         if (root.scopeHelper)
-            root.scopeHelper.write(root.anchor, root.overrideKey, root.currentValue);
+            root.scopeHelper.write(root.anchor, root.overrideKey, root.currentValue, root.setter);
+        else if (root.setter)
+            root.setter(root.currentValue);
         else
             root.controller.values[root.anchor] = root.currentValue;
     }

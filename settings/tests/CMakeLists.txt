@@ -80,7 +80,7 @@ set(_pz_config_page_srcs
 )
 foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page test_snapping_behavior_config_pages
                      test_scrolling_window_config_pages test_tiling_window_config_pages
-                     test_zone_selector_config_pages)
+                     test_zone_selector_config_pages test_scrolling_columns_config_page)
     add_executable(${_pz_page_test} pages/${_pz_page_test}.cpp ${_pz_config_page_srcs})
     target_link_libraries(${_pz_page_test} PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
         PhosphorControl::PhosphorControl)
@@ -91,6 +91,9 @@ endforeach()
 # overrides parts.
 target_sources(test_zone_selector_config_pages PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/monitorscope.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp
+)
+target_sources(test_scrolling_columns_config_page PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp
 )
 

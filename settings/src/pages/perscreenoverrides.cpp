@@ -81,6 +81,27 @@ PerScreenOverrides* PerScreenOverrides::scrollingZoneSelector(Settings& settings
     return part;
 }
 
+PerScreenOverrides* PerScreenOverrides::scrolling(Settings& settings, QObject* parent)
+{
+    auto* part = new PerScreenOverrides({[&settings](const QString& screen) {
+                                             return settings.getPerScreenScrollingSettings(screen);
+                                         },
+                                         [&settings](const QString& screen, const QString& key, const QVariant& value) {
+                                             settings.setPerScreenScrollingSetting(screen, key, value);
+                                         },
+                                         {
+                                             {QStringLiteral("sizing"),
+                                              settingsSection(settings, &Settings::hasPerScreenScrollingSizingSettings,
+                                                              &Settings::clearPerScreenScrollingSizingSettings)},
+                                             {QStringLiteral("axis"),
+                                              settingsSection(settings, &Settings::hasPerScreenScrollingAxisSettings,
+                                                              &Settings::clearPerScreenScrollingAxisSettings)},
+                                         }},
+                                        parent);
+    connect(&settings, &Settings::perScreenScrollingSettingsChanged, part, &PerScreenOverrides::changed);
+    return part;
+}
+
 QVariantMap PerScreenOverrides::overrides(const QString& screen) const
 {
     return m_access.overrides(screen);

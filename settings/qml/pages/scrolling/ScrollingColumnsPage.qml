@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 import "../../js/PresetList.js" as PresetList
 
 /**
@@ -26,10 +27,23 @@ import "../../js/PresetList.js" as PresetList
 SettingsFlickable {
     id: root
 
-    // Kind vocabularies and value bounds, mirroring ConfigDefaults and read
-    // once through the controller — the C++ side is the single home for these
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context (PageRegistry::Entry::passesContext).
+    // `controller` is this page's ConfigPage, with the data
+    // scrollingColumnsPageEntries() in pagedata.cpp, and the parts `scope`,
+    // `overrides` (the scrolling overrides) and `scrollingConstants`.
+    // settingsApp is declared even though this page does not read it:
+    // PageHost passes it to every such page, and assigning it to a page that
+    // lacks the property logs an error.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    // Kind vocabularies and value bounds, mirroring ConfigDefaults (the
+    // scrollingConstants part). The C++ side is the single home for these
     // numbers (kind ints, slider and spin ranges, the preset-index ceiling).
-    readonly property var _scrollConsts: settingsController.scrollingConstants()
+    // The width value key holds a fraction or pixels, so its schema range
+    // spans both kinds, and each width row takes its own range from here.
+    readonly property var _scrollConsts: root.controller.parts.scrollingConstants
     readonly property int widthKindProportion: _scrollConsts.kindProportion
     readonly property int widthKindFixed: _scrollConsts.kindFixed
     readonly property int widthKindPreset: _scrollConsts.kindPreset
@@ -38,19 +52,19 @@ SettingsFlickable {
 
     // Live preset counts, through the shared PresetList.js parse
     // so the page has exactly one implementation of "how many presets".
-    readonly property int widthPresetCount: PresetList.count(appSettings.scrollingPresetColumnWidths)
-    readonly property int heightPresetCount: PresetList.count(appSettings.scrollingPresetWindowHeights)
+    readonly property int widthPresetCount: PresetList.count(root.controller.values.presetColumnWidths)
+    readonly property int heightPresetCount: PresetList.count(root.controller.values.presetWindowHeights)
 
-    // Per-monitor override plumbing, the tiling Algorithm card's pattern:
-    // rows read through settingValue (override wins over the global) and
-    // write through writeSetting (routes to the per-screen setter when a
-    // monitor is scoped).
-    function settingValue(key, globalValue) {
-        return psHelper.settingValue(key, globalValue);
+    // The global setters of the column width kind and value are hand-written
+    // on Settings: a kind change seeds a value that fits the new kind, and
+    // the value is clamped to the range of the kind. So the two width keys
+    // write through them, not through the values of the page.
+    function setWidthKind(v) {
+        appSettings.scrollingDefaultColumnWidthKind = v;
     }
 
-    function writeSetting(key, value, globalSetter) {
-        psHelper.writeSetting(key, value, globalSetter);
+    function setWidthValue(v) {
+        appSettings.scrollingDefaultColumnWidthValue = v;
     }
 
     // Largest 1-based preset number a spin may offer: the shorter of the live
@@ -69,36 +83,30 @@ SettingsFlickable {
     // A preset list can shrink under a stored index. The spin would then
     // display-clamp without firing onValueModified, leaving config holding an
     // index the user can no longer see, so write the clamped value back.
-    function clampPresetIndex(count, globalValue, globalSetter) {
+    function clampPresetIndex(count, anchor) {
         if (!root.built)
             return;
         var maxIndex = root.presetSpinCeiling(count) - 1;
-        // Clamp the GLOBAL value through the global setter directly. Routing
-        // through writeSetting while a monitor happens to be scoped would
-        // materialize a stray per-screen override holding the clamp and leave
-        // the global index unclamped. A scoped override past the ceiling
-        // display-clamps in the spin and re-clamps at relayout, so it needs
-        // no write-back here.
-        if (globalValue > maxIndex)
-            globalSetter(maxIndex);
+        // Clamp the GLOBAL value directly. Routing through the scope helper
+        // while a monitor happens to be scoped would materialize a stray
+        // per-screen override holding the clamp and leave the global index
+        // unclamped. A scoped override past the ceiling display-clamps in the
+        // spin and re-clamps at relayout, so it needs no write-back here.
+        if (root.controller.values[anchor] > maxIndex)
+            root.controller.values[anchor] = maxIndex;
     }
 
-    onWidthPresetCountChanged: root.clampPresetIndex(root.widthPresetCount, appSettings.scrollingDefaultColumnWidthPresetIndex, function (v) {
-        appSettings.scrollingDefaultColumnWidthPresetIndex = v;
-    })
-    onHeightPresetCountChanged: root.clampPresetIndex(root.heightPresetCount, appSettings.scrollingDefaultWindowHeightPresetIndex, function (v) {
-        appSettings.scrollingDefaultWindowHeightPresetIndex = v;
-    })
+    onWidthPresetCountChanged: root.clampPresetIndex(root.widthPresetCount, "defaultColumnWidthPresetIndex")
+    onHeightPresetCountChanged: root.clampPresetIndex(root.heightPresetCount, "defaultWindowHeightPresetIndex")
 
     PerScreenOverrideHelper {
         id: psHelper
 
-        appSettings: settingsController
+        controller: root.controller
         // Shared app-wide scope — a monitor picked on any per-monitor page
         // stays picked here.
-        selectedScreenName: settingsController.scopeScreenName
-        getterMethod: "getPerScreenScrollingSettings"
-        setterMethod: "setPerScreenScrollingSetting"
+        scope: root.controller.parts.scope
+        overrides: root.controller.parts.overrides
     }
 
     contentHeight: content.implicitHeight
@@ -128,14 +136,14 @@ SettingsFlickable {
             // monitor's strip direction alone. Everything else scrolling
             // offers is app-wide, with rules as the per-context escape hatch.
             scopeEnabled: true
-            scopeAppSettings: settingsController
-            scopeHasOverridesMethod: "hasPerScreenScrollingSizingSettings"
-            scopeClearerMethod: "clearPerScreenScrollingSizingSettings"
+            scope: root.controller.parts.scope
+            scopeOverrides: root.controller.parts.overrides
+            scopeSection: "sizing"
 
             // The kind the size rows key off: the scoped monitor's override
             // when present, else the global.
-            readonly property int effectiveWidthKind: root.settingValue("DefaultColumnWidthKind", appSettings.scrollingDefaultColumnWidthKind)
-            readonly property int effectiveHeightKind: root.settingValue("DefaultWindowHeightKind", appSettings.scrollingDefaultWindowHeightKind)
+            readonly property int effectiveWidthKind: psHelper.value("defaultColumnWidthKind", "DefaultColumnWidthKind")
+            readonly property int effectiveHeightKind: psHelper.value("defaultWindowHeightKind", "DefaultWindowHeightKind")
 
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
@@ -145,15 +153,13 @@ SettingsFlickable {
                     searchAnchor: "defaultColumnWidthKind"
                     description: i18n("How wide a column is when it first opens. A screen with a layout template of its own takes the width from that template instead, including the width set for this monitor.")
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Default column width")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Scrolling", "DefaultColumnWidthKind")
-                        storedValue: newColumnsCard.effectiveWidthKind
-                        onActivated: root.writeSetting("DefaultColumnWidthKind", currentValue, function (v) {
-                            appSettings.scrollingDefaultColumnWidthKind = v;
-                        })
+                        controller: root.controller
+                        anchor: "defaultColumnWidthKind"
+                        scopeHelper: psHelper
+                        overrideKey: "DefaultColumnWidthKind"
+                        setter: root.setWidthKind
                     }
                 }
 
@@ -181,14 +187,12 @@ SettingsFlickable {
                         to: Math.round(root._scrollConsts.proportionMax * 100)
                         stepSize: Math.max(1, Math.round(root._scrollConsts.proportionStep * 100))
                         tickMarkStepSize: 5
-                        value: root.settingValue("DefaultColumnWidthValue", appSettings.scrollingDefaultColumnWidthValue) * 100
+                        value: psHelper.value("defaultColumnWidthValue", "DefaultColumnWidthValue") * 100
                         formatValue: function (v) {
                             return i18nc("a whole-number percentage", "%1%", Math.round(v));
                         }
                         onMoved: function (newValue) {
-                            root.writeSetting("DefaultColumnWidthValue", Math.round(newValue) / 100, function (v) {
-                                appSettings.scrollingDefaultColumnWidthValue = v;
-                            });
+                            psHelper.write("defaultColumnWidthValue", "DefaultColumnWidthValue", Math.round(newValue) / 100, root.setWidthValue);
                         }
                     }
                 }
@@ -207,16 +211,14 @@ SettingsFlickable {
                         from: root._scrollConsts.fixedMin
                         to: root._scrollConsts.fixedMax
                         stepSize: root._scrollConsts.fixedStep
-                        onValueModified: value => root.writeSetting("DefaultColumnWidthValue", value, function (v) {
-                                appSettings.scrollingDefaultColumnWidthValue = v;
-                            })
+                        onValueModified: value => psHelper.write("defaultColumnWidthValue", "DefaultColumnWidthValue", value, root.setWidthValue)
                         // Fed through a guarded Binding rather than a plain
                         // `value:` one: SettingsSpinBox echoes each edit back
                         // into its own `value`, which would destroy a plain
                         // binding after the first edit and strand every later
                         // config-side change.
                         Binding on value {
-                            value: Math.round(root.settingValue("DefaultColumnWidthValue", appSettings.scrollingDefaultColumnWidthValue))
+                            value: Math.round(psHelper.value("defaultColumnWidthValue", "DefaultColumnWidthValue"))
                             when: !fixedWidthSpin.editing
                             restoreMode: Binding.RestoreNone
                         }
@@ -242,11 +244,9 @@ SettingsFlickable {
                         stepSize: 1
                         // Stored 0-based, shown 1-based to match the preset
                         // cycling OSD.
-                        onValueModified: value => root.writeSetting("DefaultColumnWidthPresetIndex", value - 1, function (v) {
-                                appSettings.scrollingDefaultColumnWidthPresetIndex = v;
-                            })
+                        onValueModified: value => psHelper.write("defaultColumnWidthPresetIndex", "DefaultColumnWidthPresetIndex", value - 1)
                         Binding on value {
-                            value: root.settingValue("DefaultColumnWidthPresetIndex", appSettings.scrollingDefaultColumnWidthPresetIndex) + 1
+                            value: psHelper.value("defaultColumnWidthPresetIndex", "DefaultColumnWidthPresetIndex") + 1
                             when: !widthPresetIndexSpin.editing
                             restoreMode: Binding.RestoreNone
                         }
@@ -260,15 +260,12 @@ SettingsFlickable {
                     searchAnchor: "defaultColumnDisplay"
                     description: i18n("Normal stacks the windows of a column above each other. Tabbed shows one window at a time behind a tab strip. A screen with a layout template of its own takes this from that template instead, and the template's starting columns each carry their own.")
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Open new columns as")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Scrolling", "DefaultColumnDisplay")
-                        storedValue: root.settingValue("DefaultColumnDisplay", appSettings.scrollingDefaultColumnDisplay)
-                        onActivated: root.writeSetting("DefaultColumnDisplay", currentValue, function (v) {
-                            appSettings.scrollingDefaultColumnDisplay = v;
-                        })
+                        controller: root.controller
+                        anchor: "defaultColumnDisplay"
+                        scopeHelper: psHelper
+                        overrideKey: "DefaultColumnDisplay"
                     }
                 }
 
@@ -279,15 +276,12 @@ SettingsFlickable {
                     searchAnchor: "defaultWindowHeightKind"
                     description: i18n("How tall a window is when it joins a column. With Share the column evenly, a new window splits the remaining space with its neighbors. With Window decides, it opens at the height the application asked for.")
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Default window height")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Scrolling", "DefaultWindowHeightKind")
-                        storedValue: newColumnsCard.effectiveHeightKind
-                        onActivated: root.writeSetting("DefaultWindowHeightKind", currentValue, function (v) {
-                            appSettings.scrollingDefaultWindowHeightKind = v;
-                        })
+                        controller: root.controller
+                        anchor: "defaultWindowHeightKind"
+                        scopeHelper: psHelper
+                        overrideKey: "DefaultWindowHeightKind"
                     }
                 }
 
@@ -305,12 +299,10 @@ SettingsFlickable {
                         from: root._scrollConsts.heightFixedMin
                         to: root._scrollConsts.heightFixedMax
                         stepSize: root._scrollConsts.heightFixedStep
-                        onValueModified: value => root.writeSetting("DefaultWindowHeightValue", value, function (v) {
-                                appSettings.scrollingDefaultWindowHeightValue = v;
-                            })
+                        onValueModified: value => psHelper.write("defaultWindowHeightValue", "DefaultWindowHeightValue", value)
                         // Same guarded-binding rationale as the fixed width.
                         Binding on value {
-                            value: Math.round(root.settingValue("DefaultWindowHeightValue", appSettings.scrollingDefaultWindowHeightValue))
+                            value: Math.round(psHelper.value("defaultWindowHeightValue", "DefaultWindowHeightValue"))
                             when: !fixedHeightSpin.editing
                             restoreMode: Binding.RestoreNone
                         }
@@ -333,11 +325,9 @@ SettingsFlickable {
                         to: root.presetSpinCeiling(root.heightPresetCount)
                         stepSize: 1
                         // Stored 0-based, shown 1-based (see the width twin).
-                        onValueModified: value => root.writeSetting("DefaultWindowHeightPresetIndex", value - 1, function (v) {
-                                appSettings.scrollingDefaultWindowHeightPresetIndex = v;
-                            })
+                        onValueModified: value => psHelper.write("defaultWindowHeightPresetIndex", "DefaultWindowHeightPresetIndex", value - 1)
                         Binding on value {
-                            value: root.settingValue("DefaultWindowHeightPresetIndex", appSettings.scrollingDefaultWindowHeightPresetIndex) + 1
+                            value: psHelper.value("defaultWindowHeightPresetIndex", "DefaultWindowHeightPresetIndex") + 1
                             when: !heightPresetIndexSpin.editing
                             restoreMode: Binding.RestoreNone
                         }
@@ -385,13 +375,14 @@ SettingsFlickable {
                     Layout.fillWidth: true
                     Layout.leftMargin: Kirigami.Units.largeSpacing
                     Layout.rightMargin: Kirigami.Units.largeSpacing
-                    presets: appSettings.scrollingPresetColumnWidths
+                    presets: root.controller.values.presetColumnWidths
+                    maxEntries: root._scrollConsts.presetIndexMax + 1
                     cardName: i18nc("accessible name for one preset card, %1 is a percentage", "%1% column width preset")
                     removeName: i18nc("accessible name for a preset card's remove button, %1 is a percentage", "Remove the %1% column width preset")
                     addValueName: i18nc("accessible name for the add-preset percentage field", "New column width preset percentage")
                     addName: i18nc("accessible name for the add-preset button", "Add a column width preset")
                     commit: function (joined) {
-                        appSettings.scrollingPresetColumnWidths = joined;
+                        root.controller.values.presetColumnWidths = joined;
                     }
                 }
 
@@ -408,14 +399,15 @@ SettingsFlickable {
                     Layout.leftMargin: Kirigami.Units.largeSpacing
                     Layout.rightMargin: Kirigami.Units.largeSpacing
                     Layout.bottomMargin: Kirigami.Units.largeSpacing
-                    presets: appSettings.scrollingPresetWindowHeights
+                    presets: root.controller.values.presetWindowHeights
+                    maxEntries: root._scrollConsts.presetIndexMax + 1
                     cardName: i18nc("accessible name for one preset card, %1 is a percentage", "%1% window height preset")
                     removeName: i18nc("accessible name for a preset card's remove button, %1 is a percentage", "Remove the %1% window height preset")
                     addValueName: i18nc("accessible name for the add-preset percentage field", "New window height preset percentage")
                     addName: i18nc("accessible name for the add-preset button", "Add a window height preset")
                     vertical: true
                     commit: function (joined) {
-                        appSettings.scrollingPresetWindowHeights = joined;
+                        root.controller.values.presetWindowHeights = joined;
                     }
                 }
             }
