@@ -24,6 +24,7 @@
 #include <PhosphorZones/AssignmentEntry.h>
 
 #include <QString>
+#include <QStringList>
 #include <QtGlobal>
 
 namespace PlasmaZones {
@@ -135,6 +136,13 @@ bool isLibraryPage(const QString& page);
 /// Every animation leaf shares one staging domain and one ShaderProfileTree
 /// key, but Reset/Discard/dirty are scoped per leaf — see animationPageScope.
 bool isAnimationPage(const QString& page);
+
+/// The leaves of the Animations tree that read the animations controller: the
+/// event pages (AnimationEventCardList.qml) and Animations > Presets. Each is a
+/// ConfigPage with that controller as its `shaders` part. Consumers: the
+/// SettingsController constructor, which makes the pages, and the page
+/// registration.
+const QStringList& animationControllerPageIds();
 
 /// Animation config keys owned by the General leaf alone.
 const Settings::ConfigKeyList& animationGeneralConfigKeys();

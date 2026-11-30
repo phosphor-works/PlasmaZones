@@ -1142,7 +1142,8 @@ private:
     ConfigPage* m_overlaysAppearancePage = nullptr;
     /// Animations > General and the simple Animations page, ConfigPages over
     /// m_settingsValues and animationsGeneralPageEntries(). General has the
-    /// part `animationConstants`.
+    /// part `animationConstants`, and the simple page the parts of the
+    /// animation event pages (m_animationControllerPages).
     ConfigPage* m_animationsGeneralPage = nullptr;
     ConfigPage* m_animationsSimplePage = nullptr;
     /// The Workspaces pages, ConfigPages over their page data, with the parts
@@ -1157,6 +1158,10 @@ private:
     /// m_overlaysAssignmentsPage has an entry (overlaysAssignmentsPageEntries()).
     ConfigPage* m_animationsSetsPage = nullptr;
     ConfigPage* m_animationsShadersPage = nullptr;
+    /// The animation event pages and Animations > Presets, by page id
+    /// (animationControllerPageIds()): ConfigPages with no settings and the parts
+    /// `shaders` (m_animationsPage) and `presets` (m_animationPresets).
+    QHash<QString, ConfigPage*> m_animationControllerPages;
     ConfigPage* m_decorationSetsPage = nullptr;
     ConfigPage* m_decorationShadersPage = nullptr;
     ConfigPage* m_overlaysSetsPage = nullptr;

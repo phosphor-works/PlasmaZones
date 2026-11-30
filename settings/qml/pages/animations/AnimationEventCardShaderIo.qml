@@ -90,11 +90,11 @@ QtObject {
     function _groupIsAtPackDefaults(defaults) {
         const paths = card._writePaths;
         for (var i = 0; i < paths.length; ++i) {
-            const raw = settingsController.animationsPage.rawShaderProfile(paths[i]);
+            const raw = card.shaders.rawShaderProfile(paths[i]);
             const own = raw && raw.parameters;
             if (own && Object.keys(own).length > 0)
                 return false;
-            const resolved = settingsController.animationsPage.resolvedShaderProfile(paths[i]);
+            const resolved = card.shaders.resolvedShaderProfile(paths[i]);
             const inherited = (resolved && resolved.parameters) || ({});
             // Overlaid rather than compared directly: parameters reach a resolve
             // only from a stored override, so a path inheriting nothing resolves
@@ -153,7 +153,7 @@ QtObject {
     }
 
     function refreshShaderFromTree() {
-        var resolved = settingsController.animationsPage.resolvedShaderProfile(card.eventPath);
+        var resolved = card.shaders.resolvedShaderProfile(card.eventPath);
         var nextEffectId = (resolved && resolved.effectId) ? resolved.effectId : "";
         // Stale-lock clear on effect switch — same-named ids in
         // different shaders are unrelated.
@@ -210,12 +210,12 @@ QtObject {
         // inside a function that runs at drag rate for every visible card.
         // That is the read-in-a-loop shape the controller's own Group-writes
         // block calls out.
-        card._shadowingChildrenCount = settingsController.animationsPage.shaderOverrideDescendantCountForPaths(card._writePaths);
+        card._shadowingChildrenCount = card.shaders.shaderOverrideDescendantCountForPaths(card._writePaths);
         // Refreshed in the same pass, and for the same reason: an ancestor pack
         // switch is what creates this population, and that switch lands as a
         // shader-tree change this function already runs on.
-        card._staleParamChildrenCount = settingsController.animationsPage.staleParamDescendantCountForPaths(card._writePaths);
-        card._shaderParamsStale = settingsController.animationsPage.shaderParamsAreStale(card.eventPath);
+        card._staleParamChildrenCount = card.shaders.staleParamDescendantCountForPaths(card._writePaths);
+        card._shaderParamsStale = card.shaders.shaderParamsAreStale(card.eventPath);
         // Divergence is deliberately NOT recomputed here. refreshFromTree owns
         // it, and every call site of this function calls refreshFromTree
         // alongside it (the three shader group writers' finally blocks and

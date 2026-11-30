@@ -117,8 +117,16 @@ private Q_SLOTS:
                 static const QRegularExpression lineCommentRe(QStringLiteral("(?<![:\"'])//[^\\n]*"));
                 static const QRegularExpression blockCommentRe(QStringLiteral("/\\*.*?\\*/"),
                                                                QRegularExpression::DotMatchesEverythingOption);
-                const QString src = readFile(dirIt.next()).remove(blockCommentRe).remove(lineCommentRe);
+                const QString path = dirIt.next();
+                const QString src = readFile(path).remove(blockCommentRe).remove(lineCommentRe);
                 used.unite(namesUsedOn(src, QStringLiteral("animationsPage")));
+                // The animation pages reach the controller as the `shaders`
+                // part of their ConfigPage (`card.shaders`, `root.shaders`).
+                // Only there: the decoration pages give their own controller
+                // the same part name.
+                if (path.contains(QLatin1String("/pages/animations/"))) {
+                    used.unite(namesUsedOn(src, QStringLiteral("shaders")));
+                }
                 // The alias receiver, scraped TREE-WIDE rather than only in the
                 // file that declares it. The sole alias today is RulesPage.qml's
                 // `animationsController`, and RulesPage.qml never calls anything
@@ -255,7 +263,7 @@ private Q_SLOTS:
         code = code.replace(wsRe, QStringLiteral(" ")).trimmed();
 
         QCOMPARE(code,
-                 QStringLiteral("if (settingsController.animationsPage.engageOverridesUnder(root._writePaths)) "
+                 QStringLiteral("if (root.shaders.engageOverridesUnder(root._writePaths)) "
                                 "root._editingTiming = true;"));
 
         // ── OFF arm ────────────────────────────────────────────────────────

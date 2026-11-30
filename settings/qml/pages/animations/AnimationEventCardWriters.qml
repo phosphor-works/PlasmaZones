@@ -33,7 +33,7 @@ import QtQuick
  * so it needs no latch either.
  *
  * The try/finally is not decoration. QML has no RAII, and a throw inside a
- * write (a Q_INVOKABLE argument conversion, or `settingsController` resolving
+ * write (a Q_INVOKABLE argument conversion, or the controller resolving
  * undefined during a page teardown) would otherwise leave the latch TRUE for
  * the rest of the session: `onOverrideChanged` would early-return forever, so
  * the card would stop tracking Discard, profile switches and external edits
@@ -68,7 +68,7 @@ QtObject {
             // which is the one thing the card's latch should stop re-issuing; a
             // partial failure toasts on its own and reports the count that did
             // land, so the user can keep trying.
-            return settingsController.animationsPage.setOverrideMergedOnPaths(card._writePaths, profile, curveFromCommit) >= 0;
+            return card.shaders.setOverrideMergedOnPaths(card._writePaths, profile, curveFromCommit) >= 0;
         } finally {
             card._committing = false;
             card._inheritRev++;
@@ -86,7 +86,7 @@ QtObject {
     function _clearFieldOnAll(field) {
         card._committing = true;
         try {
-            return settingsController.animationsPage.clearFieldOnPaths(card._writePaths, field) >= 0;
+            return card.shaders.clearFieldOnPaths(card._writePaths, field) >= 0;
         } finally {
             card._committing = false;
             card._inheritRev++;
@@ -106,7 +106,7 @@ QtObject {
     function _clearOverrideOnAll() {
         card._committing = true;
         try {
-            return settingsController.animationsPage.clearOverridesUnder(card._writePaths) >= 0;
+            return card.shaders.clearOverridesUnder(card._writePaths) >= 0;
         } finally {
             card._committing = false;
             card._inheritRev++;
@@ -132,7 +132,7 @@ QtObject {
     function _setShaderOverrideOnAll(effectId, params) {
         card._committingShader = true;
         try {
-            return settingsController.animationsPage.setShaderOverrideOnPaths(card._writePaths, effectId, params) >= 0;
+            return card.shaders.setShaderOverrideOnPaths(card._writePaths, effectId, params) >= 0;
         } finally {
             card._committingShader = false;
             card.refreshShaderFromTree();
@@ -153,7 +153,7 @@ QtObject {
     function _setShaderParamsOnAll(params) {
         card._committingShader = true;
         try {
-            return settingsController.animationsPage.setShaderParametersOnPaths(card._writePaths, params) >= 0;
+            return card.shaders.setShaderParametersOnPaths(card._writePaths, params) >= 0;
         } finally {
             card._committingShader = false;
             card.refreshShaderFromTree();
@@ -175,7 +175,7 @@ QtObject {
     function _setShaderParamOnAll(paramId, value) {
         card._committingShader = true;
         try {
-            return settingsController.animationsPage.setShaderParameterOnPaths(card._writePaths, paramId, value) >= 0;
+            return card.shaders.setShaderParameterOnPaths(card._writePaths, paramId, value) >= 0;
         } finally {
             card._committingShader = false;
             card.refreshShaderFromTree();
@@ -197,7 +197,7 @@ QtObject {
         card._committingShader = true;
         const blockInherited = presetId.length === 0 && card._primaryPresetId.length === 0 && card.currentShaderPresetId.length > 0;
         try {
-            return settingsController.animationsPage.setShaderPresetOnPaths(card._writePaths, presetId, blockInherited) >= 0;
+            return card.shaders.setShaderPresetOnPaths(card._writePaths, presetId, blockInherited) >= 0;
         } finally {
             card._committingShader = false;
             card.refreshShaderFromTree();
@@ -214,7 +214,7 @@ QtObject {
     function _clearShaderOverrideOnAll() {
         card._committingShader = true;
         try {
-            return settingsController.animationsPage.clearShaderOverrideOnPaths(card._writePaths) >= 0;
+            return card.shaders.clearShaderOverrideOnPaths(card._writePaths) >= 0;
         } finally {
             card._committingShader = false;
             card.refreshShaderFromTree();
@@ -232,7 +232,7 @@ QtObject {
     function _clearStaleParamDescendantsOnAll() {
         card._committingShader = true;
         try {
-            return settingsController.animationsPage.clearStaleParamDescendantsOnPaths(card._writePaths);
+            return card.shaders.clearStaleParamDescendantsOnPaths(card._writePaths);
         } finally {
             card._committingShader = false;
             card.refreshShaderFromTree();
@@ -243,7 +243,7 @@ QtObject {
     function _clearShaderOverrideDescendantsOnAll() {
         card._committingShader = true;
         try {
-            return settingsController.animationsPage.clearShaderOverrideDescendantsOnPaths(card._writePaths);
+            return card.shaders.clearShaderOverrideDescendantsOnPaths(card._writePaths);
         } finally {
             card._committingShader = false;
             card.refreshShaderFromTree();
@@ -261,14 +261,14 @@ QtObject {
     /// shader override would then survive the toggle and show as a divergence
     /// no control could clear.
     function _anyWritePathSupportsShaderLeg() {
-        return settingsController.animationsPage.anyPathSupportsShaderLeg(card._writePaths);
+        return card.shaders.anyPathSupportsShaderLeg(card._writePaths);
     }
 
     /// True iff every write path already carries `effectId` as its DIRECT
     /// shader override (the empty string being the engaged-empty sentinel,
     /// which is distinct from "no override at all").
     function _allWritePathsHold(effectId) {
-        return settingsController.animationsPage.allPathsHoldShaderEffect(card._writePaths, effectId);
+        return card.shaders.allPathsHoldShaderEffect(card._writePaths, effectId);
     }
 
     /// Recompute `_mirrorsDiverged` and `_divergentPathCount`. Called from
@@ -280,7 +280,7 @@ QtObject {
     /// curve, and counting it would latch the banner ON permanently over an
     /// axis nothing on the card can clear.
     function _refreshMirrorDivergence() {
-        const count = settingsController.animationsPage.divergentPathCount(card.eventPath, card._validMirrorPaths, !card.simpleTiming);
+        const count = card.shaders.divergentPathCount(card.eventPath, card._validMirrorPaths, !card.simpleTiming);
         card._mirrorsDiverged = count > 0;
         card._divergentPathCount = count;
     }

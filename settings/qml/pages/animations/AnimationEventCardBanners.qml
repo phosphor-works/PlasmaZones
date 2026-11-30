@@ -46,6 +46,8 @@ ColumnLayout {
     /// The timing axis never is, which is why this narrows the inheritance
     /// sentence rather than replacing it.
     required property string shaderIsolationRoot
+    /// The label of shaderIsolationRoot, empty when it is empty.
+    required property string shaderIsolationRootLabel
     /// Resolved curve + duration summary for the "Current:" line.
     required property string inheritSummary
 
@@ -85,7 +87,7 @@ ColumnLayout {
                 // decoration has one axis and can drop the sentence, while here
                 // half of it is true and has to be kept.
                 if (root.shaderIsolationRoot.length > 0) {
-                    return i18nc("%1 is an inheritance chain, %2 an event-path root", "Timing inherits from: %1. The animation is not inherited from outside %2.", root.parentChain, settingsController.animationsPage.eventLabel(root.shaderIsolationRoot));
+                    return i18nc("%1 is an inheritance chain, %2 an event-path root", "Timing inherits from: %1. The animation is not inherited from outside %2.", root.parentChain, root.shaderIsolationRootLabel);
                 }
                 return i18n("Inheriting from: %1", root.parentChain);
             }

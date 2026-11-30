@@ -507,30 +507,34 @@ void SettingsController::buildApplicationController()
                PhosphorI18n::tr("Library", "@title settings sidebar page"), QString(), QStringLiteral("folder-open"),
                /*collapsible=*/true);
 
-    regVirtual(QStringLiteral("animations-windows"), QStringLiteral("animations-transitions"),
-               PhosphorI18n::tr("Windows", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsWindowsPage.qml"), QStringLiteral("window-new"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("animations-osds"), QStringLiteral("animations-transitions"),
-               PhosphorI18n::tr("OSDs", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsOsdsPage.qml"), QStringLiteral("dialog-information"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("animations-overlays"), QStringLiteral("animations-transitions"),
-               PhosphorI18n::tr("Overlays", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsOverlaysPage.qml"), QStringLiteral("view-presentation"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("animations-desktops"), QStringLiteral("animations-transitions"),
-               PhosphorI18n::tr("Desktop", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsDesktopsPage.qml"), QStringLiteral("virtual-desktops"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-windows")),
+            QStringLiteral("animations-transitions"), PhosphorI18n::tr("Windows", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsWindowsPage.qml"), QStringLiteral("window-new"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-osds")),
+            QStringLiteral("animations-transitions"), PhosphorI18n::tr("OSDs", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsOsdsPage.qml"), QStringLiteral("dialog-information"),
+            /*collapsible=*/false,
+            /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-overlays")),
+            QStringLiteral("animations-transitions"), PhosphorI18n::tr("Overlays", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsOverlaysPage.qml"), QStringLiteral("view-presentation"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-desktops")),
+            QStringLiteral("animations-transitions"), PhosphorI18n::tr("Desktop", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsDesktopsPage.qml"), QStringLiteral("virtual-desktops"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     // Last among Transitions' children, and the icon matches Decoration →
     // Shell: the two pages carry the same family of foreign surfaces, one for
     // what they wear and one for how they arrive.
-    regVirtual(QStringLiteral("animations-shell"), QStringLiteral("animations-transitions"),
-               PhosphorI18n::tr("Shell", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsShellPage.qml"), QStringLiteral("computer"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-shell")),
+            QStringLiteral("animations-transitions"), PhosphorI18n::tr("Shell", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsShellPage.qml"), QStringLiteral("computer"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 
     // First among Motion's children because the strip's view is the coarsest
     // subject here — one leg moves every window on the screen — and the rows
@@ -538,42 +542,47 @@ void SettingsController::buildApplicationController()
     //
     // Icon matches the Placement → Scrolling row, because this page configures
     // that section's motion.
-    regVirtual(QStringLiteral("animations-scrolling"), QStringLiteral("animations-motion"),
-               PhosphorI18n::tr("Scrolling", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsScrollingPage.qml"),
-               QStringLiteral("distribute-horizontal-equal"), /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-scrolling")),
+            QStringLiteral("animations-motion"), PhosphorI18n::tr("Scrolling", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsScrollingPage.qml"),
+            QStringLiteral("distribute-horizontal-equal"), /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
+            /*counterpartId=*/QString(), /*passesContext=*/true);
 
-    regVirtual(QStringLiteral("animations-window-motion"), QStringLiteral("animations-motion"),
-               PhosphorI18n::tr("Window Motion", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsWindowMotionPage.qml"), QStringLiteral("window-new"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-window-motion")),
+            QStringLiteral("animations-motion"), PhosphorI18n::tr("Window Motion", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsWindowMotionPage.qml"), QStringLiteral("window-new"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     // Window Dragging is deliberately its own page, not a row under Window
     // Motion: the drag event is its own opt-in shader class (`move`) that
     // takes no inherited shader, so parking it under the "All Windows"
     // cascade parent would misrepresent the inheritance.
-    regVirtual(QStringLiteral("animations-window-dragging"), QStringLiteral("animations-motion"),
-               PhosphorI18n::tr("Window Dragging", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsWindowDraggingPage.qml"), QStringLiteral("transform-move"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("animations-side-panels"), QStringLiteral("animations-motion"),
-               PhosphorI18n::tr("Side Panels", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsSidePanelsPage.qml"),
-               QStringLiteral("sidebar-collapse-symbolic"), /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("animations-widgets"), QStringLiteral("animations-motion"),
-               PhosphorI18n::tr("Widgets", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsWidgetsPage.qml"),
-               QStringLiteral("preferences-desktop-theme"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("animations-editor"), QStringLiteral("animations-motion"),
-               PhosphorI18n::tr("Layout Editor", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsEditorPage.qml"), QStringLiteral("document-edit"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-window-dragging")),
+            QStringLiteral("animations-motion"), PhosphorI18n::tr("Window Dragging", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsWindowDraggingPage.qml"), QStringLiteral("transform-move"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-side-panels")),
+            QStringLiteral("animations-motion"), PhosphorI18n::tr("Side Panels", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsSidePanelsPage.qml"),
+            QStringLiteral("sidebar-collapse-symbolic"), /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
+            /*counterpartId=*/QString(), /*passesContext=*/true);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-widgets")), QStringLiteral("animations-motion"),
+            PhosphorI18n::tr("Widgets", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsWidgetsPage.qml"), QStringLiteral("preferences-desktop-theme"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-editor")), QStringLiteral("animations-motion"),
+            PhosphorI18n::tr("Layout Editor", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsEditorPage.qml"), QStringLiteral("document-edit"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 
-    regVirtual(QStringLiteral("animations-presets"), QStringLiteral("animations-library"),
-               PhosphorI18n::tr("Presets", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsPresetsPage.qml"), QStringLiteral("bookmarks"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
+    regPage(m_animationControllerPages.value(QStringLiteral("animations-presets")),
+            QStringLiteral("animations-library"), PhosphorI18n::tr("Presets", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsPresetsPage.qml"), QStringLiteral("bookmarks"),
+            /*collapsible=*/false,
+            /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_animationsSetsPage, QStringLiteral("animations-library"),
             PhosphorI18n::tr("Sets", "@title settings sidebar page"),
             QStringLiteral("pages/animations/AnimationsMotionSetsPage.qml"), QStringLiteral("color-palette"),

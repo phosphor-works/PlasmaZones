@@ -101,6 +101,19 @@ bool isAnimationPage(const QString& page)
     return SettingsController::pageGroupChildren().value(QStringLiteral("animations")).contains(page);
 }
 
+const QStringList& animationControllerPageIds()
+{
+    static const QStringList ids{
+        QStringLiteral("animations-windows"),       QStringLiteral("animations-osds"),
+        QStringLiteral("animations-overlays"),      QStringLiteral("animations-desktops"),
+        QStringLiteral("animations-shell"),         QStringLiteral("animations-scrolling"),
+        QStringLiteral("animations-window-motion"), QStringLiteral("animations-window-dragging"),
+        QStringLiteral("animations-side-panels"),   QStringLiteral("animations-widgets"),
+        QStringLiteral("animations-editor"),        QStringLiteral("animations-presets"),
+    };
+    return ids;
+}
+
 // The animation config keys OTHER than the per-event surfaces: the global
 // enable, the baseline motion Profile blob, and window filtering. Owned by the
 // Animations → General leaf. The ShaderProfileTree key is deliberately ABSENT —

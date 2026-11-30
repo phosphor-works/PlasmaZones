@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Animations → Presets — built-in and user curve / spring presets.
@@ -25,14 +26,22 @@ import org.kde.kirigami as Kirigami
 SettingsFlickable {
     id: root
 
-    readonly property var appSettings: settingsController.settings
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context. `controller` is this page's ConfigPage,
+    // with the animations controller as its `shaders` part. settingsApp is
+    // declared even though this page does not read it: PageHost passes it to
+    // every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    readonly property QtObject shaders: root.controller.parts.shaders
     // Refresh hook bound to the controller signal below. The list is loaded
     // from a Q_INVOKABLE — QML can't observe the controller's internal state
     // through that boundary, so the Connections block below manually
     // reassigns `userPresetsList` whenever the controller emits a change
     // signal. The cached `_easingUserPresets` / `_springUserPresets`
     // bindings re-evaluate from the new list automatically.
-    property var userPresetsList: settingsController.animationsPage.userPresets()
+    property var userPresetsList: root.shaders.userPresets()
     // QVariantList from C++
     readonly property var _easingUserPresets: filterUserPresets(false)
     // QVariantList from C++
@@ -81,10 +90,10 @@ SettingsFlickable {
         // animationEasingCurve Q_PROPERTY lets the daemon's
         // publishActiveAnimationProfile pick it up via the same wire
         // every other Global edit uses.
-        root.appSettings.animationEasingCurve = curveStr;
+        appSettings.animationEasingCurve = curveStr;
         const ms = root._usableDuration(duration);
         if (ms > 0)
-            root.appSettings.animationDuration = ms;
+            appSettings.animationDuration = ms;
     }
 
     // `naturalContentHeight`, not `contentHeight`: reassigning userPresetsList
@@ -100,11 +109,11 @@ SettingsFlickable {
             // swap causes, or the page snaps to the top whenever a preset is
             // saved or deleted while scrolled down.
             root.holdContentHeight();
-            root.userPresetsList = settingsController.animationsPage.userPresets();
+            root.userPresetsList = root.shaders.userPresets();
             root._deletingPresetName = "";
         }
 
-        target: settingsController.animationsPage
+        target: root.shaders
     }
 
     /// ONE page-level dialog for both preset lists, opened with the target
@@ -128,7 +137,7 @@ SettingsFlickable {
             // race / permissions) and emits no signal in that case — without
             // restoring the guard here the row would lock forever.
             root._deletingPresetName = presetName;
-            if (!settingsController.animationsPage.removeUserPreset(presetName))
+            if (!root.shaders.removeUserPreset(presetName))
                 root._deletingPresetName = "";
 
             deletePresetConfirm.close();

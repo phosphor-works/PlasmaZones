@@ -64,6 +64,13 @@ Item {
 
     required property string eventPath
     required property string eventLabel
+    /// The animations controller (AnimationsPageController): the `shaders`
+    /// part of the ConfigPage of the host page. The card reads and writes the
+    /// per-event trees through it.
+    required property QtObject shaders
+    /// The named parameter presets of the animation packs (ShaderPresetBridge):
+    /// the `presets` part of the ConfigPage of the host page.
+    required property QtObject presets
     property bool isParentNode: false
     property bool collapsible: false
     /// Simple-mode trim, forwarded to the embedded AnimationProfileEditor:
@@ -108,7 +115,7 @@ Item {
         const declared = root.mirrorPaths || [];
         var kept = [];
         for (var i = 0; i < declared.length; ++i) {
-            if (settingsController.animationsPage.isValidEventPath(declared[i]))
+            if (root.shaders.isValidEventPath(declared[i]))
                 kept.push(declared[i]);
         }
         return kept;
@@ -267,7 +274,7 @@ Item {
             root._reseedFromInherited();
         }
 
-        target: settingsController.settings
+        target: appSettings
     }
     /// Invalidate the cached inheritance walk, and re-seed the working
     /// controls from it for every timing field this card does not directly
@@ -302,7 +309,7 @@ Item {
         // (mid-warmup, malformed path) so downstream `r.curve` /
         // `r.duration` reads don't throw and the bindings fall back
         // cleanly to the curve / duration defaults below.
-        return settingsController.animationsPage.resolvedProfile(root.eventPath) || ({});
+        return root.shaders.resolvedProfile(root.eventPath) || ({});
     }
     // True only for event paths the daemon's overlay service actually
     // consumes as a shader-leg surface. Gates the shader picker, the
@@ -312,10 +319,10 @@ Item {
     // persist a dead override that the daemon resolver would shadow
     // any user-intended setting with via deeper-leaf-wins overlay.
     // Source-of-truth list: `libs/plasmazones-core/src/core/types/animationshadersupportedpaths.h`.
-    // On the card ROOT, not in the editor: the card reaches settingsController
+    // On the card ROOT, not in the editor: the card reaches the controller
     // and hands the answer down as `shaderLegSupported`, which keeps the editor
     // reusable by hosts with no event path (GlobalTimingDefaultsCard).
-    readonly property bool _shaderLegSupported: settingsController.animationsPage.supportsShaderLeg(root.eventPath)
+    readonly property bool _shaderLegSupported: root.shaders.supportsShaderLeg(root.eventPath)
     // Number of shader overrides on paths strictly DEEPER than this card's
     // eventPath. Only meaningful for parent-node cards: a stale leaf
     // override (e.g. `popup.layoutPicker.show = "dissolve"` set in
@@ -324,7 +331,7 @@ Item {
     // runtime. Surfaced via the warning banner below with a one-click
     // "Clear shadowing children" button. Refreshed on any
     // shaderProfileChanged signal — see `onShaderProfileChanged` in the
-    // `target: settingsController.animationsPage` Connections block below.
+    // `target: root.shaders` Connections block below.
     property int _shadowingChildrenCount: 0
     /// How many events below this one kept parameter values authored against a
     /// pack this card no longer resolves. Assigned by refreshShaderFromTree
@@ -384,11 +391,11 @@ Item {
     /// only the chain states something false about the pack. Asked of C++ rather
     /// than derived from a path prefix here, which is what ShaderProfileTree.h
     /// asks callers to do so a second copy cannot drift from the resolver.
-    readonly property string _shaderIsolationRoot: settingsController.animationsPage.shaderIsolationRoot(root.eventPath)
+    readonly property string _shaderIsolationRoot: root.shaders.shaderIsolationRoot(root.eventPath)
 
     function parentChainText() {
         // Labels, not raw dotted paths: this text is read by the user.
-        var chain = settingsController.animationsPage.parentChainLabels(root.eventPath);
+        var chain = root.shaders.parentChainLabels(root.eventPath);
         // Drop chain[0] (self) — show only ancestors as "window ← global"
         if (chain.length <= 1)
             return "";
@@ -508,7 +515,7 @@ Item {
     /// other caller (Component.onCompleted, the two signal handlers) leaves it
     /// undefined, which reads as external.
     function refreshFromTree(selfDriven) {
-        var raw = settingsController.animationsPage.rawProfile(root.eventPath);
+        var raw = root.shaders.rawProfile(root.eventPath);
         // Every caller that can MOVE the timing chain bumps _inheritRev before
         // calling — the three timing group writers and onOverrideChanged — so
         // the cached walk is current here and a second C++ chain walk would be
@@ -543,7 +550,7 @@ Item {
         // event off, not configured it. Only an engaged-NON-empty
         // effectId, or any other shader-profile content (parameters
         // map), counts as "configured ON".
-        var rawShader = settingsController.animationsPage.rawShaderProfile(root.eventPath);
+        var rawShader = root.shaders.rawShaderProfile(root.eventPath);
         // Boolean-coerce every short-circuit result. The `&&` chain
         // returns the first falsy operand (which can be `null` or
         // `undefined`, NOT `false`), and QML's typed `bool` property
@@ -571,9 +578,9 @@ Item {
         // for the whole group. One controller call rather than a loop: the
         // shader tree is not memoised, so a per-path query would rebuild it
         // once per write path inside a refresh that runs at drag rate.
-        root._anyWritePathOwnsShaderPack = settingsController.animationsPage.anyPathOwnsShaderPack(root._writePaths);
+        root._anyWritePathOwnsShaderPack = root.shaders.anyPathOwnsShaderPack(root._writePaths);
         const wasEnabled = root.overrideEnabled;
-        root.overrideEnabled = settingsController.animationsPage.hasOverride(root.eventPath) || hasShader;
+        root.overrideEnabled = root.shaders.hasOverride(root.eventPath) || hasShader;
         // A clear that did not come through the toggle's OFF arm — a page
         // Discard, a profile switch, another surface writing this path — drops
         // overrideEnabled without touching the latch, leaving the toggle
@@ -732,7 +739,7 @@ Item {
             root._shaderRegistryRev++;
         }
 
-        target: settingsController.animationsPage
+        target: root.shaders
     }
 
     SettingsCard {
@@ -781,7 +788,7 @@ Item {
             if (checked) {
                 // Persist an empty timing override so Save sees the switch,
                 // without pinning inherited duration or curve values.
-                if (settingsController.animationsPage.engageOverridesUnder(root._writePaths))
+                if (root.shaders.engageOverridesUnder(root._writePaths))
                     root._editingTiming = true;
             } else {
                 // The toggle reports whether this event has ANY direct
@@ -834,6 +841,7 @@ Item {
                 writePathCount: root._writePaths.length
                 parentChain: root.parentChainText()
                 shaderIsolationRoot: root._shaderIsolationRoot
+                shaderIsolationRootLabel: root._shaderIsolationRoot.length > 0 ? root.shaders.eventLabel(root._shaderIsolationRoot) : ""
                 inheritSummary: root.inheritSummaryText()
                 // The return is deliberately not read. Both branches are
                 // self-correcting: the writer's `finally` runs
@@ -887,11 +895,11 @@ Item {
                 enableImage: false
                 // Live preview of the picked pack in the expanded shader
                 // section, on the animations page's own preview controller.
-                shaderPreviewController: settingsController.animationsPage.previewController
+                shaderPreviewController: root.shaders.previewController
                 // Named parameter presets for the animation family. The bridge
                 // is shared across every card; each one only ever asks it about
                 // the pack it is showing.
-                shaderPresetBridge: settingsController.animationPresets
+                shaderPresetBridge: root.presets
                 // Live per-field commit — the slider's 30 Hz drag fires
                 // `durationEdited` on every move, writing only the duration
                 // field of the merged Profile JSON; curve edits (mode combo,
@@ -941,14 +949,14 @@ Item {
                 // show/hide event).
                 availableShaders: {
                     void (root._shaderRegistryRev);
-                    return settingsController.animationsPage.availableShaderEffectsForPath(root.eventPath);
+                    return root.shaders.availableShaderEffectsForPath(root.eventPath);
                 }
                 // Parameter schema for the picked shader, fed in the same
                 // registry-tick-bound way so the editor doesn't reach the
-                // settingsController context itself.
+                // controller itself.
                 shaderParamSchema: {
                     void (root._shaderRegistryRev);
-                    return editor.shaderEffectId.length > 0 ? settingsController.animationsPage.shaderParameters(editor.shaderEffectId) : [];
+                    return editor.shaderEffectId.length > 0 ? root.shaders.shaderParameters(editor.shaderEffectId) : [];
                 }
                 // Lock state is deliberately not handled here: it is working
                 // state only, and AnimationProfileEditor does not re-emit it
@@ -1063,7 +1071,7 @@ Item {
                     // The refresh is not optional either, for the same staging
                     // reason: returning without it leaves the parameter rows
                     // showing values that no longer describe anything stored.
-                    const resolvedNow = settingsController.animationsPage.resolvedShaderProfile(root.eventPath);
+                    const resolvedNow = root.shaders.resolvedShaderProfile(root.eventPath);
                     const resolvedParams = (resolvedNow && resolvedNow.parameters) || ({});
                     // Asked of the whole GROUP, because the write below is a
                     // group write. Parameters reach a resolve only from a stored

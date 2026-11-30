@@ -5,7 +5,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import org.phosphor.control
 
 /**
  * @brief Animations (simple mode) — the pared-down animation surface.
@@ -42,14 +41,6 @@ import org.phosphor.control
 AnimationEventCardList {
     id: simplePage
 
-    // PageHost sets both before the page's bindings run, because this page's
-    // registry entry passes context. `controller` is this page's ConfigPage,
-    // with the data of the two cards of the header
-    // (animationsGeneralPageEntries()). settingsApp is declared even though
-    // this page does not read it: PageHost passes it to every such page.
-    required property QtObject controller
-    required property ApplicationController settingsApp
-
     Accessible.name: i18n("Animation essentials")
     simpleTiming: true
     headerText: i18n("Each card covers a whole group of events. Switch to Advanced in the sidebar for full per-event control and the shader library.")
@@ -62,6 +53,9 @@ AnimationEventCardList {
     // the one place simple mode needs it. The editor drives the Global
     // profile every card below inherits from; a per-card Duration overrides
     // it for that event group.
+    // `controller` (declared by AnimationEventCardList) is this page's
+    // ConfigPage. It has the data of the two cards below
+    // (animationsGeneralPageEntries()) and the parts of the event cards.
     headerComponent: Component {
         ColumnLayout {
             spacing: Kirigami.Units.smallSpacing

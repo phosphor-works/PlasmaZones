@@ -501,6 +501,22 @@ const QHash<QString, QString>& regPageMemberToPageId()
     return kMap;
 }
 
+/// The page id of a regPage call from its first argument: the string literal
+/// in it (a page taken from a hash by its id, for example
+/// `m_animationControllerPages.value(QStringLiteral("animations-windows"))`),
+/// else the id of its member in regPageMemberToPageId(). Empty when neither
+/// resolves.
+QString regPageId(const QString& firstArg)
+{
+    const QString literal = stringLiteralIn(firstArg);
+    if (!literal.isEmpty()) {
+        return literal;
+    }
+    static const QRegularExpression kMember(QStringLiteral("\\b(m_\\w+)"));
+    const auto m = kMember.match(firstArg);
+    return regPageMemberToPageId().value(m.hasMatch() ? m.captured(1) : QString());
+}
+
 /// One registration call in buildApplicationController, resolved to the
 /// arguments the topology checks need. Both helpers share the same positional
 /// shape (page, parent, title, qmlFile, icon, collapsible, divider, visibility,
@@ -527,11 +543,9 @@ QList<Registration> registrationsInOrder(const QString& regSrc)
     }
     QList<int> pagePos;
     const QList<QStringList> pageCalls = callArgLists(regSrc, QStringLiteral("regPage"), &pagePos);
-    static const QRegularExpression kMember(QStringLiteral("\\b(m_\\w+)"));
     for (int i = 0; i < pageCalls.size(); ++i) {
-        const auto m = pageCalls.at(i).isEmpty() ? QRegularExpressionMatch() : kMember.match(pageCalls.at(i).at(0));
         out.append(
-            {pagePos.at(i), regPageMemberToPageId().value(m.hasMatch() ? m.captured(1) : QString()), pageCalls.at(i)});
+            {pagePos.at(i), pageCalls.at(i).isEmpty() ? QString() : regPageId(pageCalls.at(i).at(0)), pageCalls.at(i)});
     }
     std::sort(out.begin(), out.end(), [](const Registration& a, const Registration& b) {
         return a.pos < b.pos;
@@ -988,16 +1002,14 @@ private Q_SLOTS:
             if (args.size() < 4) {
                 continue;
             }
-            static const QRegularExpression kMember(QStringLiteral("\\b(m_\\w+)"));
-            const auto m = kMember.match(args.at(0));
-            const QString member = m.hasMatch() ? m.captured(1) : QString();
-            if (!regPageMemberToPageId().contains(member)) {
-                uncoveredMembers << (member.isEmpty() ? args.at(0) : member);
+            const QString id = regPageId(args.at(0));
+            if (id.isEmpty()) {
+                uncoveredMembers << args.at(0);
                 continue;
             }
             const QString file = stringLiteralIn(args.at(3));
             if (!file.isEmpty()) {
-                pageIdToFile.insert(regPageMemberToPageId().value(member), QFileInfo(file).fileName());
+                pageIdToFile.insert(id, QFileInfo(file).fileName());
             }
         }
         QVERIFY2(uncoveredMembers.isEmpty(),
@@ -1194,9 +1206,7 @@ private Q_SLOTS:
             if (args.size() < 4) {
                 continue;
             }
-            static const QRegularExpression kMember(QStringLiteral("\\b(m_\\w+)"));
-            const auto m = kMember.match(args.at(0));
-            const QString id = regPageMemberToPageId().value(m.hasMatch() ? m.captured(1) : QString());
+            const QString id = regPageId(args.at(0));
             if (id.isEmpty()) {
                 continue; // the coverage of that map is pinned elsewhere
             }
@@ -1281,9 +1291,7 @@ private Q_SLOTS:
             if (args.size() < 4) {
                 continue;
             }
-            static const QRegularExpression kMember(QStringLiteral("\\b(m_\\w+)"));
-            const auto m = kMember.match(args.at(0));
-            const QString id = regPageMemberToPageId().value(m.hasMatch() ? m.captured(1) : QString());
+            const QString id = regPageId(args.at(0));
             if (!id.isEmpty()) {
                 leaves.insert(id);
             }

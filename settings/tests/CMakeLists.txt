@@ -36,6 +36,20 @@ target_link_libraries(test_page_owned_config_keys PRIVATE Qt6::Test Qt6::Core Qt
     PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
 add_test(NAME test_page_owned_config_keys COMMAND test_page_owned_config_keys)
 
+# The animation event pages and Animations > Presets: the list of their ids,
+# the registration and the QML agree. Compiled like the test above.
+add_executable(test_animation_controller_pages
+    pages/test_animation_controller_pages.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+)
+target_link_libraries(test_animation_controller_pages PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
+    PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
+    PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
+target_compile_definitions(test_animation_controller_pages PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_animation_controller_pages COMMAND test_animation_controller_pages)
+
 # Every edit signal of Settings reaches the dirty tracking of
 # SettingsController, the HostSettings keys included. The helper lives in the
 # settings executable, so the test compiles it.

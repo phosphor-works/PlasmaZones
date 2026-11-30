@@ -607,14 +607,12 @@ SettingsController::SettingsController(QObject* parent)
     m_overlaysAppearancePage =
         new ConfigPage(QStringLiteral("overlays-appearance"), *m_settingsValues, overlaysAppearancePageEntries(),
                        {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)}}, this);
-    // Animations > General and the simple Animations page, which host the same
-    // two cards. Their settings are Q_PROPERTY on Settings, so their changed()
-    // is not connected.
+    // Animations > General. Its settings are Q_PROPERTY on Settings, so its
+    // changed() is not connected. The simple Animations page, which hosts the
+    // same two cards, is made with the animation event pages below.
     m_animationsGeneralPage =
         new ConfigPage(QStringLiteral("animations-general"), *m_settingsValues, animationsGeneralPageEntries(),
                        {{QStringLiteral("animationConstants"), animationConstants()}}, this);
-    m_animationsSimplePage =
-        new ConfigPage(QStringLiteral("animations-simple"), *m_settingsValues, animationsGeneralPageEntries(), this);
     // The Snapping, Tiling and Scrolling pages that share the trigger lists
     // of their mode, as their `triggers` part. Their settings are Q_PROPERTY on
     // Settings, so their changed() is not connected either.
@@ -1102,6 +1100,20 @@ SettingsController::SettingsController(QObject* parent)
                                       {{QStringLiteral("sets"), part(m_animationsPage->setsBridge())}});
     m_animationsShadersPage =
         domainPage(QStringLiteral("animations-shaders"), {}, {{QStringLiteral("shaders"), part(m_animationsPage)}});
+    // The animation event pages and Animations > Presets edit the per-event
+    // trees through the animations controller. Their state is not a config
+    // entry: the Animations tree keeps their dirty mark, Reset and Discard
+    // (animationPageScope()).
+    const QVariantMap animationParts{{QStringLiteral("shaders"), part(m_animationsPage)},
+                                     {QStringLiteral("presets"), part(m_animationPresets.get())}};
+    for (const QString& id : animationControllerPageIds()) {
+        m_animationControllerPages.insert(id, domainPage(id, {}, animationParts));
+    }
+    // The simple Animations page lists event cards too, and hosts the two
+    // cards of Animations > General, so it has their data. Its settings are
+    // Q_PROPERTY on Settings, so its changed() is not connected.
+    m_animationsSimplePage =
+        domainPage(QStringLiteral("animations-simple"), animationsGeneralPageEntries(), animationParts);
     m_decorationSetsPage = domainPage(QStringLiteral("decorations-sets"), {},
                                       {{QStringLiteral("sets"), part(m_decorationPage->setsBridge())}});
     m_decorationShadersPage =

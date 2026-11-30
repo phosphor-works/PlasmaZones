@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 import "../../js/SearchAnchorHelpers.js" as SearchAnchors
 
 /**
@@ -17,7 +18,7 @@ import "../../js/SearchAnchorHelpers.js" as SearchAnchors
  * wheel-scroll speed, bug 385836) is preserved untouched — no ListView,
  * no re-derived wheel math. Cards are recycle-safe: AnimationEventCard
  * holds no persistent state of its own (its Component.onCompleted re-reads
- * from settingsController.animationsPage), so a freshly-built card always
+ * from the animations controller), so a freshly-built card always
  * shows the committed tree state. Each Loader LATCHES active once it
  * enters the viewport and never unloads, so no transient UI (open dialogs,
  * focus, master-toggle collapse state) is lost on scroll.
@@ -34,6 +35,15 @@ import "../../js/SearchAnchorHelpers.js" as SearchAnchors
  */
 SettingsFlickable {
     id: page
+
+    // PageHost sets both before the page's bindings run, because the registry
+    // entry of every page rooted here passes context. `controller` is the
+    // page's ConfigPage, with the animations controller as its `shaders`
+    // part and the animation presets as its `presets` part. settingsApp is
+    // declared even though the list does not read it: PageHost passes it to
+    // every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
 
     /// Ordered list of `{ eventPath: string, eventLabel: string,
     /// isParentNode: bool, mirrorPaths?: [string] }` — one
@@ -253,6 +263,8 @@ SettingsFlickable {
                     // drives Layout.preferredHeight above.
                     eventPath: cardLoader.modelData.eventPath
                     eventLabel: cardLoader.modelData.eventLabel
+                    shaders: page.controller.parts.shaders
+                    presets: page.controller.parts.presets
                     isParentNode: cardLoader.modelData.isParentNode === true
                     collapsible: true
                     simpleTiming: page.simpleTiming
