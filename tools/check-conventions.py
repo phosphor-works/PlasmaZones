@@ -837,7 +837,7 @@ def rule_js_pragma(files: list[str]) -> list[Violation]:
         #
         # NOT modelled: QT_QML_SKIP_QMLDIR_ENTRY. Qt runs the pragma check only
         # when that source-file property is unset, and plasmazones/src/
-        # CMakeLists.txt sets it TRUE on editor/qml/ColorUtils.js, which Qt
+        # CMakeLists.txt sets it TRUE on qml/editor/ColorUtils.js, which Qt
         # therefore never inspects. Parsing CMake to learn that is not worth it
         # for one file, so the rule is stricter than Qt there by design.
         if name.count(".") != 1 or not name.endswith(".js"):

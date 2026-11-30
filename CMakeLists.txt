@@ -331,7 +331,7 @@ kde_clang_format(${ALL_CLANG_FORMAT_SOURCE_FILES})
 # and two targets of one name stop its configure.
 find_program(QMLFORMAT qmlformat)
 file(GLOB_RECURSE ALL_QML_FILES
-    ${PROJECT_SOURCE_DIR}/plasmazones/src/*.qml
+    ${PROJECT_SOURCE_DIR}/plasmazones/qml/*.qml
     ${PROJECT_SOURCE_DIR}/plasmazones/kcm/*.qml
 )
 if(PROJECT_IS_TOP_LEVEL AND QMLFORMAT AND ALL_QML_FILES)

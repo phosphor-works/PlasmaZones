@@ -71,7 +71,7 @@ class TestOverlaysQmlContracts : public QObject
 private:
     static QString cardPath()
     {
-        return QStringLiteral(P_SOURCE_DIR "/src/settings/qml/pages/overlays/OverlayShaderAssignmentCard.qml");
+        return QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/overlays/OverlayShaderAssignmentCard.qml");
     }
 
 private Q_SLOTS:
@@ -85,7 +85,7 @@ private Q_SLOTS:
     {
         const QStringList files{
             cardPath(),
-            QStringLiteral(P_SOURCE_DIR "/src/settings/qml/pages/overlays/OverlaysAssignmentsPage.qml"),
+            QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/overlays/OverlaysAssignmentsPage.qml"),
         };
         QSet<QString> used;
         for (const QString& path : files) {
@@ -165,8 +165,7 @@ private Q_SLOTS:
     /// reason; this one was the odd surface out.
     void theZonePreviewDrawsTheWallpaperBehindTheZones()
     {
-        const QString path =
-            QStringLiteral(P_SOURCE_DIR "/src/settings/qml/pages/shaders/ShaderBrowserDetailDialog.qml");
+        const QString path = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders/ShaderBrowserDetailDialog.qml");
         const QString src = flattened(readSource(path));
         QVERIFY2(!src.isEmpty(), "cannot read ShaderBrowserDetailDialog.qml");
 

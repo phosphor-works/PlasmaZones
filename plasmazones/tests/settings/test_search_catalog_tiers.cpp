@@ -106,7 +106,7 @@ QString stripLineComments(const QString& src)
         // caller's brace stack off by one for the entire rest of the file.
         // Escapes are honoured so a literal \" cannot end the span early.
         //
-        // Backticks are NOT quotes here. No file under src/settings/qml holds a
+        // Backticks are NOT quotes here. No file under qml/settings holds a
         // JS template literal, and the backticks that do appear (well over a
         // hundred files carry them) are markdown code spans inside doc comments, always after
         // the comment marker that already ends the scan. Treating one as a
@@ -163,7 +163,7 @@ struct Block
 /// literals and JS expression bodies. One unbalanced brace in a QML string
 /// would shift every block boundary after it and silently mis-attribute
 /// anchors in either direction. everyAdvancedGatedPageIsInTheMap points this
-/// parser at every file in src/settings/qml, so the exposure is the whole
+/// parser at every file in qml/settings, so the exposure is the whole
 /// directory, not a hand-picked pair. No file there contains an unbalanced
 /// brace in a literal today, and theParserFindsAdvancedAnchors' per-file
 /// assertions fail loudly if a shift ever collapses a mapped file's parse. The
@@ -567,7 +567,7 @@ class TestSearchCatalogTiers : public QObject
 private Q_SLOTS:
     void initTestCase()
     {
-        m_qmlDir = QStringLiteral(P_SOURCE_DIR "/src/settings/qml");
+        m_qmlDir = QStringLiteral(P_SOURCE_DIR "/qml/settings");
         m_catalog = QStringLiteral(P_SOURCE_DIR "/src/settings/search/searchcatalog.cpp");
         // The catalogue is seeded from TWO TUs since the animation-event
         // anchors split into their own file; every check below must parse the

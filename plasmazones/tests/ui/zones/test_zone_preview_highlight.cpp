@@ -647,7 +647,7 @@ private Q_SLOTS:
         // Phosphor.Components) all resolve here.
         QQmlComponent component(
             &m_engine,
-            QUrl::fromLocalFile(QStringLiteral(P_SOURCE_DIR "/src/settings/qml/pages/layouts/LayoutThumbnail.qml")));
+            QUrl::fromLocalFile(QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/layouts/LayoutThumbnail.qml")));
         QTRY_VERIFY_WITH_TIMEOUT(component.status() != QQmlComponent::Loading, 5000);
         QVERIFY2(component.isReady(), qPrintable(component.errorString()));
 

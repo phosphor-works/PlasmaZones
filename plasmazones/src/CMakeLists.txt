@@ -617,6 +617,16 @@ set(plasmazones_editor_SRCS
 # Create the executable first
 add_executable(plasmazones-editor ${plasmazones_editor_SRCS})
 
+# The QML of the editor is in plasmazones/qml/editor/, beside src/ as Afterglow
+# keeps afterglow/qml/. Each file keeps the resource path that it had when it
+# was in this directory (editor/qml/<file>), so qrc URLs, the qmldir and the
+# page registry do not change.
+set(_pz_editor_qml ${PROJECT_SOURCE_DIR}/plasmazones/qml/editor)
+file(GLOB_RECURSE _pz_editor_qml_files RELATIVE ${_pz_editor_qml} CONFIGURE_DEPENDS ${_pz_editor_qml}/*.qml ${_pz_editor_qml}/*.js)
+foreach(_pz_qml_file IN LISTS _pz_editor_qml_files)
+    set_source_files_properties(${_pz_editor_qml}/${_pz_qml_file} PROPERTIES QT_RESOURCE_ALIAS editor/qml/${_pz_qml_file})
+endforeach()
+
 # ColorUtils.js is imported by relative path from each QML file that uses it, so it needs
 # no qmldir entry. NOT about re-evaluation: the file's own `.pragma library` is what makes
 # it shared, and it declares one inside Qt's 128-byte scan window. ThemeHelpers.js is
@@ -627,7 +637,7 @@ add_executable(plasmazones-editor ${plasmazones_editor_SRCS})
 # either through the module URI. Levelling it either way would change what qmllint and
 # qmlls read, and no gate in this repo runs them, so there is nothing that would catch a
 # regression from the change.
-set_source_files_properties(editor/qml/ColorUtils.js PROPERTIES
+set_source_files_properties(${_pz_editor_qml}/ColorUtils.js PROPERTIES
     QT_QML_SKIP_QMLDIR_ENTRY TRUE
 )
 
@@ -652,45 +662,45 @@ qt_add_qml_module(plasmazones-editor
     VERSION 1.0
     RESOURCE_PREFIX /qt/qml
     QML_FILES
-        editor/qml/EditorWindow.qml
-        editor/qml/EditorZone.qml
-        editor/qml/TopBar.qml
-        editor/qml/PropertyPanel.qml
-        editor/qml/ControlBar.qml
-        editor/qml/DividerManager.qml
-        editor/qml/DividerHandle.qml
-        editor/qml/ResizeHandles.qml
-        editor/qml/ZoneContent.qml
-        editor/qml/ActionButtons.qml
-        editor/qml/ZoneActionButton.qml
-        editor/qml/ThemeHelpers.js
-        editor/qml/SnapIndicator.qml
-        editor/qml/DimensionTooltip.qml
-        editor/qml/EditorNotifications.qml
-        editor/qml/NotificationBanner.qml
-        editor/qml/ZoneContextMenu.qml
-        editor/qml/EditorShortcuts.qml
-        editor/qml/KeyboardNavigation.qml
-        editor/qml/ZoneDragHandler.qml
-        editor/qml/ZoneFillAnimation.qml
-        editor/qml/ZoneGeometrySync.qml
-        editor/qml/GridOverlay.qml
-        editor/qml/CanvasMouseHandler.qml
-        editor/qml/ZoneOperations.qml
-        editor/qml/HelpDialogContent.qml
-        editor/qml/TemplatePreview.qml
-        editor/qml/TemplateStripCanvas.qml
-        editor/qml/TemplatePropertyPanel.qml
-        editor/qml/PresetChipEditor.qml
-        editor/qml/VisibilitySettingsDialog.qml
-        editor/qml/LayoutSettingsDialog.qml
-        editor/qml/SectionHeader.qml
+        ${_pz_editor_qml}/EditorWindow.qml
+        ${_pz_editor_qml}/EditorZone.qml
+        ${_pz_editor_qml}/TopBar.qml
+        ${_pz_editor_qml}/PropertyPanel.qml
+        ${_pz_editor_qml}/ControlBar.qml
+        ${_pz_editor_qml}/DividerManager.qml
+        ${_pz_editor_qml}/DividerHandle.qml
+        ${_pz_editor_qml}/ResizeHandles.qml
+        ${_pz_editor_qml}/ZoneContent.qml
+        ${_pz_editor_qml}/ActionButtons.qml
+        ${_pz_editor_qml}/ZoneActionButton.qml
+        ${_pz_editor_qml}/ThemeHelpers.js
+        ${_pz_editor_qml}/SnapIndicator.qml
+        ${_pz_editor_qml}/DimensionTooltip.qml
+        ${_pz_editor_qml}/EditorNotifications.qml
+        ${_pz_editor_qml}/NotificationBanner.qml
+        ${_pz_editor_qml}/ZoneContextMenu.qml
+        ${_pz_editor_qml}/EditorShortcuts.qml
+        ${_pz_editor_qml}/KeyboardNavigation.qml
+        ${_pz_editor_qml}/ZoneDragHandler.qml
+        ${_pz_editor_qml}/ZoneFillAnimation.qml
+        ${_pz_editor_qml}/ZoneGeometrySync.qml
+        ${_pz_editor_qml}/GridOverlay.qml
+        ${_pz_editor_qml}/CanvasMouseHandler.qml
+        ${_pz_editor_qml}/ZoneOperations.qml
+        ${_pz_editor_qml}/HelpDialogContent.qml
+        ${_pz_editor_qml}/TemplatePreview.qml
+        ${_pz_editor_qml}/TemplateStripCanvas.qml
+        ${_pz_editor_qml}/TemplatePropertyPanel.qml
+        ${_pz_editor_qml}/PresetChipEditor.qml
+        ${_pz_editor_qml}/VisibilitySettingsDialog.qml
+        ${_pz_editor_qml}/LayoutSettingsDialog.qml
+        ${_pz_editor_qml}/SectionHeader.qml
         # SRP-extracted components from PropertyPanel
-        editor/qml/ColorUtils.js
-        editor/qml/ColorPickerRow.qml
-        editor/qml/OpacitySliderRow.qml
-        editor/qml/AppearanceSpinBox.qml
-        editor/qml/ZoneColorDialog.qml
+        ${_pz_editor_qml}/ColorUtils.js
+        ${_pz_editor_qml}/ColorPickerRow.qml
+        ${_pz_editor_qml}/OpacitySliderRow.qml
+        ${_pz_editor_qml}/AppearanceSpinBox.qml
+        ${_pz_editor_qml}/ZoneColorDialog.qml
     )
 
 target_link_libraries(plasmazones-editor

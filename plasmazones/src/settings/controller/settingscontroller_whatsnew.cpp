@@ -139,7 +139,7 @@ void SettingsController::loadWhatsNew()
         //
         // These three spellings are duplicated in two other places that must
         // change with them: the `pattern` in data/schemas/whatsnew.schema.json
-        // and kindLabel()/kindColor() in src/settings/qml/WhatsNewPage.qml.
+        // and kindLabel()/kindColor() in qml/settings/WhatsNewPage.qml.
         QVariantList highlights;
         const auto arr = obj.value(QLatin1String("highlights")).toArray();
         for (const auto& h : arr) {

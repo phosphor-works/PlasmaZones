@@ -4,7 +4,7 @@
 # Kirigami color rules
 
 This page tells developers which Kirigami theme role to use when they paint QML in
-`plasmazones/src/settings/qml`, `plasmazones/src/editor/qml` and `libs/phosphor-control` of phosphor-libs. The
+`plasmazones/qml/settings`, `plasmazones/qml/editor` and `libs/phosphor-control` of phosphor-libs. The
 shell libraries (`phosphor-shell*`, `phosphor-popout`, `phosphor-theme`) have their own token system, and these
 rules do not apply to them. The rules apply to `phosphor-control`, because it paints the sidebar and footer of the
 settings app with `Kirigami.Theme`.

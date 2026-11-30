@@ -526,7 +526,7 @@ void TestShaderPresetBridge::everyPresetBridgeCallFromTheSettingsQmlIsReachable(
     // swept rather than listed for the same reason given there: a hardcoded
     // file list rots, and a new editor that binds the bridge would simply go
     // unchecked, which is the failure the guard exists to prevent one level up.
-    const QString qmlRoot = QStringLiteral(P_SOURCE_DIR "/src/settings/qml");
+    const QString qmlRoot = QStringLiteral(P_SOURCE_DIR "/qml/settings");
 
     // Comments stripped before scraping, so a commented-out call cannot stand
     // in for a real one and a `//` inside a string cannot swallow the rest of a

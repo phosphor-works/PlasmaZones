@@ -1038,7 +1038,7 @@ private Q_SLOTS:
         DecorationPageController c(&registry, &settings);
         QCOMPARE(c.previewKind(), QStringLiteral("decoration"));
 
-        const QString qmlDir = QStringLiteral(P_SOURCE_DIR "/src/settings/qml/pages/shaders");
+        const QString qmlDir = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/shaders");
         for (const QString& name : {QStringLiteral("/ShaderBrowserDetailDialog.qml")}) {
             QFile f(qmlDir + name);
             QVERIFY2(f.open(QIODevice::ReadOnly | QIODevice::Text), qPrintable(name));
@@ -1106,7 +1106,7 @@ private Q_SLOTS:
     /// it does.
     void everyBridgeCallFromTheDecorationPagesIsReachable()
     {
-        const QString decorationDir = QStringLiteral(P_SOURCE_DIR "/src/settings/qml/pages/decoration");
+        const QString decorationDir = QStringLiteral(P_SOURCE_DIR "/qml/settings/pages/decoration");
         static const QRegularExpression lineCommentRe(QStringLiteral("(?<![:\"'])//[^\\n]*"));
         static const QRegularExpression blockCommentRe(QStringLiteral("/\\*.*?\\*/"),
                                                        QRegularExpression::DotMatchesEverythingOption);

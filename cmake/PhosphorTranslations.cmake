@@ -71,7 +71,7 @@ file(GLOB_RECURSE PHOSPHOR_ENGINE_RUNTIME_I18N_SOURCES CONFIGURE_DEPENDS
     "${phosphor-engine-libs_SOURCE_DIR}/libs/phosphor-engine-runtime/qml/*.qml"
 )
 file(GLOB_RECURSE PLASMAZONES_I18N_QML CONFIGURE_DEPENDS
-    "${PROJECT_SOURCE_DIR}/plasmazones/src/*.qml"
+    "${PROJECT_SOURCE_DIR}/plasmazones/qml/*.qml"
     # phosphor-control extracts nothing HERE today — its chrome calls qsTr(),
     # which lupdate reads natively via the qsTr glob below, and the one `i18n`
     # string in that tree is inside a code comment (Sidebar.qml). Listed anyway

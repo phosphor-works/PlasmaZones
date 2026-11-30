@@ -298,6 +298,16 @@ target_include_directories(plasmazones-settings PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/rules
 )
 
+# The QML of the settings is in plasmazones/qml/settings/, beside src/ as Afterglow
+# keeps afterglow/qml/. Each file keeps the resource path that it had when it
+# was in this directory (qml/<file>), so qrc URLs, the qmldir and the
+# page registry do not change.
+set(_pz_settings_qml ${PROJECT_SOURCE_DIR}/plasmazones/qml/settings)
+file(GLOB_RECURSE _pz_settings_qml_files RELATIVE ${_pz_settings_qml} CONFIGURE_DEPENDS ${_pz_settings_qml}/*.qml ${_pz_settings_qml}/*.js)
+foreach(_pz_qml_file IN LISTS _pz_settings_qml_files)
+    set_source_files_properties(${_pz_settings_qml}/${_pz_qml_file} PROPERTIES QT_RESOURCE_ALIAS qml/${_pz_qml_file})
+endforeach()
+
 # Mark CurvePresets.qml as a QML singleton BEFORE the qt_add_qml_module
 # call below. `qt_add_qml_module`'s auto-detection of `pragma Singleton`
 # is unreliable on Qt 6.11 with our generator setup: the qmldir entry
@@ -309,14 +319,14 @@ target_include_directories(plasmazones-settings PRIVATE
 # file forces qt_add_qml_module to write the `singleton` keyword. This
 # MUST come before qt_add_qml_module — the function reads the property
 # at registration time, not at link time.
-set_source_files_properties(qml/pages/animations/CurvePresets.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(${_pz_settings_qml}/pages/animations/CurvePresets.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # TriggerLabels is a singleton for the same reason: the trigger bit tables are
 # shared between the trigger editor and the profile diff.
-set_source_files_properties(qml/components/TriggerLabels.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(${_pz_settings_qml}/components/TriggerLabels.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # PreviewCanvas is a singleton for the same reason: the fixed composition size
 # is shared by the decoration, pointer and animation preview panes and by their
 # hosts, none of which can be handed it before they lay themselves out.
-set_source_files_properties(qml/pages/shaders/PreviewCanvas.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(${_pz_settings_qml}/pages/shaders/PreviewCanvas.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(plasmazones-settings
     URI org.plasmazones.settings
@@ -337,276 +347,276 @@ qt_add_qml_module(plasmazones-settings
         rules/rulemodel.h
         rules/rulemodel.cpp
     QML_FILES
-        qml/Main.qml
-        qml/dialogs/ConfirmDialogs.qml
-        qml/components/Toast.qml
-        qml/dialogs/KeyboardShortcutOverlay.qml
-        qml/components/GlobalSearchField.qml
-        qml/GeneralPage.qml
+        ${_pz_settings_qml}/Main.qml
+        ${_pz_settings_qml}/dialogs/ConfirmDialogs.qml
+        ${_pz_settings_qml}/components/Toast.qml
+        ${_pz_settings_qml}/dialogs/KeyboardShortcutOverlay.qml
+        ${_pz_settings_qml}/components/GlobalSearchField.qml
+        ${_pz_settings_qml}/GeneralPage.qml
         # Snapping, organised by subject (Overlay / Zone Selector / Window),
         # each with a Behavior page. The overlay's own appearance and its
         # shader assignments moved out to Appearance → Overlays (grouped
         # further down). The window border / title-bar appearance AND the
         # unified gaps are shared across modes and live on the top-level
         # WindowAppearancePage.
-        qml/pages/snapping/SnappingOverlayBehaviorPage.qml
-        qml/pages/snapping/SnappingZoneSelectorPage.qml
-        qml/pages/snapping/SnappingWindowBehaviorPage.qml
-        qml/pages/tiling/TilingBehaviorPage.qml
-        qml/pages/tiling/TilingAlgorithmPage.qml
-        qml/pages/tiling/TilingSimplePage.qml
-        qml/pages/snapping/SnappingSimplePage.qml
-        qml/components/GlobalTimingDefaultsCard.qml
-        qml/pages/animations/AnimationWindowFilterCard.qml
-        qml/pages/snapping/SnappingWindowHandlingCard.qml
-        qml/pages/snapping/SnappingFocusCard.qml
-        qml/pages/snapping/SnappingZoneSpanCard.qml
-        qml/pages/snapping/SnappingDragTriggerRow.qml
-        qml/pages/tiling/TilingWindowHandlingCard.qml
-        qml/pages/tiling/TilingFocusCard.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingOverlayBehaviorPage.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingZoneSelectorPage.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingWindowBehaviorPage.qml
+        ${_pz_settings_qml}/pages/tiling/TilingBehaviorPage.qml
+        ${_pz_settings_qml}/pages/tiling/TilingAlgorithmPage.qml
+        ${_pz_settings_qml}/pages/tiling/TilingSimplePage.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingSimplePage.qml
+        ${_pz_settings_qml}/components/GlobalTimingDefaultsCard.qml
+        ${_pz_settings_qml}/pages/animations/AnimationWindowFilterCard.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingWindowHandlingCard.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingFocusCard.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingZoneSpanCard.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingDragTriggerRow.qml
+        ${_pz_settings_qml}/pages/tiling/TilingWindowHandlingCard.qml
+        ${_pz_settings_qml}/pages/tiling/TilingFocusCard.qml
         # Scrolling: the condensed simple page, the advanced leaves
         # (Columns / Tabs / Window / Strip Selector), the Configuration
         # leaves (template priority + the quick-shortcuts page binding
         # templates to the quick digits), and the cards the two surfaces
         # host (the drag re-insert trio is advanced-only; Window handling,
         # Strip direction and Focus are shared with the simple page).
-        qml/pages/scrolling/ScrollingZoneSelectorPage.qml
-        qml/pages/scrolling/ScrollingSimplePage.qml
-        qml/pages/scrolling/ScrollingColumnsPage.qml
-        qml/pages/scrolling/ScrollingTabsPage.qml
-        qml/pages/scrolling/ScrollingWindowPage.qml
-        qml/pages/scrolling/ScrollingOrderingPage.qml
-        qml/pages/scrolling/ScrollingQuickShortcutsPage.qml
-        qml/pages/scrolling/PresetListEditor.qml
-        qml/pages/scrolling/ScrollingWindowHandlingCard.qml
-        qml/pages/scrolling/ScrollingDragInsertCard.qml
-        qml/pages/scrolling/ScrollingEdgeScrollCard.qml
-        qml/pages/scrolling/ScrollingDropIndicatorCard.qml
-        qml/pages/scrolling/ScrollingFocusCard.qml
-        qml/pages/scrolling/ScrollingStripDirectionCard.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingZoneSelectorPage.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingSimplePage.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingColumnsPage.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingTabsPage.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingWindowPage.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingOrderingPage.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingQuickShortcutsPage.qml
+        ${_pz_settings_qml}/pages/scrolling/PresetListEditor.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingWindowHandlingCard.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingDragInsertCard.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingEdgeScrollCard.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingDropIndicatorCard.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingFocusCard.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingStripDirectionCard.qml
         # Shared, mode-neutral page: the baseline window-appearance editor, which
         # also hosts the unified inner/outer gap controls.
-        qml/pages/decoration/WindowAppearancePage.qml
-        qml/EditorPage.qml
+        ${_pz_settings_qml}/pages/decoration/WindowAppearancePage.qml
+        ${_pz_settings_qml}/EditorPage.qml
         # Per-mode library pages — thin hosts fixing the shared
         # LayoutBrowserPage to one view (snapping layouts / tiling
         # algorithms / scrolling templates).
-        qml/pages/layouts/LayoutBrowserPage.qml
-        qml/pages/snapping/SnappingLayoutsPage.qml
-        qml/pages/tiling/TilingLibraryPage.qml
-        qml/pages/scrolling/ScrollingTemplatesPage.qml
-        qml/pages/snapping/SnappingQuickShortcutsPage.qml
-        qml/OrderingPage.qml
-        qml/pages/snapping/SnappingOrderingPage.qml
-        qml/pages/tiling/TilingQuickShortcutsPage.qml
-        qml/pages/tiling/TilingOrderingPage.qml
+        ${_pz_settings_qml}/pages/layouts/LayoutBrowserPage.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingLayoutsPage.qml
+        ${_pz_settings_qml}/pages/tiling/TilingLibraryPage.qml
+        ${_pz_settings_qml}/pages/scrolling/ScrollingTemplatesPage.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingQuickShortcutsPage.qml
+        ${_pz_settings_qml}/OrderingPage.qml
+        ${_pz_settings_qml}/pages/snapping/SnappingOrderingPage.qml
+        ${_pz_settings_qml}/pages/tiling/TilingQuickShortcutsPage.qml
+        ${_pz_settings_qml}/pages/tiling/TilingOrderingPage.qml
         # Rules — the unified rule page replacing the five legacy
         # assignment / app-rule surfaces. Every component (including the
         # recursively-instantiated MatchExpressionEditor) MUST be listed.
-        qml/pages/rules/RulesPage.qml
+        ${_pz_settings_qml}/pages/rules/RulesPage.qml
         # Settings profiles: tree list page, expandable row, new-profile dialog.
-        qml/pages/profiles/ProfilesPage.qml
-        qml/pages/profiles/ProfileRow.qml
-        qml/pages/profiles/ProfileComboBox.qml
-        qml/pages/profiles/ProfileSwitcherHeader.qml
-        qml/components/SectionHeaderPill.qml
-        qml/pages/profiles/ProfileDiffView.qml
-        qml/js/ProfileDiffTree.js
-        qml/pages/profiles/ProfileSignature.qml
-        qml/pages/profiles/NewProfileDialog.qml
-        qml/pages/screens/MonitorOverview.qml
-        qml/pages/screens/MonitorOverviewTile.qml
-        qml/components/ExpandableRowDelegate.qml
-        qml/components/ExpandChevron.qml
-        qml/components/ReorderableColumn.qml
-        qml/pages/rules/RuleRow.qml
-        qml/pages/rules/RuleSectionList.qml
-        qml/pages/rules/RuleEditorSheet.qml
-        qml/pages/rules/RuleEditorBody.qml
-        qml/pages/rules/RuleEditorStatusBar.qml
-        qml/pages/rules/AddRuleWizard.qml
-        qml/dialogs/DiscardChangesDialog.qml
-        qml/pages/rules/RuleStartPicker.qml
-        qml/pages/rules/RuleStartTile.qml
-        qml/pages/rules/MatchExpressionEditor.qml
-        qml/pages/rules/MatchExpressionView.qml
-        qml/pages/rules/ActionListView.qml
-        qml/pages/rules/MatchLeafEditor.qml
-        qml/pages/rules/ActionListEditor.qml
-        qml/pages/rules/ActionRow.qml
-        qml/pages/rules/ActionParamEditors.qml
-        qml/pages/rules/ActionParamPickers.qml
-        qml/pages/rules/ActionPresetEditor.qml
-        qml/pages/rules/ActionShaderParamsEditor.qml
-        qml/pages/animations/InertAnimationEventChip.qml
-        qml/pages/animations/StockAnimationConflictChip.qml
-        qml/AboutPage.qml
-        qml/WhatsNewPage.qml
-        qml/pages/screens/MonitorModePreviews.qml
-        qml/pages/screens/MonitorStatePage.qml
-        qml/pages/screens/VirtualScreensPage.qml
-        qml/pages/screens/VirtualScreenPreview.qml
-        qml/pages/workspaces/WorkspacesBehaviorPage.qml
-        qml/pages/workspaces/NamedWorkspacesPage.qml
-        qml/pages/workspaces/NamedWorkspaceRow.qml
-        qml/pages/workspaces/WorkspacesShortcutsPage.qml
+        ${_pz_settings_qml}/pages/profiles/ProfilesPage.qml
+        ${_pz_settings_qml}/pages/profiles/ProfileRow.qml
+        ${_pz_settings_qml}/pages/profiles/ProfileComboBox.qml
+        ${_pz_settings_qml}/pages/profiles/ProfileSwitcherHeader.qml
+        ${_pz_settings_qml}/components/SectionHeaderPill.qml
+        ${_pz_settings_qml}/pages/profiles/ProfileDiffView.qml
+        ${_pz_settings_qml}/js/ProfileDiffTree.js
+        ${_pz_settings_qml}/pages/profiles/ProfileSignature.qml
+        ${_pz_settings_qml}/pages/profiles/NewProfileDialog.qml
+        ${_pz_settings_qml}/pages/screens/MonitorOverview.qml
+        ${_pz_settings_qml}/pages/screens/MonitorOverviewTile.qml
+        ${_pz_settings_qml}/components/ExpandableRowDelegate.qml
+        ${_pz_settings_qml}/components/ExpandChevron.qml
+        ${_pz_settings_qml}/components/ReorderableColumn.qml
+        ${_pz_settings_qml}/pages/rules/RuleRow.qml
+        ${_pz_settings_qml}/pages/rules/RuleSectionList.qml
+        ${_pz_settings_qml}/pages/rules/RuleEditorSheet.qml
+        ${_pz_settings_qml}/pages/rules/RuleEditorBody.qml
+        ${_pz_settings_qml}/pages/rules/RuleEditorStatusBar.qml
+        ${_pz_settings_qml}/pages/rules/AddRuleWizard.qml
+        ${_pz_settings_qml}/dialogs/DiscardChangesDialog.qml
+        ${_pz_settings_qml}/pages/rules/RuleStartPicker.qml
+        ${_pz_settings_qml}/pages/rules/RuleStartTile.qml
+        ${_pz_settings_qml}/pages/rules/MatchExpressionEditor.qml
+        ${_pz_settings_qml}/pages/rules/MatchExpressionView.qml
+        ${_pz_settings_qml}/pages/rules/ActionListView.qml
+        ${_pz_settings_qml}/pages/rules/MatchLeafEditor.qml
+        ${_pz_settings_qml}/pages/rules/ActionListEditor.qml
+        ${_pz_settings_qml}/pages/rules/ActionRow.qml
+        ${_pz_settings_qml}/pages/rules/ActionParamEditors.qml
+        ${_pz_settings_qml}/pages/rules/ActionParamPickers.qml
+        ${_pz_settings_qml}/pages/rules/ActionPresetEditor.qml
+        ${_pz_settings_qml}/pages/rules/ActionShaderParamsEditor.qml
+        ${_pz_settings_qml}/pages/animations/InertAnimationEventChip.qml
+        ${_pz_settings_qml}/pages/animations/StockAnimationConflictChip.qml
+        ${_pz_settings_qml}/AboutPage.qml
+        ${_pz_settings_qml}/WhatsNewPage.qml
+        ${_pz_settings_qml}/pages/screens/MonitorModePreviews.qml
+        ${_pz_settings_qml}/pages/screens/MonitorStatePage.qml
+        ${_pz_settings_qml}/pages/screens/VirtualScreensPage.qml
+        ${_pz_settings_qml}/pages/screens/VirtualScreenPreview.qml
+        ${_pz_settings_qml}/pages/workspaces/WorkspacesBehaviorPage.qml
+        ${_pz_settings_qml}/pages/workspaces/NamedWorkspacesPage.qml
+        ${_pz_settings_qml}/pages/workspaces/NamedWorkspaceRow.qml
+        ${_pz_settings_qml}/pages/workspaces/WorkspacesShortcutsPage.qml
         # Sub-components (copied from KCM)
-        qml/pages/layouts/QuickLayoutSlotsCard.qml
-        qml/dialogs/WindowPickerDialog.qml
-        qml/pages/layouts/LayoutComboBox.qml
-        qml/pages/layouts/LayoutContextMenu.qml
-        qml/components/WideComboBox.qml
-        qml/components/MatchValueCombo.qml
-        qml/dialogs/FontPickerDialog.qml
-        qml/components/ColorButton.qml
-        qml/components/InputCapture.qml
-        qml/components/ModifierAndMouseCheckBoxes.qml
-        qml/dialogs/PositionPicker.qml
-        qml/pages/tiling/AlgorithmPreview.qml
-        qml/pages/tiling/AlgorithmPreviewCard.qml
-        qml/pages/layouts/LayoutThumbnail.qml
-        qml/pages/screens/PerScreenOverrideHelper.qml
-        qml/pages/screens/DisplayMap.qml
-        qml/pages/screens/MonitorScopeChip.qml
-        qml/pages/layouts/LayoutGridDelegate.qml
-        qml/pages/layouts/LayoutManageCard.qml
-        qml/pages/layouts/LayoutFilterBar.qml
-        qml/js/LayoutFilterLogic.js
+        ${_pz_settings_qml}/pages/layouts/QuickLayoutSlotsCard.qml
+        ${_pz_settings_qml}/dialogs/WindowPickerDialog.qml
+        ${_pz_settings_qml}/pages/layouts/LayoutComboBox.qml
+        ${_pz_settings_qml}/pages/layouts/LayoutContextMenu.qml
+        ${_pz_settings_qml}/components/WideComboBox.qml
+        ${_pz_settings_qml}/components/MatchValueCombo.qml
+        ${_pz_settings_qml}/dialogs/FontPickerDialog.qml
+        ${_pz_settings_qml}/components/ColorButton.qml
+        ${_pz_settings_qml}/components/InputCapture.qml
+        ${_pz_settings_qml}/components/ModifierAndMouseCheckBoxes.qml
+        ${_pz_settings_qml}/dialogs/PositionPicker.qml
+        ${_pz_settings_qml}/pages/tiling/AlgorithmPreview.qml
+        ${_pz_settings_qml}/pages/tiling/AlgorithmPreviewCard.qml
+        ${_pz_settings_qml}/pages/layouts/LayoutThumbnail.qml
+        ${_pz_settings_qml}/pages/screens/PerScreenOverrideHelper.qml
+        ${_pz_settings_qml}/pages/screens/DisplayMap.qml
+        ${_pz_settings_qml}/pages/screens/MonitorScopeChip.qml
+        ${_pz_settings_qml}/pages/layouts/LayoutGridDelegate.qml
+        ${_pz_settings_qml}/pages/layouts/LayoutManageCard.qml
+        ${_pz_settings_qml}/pages/layouts/LayoutFilterBar.qml
+        ${_pz_settings_qml}/js/LayoutFilterLogic.js
         # Shared group/sort infrastructure (Layouts + Rules pages)
-        qml/components/GroupSortBar.qml
-        qml/js/GroupSortLogic.js
+        ${_pz_settings_qml}/components/GroupSortBar.qml
+        ${_pz_settings_qml}/js/GroupSortLogic.js
         # Shared theme-font construction (whole-group `font:` bindings)
-        qml/js/FontUtils.js
-        qml/pages/screens/ZoneSelectorSection.qml
-        qml/pages/screens/ZoneSelectorPositionCard.qml
-        qml/pages/screens/ZoneSelectorPreviewSizeCard.qml
-        qml/pages/screens/ScrollingZoneSelectorSection.qml
-        qml/pages/animations/EasingPreview.qml
+        ${_pz_settings_qml}/js/FontUtils.js
+        ${_pz_settings_qml}/pages/screens/ZoneSelectorSection.qml
+        ${_pz_settings_qml}/pages/screens/ZoneSelectorPositionCard.qml
+        ${_pz_settings_qml}/pages/screens/ZoneSelectorPreviewSizeCard.qml
+        ${_pz_settings_qml}/pages/screens/ScrollingZoneSelectorSection.qml
+        ${_pz_settings_qml}/pages/animations/EasingPreview.qml
         # Animations page — Phase 1+2 salvage from PR #291. Standalone
         # widgets + JS helpers; sub-pages and per-event cards land in
         # later phases. Phase 2 widgets (CurveThumbnail, SpringPreview,
         # CurveEditorDialog) bind to (omega, zeta) per
         # `PhosphorAnimation::Spring`. CurvePresets is a singleton
         # consumed by every Animations sub-page and the editor dialog.
-        qml/pages/animations/AnimatedBoxTrack.qml
-        qml/pages/animations/AnimationEventCard.qml
-        qml/pages/animations/AnimationEventCardWriters.qml
-        qml/pages/animations/AnimationEventCardShaderIo.qml
-        qml/pages/animations/AnimationEventCardTimingIo.qml
-        qml/pages/animations/AnimationEventCardBanners.qml
-        qml/pages/animations/AnimationEventCardList.qml
-        qml/pages/animations/AnimationProfileEditor.qml
-        qml/pages/animations/AnimationsWindowsPage.qml
-        qml/pages/animations/AnimationsWindowMotionPage.qml
-        qml/pages/animations/AnimationsWindowDraggingPage.qml
-        qml/pages/animations/AnimationsOsdsPage.qml
-        qml/pages/animations/AnimationsOverlaysPage.qml
-        qml/pages/animations/AnimationsDesktopsPage.qml
-        qml/pages/animations/AnimationsShellPage.qml
-        qml/pages/animations/AnimationsScrollingPage.qml
-        qml/pages/animations/AnimationsEditorPage.qml
-        qml/pages/animations/AnimationsSidePanelsPage.qml
-        qml/pages/animations/AnimationsWidgetsPage.qml
-        qml/pages/animations/AnimationsGeneralPage.qml
-        qml/pages/animations/AnimationsSimplePage.qml
-        qml/pages/animations/AnimationsMotionSetsPage.qml
-        qml/pages/animations/AnimationsPresetsPage.qml
-        qml/pages/animations/AnimationsShadersPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimatedBoxTrack.qml
+        ${_pz_settings_qml}/pages/animations/AnimationEventCard.qml
+        ${_pz_settings_qml}/pages/animations/AnimationEventCardWriters.qml
+        ${_pz_settings_qml}/pages/animations/AnimationEventCardShaderIo.qml
+        ${_pz_settings_qml}/pages/animations/AnimationEventCardTimingIo.qml
+        ${_pz_settings_qml}/pages/animations/AnimationEventCardBanners.qml
+        ${_pz_settings_qml}/pages/animations/AnimationEventCardList.qml
+        ${_pz_settings_qml}/pages/animations/AnimationProfileEditor.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsWindowsPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsWindowMotionPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsWindowDraggingPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsOsdsPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsOverlaysPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsDesktopsPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsShellPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsScrollingPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsEditorPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsSidePanelsPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsWidgetsPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsGeneralPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsSimplePage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsMotionSetsPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsPresetsPage.qml
+        ${_pz_settings_qml}/pages/animations/AnimationsShadersPage.qml
         # Appearance → Overlays: how the zone overlay looks, which shader each
         # layout draws, and the Library holding the pack browser and saved sets.
-        qml/pages/overlays/OverlaysAppearancePage.qml
-        qml/pages/overlays/OverlaysLibraryPage.qml
-        qml/pages/overlays/OverlaysAssignmentsPage.qml
-        qml/pages/overlays/OverlayShaderAssignmentCard.qml
-        qml/pages/overlays/OverlaySetsPage.qml
+        ${_pz_settings_qml}/pages/overlays/OverlaysAppearancePage.qml
+        ${_pz_settings_qml}/pages/overlays/OverlaysLibraryPage.qml
+        ${_pz_settings_qml}/pages/overlays/OverlaysAssignmentsPage.qml
+        ${_pz_settings_qml}/pages/overlays/OverlayShaderAssignmentCard.qml
+        ${_pz_settings_qml}/pages/overlays/OverlaySetsPage.qml
         # Decoration drill-down — per-surface override cards (Windows / OSDs /
         # Popups / Shell), each driving a ChainEditor (ordered decoration-pack
         # list with per-pack params) and border/titlebar field overrides via
         # DecorationPageController.
-        qml/pages/decoration/DecorationSetsPage.qml
-        qml/pages/decoration/DecorationShadersPage.qml
-        qml/pages/decoration/DecorationWindowsPage.qml
-        qml/pages/decoration/DecorationOsdsPage.qml
-        qml/pages/decoration/DecorationPopupsPage.qml
-        qml/pages/decoration/DecorationShellPage.qml
-        qml/pages/decoration/DecorationPointerPage.qml
-        qml/pages/decoration/DecorationSurfaceCardList.qml
-        qml/pages/decoration/DecorationSurfaceCard.qml
-        qml/pages/tiling/ChainEditor.qml
+        ${_pz_settings_qml}/pages/decoration/DecorationSetsPage.qml
+        ${_pz_settings_qml}/pages/decoration/DecorationShadersPage.qml
+        ${_pz_settings_qml}/pages/decoration/DecorationWindowsPage.qml
+        ${_pz_settings_qml}/pages/decoration/DecorationOsdsPage.qml
+        ${_pz_settings_qml}/pages/decoration/DecorationPopupsPage.qml
+        ${_pz_settings_qml}/pages/decoration/DecorationShellPage.qml
+        ${_pz_settings_qml}/pages/decoration/DecorationPointerPage.qml
+        ${_pz_settings_qml}/pages/decoration/DecorationSurfaceCardList.qml
+        ${_pz_settings_qml}/pages/decoration/DecorationSurfaceCard.qml
+        ${_pz_settings_qml}/pages/tiling/ChainEditor.qml
         # Pack-agnostic shader-browser components — shared by the
         # animation-shader, snapping-overlay-shader and decoration-shader
         # pages. All three are thin wrappers that pass the right controller
         # bridge.
-        qml/pages/shaders/ShaderBrowserPage.qml
-        qml/pages/shaders/ShaderBrowserCard.qml
+        ${_pz_settings_qml}/pages/shaders/ShaderBrowserPage.qml
+        ${_pz_settings_qml}/pages/shaders/ShaderBrowserCard.qml
         # Domain-agnostic sets page + rich set card — shared by the Sets pages
         # under Animations, Decorations and Overlays. All three are thin
         # wrappers that pass the right ShaderSetStore bridge plus their
         # domain copy.
-        qml/pages/shaders/ShaderSetsPage.qml
-        qml/pages/shaders/ShaderSetCard.qml
+        ${_pz_settings_qml}/pages/shaders/ShaderSetsPage.qml
+        ${_pz_settings_qml}/pages/shaders/ShaderSetCard.qml
         # Shared drag-and-drop import band (shader packs, layouts /
         # algorithms, sets).
-        qml/components/FileDropZone.qml
-        qml/pages/shaders/ImportDropCard.qml
+        ${_pz_settings_qml}/components/FileDropZone.qml
+        ${_pz_settings_qml}/pages/shaders/ImportDropCard.qml
         # Shared row badge (neutral metadata + highlighted state).
-        qml/components/MetadataChip.qml
-        qml/components/FilterMenuButton.qml
+        ${_pz_settings_qml}/components/MetadataChip.qml
+        ${_pz_settings_qml}/components/FilterMenuButton.qml
         # Stay-open checkable menu item used by FilterMenuButton, the one
         # checkbox-filter-menu implementation (Layouts via LayoutFilterBar's
         # invisible instances, Rules + shader browser directly).
-        qml/components/StayOpenMenuItem.qml
-        qml/pages/shaders/PreviewCanvas.qml
-        qml/pages/shaders/PackPreview.qml
-        qml/pages/shaders/PackEditorBody.qml
-        qml/pages/shaders/PresetRow.qml
-        qml/pages/shaders/DecorationChainPreview.qml
-        qml/pages/shaders/DecorationPreviewPane.qml
-        qml/pages/shaders/AnimationPreviewPane.qml
-        qml/pages/shaders/PointerPreviewCanvas.qml
-        qml/pages/shaders/PointerPreviewPane.qml
-        qml/pages/shaders/PointerPackNotices.qml
-        qml/pages/shaders/ShaderBrowserDetailDialog.qml
-        qml/pages/animations/CurveEditorDialog.qml
-        qml/pages/animations/CurvePresets.qml
-        qml/components/TriggerLabels.qml
-        qml/pages/animations/CurveThumbnail.qml
-        qml/pages/animations/SpringPreview.qml
-        qml/js/EasingCurve.js
-        qml/js/SpringPhysics.js
-        qml/components/SettingsCard.qml
-        qml/pages/layouts/GapsSettingsCard.qml
-        qml/components/WindowFilterCard.qml
-        qml/pages/decoration/OsdCard.qml
-        qml/components/ShortcutCaptureField.qml
-        qml/components/ModifierComboBox.qml
-        qml/components/SettingsSlider.qml
-        qml/components/SettingsSpinBox.qml
-        qml/components/SettingsToggleRow.qml
-        qml/components/SettingsSwitch.qml
-        qml/components/SettingsRow.qml
-        qml/components/SettingsSeparator.qml
-        qml/components/TriggerGraceRow.qml
-        qml/components/SettingsFlickable.qml
-        qml/js/AlgorithmCapabilities.js
-        qml/js/SearchAnchorHelpers.js
-        qml/js/PresetList.js
-        qml/components/SettingsButtonGroup.qml
+        ${_pz_settings_qml}/components/StayOpenMenuItem.qml
+        ${_pz_settings_qml}/pages/shaders/PreviewCanvas.qml
+        ${_pz_settings_qml}/pages/shaders/PackPreview.qml
+        ${_pz_settings_qml}/pages/shaders/PackEditorBody.qml
+        ${_pz_settings_qml}/pages/shaders/PresetRow.qml
+        ${_pz_settings_qml}/pages/shaders/DecorationChainPreview.qml
+        ${_pz_settings_qml}/pages/shaders/DecorationPreviewPane.qml
+        ${_pz_settings_qml}/pages/shaders/AnimationPreviewPane.qml
+        ${_pz_settings_qml}/pages/shaders/PointerPreviewCanvas.qml
+        ${_pz_settings_qml}/pages/shaders/PointerPreviewPane.qml
+        ${_pz_settings_qml}/pages/shaders/PointerPackNotices.qml
+        ${_pz_settings_qml}/pages/shaders/ShaderBrowserDetailDialog.qml
+        ${_pz_settings_qml}/pages/animations/CurveEditorDialog.qml
+        ${_pz_settings_qml}/pages/animations/CurvePresets.qml
+        ${_pz_settings_qml}/components/TriggerLabels.qml
+        ${_pz_settings_qml}/pages/animations/CurveThumbnail.qml
+        ${_pz_settings_qml}/pages/animations/SpringPreview.qml
+        ${_pz_settings_qml}/js/EasingCurve.js
+        ${_pz_settings_qml}/js/SpringPhysics.js
+        ${_pz_settings_qml}/components/SettingsCard.qml
+        ${_pz_settings_qml}/pages/layouts/GapsSettingsCard.qml
+        ${_pz_settings_qml}/components/WindowFilterCard.qml
+        ${_pz_settings_qml}/pages/decoration/OsdCard.qml
+        ${_pz_settings_qml}/components/ShortcutCaptureField.qml
+        ${_pz_settings_qml}/components/ModifierComboBox.qml
+        ${_pz_settings_qml}/components/SettingsSlider.qml
+        ${_pz_settings_qml}/components/SettingsSpinBox.qml
+        ${_pz_settings_qml}/components/SettingsToggleRow.qml
+        ${_pz_settings_qml}/components/SettingsSwitch.qml
+        ${_pz_settings_qml}/components/SettingsRow.qml
+        ${_pz_settings_qml}/components/SettingsSeparator.qml
+        ${_pz_settings_qml}/components/TriggerGraceRow.qml
+        ${_pz_settings_qml}/components/SettingsFlickable.qml
+        ${_pz_settings_qml}/js/AlgorithmCapabilities.js
+        ${_pz_settings_qml}/js/SearchAnchorHelpers.js
+        ${_pz_settings_qml}/js/PresetList.js
+        ${_pz_settings_qml}/components/SettingsButtonGroup.qml
         # The sentinel-fallback colour surface: the inner control (swatch,
         # hex, reset) plus the SettingsRow wrapper the settings pages host.
-        qml/components/ThemeFallbackColorControl.qml
-        qml/components/ThemeFallbackColorRow.qml
-        qml/pages/layouts/NewLayoutDialog.qml
-        qml/pages/tiling/NewAlgorithmDialog.qml
-        qml/pages/wizard/WizardStepIndicator.qml
-        qml/pages/wizard/WizardFooter.qml
-        qml/pages/wizard/WizardTemplateCard.qml
-        qml/pages/wizard/WizardPreviewBadge.qml
-        qml/pages/wizard/WizardConfigCard.qml
-        qml/pages/wizard/WizardPreviewFrame.qml
-        qml/js/WizardUtils.js
-        qml/js/MatchWireValue.js
-        qml/js/ExportFileName.js
+        ${_pz_settings_qml}/components/ThemeFallbackColorControl.qml
+        ${_pz_settings_qml}/components/ThemeFallbackColorRow.qml
+        ${_pz_settings_qml}/pages/layouts/NewLayoutDialog.qml
+        ${_pz_settings_qml}/pages/tiling/NewAlgorithmDialog.qml
+        ${_pz_settings_qml}/pages/wizard/WizardStepIndicator.qml
+        ${_pz_settings_qml}/pages/wizard/WizardFooter.qml
+        ${_pz_settings_qml}/pages/wizard/WizardTemplateCard.qml
+        ${_pz_settings_qml}/pages/wizard/WizardPreviewBadge.qml
+        ${_pz_settings_qml}/pages/wizard/WizardConfigCard.qml
+        ${_pz_settings_qml}/pages/wizard/WizardPreviewFrame.qml
+        ${_pz_settings_qml}/js/WizardUtils.js
+        ${_pz_settings_qml}/js/MatchWireValue.js
+        ${_pz_settings_qml}/js/ExportFileName.js
     NO_PLUGIN
 )
 
