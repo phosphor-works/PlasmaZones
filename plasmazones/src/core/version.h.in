@@ -14,7 +14,7 @@ namespace PlasmaZones {
 /// (~/.config/phosphor-works/plasmazones, share/phosphor-works/plasmazones).
 /// Every PlasmaZones executable hands it to PhosphorPaths::setAppDirectoryName()
 /// through initPlasmaZonesHost() at the top of main(), and the unit tests do the
-/// same before main (tests/unit/helpers/appdirectoryname_init.cpp). A plugin
+/// same before main (tests/helpers/appdirectoryname_init.cpp). A plugin
 /// that runs in another program's process (the KWin effect, the KCM) composes
 /// its paths from it instead, and never names the process's folder.
 /// Set once, in the root CMakeLists.txt.

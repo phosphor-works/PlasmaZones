@@ -156,7 +156,7 @@ void DecorationPageController::setSetsDirOverride(const QString& dir)
 
 // NOTE: under GCC, this TU is compiled with -fno-lto -Wno-maybe-uninitialized in every
 // consuming target (src/settings/CMakeLists.txt for plasmazones-settings, and
-// tests/unit/CMakeLists.txt, whose one directory-scoped call covers every
+// tests/CMakeLists.txt, whose one directory-scoped call covers every
 // decoration-controller test target in that directory — source-file
 // properties are directory-scoped, so each directory sets its own). GCC 16's
 // LTO pass emits false-positive -Wmaybe-uninitialized warnings against the

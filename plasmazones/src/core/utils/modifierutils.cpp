@@ -97,7 +97,7 @@ int bitmaskToDragModifier(int bitmask)
     //
     // Nothing here includes the DragModifier enum it mirrors — the switch is
     // written against bare wire values, so a new enumerator can never fail to
-    // compile in this file. tests/unit/core/test_modifier_utils.cpp is what
+    // compile in this file. tests/core/test_modifier_utils.cpp is what
     // ties the two together: it walks every enumerator up to MaxDragModifier
     // and pins this tail's order.
     if (hasCtrl && hasAlt && hasMeta)

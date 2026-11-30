@@ -5,7 +5,7 @@
 
 // The scrollEffectBehaviour value parser, extracted from
 // TilingHandler::applyScrollEffectBehaviour so its three-way contract is unit
-// testable (tests/unit/compositor-common/test_scroll_behaviour_parse.cpp):
+// testable (tests/compositor-common/test_scroll_behaviour_parse.cpp):
 // the map crosses D-Bus from another process, and every key of it decides
 // compositor behaviour, so the parse failing SILENTLY on screen is exactly
 // what the tests exist to prevent. Header-only plain Qt types, no KWin — the

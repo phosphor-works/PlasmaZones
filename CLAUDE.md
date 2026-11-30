@@ -54,7 +54,7 @@ Shared placement policy lives in `libs/phosphor-engine` in phosphor-engine-libs.
 | `plasmazones/src/` | The programs and their libraries: `daemon/` (`plasmazonesd`, the KWin host of phosphor-engine-libs' engine runtime), `editor/` (the layout editor), `settings/` (the settings app), `dbus/` (the D-Bus adaptors, the `plasmazones_dbus` library), `core/`, `config/` and `common/` (PlasmaZones' own helpers), `shaderpreview/` (the shader preview host). The QML of each program is in its folder |
 | `plasmazones/kwin-effect/` | The KWin effect (C++): overlays, decorations, tab indicators and transitions |
 | `plasmazones/kcm/` | The System Settings module, a launcher of the settings app |
-| `plasmazones/tests/unit/` | The Qt Test suite |
+| `plasmazones/tests/` | The Qt Test suite |
 | `plasmazones/data/` | The desktop entries, the AppStream metadata, the systemd user unit and the D-Bus activation file, the What's New list, the placement host descriptor, and the schema of `whatsnew.json` |
 | `plasmazones/dbus/` | The D-Bus interface XML that installs with the daemon |
 | `plasmazones/translations/` | The Qt translation files |

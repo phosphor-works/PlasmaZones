@@ -302,7 +302,7 @@ private Q_SLOTS:
         };
         // Qt's QSize::isEmpty() returns true if either dim ≤ 0, so a
         // single-axis constraint must use a 1px sentinel on the unused axis.
-        // Matches the convention in tests/unit/core/test_geometry_utils_minsizes.cpp.
+        // Matches the convention in tests/core/test_geometry_utils_minsizes.cpp.
         const QVector<QSize> minSizes = {QSize(400, 1)}; // only one entry
         PhosphorGeometry::enforceMinSizes(zones, minSizes, /*gapThreshold=*/5);
         // First zone grew toward its 400 min by stealing from the donor.

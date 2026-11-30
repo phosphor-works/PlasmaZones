@@ -23,7 +23,7 @@ namespace SearchCatalogDetail {
 // entry AdvancedOnly, which badges the result and makes a simple-mode
 // activation switch to advanced first — without it the activation would skip
 // the switch and reveal a collapsed row. The two declarations are
-// cross-checked by tests/unit/settings/test_search_catalog_tiers.cpp, so they
+// cross-checked by tests/settings/test_search_catalog_tiers.cpp, so they
 // cannot drift apart silently.
 inline void addSetting(PhosphorControl::SearchController* search, const QString& pageId, const QString& anchor,
                        const QString& title, const QStringList& keywords = {}, bool advancedOnly = false)

@@ -24,7 +24,7 @@
  * The numbers change from host to host. Compare the ratio between two runs
  * on the same machine.
  *
- * Stored in tests/unit/dbus/ (not a separate bench/ dir) so the
+ * Stored in tests/dbus/ (not a separate bench/ dir) so the
  * existing headless-QPA fixture and IsolatedConfigGuard can be reused.
  */
 

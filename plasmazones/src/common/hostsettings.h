@@ -27,7 +27,7 @@ namespace PlasmaZones {
  * descriptor the package installs, data/placement-hosts/plasmazones.json,
  * carries the same string as its @c Id. They have to agree:
  * @c PhosphorConfig::HostDirectory::resolve ignores a record that names a host
- * with no descriptor. tests/unit/data/test_placement_host_descriptor.cpp reads
+ * with no descriptor. tests/data/test_placement_host_descriptor.cpp reads
  * the shipped descriptor and compares it with this constant.
  */
 inline constexpr QLatin1String PlacementHostId{"plasmazones"};

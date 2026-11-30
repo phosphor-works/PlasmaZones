@@ -12,7 +12,7 @@ namespace PlasmaZones {
 /// The strip shader pass's motion arithmetic, extracted from
 /// StripTransitionManager so it is testable without a compositor: plain
 /// numbers in, plain numbers out, no KWin types (see
-/// tests/unit/test_strip_motion_sampler.cpp, which drives it with a
+/// tests/test_strip_motion_sampler.cpp, which drives it with a
 /// hand-rolled clock the way test_strip_view_animator drives the animator).
 ///
 /// One sampler per armed output. It owns four responsibilities:

@@ -146,14 +146,10 @@ if(BUILD_TESTING)
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     )
 
-    # These two targets live outside tests/unit, so they need the isolation
-    # applied explicitly. This used to be a hand-copied duplicate of the block in
-    # tests/unit, which is precisely how it rotted: it kept an absolute path to
-    # `tests/unit/test-session-bus.conf` behind a `FATAL_ERROR` after the config
-    # moved to `cmake/`, so configuring with -DPLASMAZONES_BUILD_TOOLS=ON failed outright. It
-    # also used the raw `set_tests_properties(... PROPERTIES ENVIRONMENT ...)` SET
-    # form and gave BOTH targets one shared XDG home. The helper owns all three
-    # concerns, so there is nothing left here to drift.
+    # These two targets live outside plasmazones/tests, whose directory-scoped
+    # sweep does not reach them, so they get the isolation here. The helper
+    # gives each target its private bus and its own XDG home. Add to its
+    # environment with phosphor_append_test_environment, never with a SET.
     include(${PHOSPHOR_LIBS_CMAKE_DIR}/PhosphorTestIsolation.cmake)
     foreach(_pz_sr_test test_shader_render_layoutloader test_shader_render_metadataloader)
         phosphor_apply_test_isolation(${_pz_sr_test})

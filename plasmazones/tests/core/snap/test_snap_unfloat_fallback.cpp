@@ -11,7 +11,7 @@
 // exercise the OFF gate and the headless not-found fallthrough).
 //
 // This file uses QTEST_MAIN so a QGuiApplication exists; under the offscreen QPA
-// platform (wired for every test in tests/unit/CMakeLists.txt) primaryScreen()
+// platform (wired for every test in tests/CMakeLists.txt) primaryScreen()
 // is a real screen with valid geometry, so zoneGeometry() resolves and the
 // resolver's full chain — opt-in gate → screen resolution → layout lookup →
 // zone selection (last-used → first-empty → first-zone) → geometry — can be

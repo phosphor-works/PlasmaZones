@@ -48,7 +48,7 @@ using Mode = PhosphorZones::AssignmentEntry::Mode;
 namespace {
 
 // Stable-id-shaped screen names, for the same reason spelled out at the top of
-// tests/unit/config/test_settings_disable_per_mode.cpp: every assertion below
+// tests/config/test_settings_disable_per_mode.cpp: every assertion below
 // compares a screen name the code stored and handed back through
 // Settings::disabledMonitors, which resolves connector names on EVERY read.
 //

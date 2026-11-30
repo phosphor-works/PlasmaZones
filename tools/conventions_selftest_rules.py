@@ -517,7 +517,7 @@ def _license_tree_failures(partition_readable) -> list[str]:
         ("plasmazones/data/overlays/probe/effect.frag", lgpl, False),
         # A tests/**/data/ path is NOT one of those trees — the anchor is what keeps it
         # governed, and an unanchored pattern used to swallow it.
-        ("plasmazones/tests/unit/data/d.cpp", lgpl, True),
+        ("plasmazones/tests/data/d.cpp", lgpl, True),
     ]
 
     saved_repo = g["REPO"]
@@ -580,7 +580,7 @@ def _remaining_rule_failures(partition_readable) -> list[str]:
         i18n_include = write("src/inc.cpp", "#include <KLocalizedString>\nvoid f() {}\n")
         i18n_call = write("src/call.cpp", 'void f() { auto s = i18nc("ctx", "text"); }\n')
         i18n_comment = write("src/comment.cpp", '// i18n("in a comment") and <KLocalizedString>\nvoid f() {}\n')
-        i18n_test = write("plasmazones/tests/unit/t.cpp", 'void f() { auto s = i18n("text"); }\n')
+        i18n_test = write("plasmazones/tests/t.cpp", 'void f() { auto s = i18n("text"); }\n')
         i18n_allowed = write("plasmazones/src/phosphor_qml_i18n.cpp", 'void f() { auto s = i18n("text"); }\n')
         # A method whose NAME ends in i18n must not match: the lookbehind is what stops
         # `obj.i18n(` and `Ns::i18n(` from reading as the free function.
@@ -592,7 +592,7 @@ def _remaining_rule_failures(partition_readable) -> list[str]:
         cfg_accessor = write("src/daemon/y.cpp", "auto g = ConfigDefaults::snappingBehaviorGroup();\n")
         cfg_def = write("plasmazones/src/config/configkeys.h",
                         'inline QString g() { return QStringLiteral("Snapping.Behavior.ZoneSpan"); }\n')
-        cfg_test = write("plasmazones/tests/unit/cfg.cpp", 'auto g = QStringLiteral("Snapping.Behavior.ZoneSpan");\n')
+        cfg_test = write("plasmazones/tests/cfg.cpp", 'auto g = QStringLiteral("Snapping.Behavior.ZoneSpan");\n')
         # A dot-path that is not one of the known v2 groups must not match, or the rule
         # would fire on every dotted string literal in the tree.
         cfg_other = write("src/daemon/z.cpp", 'auto s = QStringLiteral("Some.Other.Thing");\n')

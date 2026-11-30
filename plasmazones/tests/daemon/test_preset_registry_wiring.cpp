@@ -17,7 +17,7 @@
  * limitation is real: the apply fires ONLY on a second init (on the first, m_settings is
  * still null when setupShaderPresets runs), and standing up an OverlayService in a
  * fixture is not currently possible — its constructor requires a QGuiApplication, builds
- * a Wayland transport and a screen provider, and nothing in tests/unit constructs one
+ * a Wayland transport and a screen provider, and nothing in tests constructs one
  * (only helpers/StubOverlayService.h, which implements the interface rather than the
  * class). So this pins a textual pattern, not a behaviour: it is brittle against
  * renaming, and it cannot see whether the call is reached, only that it is there.

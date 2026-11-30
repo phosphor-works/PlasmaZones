@@ -16,7 +16,7 @@
  * priority is the explicit floor every pinned rule outranks.
  *
  * This suite ports the behavioural scenarios from
- * tests/unit/core/test_layoutmanager_assignment.cpp — exact-match-wins,
+ * tests/core/test_layoutmanager_assignment.cpp — exact-match-wins,
  * activity-beats-desktop, screen-only display default, mode-only autotile
  * entries, catch-all fallback — and asserts a RuleEvaluator over the context
  * rules resolves each windowless context query to the engine-mode / layout
@@ -25,7 +25,7 @@
  * SCOPE — this suite proves the rule MODEL is priority-correct: it exercises
  * the RuleEvaluator + ContextRuleBridge directly. LayoutRegistry's own
  * re-implementation on this model is verified separately by
- * tests/unit/core/test_layoutmanager_assignment.cpp (the assignment oracle
+ * tests/core/test_layoutmanager_assignment.cpp (the assignment oracle
  * suite, which runs against the rule-backed registry). The connector-name /
  * virtual-screen fallback is a query-side retry loop in LayoutRegistry and is
  * out of this model-level suite's scope by design.
@@ -41,7 +41,7 @@
  *
  * The context-slot cascade proofs (gaps, orientation, active-layout, tiling
  * params, overlay, locks, per-mode gaps) live in the companion suite
- * tests/unit/core/test_rule_cascade_context.cpp, sharing the harness in
+ * tests/core/test_rule_cascade_context.cpp, sharing the harness in
  * RuleCascadeFixture.h.
  */
 

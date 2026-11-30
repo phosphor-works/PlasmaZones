@@ -21,7 +21,7 @@ path = [
     "plasmazones/kcm/about/kcm_plasmazones_about.json",
     "plasmazones/kwin-effect/metadata.json",
     "plasmazones/translations/*.ts",
-    "plasmazones/tests/unit/scripting/data/golden_zones.txt",
+    "plasmazones/tests/scripting/data/golden_zones.txt",
     "docs/media/**",
 ]
 SPDX-FileCopyrightText = "2026 Phosphor Works Team"
@@ -30,7 +30,7 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 # The fixture names its license in a "_comment" string, which REUSE does not
 # read as a tag.
 [[annotations]]
-path = "plasmazones/tests/unit/helpers/two-screens.json"
+path = "plasmazones/tests/helpers/two-screens.json"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Phosphor Works Team"
 SPDX-License-Identifier = "GPL-3.0-or-later"

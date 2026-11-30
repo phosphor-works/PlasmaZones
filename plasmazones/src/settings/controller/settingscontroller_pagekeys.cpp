@@ -143,7 +143,7 @@ bool isDecorationPage(const QString& page)
 // to decorationpagescope.{h,cpp}: they are pure page→root scoping logic with
 // no SettingsController dependency, split out so the root dispatch and
 // root-scoped diffing are directly unit-testable
-// (tests/unit/settings/test_decoration_page_scope.cpp) without constructing
+// (tests/settings/test_decoration_page_scope.cpp) without constructing
 // the whole settings-app object graph.
 
 // The decoration "value" surface: one Store-backed key. It cannot ride the
