@@ -528,4 +528,59 @@ const QList<PhosphorControl::ConfigEntry>& scrollingZoneSelectorPageEntries()
     return entries;
 }
 
+const QList<PhosphorControl::ConfigEntry>& windowAppearancePageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString windows = CD::windowsAppearanceGroup();
+        const QString performance = CD::decorationsPerformanceGroup();
+        const QString filtering = CD::decorationsWindowFilteringGroup();
+        const QString gapsGroup = CD::gapsGroup();
+        const QString borders = QStringLiteral("borders");
+        const QString opacityTint = QStringLiteral("opacityTint");
+        const QString decorations = QStringLiteral("decorations");
+        const QString windowFiltering = QStringLiteral("windowFiltering");
+        const QString blur = QStringLiteral("decorationBlur");
+        const QString gaps = QStringLiteral("gaps");
+        const QString perf = QStringLiteral("decorationPerformance");
+        return Entries{
+            // The toggle of each of the first two cards is a setting, so its
+            // anchor is the anchor of the card.
+            {borders, windows, CD::showBorderKey(), borders},
+            {QStringLiteral("borderScope"), windows, CD::borderScopeKey(), borders},
+            {QStringLiteral("borderWidth"), windows, CD::widthKey(), borders},
+            {QStringLiteral("cornerRadius"), windows, CD::radiusKey(), borders},
+            {QStringLiteral("activeBorderColor"), windows, CD::borderColorActiveKey(), borders},
+            {QStringLiteral("inactiveBorderColor"), windows, CD::borderColorInactiveKey(), borders},
+            {opacityTint, windows, CD::showOpacityTintKey(), opacityTint},
+            {QStringLiteral("opacityTintScope"), windows, CD::opacityTintScopeKey(), opacityTint},
+            {QStringLiteral("windowOpacity"), windows, CD::opacityKey(), opacityTint},
+            {QStringLiteral("tintStrength"), windows, CD::tintStrengthKey(), opacityTint},
+            {QStringLiteral("tintColor"), windows, CD::tintColorKey(), opacityTint},
+            {QStringLiteral("hideTitleBars"), windows, CD::hideTitleBarsKey(), decorations},
+            {QStringLiteral("hideTitleBarsScope"), windows, CD::titleBarScopeKey(), decorations},
+            {QStringLiteral("focusFadeDuration"), windows, CD::focusFadeDurationKey(), decorations},
+            {QStringLiteral("excludeTransient"), filtering, CD::transientWindowsKey(), windowFiltering},
+            {QStringLiteral("minimumWindowWidth"), filtering, CD::minimumWindowWidthKey(), windowFiltering},
+            {QStringLiteral("minimumWindowHeight"), filtering, CD::minimumWindowHeightKey(), windowFiltering},
+            {QStringLiteral("decorationBlurQuality"), performance, CD::blurScaleMultiplierKey(), blur},
+            // The Gaps card is per-monitor: its QML reads the override of the
+            // screen in scope (the "gap" section of the autotile overrides)
+            // before the global value of each anchor.
+            {QStringLiteral("primaryGap"), gapsGroup, CD::innerGapKey(), gaps},
+            {QStringLiteral("outerGap"), gapsGroup, CD::outerGapKey(), gaps},
+            {QStringLiteral("perSideOuterGaps"), gapsGroup, CD::usePerSideOuterGapKey(), gaps},
+            {QStringLiteral("outerGapTop"), gapsGroup, CD::outerGapTopKey(), gaps},
+            {QStringLiteral("outerGapBottom"), gapsGroup, CD::outerGapBottomKey(), gaps},
+            {QStringLiteral("outerGapLeft"), gapsGroup, CD::outerGapLeftKey(), gaps},
+            {QStringLiteral("outerGapRight"), gapsGroup, CD::outerGapRightKey(), gaps},
+            {QStringLiteral("decorationAnimateFocusedOnly"), performance, CD::animateFocusedOnlyKey(), perf},
+            {QStringLiteral("decorationSuppressWhileFullscreen"), performance, CD::suppressWhileFullscreenKey(), perf},
+            {QStringLiteral("decorationPauseWhenIdle"), performance, CD::pauseWhenIdleKey(), perf},
+            {QStringLiteral("decorationIdleTimeout"), performance, CD::idleTimeoutSecKey(), perf},
+        };
+    }();
+    return entries;
+}
+
 } // namespace PlasmaZones

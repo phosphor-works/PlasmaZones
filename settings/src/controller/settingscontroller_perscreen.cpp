@@ -156,9 +156,8 @@ bool SettingsController::scrollingStripVerticalForScreen(const QString& screenNa
 // ── Per-screen gap overrides (config-backed) ─────────────────────────────
 // A per-monitor gap override is the gap-dimension sub-domain of the per-screen
 // autotile config store (unified — one value per monitor drives both snap and
-// tile). The Gaps card's monitor scope chip drives has/clear through these; the
-// gap controls themselves read/write via the WindowAppearanceController's
-// gapValue/writeGap invokables.
+// tile). The old form of the monitor scope chip drives has/clear through these.
+// The Gaps card uses the "gap" section of the autotile overrides part.
 
 bool SettingsController::hasPerScreenGapOverride(const QString& screenName) const
 {

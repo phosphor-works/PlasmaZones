@@ -437,47 +437,10 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         // scope chip (its override dot + clearPerScreenGapOverride), matching the
         // established per-monitor-override UX; the global footer Save/Discard
         // handles them via the per-screen save path.
-        {QStringLiteral("window-appearance"),
-         {
-             {CD::windowsAppearanceGroup(), CD::showBorderKey()},
-             {CD::windowsAppearanceGroup(), CD::borderScopeKey()},
-             {CD::windowsAppearanceGroup(), CD::widthKey()},
-             {CD::windowsAppearanceGroup(), CD::radiusKey()},
-             {CD::windowsAppearanceGroup(), CD::borderColorActiveKey()},
-             {CD::windowsAppearanceGroup(), CD::borderColorInactiveKey()},
-             {CD::windowsAppearanceGroup(), CD::hideTitleBarsKey()},
-             {CD::windowsAppearanceGroup(), CD::titleBarScopeKey()},
-             {CD::windowsAppearanceGroup(), CD::focusFadeDurationKey()},
-             // Decoration performance — the first four are the Performance
-             // card on this page, bounding WHEN the decoration chain animates
-             // (what decides whether the GPU can leave its top power state at
-             // all).
-             {CD::decorationsPerformanceGroup(), CD::animateFocusedOnlyKey()},
-             {CD::decorationsPerformanceGroup(), CD::pauseWhenIdleKey()},
-             {CD::decorationsPerformanceGroup(), CD::idleTimeoutSecKey()},
-             {CD::decorationsPerformanceGroup(), CD::suppressWhileFullscreenKey()},
-             // Same config group, different card: the Blur card's quality
-             // multiplier, the per-frame cost lever.
-             {CD::decorationsPerformanceGroup(), CD::blurScaleMultiplierKey()},
-             {CD::windowsAppearanceGroup(), CD::showOpacityTintKey()},
-             {CD::windowsAppearanceGroup(), CD::opacityTintScopeKey()},
-             {CD::windowsAppearanceGroup(), CD::opacityKey()},
-             {CD::windowsAppearanceGroup(), CD::tintStrengthKey()},
-             {CD::windowsAppearanceGroup(), CD::tintColorKey()},
-             // Window filtering — the Decorations → General page (this
-             // window-appearance page) hosts the WindowFilterCard bound to the
-             // Decorations.WindowFiltering group.
-             {CD::decorationsWindowFilteringGroup(), CD::transientWindowsKey()},
-             {CD::decorationsWindowFilteringGroup(), CD::minimumWindowWidthKey()},
-             {CD::decorationsWindowFilteringGroup(), CD::minimumWindowHeightKey()},
-             {CD::gapsGroup(), CD::innerGapKey()},
-             {CD::gapsGroup(), CD::outerGapKey()},
-             {CD::gapsGroup(), CD::usePerSideOuterGapKey()},
-             {CD::gapsGroup(), CD::outerGapTopKey()},
-             {CD::gapsGroup(), CD::outerGapBottomKey()},
-             {CD::gapsGroup(), CD::outerGapLeftKey()},
-             {CD::gapsGroup(), CD::outerGapRightKey()},
-         }},
+        // The Windows.*, Gaps.* and decoration keys of the page. The per-monitor
+        // gap overrides are in the per-screen autotile store, not in flat
+        // config keys: the scope chip of the Gaps card clears them.
+        {QStringLiteral("window-appearance"), PhosphorControl::configKeys(windowAppearancePageEntries())},
         // The keys of a ConfigPage come from its page data.
         {QStringLiteral("editor"), PhosphorControl::configKeys(editorPageEntries())},
     };

@@ -77,4 +77,11 @@ const QList<PhosphorControl::ConfigEntry>& snappingZoneSelectorPageEntries();
 /// anchors, with Snapping > Zone Selector.
 const QList<PhosphorControl::ConfigEntry>& scrollingZoneSelectorPageEntries();
 
+/// Appearance > Decorations > General (WindowAppearancePage.qml): the window
+/// border, the opacity and tint, the title bars, the window filtering and the
+/// blur of the decorations, the shared gaps and the decoration performance.
+/// The Gaps card is per-monitor: the page QML reads the override of the
+/// screen in scope before the global value of each gap anchor.
+const QList<PhosphorControl::ConfigEntry>& windowAppearancePageEntries();
+
 } // namespace PlasmaZones

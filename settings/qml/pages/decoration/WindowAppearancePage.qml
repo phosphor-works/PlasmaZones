@@ -9,20 +9,20 @@ import org.kde.kirigami as Kirigami
 import org.phosphor.control
 
 // "Appearance → Decorations → General" page. The window border, title-bar, and
-// gap values are plain config settings (Windows.* and Gaps.*), edited through
-// the ISettings-backed WindowAppearanceController. Each control reads/writes
-// the matching controller property; per-window overrides remain ordinary
+// gap values are plain config settings (Windows.* and Gaps.*), bound by the
+// anchors of the page data; per-window overrides remain ordinary
 // higher-priority rules edited on the Rules page.
 SettingsFlickable {
     id: root
 
     // PageHost sets both before the page's bindings run, because this page's
     // registry entry passes context (PageRegistry::Entry::passesContext).
-    // `controller` is this page's WindowAppearanceController: window border /
-    // title bar + gap values and the CONSTANT slider bounds. settingsApp is
-    // declared even though this page does not read it: PageHost passes it to
-    // every such page, and assigning it to a page that lacks the property
-    // logs an error on every build.
+    // `controller` is this page's ConfigPage, with the data
+    // windowAppearancePageEntries() in pagedata.cpp, and the parts `scope` and
+    // `overrides` (the autotile overrides) of the per-monitor Gaps card.
+    // settingsApp is declared even though this page does not read it:
+    // PageHost passes it to every such page, and assigning it to a page that
+    // lacks the property logs an error on every build.
     required property QtObject controller
     required property ApplicationController settingsApp
 
@@ -30,7 +30,7 @@ SettingsFlickable {
     // toggle is off through the card's own body gate: the toggle disables the
     // body, and a disabled SettingsRow or SettingsSeparator hides itself.
     // The title-bar scope row is only meaningful while title bars are hidden.
-    readonly property bool hideTitleBarsOn: root.controller.hideWindowTitleBars
+    readonly property bool hideTitleBarsOn: root.controller.values.hideTitleBars
 
     // Simple/advanced split on this page: simple mode keeps the everyday
     // decoration controls (border on/off + width/radius/colour, hide title
@@ -39,15 +39,6 @@ SettingsFlickable {
     // filtering, the performance card) declare `advancedOnly: true` on their
     // card or row. Note the opacity+tint card itself stays in simple mode; only
     // its scope picker and the separator beside it are advanced.
-
-    // "Apply to" scope options for the border / title-bar / opacity values, in
-    // the order the schema declares them. The three keys share one token set,
-    // so one lookup serves all three pickers.
-    //
-    // Sourced from the schema rather than written out here: the tokens are the
-    // ones the validator accepts and the words come from the shared label
-    // table, so a picker cannot offer a scope the effect would reject.
-    readonly property var scopeOptions: settingsController.valueOptions("Windows", "BorderScope")
 
     // Blur-quality tiers for the Blur card: a multiplier on the buffer-pass
     // resolution each decoration pack declares. Fixed tiers rather than a free
@@ -90,16 +81,6 @@ SettingsFlickable {
         return best;
     }
 
-    // Index of @p scope in scopeOptions, or -1 when it is not a listed token.
-    function scopeIndex(scope) {
-        for (var i = 0; i < root.scopeOptions.length; ++i) {
-            if (root.scopeOptions[i].value === scope) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
     // The tint colour is always stored opaque. The opacity-tint shader ignores
     // the colour's own alpha and uses the tint strength slider as the sole
     // control, so storing a translucent colour would silently discard
@@ -110,69 +91,15 @@ SettingsFlickable {
         return "#FF" + hex.slice(3);
     }
 
-    // Scope-aware gap values for the Gaps card. gapValue() reads C++ state (the
-    // per-monitor config override, falling back to the global value) that QML
-    // can't bind to reactively, so these are refreshed imperatively by
-    // refreshGaps() from the Connections below whenever the scope, the per-
-    // monitor overrides, or the global gap values change.
-    property int gapInnerValue: 0
-    property int gapOuterValue: 0
-    property bool gapUsePerSideValue: false
-    property int gapTopValue: 0
-    property int gapBottomValue: 0
-    property int gapLeftValue: 0
-    property int gapRightValue: 0
+    // Reads and writes the gaps of the screen in scope, for the Gaps card.
+    PerScreenOverrideHelper {
+        id: psHelper
 
-    function refreshGaps() {
-        const scope = settingsController.scopeScreenName;
-        root.gapInnerValue = root.controller.gapValue(scope, "InnerGap");
-        root.gapOuterValue = root.controller.gapValue(scope, "OuterGap");
-        root.gapUsePerSideValue = root.controller.gapValue(scope, "UsePerSideOuterGap");
-        root.gapTopValue = root.controller.gapValue(scope, "OuterGapTop");
-        root.gapBottomValue = root.controller.gapValue(scope, "OuterGapBottom");
-        root.gapLeftValue = root.controller.gapValue(scope, "OuterGapLeft");
-        root.gapRightValue = root.controller.gapValue(scope, "OuterGapRight");
-    }
-
-    Component.onCompleted: root.refreshGaps()
-
-    // Re-read the scoped gap values when the monitor scope or its overrides
-    // change (mirrors the per-screen refresh on the Tiling Algorithm page).
-    Connections {
-        target: settingsController
-        function onScopeScreenNameChanged() {
-            root.refreshGaps();
-        }
-        function onPerScreenOverridesChanged() {
-            root.refreshGaps();
-        }
-    }
-
-    // Re-read when a GLOBAL gap value changes (e.g. an "All Monitors" edit or a
-    // per-page reset) so the card tracks the config even while scoped globally.
-    Connections {
-        target: root.controller
-        function onInnerGapChanged() {
-            root.refreshGaps();
-        }
-        function onOuterGapChanged() {
-            root.refreshGaps();
-        }
-        function onUsePerSideOuterGapChanged() {
-            root.refreshGaps();
-        }
-        function onOuterGapTopChanged() {
-            root.refreshGaps();
-        }
-        function onOuterGapBottomChanged() {
-            root.refreshGaps();
-        }
-        function onOuterGapLeftChanged() {
-            root.refreshGaps();
-        }
-        function onOuterGapRightChanged() {
-            root.refreshGaps();
-        }
+        controller: root.controller
+        // Shared app-wide scope — a monitor picked on any per-monitor page
+        // stays picked here.
+        scope: root.controller.parts.scope
+        overrides: root.controller.parts.overrides
     }
 
     contentHeight: content.implicitHeight
@@ -192,8 +119,8 @@ SettingsFlickable {
             headerText: i18n("Borders")
             searchAnchor: "borders"
             showToggle: true
-            toggleChecked: root.controller.showWindowBorder
-            onToggleClicked: checked => root.controller.showWindowBorder = checked
+            toggleChecked: root.controller.values.borders
+            onToggleClicked: checked => root.controller.values.borders = checked
             collapsible: true
 
             contentItem: ColumnLayout {
@@ -218,12 +145,10 @@ SettingsFlickable {
                     searchAnchor: "borderScope"
                     description: i18n("Which windows get a border")
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Apply borders to")
-                        textRole: "text"
-                        model: root.scopeOptions
-                        currentIndex: root.scopeIndex(root.controller.borderScope)
-                        onActivated: index => root.controller.borderScope = root.scopeOptions[index].value
+                        controller: root.controller
+                        anchor: "borderScope"
                     }
                 }
 
@@ -236,23 +161,10 @@ SettingsFlickable {
                     searchAnchor: "borderWidth"
                     description: i18n("Thickness of the colored border around windows")
 
-                    SettingsSpinBox {
-                        id: borderWidthSpin
-
+                    ConfigSpinBox {
                         accessibleName: i18n("Border width")
-                        from: root.controller.borderWidthMin
-                        to: root.controller.borderWidthMax
-                        onValueModified: value => root.controller.windowBorderWidth = value
-                        // Feed value through a guarded Binding so a config change
-                        // keeps refreshing the control: a plain `value:` binding is
-                        // destroyed by SettingsSpinBox's own edit echo after the
-                        // first edit. RestoreNone + the focus gate keeps a live edit
-                        // from being clobbered.
-                        Binding on value {
-                            value: root.controller.windowBorderWidth
-                            when: !borderWidthSpin.editing
-                            restoreMode: Binding.RestoreNone
-                        }
+                        controller: root.controller
+                        anchor: "borderWidth"
                     }
                 }
 
@@ -263,21 +175,10 @@ SettingsFlickable {
                     searchAnchor: "cornerRadius"
                     description: i18n("Roundness of the border corners (0 for square)")
 
-                    SettingsSpinBox {
-                        id: borderRadiusSpin
-
+                    ConfigSpinBox {
                         accessibleName: i18n("Corner radius")
-                        from: root.controller.borderRadiusMin
-                        to: root.controller.borderRadiusMax
-                        onValueModified: value => root.controller.windowBorderRadius = value
-                        // See borderWidthSpin: guarded Binding so a config change
-                        // keeps refreshing after the first edit destroys a plain
-                        // binding.
-                        Binding on value {
-                            value: root.controller.windowBorderRadius
-                            when: !borderRadiusSpin.editing
-                            restoreMode: Binding.RestoreNone
-                        }
+                        controller: root.controller
+                        anchor: "cornerRadius"
                     }
                 }
 
@@ -296,7 +197,7 @@ SettingsFlickable {
                     searchAnchor: "activeBorderColor"
                     description: i18n("Border color for the focused window. Follows the color scheme unless you pick one.")
 
-                    storedColor: root.controller.windowBorderColorActive
+                    storedColor: root.controller.values.activeBorderColor
                     // The colour the focused border actually draws while it
                     // follows the scheme: the live zone highlight, alpha
                     // included — which is the scheme accent unless the user
@@ -306,7 +207,7 @@ SettingsFlickable {
                     themeColor: appSettings.highlightColor
                     picker: borderColorDialog
                     onColorChosen: function (hex) {
-                        root.controller.windowBorderColorActive = hex;
+                        root.controller.values.activeBorderColor = hex;
                     }
                 }
 
@@ -319,14 +220,14 @@ SettingsFlickable {
                     searchAnchor: "inactiveBorderColor"
                     description: i18n("Border color for unfocused windows. Follows the color scheme unless you pick one.")
 
-                    storedColor: root.controller.windowBorderColorInactive
+                    storedColor: root.controller.values.inactiveBorderColor
                     // The unfocused border follows the system INACTIVE colour
                     // (alpha included), not the accent, matching what the
                     // border actually draws.
                     themeColor: appSettings.inactiveColor
                     picker: borderColorDialog
                     onColorChosen: function (hex) {
-                        root.controller.windowBorderColorInactive = hex;
+                        root.controller.values.inactiveBorderColor = hex;
                     }
                 }
             }
@@ -343,8 +244,8 @@ SettingsFlickable {
             headerText: i18n("Opacity and tint")
             searchAnchor: "opacityTint"
             showToggle: true
-            toggleChecked: root.controller.showWindowOpacityTint
-            onToggleClicked: checked => root.controller.showWindowOpacityTint = checked
+            toggleChecked: root.controller.values.opacityTint
+            onToggleClicked: checked => root.controller.values.opacityTint = checked
             collapsible: true
 
             contentItem: ColumnLayout {
@@ -368,12 +269,10 @@ SettingsFlickable {
                     searchAnchor: "opacityTintScope"
                     description: i18n("Which windows are faded and tinted")
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Apply opacity and tint to")
-                        textRole: "text"
-                        model: root.scopeOptions
-                        currentIndex: root.scopeIndex(root.controller.opacityTintScope)
-                        onActivated: index => root.controller.opacityTintScope = root.scopeOptions[index].value
+                        controller: root.controller
+                        anchor: "opacityTintScope"
                     }
                 }
 
@@ -388,13 +287,10 @@ SettingsFlickable {
                     searchAnchor: "windowOpacity"
                     description: i18n("How visible matched windows stay, where 100% is fully opaque")
 
-                    SettingsSlider {
+                    ConfigPercentSlider {
                         accessibleName: i18n("Opacity")
-                        from: Math.round(root.controller.windowOpacityMin * 100)
-                        to: Math.round(root.controller.windowOpacityMax * 100)
-                        tickMarkStepSize: 10
-                        value: Math.round(root.controller.windowOpacity * 100)
-                        onMoved: value => root.controller.windowOpacity = value / 100
+                        controller: root.controller
+                        anchor: "windowOpacity"
                     }
                 }
 
@@ -405,13 +301,10 @@ SettingsFlickable {
                     searchAnchor: "tintStrength"
                     description: i18n("How strongly the tint color blends over the window, where 0% keeps it untinted")
 
-                    SettingsSlider {
+                    ConfigPercentSlider {
                         accessibleName: i18n("Tint strength")
-                        from: Math.round(root.controller.windowTintStrengthMin * 100)
-                        to: Math.round(root.controller.windowTintStrengthMax * 100)
-                        tickMarkStepSize: 10
-                        value: Math.round(root.controller.windowTintStrength * 100)
-                        onMoved: value => root.controller.windowTintStrength = value / 100
+                        controller: root.controller
+                        anchor: "tintStrength"
                     }
                 }
 
@@ -426,7 +319,7 @@ SettingsFlickable {
                     searchAnchor: "tintColor"
                     description: i18n("Color the window is washed with when the tint strength is above zero. Follows the color scheme unless you pick one.")
 
-                    storedColor: root.controller.windowTintColor
+                    storedColor: root.controller.values.tintColor
                     // Preview the live highlight the tint follows — with its
                     // alpha stripped, because the tint contract on this page
                     // is "stored opaque, strength is the sole alpha" and the
@@ -439,7 +332,7 @@ SettingsFlickable {
                         // Stored opaque unless it is the row's own sentinel;
                         // the tint strength slider is the sole alpha (see
                         // hexToOpaqueHex).
-                        root.controller.windowTintColor = hex === tintColorRow.sentinel ? hex : root.hexToOpaqueHex(hex);
+                        root.controller.values.tintColor = hex === tintColorRow.sentinel ? hex : root.hexToOpaqueHex(hex);
                     }
                 }
             }
@@ -462,10 +355,10 @@ SettingsFlickable {
                     searchAnchor: "hideTitleBars"
                     description: i18n("Remove window title bars, restored when a window floats")
 
-                    SettingsSwitch {
-                        checked: root.controller.hideWindowTitleBars
+                    ConfigSwitch {
                         accessibleName: i18n("Hide title bars")
-                        onToggled: newValue => root.controller.hideWindowTitleBars = newValue
+                        controller: root.controller
+                        anchor: "hideTitleBars"
                     }
                 }
 
@@ -481,12 +374,10 @@ SettingsFlickable {
                     searchAnchor: "hideTitleBarsScope"
                     description: i18n("Which windows lose their title bar")
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Hide title bars on")
-                        textRole: "text"
-                        model: root.scopeOptions
-                        currentIndex: root.scopeIndex(root.controller.titleBarScope)
-                        onActivated: index => root.controller.titleBarScope = root.scopeOptions[index].value
+                        controller: root.controller
+                        anchor: "hideTitleBarsScope"
                     }
                 }
 
@@ -502,15 +393,15 @@ SettingsFlickable {
 
                     SettingsSlider {
                         accessibleName: i18n("Focus fade duration")
-                        from: root.controller.focusFadeDurationMin
-                        to: root.controller.focusFadeDurationMax
+                        from: root.controller.meta("focusFadeDuration").minimum
+                        to: root.controller.meta("focusFadeDuration").maximum
                         stepSize: 10
                         tickMarkStepSize: 100
-                        value: root.controller.focusFadeDuration
+                        value: root.controller.values.focusFadeDuration
                         valueSuffix: " " + i18nc("milliseconds, unit appended to a slider value", "ms")
                         labelWidth: Kirigami.Units.gridUnit * 4
                         onMoved: value => {
-                            root.controller.focusFadeDuration = Math.round(value);
+                            root.controller.values.focusFadeDuration = Math.round(value);
                         }
                     }
                 }
@@ -531,31 +422,31 @@ SettingsFlickable {
             // Advanced-only: which windows get decorated is a power filter.
             advancedOnly: true
 
-            excludeTransient: appSettings.decorationExcludeTransientWindows
+            excludeTransient: root.controller.values.excludeTransient
             transientDescription: i18n("Skip borders for dialogs, popups, and menus")
             transientAccessibleName: i18n("Exclude transient windows from decorations")
             onExcludeTransientToggled: value => {
-                appSettings.decorationExcludeTransientWindows = value;
+                root.controller.values.excludeTransient = value;
             }
 
-            minWidth: appSettings.decorationMinimumWindowWidth
-            minWidthFrom: root.controller.decorationMinimumWindowWidthMin
-            minWidthTo: root.controller.decorationMinimumWindowWidthMax
+            minWidth: root.controller.values.minimumWindowWidth
+            minWidthFrom: root.controller.meta("minimumWindowWidth").minimum
+            minWidthTo: root.controller.meta("minimumWindowWidth").maximum
             minWidthDescription: i18n("Windows narrower than this get no border")
             minWidthDisabledDescription: i18n("Disabled (no width threshold)")
             minWidthAccessibleName: i18n("Minimum window width for decorations")
             onMinWidthModified: value => {
-                appSettings.decorationMinimumWindowWidth = value;
+                root.controller.values.minimumWindowWidth = value;
             }
 
-            minHeight: appSettings.decorationMinimumWindowHeight
-            minHeightFrom: root.controller.decorationMinimumWindowHeightMin
-            minHeightTo: root.controller.decorationMinimumWindowHeightMax
+            minHeight: root.controller.values.minimumWindowHeight
+            minHeightFrom: root.controller.meta("minimumWindowHeight").minimum
+            minHeightTo: root.controller.meta("minimumWindowHeight").maximum
             minHeightDescription: i18n("Windows shorter than this get no border")
             minHeightDisabledDescription: i18n("Disabled (no height threshold)")
             minHeightAccessibleName: i18n("Minimum window height for decorations")
             onMinHeightModified: value => {
-                appSettings.decorationMinimumWindowHeight = value;
+                root.controller.values.minimumWindowHeight = value;
             }
         }
 
@@ -599,8 +490,8 @@ SettingsFlickable {
                         Accessible.name: i18n("Blur quality")
                         textRole: "text"
                         model: root.blurQualityOptions
-                        currentIndex: root.blurQualityIndex(appSettings.decorationBlurScaleMultiplier)
-                        onActivated: index => appSettings.decorationBlurScaleMultiplier = root.blurQualityOptions[index].value
+                        currentIndex: root.blurQualityIndex(root.controller.values.decorationBlurQuality)
+                        onActivated: index => root.controller.values.decorationBlurQuality = root.blurQualityOptions[index].value
                     }
                 }
             }
@@ -614,37 +505,20 @@ SettingsFlickable {
         GapsSettingsCard {
             Layout.fillWidth: true
             searchAnchor: "gaps"
-            gapMin: root.controller.outerGapMin
-            gapMax: root.controller.outerGapMax
-            primaryGapMin: root.controller.innerGapMin
-            primaryGapMax: root.controller.innerGapMax
+            controller: root.controller
+            scopeHelper: psHelper
             primaryGapLabel: i18n("Inner gap")
             primaryGapDescription: i18n("Space between windows")
             outerGapLabel: i18n("Outer gap")
             outerGapDescription: i18n("Space from the screen edges to windows")
-            showSmartGaps: false
-            // Per-monitor scope chip, config-backed. "All Monitors" ("" scope)
-            // edits the global gap config; a specific monitor edits its per-screen
-            // override. The chip's override dot / reset poll hasPerScreenGapOverride /
-            // clearPerScreenGapOverride on the controller.
+            // Per-monitor scope chip. "All Monitors" edits the global gap
+            // config; a specific monitor edits its per-screen override. The
+            // chip reports and clears the "gap" section of the autotile
+            // overrides.
             scopeEnabled: true
-            scopeAppSettings: settingsController
-            scopeHasOverridesMethod: "hasPerScreenGapOverride"
-            scopeClearerMethod: "clearPerScreenGapOverride"
-            primaryGapValue: root.gapInnerValue
-            outerGapValue: root.gapOuterValue
-            usePerSideOuterGap: root.gapUsePerSideValue
-            outerGapTopValue: root.gapTopValue
-            outerGapBottomValue: root.gapBottomValue
-            outerGapLeftValue: root.gapLeftValue
-            outerGapRightValue: root.gapRightValue
-            onPrimaryGapModified: value => root.controller.writeGap(settingsController.scopeScreenName, "InnerGap", value)
-            onOuterGapModified: value => root.controller.writeGap(settingsController.scopeScreenName, "OuterGap", value)
-            onUsePerSideOuterGapToggled: checked => root.controller.writeGap(settingsController.scopeScreenName, "UsePerSideOuterGap", checked)
-            onOuterGapTopModified: value => root.controller.writeGap(settingsController.scopeScreenName, "OuterGapTop", value)
-            onOuterGapBottomModified: value => root.controller.writeGap(settingsController.scopeScreenName, "OuterGapBottom", value)
-            onOuterGapLeftModified: value => root.controller.writeGap(settingsController.scopeScreenName, "OuterGapLeft", value)
-            onOuterGapRightModified: value => root.controller.writeGap(settingsController.scopeScreenName, "OuterGapRight", value)
+            scope: root.controller.parts.scope
+            scopeOverrides: root.controller.parts.overrides
+            scopeSection: "gap"
         }
 
         // =====================================================================
@@ -673,14 +547,10 @@ SettingsFlickable {
                     searchAnchor: "decorationAnimateFocusedOnly"
                     description: i18n("Other windows keep their decoration but stop moving. Saves graphics card use roughly in proportion to how many windows you have open. Panels and applet popups keep animating, because a panel is never the active window.")
 
-                    SettingsSwitch {
-                        checked: appSettings.decorationAnimateFocusedOnly
+                    ConfigSwitch {
                         accessibleName: i18n("Animate only the active window")
-                        // SettingsSwitch does NOT flip its own `checked` — it emits
-                        // toggled(newValue) and leaves `checked` bound to the source.
-                        // Writing `= checked` here would write back the value we
-                        // already have, so the switch would never change anything.
-                        onToggled: newValue => appSettings.decorationAnimateFocusedOnly = newValue
+                        controller: root.controller
+                        anchor: "decorationAnimateFocusedOnly"
                     }
                 }
 
@@ -689,10 +559,10 @@ SettingsFlickable {
                     searchAnchor: "decorationSuppressWhileFullscreen"
                     description: i18n("Drop every decoration on a monitor while a window on it is fullscreen, the mouse pointer included. Other monitors keep theirs. A fullscreen game or video has no frame to decorate, and it is the last place you want to spend graphics work.")
 
-                    SettingsSwitch {
-                        checked: appSettings.decorationSuppressWhileFullscreen
+                    ConfigSwitch {
                         accessibleName: i18n("Stop while a window is fullscreen")
-                        onToggled: newValue => appSettings.decorationSuppressWhileFullscreen = newValue
+                        controller: root.controller
+                        anchor: "decorationSuppressWhileFullscreen"
                     }
                 }
 
@@ -701,10 +571,10 @@ SettingsFlickable {
                     searchAnchor: "decorationPauseWhenIdle"
                     description: i18n("Stop animating decorations once you have been idle, and start again on the first key press or mouse movement.")
 
-                    SettingsSwitch {
-                        checked: appSettings.decorationPauseWhenIdle
+                    ConfigSwitch {
                         accessibleName: i18n("Pause while you are away")
-                        onToggled: newValue => appSettings.decorationPauseWhenIdle = newValue
+                        controller: root.controller
+                        anchor: "decorationPauseWhenIdle"
                     }
                 }
 
@@ -712,21 +582,21 @@ SettingsFlickable {
                     title: i18n("Idle after")
                     searchAnchor: "decorationIdleTimeout"
                     description: i18n("How long to wait with no input before decorations stop animating.")
-                    enabled: appSettings.decorationPauseWhenIdle
+                    enabled: root.controller.values.decorationPauseWhenIdle
 
                     SettingsSlider {
                         accessibleName: i18n("Idle after")
-                        from: root.controller.decorationIdleTimeoutSecMin
-                        to: root.controller.decorationIdleTimeoutSecMax
+                        from: root.controller.meta("decorationIdleTimeout").minimum
+                        to: root.controller.meta("decorationIdleTimeout").maximum
                         // The range runs to an hour, so a 1s step would put the
                         // useful half-minute band inside a few pixels of track.
                         stepSize: 5
                         tickMarkStepSize: 300
-                        value: appSettings.decorationIdleTimeoutSec
+                        value: root.controller.values.decorationIdleTimeout
                         valueSuffix: " " + i18nc("seconds, unit appended to a slider value", "s")
                         labelWidth: Kirigami.Units.gridUnit * 5
                         onMoved: value => {
-                            appSettings.decorationIdleTimeoutSec = Math.round(value);
+                            root.controller.values.decorationIdleTimeout = Math.round(value);
                         }
                     }
                 }

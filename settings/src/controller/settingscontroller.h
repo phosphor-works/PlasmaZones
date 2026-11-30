@@ -113,7 +113,6 @@ class RegistryShaderPreviewBackend;
 #include "pages/algorithmtuning.h"
 #include "pages/scrollingtriggers.h"
 #include "pages/tilingtriggers.h"
-#include "pages/windowappearancecontroller.h"
 #include "rules/rulecontroller.h"
 
 namespace PlasmaZones {
@@ -826,8 +825,8 @@ public:
 
     // Per-screen gaps are config-backed: a per-monitor override is the gap-
     // dimension sub-domain of the per-screen autotile store (unified snap+tile).
-    // The Gaps card's monitor scope chip drives these; the gap controls
-    // read/write via WindowAppearanceController's gapValue/writeGap.
+    // The old form of the monitor scope chip calls these. The Gaps card uses
+    // the "gap" section of the autotile overrides part.
     Q_INVOKABLE bool hasPerScreenGapOverride(const QString& screenName) const;
     Q_INVOKABLE void clearPerScreenGapOverride(const QString& screenName);
 
@@ -1296,7 +1295,10 @@ private:
     /// (m_scrollingOverrides) and `scrollingConstants`.
     ConfigPage* m_scrollingColumnsPage = nullptr;
     SnappingZonesController* m_snappingZonesPage = nullptr;
-    WindowAppearanceController* m_windowAppearancePage = nullptr;
+    /// Appearance > Decorations > General, a ConfigPage over m_settingsValues
+    /// and its page data, with the parts `scope` (m_monitorScope) and
+    /// `overrides` (m_autotileOverrides).
+    ConfigPage* m_windowAppearancePage = nullptr;
     GeneralPageController* m_generalPage = nullptr;
     /// Parented to `this` so Qt manages lifetime. Every consumer is also a child
     /// of this controller, and `~QObject` deletes children in INSERTION order

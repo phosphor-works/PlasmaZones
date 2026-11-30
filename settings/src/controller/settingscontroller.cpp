@@ -26,7 +26,6 @@
 #include "pages/snappingtriggers.h"
 #include "pages/scrollingtriggers.h"
 #include "pages/tilingtriggers.h"
-#include "pages/windowappearancecontroller.h"
 #include "utils/virtualscreenutils.h"
 #include <PhosphorEngineRuntime/ConfigBackends.h>
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -773,13 +772,14 @@ SettingsController::SettingsController(QObject* parent)
     // CONSTANT bounds facade over ConfigDefaults — no Settings wiring required.
     m_snappingZonesPage = new SnappingZonesController(this);
 
-    // The Window Appearance page is ISettings-backed: it forwards its window
-    // border / title bar and the shared inner/outer gap values straight to
-    // config (Windows.* / Gaps.*). Those values ARE Q_PROPERTY on Settings, so
-    // the meta-object loop above already wires their NOTIFY to
-    // onSettingsPropertyChanged(); the controller only provides the QML-facing
-    // forwarders + the slider bounds.
-    m_windowAppearancePage = new WindowAppearanceController(m_settings, this);
+    // Appearance > Decorations > General. Its Gaps card is per-monitor (the
+    // "gap" section of the autotile overrides). Its settings are Q_PROPERTY
+    // on Settings, so its changed() is not connected.
+    m_windowAppearancePage =
+        new ConfigPage(QStringLiteral("window-appearance"), *m_settingsValues, windowAppearancePageEntries(),
+                       {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                        {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)}},
+                       this);
 
     // General page sub-controller — owns rendering-backend picker data, the
     // shader frame-rate and audio-spectrum bounds with the cava probe, and

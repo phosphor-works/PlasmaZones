@@ -27,8 +27,8 @@ class HostSettings;
 /// one-shot `cavaAvailable` probe, plus the animation-duration / min-distance
 /// / stagger-interval slider bounds that the animation curve editors consume,
 /// plus the snap-side and animation-side window-filtering bounds that the
-/// shared WindowFilterCard reads. The decoration-side filtering bounds live on
-/// WindowAppearanceController, the controller of the page that hosts them.
+/// shared WindowFilterCard reads. The decoration-side filtering bounds come
+/// from the page data of the page that hosts them (windowAppearancePageEntries).
 ///
 /// Import/export of the full config stays on SettingsController — those are
 /// top-level app actions that touch every page, not a "General" concern.

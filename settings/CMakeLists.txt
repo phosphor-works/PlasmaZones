@@ -207,10 +207,6 @@ set(plasmazones_settings_SRCS
     src/pages/generalpagecontroller.cpp
     src/pages/snappingzonescontroller.h
     src/pages/snappingzonescontroller.cpp
-    # Slim "Window Appearance" page bounds + baseline-rule-id facade (also
-    # carries the unified gap slider bounds now that gaps live on this page).
-    src/pages/windowappearancecontroller.h
-    src/pages/windowappearancecontroller.cpp
     src/pages/snappingtriggers.h
     src/pages/snappingtriggers.cpp
     src/pages/overlayspagecontroller.h
