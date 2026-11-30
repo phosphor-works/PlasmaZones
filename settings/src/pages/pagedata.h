@@ -22,6 +22,11 @@ const QList<PhosphorControl::ConfigEntry>& editorPageEntries();
 /// settings.
 const QList<PhosphorControl::ConfigEntry>& scrollingTabsPageEntries();
 
+/// Appearance > Overlays > Appearance (OverlaysAppearancePage.qml): the
+/// colors, the opacity, the border, the labels and the effects of the zone
+/// overlay.
+const QList<PhosphorControl::ConfigEntry>& overlaysAppearancePageEntries();
+
 /// Snapping > Overlay (SnappingOverlayBehaviorPage.qml): the triggers, the
 /// zone span and the display of the drag overlay.
 const QList<PhosphorControl::ConfigEntry>& snappingOverlayBehaviorPageEntries();

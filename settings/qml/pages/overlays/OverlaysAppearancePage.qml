@@ -6,18 +6,32 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 // Appearance → Overlays → Appearance. How the drag-time zone overlay LOOKS: zone
 // colours, opacity, borders and labels (the former "Zones" page) merged with
-// the overlay effects (numbers, flash — the former "Effects" page). Binds
-// snappingZonesPage for border and label bounds. The shader frame rate
-// + audio spectrum controls moved to General, since they drive every shader
-// category (overlay, animation, surface decoration), not just this overlay.
+// the overlay effects (numbers, flash — the former "Effects" page). The shader
+// frame rate + audio spectrum controls moved to General, since they drive every
+// shader category (overlay, animation, surface decoration), not just this
+// overlay.
 SettingsFlickable {
     id: root
 
-    readonly property var zonesBridge: settingsController.snappingZonesPage
-    readonly property int opacitySliderMax: 100
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context. `controller` is this page's ConfigPage:
+    // each setting is bound by its anchor through `controller.values`, and its
+    // range and default come from `controller.meta()`. The data of the page is
+    // overlaysAppearancePageEntries() in pagedata.cpp. settingsApp is declared
+    // even though this page does not read it: PageHost passes it to every such
+    // page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    /// The five settings of the Font row. Its reset button puts them and the
+    /// label scale to their defaults (no family, which follows the system
+    /// font, bold, none of the three effects, and a scale of 1).
+    readonly property var _fontAnchors: ["labelFontFamily", "labelFontWeight", "labelFontItalic", "labelFontUnderline", "labelFontStrikeout"]
+    readonly property bool _fontIsDefault: root._fontAnchors.every(anchor => root.controller.values[anchor] === root.controller.meta(anchor).defaultValue)
 
     contentHeight: content.implicitHeight
     clip: true
@@ -50,9 +64,9 @@ SettingsFlickable {
                     // user picks one, and resets back per row — the same
                     // theme-fallback vocabulary as the scrolling and Windows
                     // pages, replacing the old all-or-nothing "system accent
-                    // color" switch. appSettings.*Raw is the stored string
-                    // (EMPTY = follow); the resolved appSettings.* colour
-                    // previews what the overlay actually draws.
+                    // color" switch. The value of the anchor is the stored
+                    // string (EMPTY = follow); the resolved appSettings.*
+                    // colour previews what the overlay actually draws.
                     ThemeFallbackColorRow {
                         id: highlightColorRow
                         title: i18n("Highlight color")
@@ -61,7 +75,7 @@ SettingsFlickable {
                         searchAnchor: "highlightColor"
                         description: i18n("Color for the active/hovered zone. Follows the color scheme unless you pick one. The opacity sliders below replace any transparency carried by the color.")
 
-                        storedColor: appSettings.highlightColorRaw
+                        storedColor: root.controller.values.highlightColor
                         // Alpha-stripped like the tint row's preview: the
                         // fill paints at the opacity slider's alpha, so
                         // previewing the zone alpha here would make the
@@ -78,7 +92,7 @@ SettingsFlickable {
                             // transparency the zone never draws. The border
                             // and label rows below DO honour alpha, which is
                             // why the dialog keeps the channel.
-                            appSettings.highlightColorRaw = hex === highlightColorRow.sentinel ? hex : "#FF" + hex.slice(3);
+                            root.controller.values.highlightColor = hex === highlightColorRow.sentinel ? hex : "#FF" + hex.slice(3);
                         }
                     }
 
@@ -92,14 +106,14 @@ SettingsFlickable {
                         searchAnchor: "inactiveColor"
                         description: i18n("Color for zones that are not hovered. Follows the color scheme unless you pick one. The opacity sliders below replace any transparency carried by the color.")
 
-                        storedColor: appSettings.inactiveColorRaw
+                        storedColor: root.controller.values.inactiveColor
                         // Alpha-stripped — see the highlight row above.
                         themeColor: Qt.rgba(appSettings.inactiveColor.r, appSettings.inactiveColor.g, appSettings.inactiveColor.b, 1)
                         picker: zoneColorDialog
                         onColorChosen: function (hex) {
                             // Fill alpha owned by the opacity sliders — see
                             // the highlight row above.
-                            appSettings.inactiveColorRaw = hex === inactiveColorRow.sentinel ? hex : "#FF" + hex.slice(3);
+                            root.controller.values.inactiveColor = hex === inactiveColorRow.sentinel ? hex : "#FF" + hex.slice(3);
                         }
                     }
 
@@ -112,11 +126,11 @@ SettingsFlickable {
                         searchAnchor: "borderColor"
                         description: i18n("Color for zone borders. Follows the color scheme unless you pick one.")
 
-                        storedColor: appSettings.borderColorRaw
+                        storedColor: root.controller.values.borderColor
                         themeColor: appSettings.borderColor
                         picker: zoneColorDialog
                         onColorChosen: function (hex) {
-                            appSettings.borderColorRaw = hex;
+                            root.controller.values.borderColor = hex;
                         }
                     }
                 }
@@ -146,14 +160,10 @@ SettingsFlickable {
                         searchAnchor: "activeOpacity"
                         description: i18n("Opacity of the zone under the cursor")
 
-                        SettingsSlider {
+                        ConfigPercentSlider {
                             accessibleName: i18n("Active opacity")
-                            from: 0
-                            to: root.opacitySliderMax
-                            value: appSettings.activeOpacity * root.opacitySliderMax
-                            onMoved: value => {
-                                return appSettings.activeOpacity = value / root.opacitySliderMax;
-                            }
+                            controller: root.controller
+                            anchor: "activeOpacity"
                         }
                     }
 
@@ -164,14 +174,10 @@ SettingsFlickable {
                         searchAnchor: "inactiveOpacity"
                         description: i18n("Opacity of zones not under the cursor")
 
-                        SettingsSlider {
+                        ConfigPercentSlider {
                             accessibleName: i18n("Inactive opacity")
-                            from: 0
-                            to: root.opacitySliderMax
-                            value: appSettings.inactiveOpacity * root.opacitySliderMax
-                            onMoved: value => {
-                                return appSettings.inactiveOpacity = value / root.opacitySliderMax;
-                            }
+                            controller: root.controller
+                            anchor: "inactiveOpacity"
                         }
                     }
                 }
@@ -201,25 +207,10 @@ SettingsFlickable {
                         searchAnchor: "borderWidth"
                         description: i18n("Thickness of zone borders in pixels")
 
-                        SettingsSpinBox {
-                            id: zoneBorderWidthSpin
-
+                        ConfigSpinBox {
                             accessibleName: i18n("Border width")
-                            from: root.zonesBridge.borderWidthMin
-                            to: root.zonesBridge.borderWidthMax
-                            onValueModified: value => {
-                                return appSettings.borderWidth = value;
-                            }
-                            // Feed value through a guarded Binding so a config change
-                            // keeps refreshing the control: a plain `value:` binding is
-                            // destroyed by SettingsSpinBox's own edit echo after the
-                            // first edit. RestoreNone + the focus gate keeps a live edit
-                            // from being clobbered.
-                            Binding on value {
-                                value: appSettings.borderWidth
-                                when: !zoneBorderWidthSpin.editing
-                                restoreMode: Binding.RestoreNone
-                            }
+                            controller: root.controller
+                            anchor: "borderWidth"
                         }
                     }
 
@@ -234,23 +225,10 @@ SettingsFlickable {
                         searchAnchor: "borderRadius"
                         description: i18n("Corner rounding of zones in pixels")
 
-                        SettingsSpinBox {
-                            id: zoneBorderRadiusSpin
-
+                        ConfigSpinBox {
                             accessibleName: i18n("Corner radius")
-                            from: root.zonesBridge.borderRadiusMin
-                            to: root.zonesBridge.borderRadiusMax
-                            onValueModified: value => {
-                                return appSettings.borderRadius = value;
-                            }
-                            // See the border width spinbox: guarded Binding so a config
-                            // change keeps refreshing after the first edit destroys a
-                            // plain binding.
-                            Binding on value {
-                                value: appSettings.borderRadius
-                                when: !zoneBorderRadiusSpin.editing
-                                restoreMode: Binding.RestoreNone
-                            }
+                            controller: root.controller
+                            anchor: "borderRadius"
                         }
                     }
                 }
@@ -281,11 +259,11 @@ SettingsFlickable {
                         searchAnchor: "labelColor"
                         description: i18n("Text color for zone labels. Follows the color scheme unless you pick one.")
 
-                        storedColor: appSettings.labelFontColorRaw
+                        storedColor: root.controller.values.labelColor
                         themeColor: appSettings.labelFontColor
                         picker: zoneColorDialog
                         onColorChosen: function (hex) {
-                            appSettings.labelFontColorRaw = hex;
+                            root.controller.values.labelColor = hex;
                         }
                     }
 
@@ -300,35 +278,30 @@ SettingsFlickable {
                             spacing: Kirigami.Units.smallSpacing
 
                             Button {
-                                text: appSettings.labelFontFamily || i18n("System font")
-                                font.family: appSettings.labelFontFamily
-                                font.weight: appSettings.labelFontWeight
-                                font.italic: appSettings.labelFontItalic
-                                font.underline: appSettings.labelFontUnderline
-                                font.strikeout: appSettings.labelFontStrikeout
+                                text: root.controller.values.labelFontFamily || i18n("System font")
+                                font.family: root.controller.values.labelFontFamily
+                                font.weight: root.controller.values.labelFontWeight
+                                font.italic: root.controller.values.labelFontItalic
+                                font.underline: root.controller.values.labelFontUnderline
+                                font.strikeout: root.controller.values.labelFontStrikeout
                                 icon.name: "font-select-symbolic"
                                 onClicked: {
-                                    fontPickerDialog.selectedFamily = appSettings.labelFontFamily;
-                                    fontPickerDialog.selectedWeight = appSettings.labelFontWeight;
-                                    fontPickerDialog.selectedItalic = appSettings.labelFontItalic;
-                                    fontPickerDialog.selectedUnderline = appSettings.labelFontUnderline;
-                                    fontPickerDialog.selectedStrikeout = appSettings.labelFontStrikeout;
+                                    fontPickerDialog.selectedFamily = root.controller.values.labelFontFamily;
+                                    fontPickerDialog.selectedWeight = root.controller.values.labelFontWeight;
+                                    fontPickerDialog.selectedItalic = root.controller.values.labelFontItalic;
+                                    fontPickerDialog.selectedUnderline = root.controller.values.labelFontUnderline;
+                                    fontPickerDialog.selectedStrikeout = root.controller.values.labelFontStrikeout;
                                     fontPickerDialog.open();
                                 }
                             }
 
                             Button {
                                 icon.name: "edit-clear"
-                                visible: appSettings.labelFontFamily !== "" || appSettings.labelFontWeight !== Font.Bold || appSettings.labelFontItalic || appSettings.labelFontUnderline || appSettings.labelFontStrikeout || Math.abs(appSettings.labelFontSizeScale - 1) > 0.01
+                                // The reset also covers the label scale, so it
+                                // shows while the scale is off its default too.
+                                visible: !root._fontIsDefault || Math.abs(root.controller.values.labelScale - root.controller.meta("labelScale").defaultValue) > 0.01
                                 Accessible.name: i18n("Reset to defaults")
-                                onClicked: {
-                                    appSettings.labelFontFamily = "";
-                                    appSettings.labelFontSizeScale = 1;
-                                    appSettings.labelFontWeight = Font.Bold;
-                                    appSettings.labelFontItalic = false;
-                                    appSettings.labelFontUnderline = false;
-                                    appSettings.labelFontStrikeout = false;
-                                }
+                                onClicked: root.controller.resetAnchors(root._fontAnchors.concat(["labelScale"]))
                             }
                         }
                     }
@@ -340,15 +313,12 @@ SettingsFlickable {
                         searchAnchor: "labelScale"
                         description: i18n("Size multiplier for zone label text")
 
-                        SettingsSlider {
+                        ConfigPercentSlider {
                             accessibleName: i18n("Label scale")
-                            from: root.zonesBridge.labelFontScaleMin * 100
-                            to: root.zonesBridge.labelFontScaleMax * 100
+                            controller: root.controller
+                            anchor: "labelScale"
                             stepSize: 5
-                            value: appSettings.labelFontSizeScale * 100
-                            onMoved: value => {
-                                return appSettings.labelFontSizeScale = value / 100;
-                            }
+                            tickMarkStepSize: 0
                         }
                     }
                 }
@@ -378,12 +348,10 @@ SettingsFlickable {
                         searchAnchor: "zoneNumbers"
                         description: i18n("Display a number label inside each zone")
 
-                        SettingsSwitch {
-                            checked: appSettings.showZoneNumbers
+                        ConfigSwitch {
                             accessibleName: i18n("Show zone numbers")
-                            onToggled: function (newValue) {
-                                appSettings.showZoneNumbers = newValue;
-                            }
+                            controller: root.controller
+                            anchor: "zoneNumbers"
                         }
                     }
 
@@ -394,12 +362,10 @@ SettingsFlickable {
                         searchAnchor: "flashOnLayoutSwitch"
                         description: i18n("Briefly flash zones when switching between layouts")
 
-                        SettingsSwitch {
-                            checked: appSettings.flashZonesOnSwitch
+                        ConfigSwitch {
                             accessibleName: i18n("Flash zones on layout switch")
-                            onToggled: function (newValue) {
-                                appSettings.flashZonesOnSwitch = newValue;
-                            }
+                            controller: root.controller
+                            anchor: "flashOnLayoutSwitch"
                         }
                     }
                 }
@@ -437,13 +403,13 @@ SettingsFlickable {
     FontPickerDialog {
         id: fontPickerDialog
 
-        fonts: settingsController.fontStyles
+        fonts: root.controller.parts.fonts
         onAccepted: {
-            appSettings.labelFontFamily = selectedFamily;
-            appSettings.labelFontWeight = selectedWeight;
-            appSettings.labelFontItalic = selectedItalic;
-            appSettings.labelFontUnderline = selectedUnderline;
-            appSettings.labelFontStrikeout = selectedStrikeout;
+            root.controller.values.labelFontFamily = selectedFamily;
+            root.controller.values.labelFontWeight = selectedWeight;
+            root.controller.values.labelFontItalic = selectedItalic;
+            root.controller.values.labelFontUnderline = selectedUnderline;
+            root.controller.values.labelFontStrikeout = selectedStrikeout;
         }
     }
 }

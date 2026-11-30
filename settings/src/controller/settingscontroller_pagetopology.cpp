@@ -359,25 +359,7 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         // picker.
         {QStringLiteral("snapping-overlay-behavior"),
          PhosphorControl::configKeys(snappingOverlayBehaviorPageEntries())},
-        {QStringLiteral("overlays-appearance"),
-         {
-             {CD::snappingZonesColorsGroup(), CD::highlightKey()},
-             {CD::snappingZonesColorsGroup(), CD::inactiveKey()},
-             {CD::snappingZonesColorsGroup(), CD::borderKey()},
-             {CD::snappingZonesLabelsGroup(), CD::fontColorKey()},
-             {CD::snappingZonesLabelsGroup(), CD::fontFamilyKey()},
-             {CD::snappingZonesLabelsGroup(), CD::fontSizeScaleKey()},
-             {CD::snappingZonesLabelsGroup(), CD::fontWeightKey()},
-             {CD::snappingZonesLabelsGroup(), CD::fontItalicKey()},
-             {CD::snappingZonesLabelsGroup(), CD::fontUnderlineKey()},
-             {CD::snappingZonesLabelsGroup(), CD::fontStrikeoutKey()},
-             {CD::snappingZonesOpacityGroup(), CD::activeKey()},
-             {CD::snappingZonesOpacityGroup(), CD::inactiveKey()},
-             {CD::snappingZonesBorderGroup(), CD::widthKey()},
-             {CD::snappingZonesBorderGroup(), CD::radiusKey()},
-             {CD::snappingEffectsGroup(), CD::showNumbersKey()},
-             {CD::snappingEffectsGroup(), CD::flashOnSwitchKey()},
-         }},
+        {QStringLiteral("overlays-appearance"), PhosphorControl::configKeys(overlaysAppearancePageEntries())},
         {QStringLiteral("overlays-assignments"),
          {
              // The whole OverlayShaderTree blob (baseline + per-layout

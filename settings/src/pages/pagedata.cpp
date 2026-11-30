@@ -252,6 +252,40 @@ const QList<PhosphorControl::ConfigEntry>& scrollingTabsPageEntries()
     return entries;
 }
 
+const QList<PhosphorControl::ConfigEntry>& overlaysAppearancePageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString colorsGroup = CD::snappingZonesColorsGroup();
+        const QString labelsGroup = CD::snappingZonesLabelsGroup();
+        const QString colors = QStringLiteral("colors");
+        const QString opacity = QStringLiteral("opacity");
+        const QString border = QStringLiteral("border");
+        const QString labels = QStringLiteral("zoneLabels");
+        const QString effects = QStringLiteral("effects");
+        return Entries{
+            {QStringLiteral("highlightColor"), colorsGroup, CD::highlightKey(), colors},
+            {QStringLiteral("inactiveColor"), colorsGroup, CD::inactiveKey(), colors},
+            {QStringLiteral("borderColor"), colorsGroup, CD::borderKey(), colors},
+            {QStringLiteral("activeOpacity"), CD::snappingZonesOpacityGroup(), CD::activeKey(), opacity},
+            {QStringLiteral("inactiveOpacity"), CD::snappingZonesOpacityGroup(), CD::inactiveKey(), opacity},
+            {QStringLiteral("borderWidth"), CD::snappingZonesBorderGroup(), CD::widthKey(), border},
+            {QStringLiteral("borderRadius"), CD::snappingZonesBorderGroup(), CD::radiusKey(), border},
+            {QStringLiteral("labelColor"), labelsGroup, CD::fontColorKey(), labels},
+            // The five keys of the Font row (anchor "font").
+            {QStringLiteral("labelFontFamily"), labelsGroup, CD::fontFamilyKey(), labels},
+            {QStringLiteral("labelFontWeight"), labelsGroup, CD::fontWeightKey(), labels},
+            {QStringLiteral("labelFontItalic"), labelsGroup, CD::fontItalicKey(), labels},
+            {QStringLiteral("labelFontUnderline"), labelsGroup, CD::fontUnderlineKey(), labels},
+            {QStringLiteral("labelFontStrikeout"), labelsGroup, CD::fontStrikeoutKey(), labels},
+            {QStringLiteral("labelScale"), labelsGroup, CD::fontSizeScaleKey(), labels},
+            {QStringLiteral("zoneNumbers"), CD::snappingEffectsGroup(), CD::showNumbersKey(), effects},
+            {QStringLiteral("flashOnLayoutSwitch"), CD::snappingEffectsGroup(), CD::flashOnSwitchKey(), effects},
+        };
+    }();
+    return entries;
+}
+
 const QList<PhosphorControl::ConfigEntry>& snappingOverlayBehaviorPageEntries()
 {
     using CD = ConfigDefaults;

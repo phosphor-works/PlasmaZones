@@ -21,7 +21,6 @@
 #include "pages/scrollingconstants.h"
 #include "pages/generalpagecontroller.h"
 #include "utils/registryshaderpreviewbackend.h"
-#include "pages/snappingzonescontroller.h"
 #include "shaderpreview/shaderpreviewcontroller.h"
 #include "pages/snappingtriggers.h"
 #include "pages/scrollingtriggers.h"
@@ -591,6 +590,11 @@ SettingsController::SettingsController(QObject* parent)
                        {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)},
                         {QStringLiteral("scrollingConstants"), scrollingConstants()}},
                        this);
+    // Appearance > Overlays > Appearance. Its settings are Q_PROPERTY on
+    // Settings too, so its changed() is not connected.
+    m_overlaysAppearancePage =
+        new ConfigPage(QStringLiteral("overlays-appearance"), *m_settingsValues, overlaysAppearancePageEntries(),
+                       {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)}}, this);
     // The Snapping, Tiling and Scrolling pages that share the trigger lists
     // of their mode, as their `triggers` part. Their settings are Q_PROPERTY on
     // Settings, so their changed() is not connected either.
@@ -766,10 +770,6 @@ SettingsController::SettingsController(QObject* parent)
                         {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_scrollingOverrides)},
                         {QStringLiteral("scrollingConstants"), scrollingConstants()}},
                        this);
-
-    // Snapping→Zones page sub-controller (the drag-time zone overlay). Pure
-    // CONSTANT bounds facade over ConfigDefaults — no Settings wiring required.
-    m_snappingZonesPage = new SnappingZonesController(this);
 
     // Appearance > Decorations > General. Its Gaps card is per-monitor (the
     // "gap" section of the autotile overrides). Its settings are Q_PROPERTY
@@ -1157,11 +1157,6 @@ SettingsController::SettingsController(QObject* parent)
     scheduleLayoutLoad();
     refreshVirtualDesktops();
     refreshActivities();
-}
-
-SnappingZonesController* SettingsController::snappingZonesPage() const
-{
-    return m_snappingZonesPage;
 }
 
 OverlaysPageController* SettingsController::overlaysPage() const

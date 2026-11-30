@@ -81,7 +81,8 @@ set(_pz_config_page_srcs
 foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page test_snapping_behavior_config_pages
                      test_scrolling_window_config_pages test_tiling_window_config_pages
                      test_zone_selector_config_pages test_scrolling_columns_config_page
-                     test_tiling_algorithm_config_page test_window_appearance_config_page)
+                     test_tiling_algorithm_config_page test_window_appearance_config_page
+                     test_overlays_appearance_config_page)
     add_executable(${_pz_page_test} pages/${_pz_page_test}.cpp ${_pz_config_page_srcs})
     target_link_libraries(${_pz_page_test} PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
         PhosphorControl::PhosphorControl)

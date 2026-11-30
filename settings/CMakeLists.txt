@@ -205,8 +205,6 @@ set(plasmazones_settings_SRCS
     src/pages/quicklayoutslots.cpp
     src/pages/generalpagecontroller.h
     src/pages/generalpagecontroller.cpp
-    src/pages/snappingzonescontroller.h
-    src/pages/snappingzonescontroller.cpp
     src/pages/snappingtriggers.h
     src/pages/snappingtriggers.cpp
     src/pages/overlayspagecontroller.h

@@ -105,7 +105,6 @@ class RegistryShaderPreviewBackend;
 #include "services/externaleditscope.h"
 #include "pages/generalpagecontroller.h"
 #include "pages/profilepagecontroller.h"
-#include "pages/snappingzonescontroller.h"
 #include "pages/snappingtriggers.h"
 #include "pages/overlayspagecontroller.h"
 #include "pages/decorationpagecontroller.h"
@@ -142,9 +141,6 @@ class SettingsController : public QObject
     /// shows a persistent warning for it.
     Q_PROPERTY(bool configUnreadable READ configUnreadable NOTIFY configUnreadableChanged)
     Q_PROPERTY(DaemonController* daemonController READ daemonController CONSTANT)
-    /// The font database queries of FontPickerDialog, for a page that has no
-    /// ConfigPage yet. A ConfigPage gives the same object as its `fonts` part.
-    Q_PROPERTY(FontStyles* fontStyles READ fontStyles CONSTANT)
 
     // What's New — see loadWhatsNew() for the baseline snapshot contract.
     Q_PROPERTY(bool hasUnseenWhatsNew READ hasUnseenWhatsNew NOTIFY lastSeenWhatsNewVersionChanged)
@@ -190,7 +186,6 @@ class SettingsController : public QObject
     // none. algorithmTuning is the `tuning` part of the Tiling pages, which
     // the Rules page reads for the custom parameters of an algorithm.
     //
-    Q_PROPERTY(SnappingZonesController* snappingZonesPage READ snappingZonesPage CONSTANT)
     Q_PROPERTY(OverlaysPageController* overlaysPage READ overlaysPage CONSTANT)
     Q_PROPERTY(AlgorithmTuning* algorithmTuning READ algorithmTuning CONSTANT)
     Q_PROPERTY(GeneralPageController* generalPage READ generalPage CONSTANT)
@@ -648,11 +643,6 @@ public:
     Q_INVOKABLE void setLayoutAutoAssign(const QString& layoutId, bool enabled);
     Q_INVOKABLE void setLayoutAspectRatio(const QString& layoutId, int aspectRatioClass);
 
-    FontStyles* fontStyles() const
-    {
-        return m_fontStyles;
-    }
-
     // Quick layout slots (D-Bus to daemon). @p wireMode is a QuickSlotMode*
     // (settingscontroller_pagekeys.h), and a slot is 1..QUICK_LAYOUT_SLOT_COUNT.
     // The Quick Shortcuts pages reach them through their QuickLayoutSlots part.
@@ -667,7 +657,6 @@ public:
     Q_INVOKABLE QString urlToLocalFile(const QUrl& url) const;
 
     // ── Page sub-controllers ─────────────────────────────────────────────
-    SnappingZonesController* snappingZonesPage() const;
     OverlaysPageController* overlaysPage() const;
     AlgorithmTuning* algorithmTuning() const;
     GeneralPageController* generalPage() const
@@ -1215,6 +1204,9 @@ private:
     /// Scrolling > Tabs, a ConfigPage over m_settingsValues and
     /// scrollingTabsPageEntries().
     ConfigPage* m_scrollingTabsPage = nullptr;
+    /// Appearance > Overlays > Appearance, a ConfigPage over m_settingsValues
+    /// and overlaysAppearancePageEntries(), with the part `fonts`.
+    ConfigPage* m_overlaysAppearancePage = nullptr;
     /// The Quick Shortcuts pages of snapping, tiling and scrolling: each a
     /// ConfigPage with no settings and a QuickLayoutSlots part of its mode.
     ConfigPage* m_snappingShortcutsPage = nullptr;
@@ -1268,7 +1260,6 @@ private:
     /// data, with the parts `scope` (m_monitorScope), `overrides`
     /// (m_scrollingOverrides) and `scrollingConstants`.
     ConfigPage* m_scrollingColumnsPage = nullptr;
-    SnappingZonesController* m_snappingZonesPage = nullptr;
     /// Appearance > Decorations > General, a ConfigPage over m_settingsValues
     /// and its page data, with the parts `scope` (m_monitorScope) and
     /// `overrides` (m_autotileOverrides).

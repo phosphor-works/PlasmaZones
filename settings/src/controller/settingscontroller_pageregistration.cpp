@@ -256,13 +256,9 @@ void SettingsController::buildApplicationController()
     // Overlay's behaviour, the edge Zone Selector popup and the snapped Window,
     // plus a shared Configuration category. The simple page, Overlay and
     // Window are ConfigPages that share the triggers part. Zone Selector is a
-    // per-monitor ConfigPage, and Layouts binds none. The overlay's look lives under
-    // Appearance → Overlays (its Appearance page binds snappingZonesPage) and
-    // the window border / title bar under Appearance → Decorations → General.
-    // Those controllers stay exposed as Q_PROPERTY bridges on
-    // SettingsController but are not registered as pages of their own.
-    // Per-page dirtiness keys off the ACTIVE page at edit time (see
-    // setNeedsSave), so sharing a controller across pages is fine.
+    // per-monitor ConfigPage, and Layouts binds none. The overlay's look is
+    // the page Appearance → Overlays → Appearance, and the window border and
+    // title bar are Appearance → Decorations → General.
     // The simple-mode snapping surface leads: a SimpleOnly leaf condensing
     // the everyday decisions (drag triggers + Snap Assist). In advanced mode
     // it is filtered out and the full per-subject tree shows instead; it and
@@ -666,10 +662,11 @@ void SettingsController::buildApplicationController()
     // divider that closes the config block before the Library bucket. Unlike
     // Decorations → General, the lead page here is titled for its subject and
     // is advanced-only.
-    regVirtual(QStringLiteral("overlays-appearance"), QStringLiteral("overlays"),
-               PhosphorI18n::tr("Appearance", "@title settings sidebar page"),
-               QStringLiteral("pages/overlays/OverlaysAppearancePage.qml"), QStringLiteral("configure"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_overlaysAppearancePage, QStringLiteral("overlays"),
+            PhosphorI18n::tr("Appearance", "@title settings sidebar page"),
+            QStringLiteral("pages/overlays/OverlaysAppearancePage.qml"), QStringLiteral("configure"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     // "Layouts", not "Shaders": Library → Shaders below is the pack browser,
     // named the way the decoration tree names its own, and two entries reading
     // "Shaders" in one drill-down would be a coin flip. The name says what the
