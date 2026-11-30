@@ -55,14 +55,19 @@ Each screen runs one of three placement modes. The mode applies to one screen, d
 
 ## Layout
 
-| Folder | Contents |
-| --- | --- |
-| `plasmazones/src/` | The C++ of the programs and their libraries: `daemon/` (`plasmazonesd`, the KWin host of the engine runtime of phosphor-engine-libs), `editor/`, `settings/`, `dbus/` (the D-Bus adaptors, the `plasmazones_dbus` library), `core/`, `config/` and `common/` (PlasmaZones' own helpers) and `shaderpreview/` (the shader preview host) |
-| `plasmazones/qml/` | The QML of the editor (`editor/`) and of the settings app (`settings/`) |
-| `plasmazones/kwin-effect/` | The KWin effect: overlays, decorations, tab indicators and transitions |
-| `plasmazones/kcm/` | The System Settings module, which starts the settings app. Its QML stays in `ui/`, where `kcmutils_add_qml_kcm` reads it |
-| `plasmazones/tests/` | The Qt Test suite |
-| `plasmazones/data/` | The desktop entries, the AppStream metadata, the systemd user unit, the D-Bus activation file, the What's New list and its schema, the placement host descriptor, the D-Bus interface XML (`dbus/`) and the translation catalogs (`translations/`) |
+Each program has a folder of its own, as Afterglow has `afterglow/` and `mux/`. A folder is named after its program
+without the `plasmazones-` prefix, as `mux/` holds `aglow-mux`. The main program keeps the name of the app, as
+`afterglow/` does. Code that more than one program links is a library in `libs/`.
+
+| Folder | Program or library | Contents |
+| --- | --- | --- |
+| `plasmazones/` | `plasmazonesd`, the daemon and KWin host of the engine runtime | `src/` (with `dbus/`, the adaptors of the daemon-only `plasmazones_dbus` library), `data/` (the systemd unit, the D-Bus activation file, the daemon desktop entries, the D-Bus interface XML in `dbus/`, and the data that the whole app shares: the translation catalogs in `translations/`, the What's New list and its schema, the placement host descriptor), and `tests/`, the Qt Test suite of every program |
+| `editor/` | `plasmazones-editor`, the layout editor | `src/`, `qml/`, `data/` (desktop entry and AppStream metadata) |
+| `settings/` | `plasmazones-settings`, the settings app | `src/` (with `shaderpreview/`, the `plasmazones_shaderpreview` library that only it links), `qml/`, `data/` (desktop entry and AppStream metadata). It is self-contained, so that it can move to the Facet repository |
+| `kwin-effect/` | `kwin_effect_plasmazones`, the KWin effect | Overlays, decorations, tab indicators and transitions |
+| `kcm/` | `kcm_plasmazones_about`, the System Settings module | `about/` (its QML stays in `ui/`, where `kcmutils_add_qml_kcm` reads it) and `data/` (the System Settings category) |
+| `libs/plasmazones-core/` | `plasmazones_core` | `src/` with `core/`, `common/` and `config/`: the code that the daemon, the editor, the settings app, the tools and the tests link |
+| `libs/plasmazones-mesh-sim/` | `plasmazones_mesh_sim` | The wobble-lattice integrator that the KWin effect and the animation preview of the settings app both run |
 | `tools/` | The developer tools that build with `PLASMAZONES_BUILD_TOOLS` (`shader-render`, `settings-schema-dump`), the repository checks (`check-conventions.py`, `validate-json-schemas.py`), the nested KWin harness (`nested-kwin/`), and `plasmazones-report.sh`, which installs as `plasmazones-report` |
 | `cmake/` | `PlasmaZonesDependencies.cmake` (the pins), and the CPack, translation, uninstall and service cache modules |
 | `nix/` | The Nix recipe and modules that `flake.nix` imports |
@@ -77,7 +82,8 @@ branding release. The packs and curves install from the pinned phosphor-shader-p
 ### Targets and build options
 
 - `qt_add_qml_module` lists every QML file of a module. A QML file that is not listed gives a "not a type" error at
-  run time. Each file of `plasmazones/qml/` keeps the resource path that it had in `src/`. The glob beside each
+  run time. Each file of `editor/qml/` and `settings/qml/` keeps the resource path that it had in the old
+  `plasmazones/src/`. The glob beside each
   `qt_add_qml_module` gives it a `QT_RESOURCE_ALIAS`.
 - `PLASMAZONES_USE_KDE_FRAMEWORKS=OFF` is the portable build. It has no KWin effect, no KCM and no dynamic
   workspaces, which compile out under the define of the same name. It still needs KF6 `Kirigami` for the settings
@@ -165,7 +171,8 @@ python3 tools/check-conventions.py --selftest
 
 ### Licenses
 
-- The app (`plasmazones/**` and `tools/**`) is `GPL-3.0-or-later`. `cmake/PlasmaZonesDependencies.cmake` is
+- The programs, `libs/` and `tools/` are `GPL-3.0-or-later`. PlasmaZones' `libs/` are internal to the app, not
+  reusable libraries, and keep the license of the code that they hold. `cmake/PlasmaZonesDependencies.cmake` is
   `LGPL-2.1-or-later`. The configuration files and the AppStream metadata are `CC0-1.0`.
 - JSON has no comment syntax. Do not add a header to a `.json` file, because the header makes the file invalid. Add
   each file that cannot hold a header to `REUSE.toml`. `reuse lint` passes, and each SPDX string that is data in
@@ -246,9 +253,12 @@ A change of `ConfigSchemaVersion` is the one exception.
 - PlasmaZones' code sees the runtime without a qualifier through `common/engineruntimenamespace.h`. Forward-declare
   a runtime type in `namespace PhosphorEngineRuntime`. In `PlasmaZones`, the same declaration makes a different,
   incomplete type.
+- A program includes its own headers relative to its `src/` folder, for example `"pages/x.h"` in the settings app
+  and `"host/x.h"` in the daemon. The headers of `plasmazones_core` are `"core/..."`, `"common/..."` and
+  `"config/..."`. The relative paths of the programs do not collide, so the tests can see all of them.
 - Use `Q_OBJECT`, and `Q_PROPERTY` with `READ`, `WRITE` and `NOTIFY`.
 - Forward-declare in headers. Order the includes: own header, project, KDE, Qt.
-- Put `PLASMAZONES_EXPORT` on the public API classes in `plasmazones/src/**`. `plasmazones_shaderpreview` and
+- Put `PLASMAZONES_EXPORT` on the public API classes of `libs/plasmazones-core`. `plasmazones_shaderpreview` and
   `plasmazones_dbus` have their own export macros. A phosphor library uses its own `PHOSPHOR<LIB>_EXPORT`. In a
   library header, `PLASMAZONES_EXPORT` is a macro that is not defined.
 - Do not copy a QObject.
@@ -291,7 +301,7 @@ A change of `ConfigSchemaVersion` is the one exception.
 - `ConfigDefaults` holds each default value.
 - PlasmaZones' own choices about KWin and its own process are not engine settings: the consent to per-output
   desktops, the takeover of the stock shortcuts, and the graphics API and GPU of the Rendering group.
-  `plasmazones/src/common/hostsettings.{h,cpp}` declares them through the host settings extension
+  `libs/plasmazones-core/src/common/hostsettings.{h,cpp}` declares them through the host settings extension
   (`HostSettingsExtension`), which `initPlasmaZonesHost()` installs at the start of each `main`. `HostSettings`
   serves them. The daemon adds the ones that the D-Bus settings registry serves with
   `SettingsService::registerHostSetting`. A new setting for KWin or for plasmazonesd only goes there.
