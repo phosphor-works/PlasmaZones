@@ -24,7 +24,7 @@ namespace PlasmaZones {
 /// Covers the autotile drag-insert trigger list plus its derived
 /// `alwaysReinsertIntoStack` boolean and the shared trigger release-grace
 /// bounds. Trigger-list conversion lives in
-/// `PlasmaZones::TriggerUtils`, shared with SnappingBehaviorController.
+/// `PlasmaZones::TriggerUtils`, shared with SnappingTriggers.
 ///
 /// Dirty tracking: the underlying `autotileDragInsertTriggers` property
 /// IS Q_PROPERTY on Settings, so SettingsController's meta-object-loop

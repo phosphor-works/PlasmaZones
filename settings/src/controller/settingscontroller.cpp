@@ -23,7 +23,7 @@
 #include "utils/registryshaderpreviewbackend.h"
 #include "pages/snappingzonescontroller.h"
 #include "shaderpreview/shaderpreviewcontroller.h"
-#include "pages/snappingbehaviorcontroller.h"
+#include "pages/snappingtriggers.h"
 #include "pages/snappingzoneselectorcontroller.h"
 #include "pages/tilingalgorithmcontroller.h"
 #include "pages/scrollingbehaviorcontroller.h"
@@ -587,6 +587,18 @@ SettingsController::SettingsController(QObject* parent)
                        {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)},
                         {QStringLiteral("scrollingConstants"), scrollingConstants()}},
                        this);
+    // The Snapping pages that share the trigger lists. Their settings are
+    // Q_PROPERTY on Settings, so their changed() is not connected either.
+    m_snappingTriggers = new SnappingTriggers(m_settings, this);
+    const auto snappingPage = [this](const QString& id, const QList<PhosphorControl::ConfigEntry>& entries) {
+        return new ConfigPage(id, *m_settingsValues, entries,
+                              {{QStringLiteral("triggers"), QVariant::fromValue<QObject*>(m_snappingTriggers)}}, this);
+    };
+    m_snappingSimplePage = snappingPage(QStringLiteral("snapping-simple"), snappingSimplePageEntries());
+    m_snappingOverlayBehaviorPage =
+        snappingPage(QStringLiteral("snapping-overlay-behavior"), snappingOverlayBehaviorPageEntries());
+    m_snappingWindowBehaviorPage =
+        snappingPage(QStringLiteral("snapping-window-behavior"), snappingWindowBehaviorPageEntries());
     // The Quick Shortcuts pages have no settings: the daemon keeps the slots,
     // and the dirty tracking of the staged slots is isPageDirty's.
     const auto quickShortcutsPage = [this](int wireMode) {
@@ -656,12 +668,11 @@ SettingsController::SettingsController(QObject* parent)
                       }},
                      &SettingsController::layoutsChanged, &SettingsController::stagedScrollingOrderChanged);
 
-    // Snapping→Behavior + Tiling→Behavior + Scrolling→Window page sub-controllers. Their
+    // Tiling→Behavior + Scrolling→Window page sub-controllers. Their
     // underlying settings ARE Q_PROPERTY on Settings, so the meta-object
     // loop above already wires them to onSettingsPropertyChanged(); the
     // sub-controllers only provide the QML-facing forwarders + storage/QML
     // trigger-list conversion.
-    m_snappingBehaviorPage = new SnappingBehaviorController(m_settings, this);
     m_tilingBehaviorPage = new TilingBehaviorController(m_settings, this);
     m_scrollingBehaviorPage = new ScrollingBehaviorController(m_settings, this);
 
@@ -1101,11 +1112,6 @@ SettingsController::SettingsController(QObject* parent)
 SnappingZonesController* SettingsController::snappingZonesPage() const
 {
     return m_snappingZonesPage;
-}
-
-SnappingBehaviorController* SettingsController::snappingBehaviorPage() const
-{
-    return m_snappingBehaviorPage;
 }
 
 ScrollingBehaviorController* SettingsController::scrollingBehaviorPage() const

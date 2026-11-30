@@ -5,15 +5,24 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 // Snapping → Overlay → Behavior. The drag-time zone overlay's activation:
 // when it shows (triggers), multi-zone span, and which monitors it spans.
-// Binds to the shared snappingBehaviorPage controller for the trigger lists
-// (drag activation / zone span) that are not plain Settings Q_PROPERTYs.
 SettingsFlickable {
     id: root
 
-    readonly property var settingsBridge: settingsController.snappingBehaviorPage
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context (PageRegistry::Entry::passesContext).
+    // `controller` is this page's ConfigPage: each setting is bound by its
+    // anchor through `controller.values`, and its range and choices come from
+    // `controller.meta()` and `controller.options()`. The trigger lists come
+    // from its `triggers` part (SnappingTriggers). The data of the page is
+    // snappingOverlayBehaviorPageEntries() in pagedata.cpp. settingsApp is declared even though this
+    // page does not read it: PageHost passes it to every such page, and
+    // assigning it to a page that lacks the property logs an error.
+    required property QtObject controller
+    required property ApplicationController settingsApp
     readonly property int sliderPreferredWidth: Kirigami.Units.gridUnit * 16
 
     contentHeight: content.implicitHeight
@@ -44,10 +53,10 @@ SettingsFlickable {
                     SettingsSwitch {
                         id: alwaysActivateSwitch
 
-                        checked: root.settingsBridge.alwaysActivateOnDrag
+                        checked: root.controller.parts.triggers.alwaysActivateOnDrag
                         accessibleName: i18n("Activate on every window drag")
                         onToggled: function (newValue) {
-                            root.settingsBridge.alwaysActivateOnDrag = newValue;
+                            root.controller.parts.triggers.alwaysActivateOnDrag = newValue;
                         }
                     }
                 }
@@ -61,7 +70,7 @@ SettingsFlickable {
                 // implicitly-on overlay).
                 SnappingDragTriggerRow {
                     searchAnchor: "holdToActivate"
-                    settingsBridge: root.settingsBridge
+                    controller: root.controller
                     alwaysActive: alwaysActivateSwitch.checked
                     controlPreferredWidth: root.sliderPreferredWidth
                 }
@@ -75,14 +84,12 @@ SettingsFlickable {
                     searchAnchor: "triggersToggleMode"
                     description: activeDescription
 
-                    SettingsSwitch {
+                    ConfigSwitch {
                         id: toggleActivationSwitch
 
-                        checked: appSettings.toggleActivation
                         accessibleName: i18n("Toggle mode")
-                        onToggled: function (newValue) {
-                            appSettings.toggleActivation = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "triggersToggleMode"
                     }
                 }
 
@@ -93,7 +100,7 @@ SettingsFlickable {
                     enabled: !alwaysActivateSwitch.checked && !toggleActivationSwitch.checked
                 }
 
-                TriggerGraceRow {
+                ConfigTriggerGraceRow {
                     title: i18n("Release grace period")
                     searchAnchor: "releaseGracePeriod"
                     description: i18n("How long the overlay stays active after the activation trigger is released, so a window dropped just after letting go of the trigger still snaps. Helps when the trigger is a mouse button released with the drop. Set 0 to turn it off.")
@@ -102,10 +109,7 @@ SettingsFlickable {
                     // screen reader two identical control names.
                     accessibleName: i18n("Release grace period for drag activation")
                     enabled: !alwaysActivateSwitch.checked && !toggleActivationSwitch.checked
-                    minMs: root.settingsBridge.triggerGraceMsMin
-                    maxMs: root.settingsBridge.triggerGraceMsMax
-                    graceMs: appSettings.dragActivationGraceMs
-                    onGraceModified: value => appSettings.dragActivationGraceMs = value
+                    controller: root.controller
                 }
             }
         }
@@ -116,7 +120,7 @@ SettingsFlickable {
         // Shared card — also hosted on SnappingSimplePage.
         SnappingZoneSpanCard {
             Layout.fillWidth: true
-            settingsBridge: root.settingsBridge
+            controller: root.controller
             sliderPreferredWidth: root.sliderPreferredWidth
         }
 
@@ -136,12 +140,10 @@ SettingsFlickable {
                     searchAnchor: "showZonesOnAllMonitors"
                     description: i18n("Display zone overlays on every monitor while dragging a window")
 
-                    SettingsSwitch {
-                        checked: appSettings.showZonesOnAllMonitors
+                    ConfigSwitch {
                         accessibleName: i18n("Show zones on all monitors")
-                        onToggled: function (newValue) {
-                            appSettings.showZonesOnAllMonitors = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "showZonesOnAllMonitors"
                     }
                 }
 
@@ -152,12 +154,10 @@ SettingsFlickable {
                     searchAnchor: "filterByAspectRatio"
                     description: i18n("Only show layouts matching the current monitor's aspect ratio")
 
-                    SettingsSwitch {
-                        checked: appSettings.filterLayoutsByAspectRatio
+                    ConfigSwitch {
                         accessibleName: i18n("Filter layouts by aspect ratio")
-                        onToggled: function (newValue) {
-                            appSettings.filterLayoutsByAspectRatio = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "filterByAspectRatio"
                     }
                 }
             }

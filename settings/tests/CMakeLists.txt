@@ -45,19 +45,19 @@ add_library(pz_test_trigger_utils OBJECT
 target_link_libraries(pz_test_trigger_utils PUBLIC Qt6::Core plasmazones_core)
 
 # Round-trip guard for the AlwaysActive sentinel handling shared by
-# TriggerUtils and SnappingBehaviorController (#249). Pins the cap-aware
+# TriggerUtils and SnappingTriggers (#249). Pins the cap-aware
 # merge that prevents the sentinel from being silently truncated when the
 # user already holds MAX activation triggers - without this, the
 # always-active toggle would quietly fail. Compiles the controller source
 # directly because it lives in the plasmazones-settings executable rather than
 # plasmazones_core, and links triggerutils from pz_test_trigger_utils.
-add_executable(test_snapping_behavior_controller
-    pages/test_snapping_behavior_controller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/snappingbehaviorcontroller.cpp
+add_executable(test_snapping_triggers
+    pages/test_snapping_triggers.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/snappingtriggers.cpp
 )
-target_link_libraries(test_snapping_behavior_controller PRIVATE pz_test_trigger_utils Qt6::Test Qt6::Core
-    plasmazones_core PhosphorControl::PhosphorControl)
-add_test(NAME test_snapping_behavior_controller COMMAND test_snapping_behavior_controller)
+target_link_libraries(test_snapping_triggers PRIVATE pz_test_trigger_utils Qt6::Test Qt6::Core
+    plasmazones_core)
+add_test(NAME test_snapping_triggers COMMAND test_snapping_triggers)
 
 # The scrolling twin, same compile-the-sources-directly reason as above.
 add_executable(test_scrolling_behavior_controller
@@ -79,7 +79,7 @@ set(_pz_config_page_srcs
     ${PROJECT_SOURCE_DIR}/settings/src/pages/scrollingconstants.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/settingsvaluesource.cpp
 )
-foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page)
+foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page test_snapping_behavior_config_pages)
     add_executable(${_pz_page_test} pages/${_pz_page_test}.cpp ${_pz_config_page_srcs})
     target_link_libraries(${_pz_page_test} PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
         PhosphorControl::PhosphorControl)

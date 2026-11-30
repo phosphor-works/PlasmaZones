@@ -8,24 +8,24 @@ import org.kde.kirigami as Kirigami
 
 /**
  * @brief The Zone Span card, shared between the advanced Snapping →
- * Overlay → Behavior page and the simple-mode Snapping page. Trigger lists
- * are not plain Settings properties, so the hosting page passes its
- * snappingBehaviorPage bridge in.
+ * Overlay → Behavior page and the simple-mode Snapping page. The hosting
+ * page passes its ConfigPage in: the settings are bound by their anchors,
+ * and the span modifier list comes from its `triggers` part.
  */
 SettingsCard {
     id: card
 
-    /// The snappingBehaviorPage controller (trigger lists live there).
-    required property var settingsBridge
+    /// The ConfigPage of the hosting page.
+    required property QtObject controller
     property int sliderPreferredWidth: Kirigami.Units.gridUnit * 16
 
     headerText: i18n("Zone span")
     searchAnchor: "zoneSpan"
     showToggle: true
-    toggleChecked: appSettings.zoneSpanEnabled
+    toggleChecked: card.controller.values.zoneSpan
     collapsible: true
     onToggleClicked: checked => {
-        return appSettings.zoneSpanEnabled = checked;
+        card.controller.values.zoneSpan = checked;
     }
 
     contentItem: ColumnLayout {
@@ -39,11 +39,11 @@ SettingsCard {
             ModifierAndMouseCheckBoxes {
                 width: card.sliderPreferredWidth
                 acceptMode: acceptModeAll
-                triggers: card.settingsBridge.zoneSpanTriggers
-                defaultTriggers: card.settingsBridge.defaultZoneSpanTriggers
+                triggers: card.controller.parts.triggers.zoneSpanTriggers
+                defaultTriggers: card.controller.parts.triggers.defaultZoneSpanTriggers
                 tooltipEnabled: false
                 onTriggersModified: triggers => {
-                    card.settingsBridge.zoneSpanTriggers = triggers;
+                    card.controller.parts.triggers.zoneSpanTriggers = triggers;
                 }
             }
         }
@@ -55,14 +55,12 @@ SettingsCard {
             searchAnchor: "zoneSpanToggleMode"
             description: i18n("Tap the span modifier once to start spanning, tap again to stop, instead of holding it")
 
-            SettingsSwitch {
+            ConfigSwitch {
                 id: spanToggleSwitch
 
-                checked: appSettings.zoneSpanToggleMode
                 accessibleName: i18n("Zone span toggle mode")
-                onToggled: function (newValue) {
-                    appSettings.zoneSpanToggleMode = newValue;
-                }
+                controller: card.controller
+                anchor: "zoneSpanToggleMode"
             }
         }
 
@@ -70,16 +68,13 @@ SettingsCard {
             enabled: !spanToggleSwitch.checked
         }
 
-        TriggerGraceRow {
+        ConfigTriggerGraceRow {
             title: i18n("Release grace period")
             searchAnchor: "zoneSpanReleaseGracePeriod"
             description: i18n("How long spanning stays active after the span modifier is released, so a window dropped just after letting go of it still takes the painted zones. Helps when the modifier is a mouse button released with the drop. Set 0 to turn it off.")
             accessibleName: i18n("Zone span release grace period")
             enabled: !spanToggleSwitch.checked
-            minMs: card.settingsBridge.triggerGraceMsMin
-            maxMs: card.settingsBridge.triggerGraceMsMax
-            graceMs: appSettings.zoneSpanGraceMs
-            onGraceModified: value => appSettings.zoneSpanGraceMs = value
+            controller: card.controller
         }
 
         SettingsSeparator {}
@@ -89,25 +84,10 @@ SettingsCard {
             searchAnchor: "edgeThreshold"
             description: i18n("Distance from zone edge for multi-zone selection")
 
-            SettingsSpinBox {
-                id: edgeThresholdSpin
-
+            ConfigSpinBox {
                 accessibleName: i18n("Edge threshold")
-                from: card.settingsBridge.adjacentThresholdMin
-                to: card.settingsBridge.adjacentThresholdMax
-                onValueModified: value => {
-                    return appSettings.adjacentThreshold = value;
-                }
-                // Feed value through a guarded Binding so a config change
-                // keeps refreshing the control: a plain `value:` binding is
-                // destroyed by SettingsSpinBox's own edit echo after the
-                // first edit. RestoreNone + the focus gate keeps a live edit
-                // from being clobbered.
-                Binding on value {
-                    value: appSettings.adjacentThreshold
-                    when: !edgeThresholdSpin.editing
-                    restoreMode: Binding.RestoreNone
-                }
+                controller: card.controller
+                anchor: "edgeThreshold"
             }
         }
     }

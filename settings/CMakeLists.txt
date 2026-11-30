@@ -207,8 +207,8 @@ set(plasmazones_settings_SRCS
     # carries the unified gap slider bounds now that gaps live on this page).
     src/pages/windowappearancecontroller.h
     src/pages/windowappearancecontroller.cpp
-    src/pages/snappingbehaviorcontroller.h
-    src/pages/snappingbehaviorcontroller.cpp
+    src/pages/snappingtriggers.h
+    src/pages/snappingtriggers.cpp
     src/pages/overlayspagecontroller.h
     src/pages/overlayspagecontroller.cpp
     src/pages/overlayspagecontroller_sets.cpp
@@ -662,6 +662,7 @@ qt_add_qml_module(plasmazones-settings
         ${_pz_settings_qml}/components/ConfigShortcutField.qml
         ${_pz_settings_qml}/components/ConfigSpinBox.qml
         ${_pz_settings_qml}/components/ConfigSwitch.qml
+        ${_pz_settings_qml}/components/ConfigTriggerGraceRow.qml
         ${_pz_settings_qml}/components/SettingsSlider.qml
         ${_pz_settings_qml}/components/SettingsSpinBox.qml
         ${_pz_settings_qml}/components/SettingsToggleRow.qml

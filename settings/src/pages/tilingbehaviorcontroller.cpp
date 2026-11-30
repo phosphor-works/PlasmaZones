@@ -20,7 +20,7 @@ TilingBehaviorController::TilingBehaviorController(ISettings& settings, QObject*
     // Cache the AlwaysActive-stripped trigger list so a master-flag
     // toggle (which flips only the sentinel) doesn't re-emit
     // autotileDragInsertTriggersChanged to QML when the visible list
-    // is identical. Symmetric with SnappingBehaviorController.
+    // is identical. Symmetric with SnappingTriggers.
     connect(m_settings, &ISettings::autotileDragInsertTriggersChanged, this, [this]() {
         const QVariantList newTriggers = autotileDragInsertTriggers();
         if (newTriggers != m_lastAutotileDragInsertTriggers) {
@@ -44,7 +44,7 @@ QVariantList TilingBehaviorController::autotileDragInsertTriggers() const
 {
     // Strip the AlwaysActive sentinel BEFORE converting so QML never sees
     // a phantom "no-modifier, no-mouse-button" chip when the master
-    // toggle is on. Mirrors SnappingBehaviorController::dragActivationTriggers
+    // toggle is on. Mirrors SnappingTriggers::dragActivationTriggers
     // — both surfaces use the AlwaysActive bit as a master-toggle proxy
     // stored in the trigger list, and the chip widget would render the
     // sentinel as an empty trigger row otherwise. convertTriggersForQml
@@ -74,7 +74,7 @@ void TilingBehaviorController::setAlwaysReinsertIntoStack(bool enabled)
     if (alwaysReinsertIntoStack() == enabled) {
         return;
     }
-    // See SnappingBehaviorController::setAlwaysActivateOnDrag — both
+    // See SnappingTriggers::setAlwaysActivateOnDrag — both
     // master-toggle setters share the helper to keep the sentinel-cap +
     // empty-list-fallback semantics in lockstep.
     const QVariantList next = TriggerUtils::applyAlwaysActiveToggle(m_settings->autotileDragInsertTriggers(), enabled,
@@ -84,7 +84,7 @@ void TilingBehaviorController::setAlwaysReinsertIntoStack(bool enabled)
 
 void TilingBehaviorController::setAutotileDragInsertTriggers(const QVariantList& triggers)
 {
-    // Same helper as SnappingBehaviorController::setDragActivationTriggers.
+    // Same helper as SnappingTriggers::setDragActivationTriggers.
     const QVariantList next = TriggerUtils::normaliseExplicitEdit(triggers, alwaysReinsertIntoStack());
     if (m_settings->autotileDragInsertTriggers() != next) {
         m_settings->setAutotileDragInsertTriggers(next);

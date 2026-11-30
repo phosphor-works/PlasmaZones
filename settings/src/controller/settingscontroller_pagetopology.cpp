@@ -349,34 +349,16 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
              {CD::exclusionsGroup(), CD::minimumWindowWidthKey()},
              {CD::exclusionsGroup(), CD::minimumWindowHeightKey()},
          }},
+        // The keys of a ConfigPage come from its page data. The data of
+        // Snapping > Overlay holds the enable switch of the mode
+        // (Snapping.enabled): the page owns it so that a pending flip of the
+        // sidebar toggle takes part in the dirty mark and in Discard, and
+        // resetExemptModeEnableKeys() keeps it out of per-page Reset.
+        // kModeEnableOwners in the sibling _pagestate.cpp names this page and
+        // must agree. Each trigger list belongs to the page that shows its
+        // picker.
         {QStringLiteral("snapping-overlay-behavior"),
-         {
-             // The mode's enable master switch. Owned HERE so the sidebar
-             // toggle's pending flip is visible to value-based dirtiness and
-             // survives an unrelated reconcile of this leaf (unowned, the
-             // toggle's dirty mark was erased by the next isPageDirty pass and
-             // the flip lost on exit). It is EXEMPT from per-page Reset via
-             // resetExemptModeEnableKeys() — Reset on a mode's page must not
-             // switch the mode itself off. Discard deliberately includes it:
-             // discarding pending changes includes a pending toggle.
-             // kModeEnableOwners in the sibling _pagestate.cpp names this page
-             // and must agree with this entry.
-             {CD::snappingGroup(), CD::enabledKey()},
-             {CD::snappingBehaviorGroup(), CD::toggleActivationKey()},
-             {CD::snappingBehaviorGroup(), CD::releaseGraceMsKey()},
-             // The trigger LIST belongs to whichever page shows its picker, which is the
-             // page that owns the matching toggle. All four lists were missing from this
-             // manifest, so per-page Reset and Discard walked straight past them and left a
-             // changed trigger standing on a page the user had just reverted.
-             {CD::snappingBehaviorGroup(), CD::triggersKey()},
-             {CD::snappingBehaviorZoneSpanGroup(), CD::enabledKey()},
-             {CD::snappingBehaviorZoneSpanGroup(), CD::toggleActivationKey()},
-             {CD::snappingBehaviorZoneSpanGroup(), CD::releaseGraceMsKey()},
-             {CD::snappingBehaviorZoneSpanGroup(), CD::triggersKey()},
-             {CD::snappingGapsGroup(), CD::adjacentThresholdKey()},
-             {CD::snappingBehaviorDisplayGroup(), CD::showOnAllMonitorsKey()},
-             {CD::snappingBehaviorDisplayGroup(), CD::filterByAspectRatioKey()},
-         }},
+         PhosphorControl::configKeys(snappingOverlayBehaviorPageEntries())},
         {QStringLiteral("overlays-appearance"),
          {
              {CD::snappingZonesColorsGroup(), CD::highlightKey()},
@@ -432,34 +414,11 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
              // Reset/Discard must cover it rather than walking past it.
              {CD::scrollingZoneSelectorGroup(), CD::previewLockAspectKey()},
          }},
-        {QStringLiteral("snapping-window-behavior"),
-         {
-             {CD::snappingBehaviorSnapAssistGroup(), CD::featureEnabledKey()},
-             {CD::snappingBehaviorSnapAssistGroup(), CD::enabledKey()},
-             {CD::snappingBehaviorSnapAssistGroup(), CD::triggersKey()},
-             {CD::snappingBehaviorSnapAssistGroup(), CD::releaseGraceMsKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::keepOnResolutionChangeKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::moveNewToLastZoneKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::autoAssignAllLayoutsKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::restoreOnUnsnapKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::restoreOnLoginKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::restoreFloatedOnLoginKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::keepFloatingAboveKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::unfloatFallbackToZoneKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::stickyWindowHandlingKey()},
-             // The default snapping layout. No editor row exists for it on this
-             // page — it is set from a layout card's context menu on
-             // Snapping → Layouts — but the library page carries no staged
-             // config state of its own (isLibraryPage), so the key belongs to
-             // the page that owns the rest of its group, and the context menu
-             // attributes the write here through an external-edit envelope.
-             // Ownership covers dirty/save/Discard only: per-page Reset skips
-             // it via resetExemptDefaultSelectionKeys(), since this page shows
-             // no row a reset of the selection could be read from.
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::defaultLayoutIdKey()},
-             {CD::snappingBehaviorGroup(), CD::focusNewWindowsKey()},
-             {CD::snappingBehaviorGroup(), CD::focusFollowsMouseKey()},
-         }},
+        // The data of Snapping > Window holds the default snapping layout,
+        // which a layout card on Snapping > Layouts sets. The page owns it for
+        // dirty, save and Discard, and resetExemptDefaultSelectionKeys() keeps
+        // it out of per-page Reset.
+        {QStringLiteral("snapping-window-behavior"), PhosphorControl::configKeys(snappingWindowBehaviorPageEntries())},
         {QStringLiteral("tiling-behavior"),
          {
              // Enable master switch: same ownership/exemption contract as the

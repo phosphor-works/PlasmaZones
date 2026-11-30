@@ -22,4 +22,16 @@ const QList<PhosphorControl::ConfigEntry>& editorPageEntries();
 /// settings.
 const QList<PhosphorControl::ConfigEntry>& scrollingTabsPageEntries();
 
+/// Snapping > Overlay (SnappingOverlayBehaviorPage.qml): the triggers, the
+/// zone span and the display of the drag overlay.
+const QList<PhosphorControl::ConfigEntry>& snappingOverlayBehaviorPageEntries();
+
+/// Snapping > Window (SnappingWindowBehaviorPage.qml): snap assist, window
+/// handling and focus.
+const QList<PhosphorControl::ConfigEntry>& snappingWindowBehaviorPageEntries();
+
+/// The simple Snapping page (SnappingSimplePage.qml). It shows settings of
+/// the Overlay and Window pages, which own their keys.
+const QList<PhosphorControl::ConfigEntry>& snappingSimplePageEntries();
+
 } // namespace PlasmaZones

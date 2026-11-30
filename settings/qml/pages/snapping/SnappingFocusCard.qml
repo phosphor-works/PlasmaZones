@@ -7,9 +7,15 @@ import org.kde.kirigami as Kirigami
 
 /**
  * @brief The snapping Focus card, shared between the advanced
- * Snapping → Window page and the simple-mode Snapping page.
+ * Snapping → Window page and the simple-mode Snapping page. The hosting
+ * page passes its ConfigPage in, and each row binds its setting by anchor.
  */
 SettingsCard {
+    id: card
+
+    /// The ConfigPage of the hosting page.
+    required property QtObject controller
+
     headerText: i18n("Focus")
     searchAnchor: "focus"
     collapsible: true
@@ -22,12 +28,10 @@ SettingsCard {
             searchAnchor: "focusNewWindows"
             description: i18n("Focus a window when it is automatically placed into a zone on open")
 
-            SettingsSwitch {
-                checked: appSettings.snappingFocusNewWindows
+            ConfigSwitch {
                 accessibleName: i18n("Focus newly placed windows")
-                onToggled: function (newValue) {
-                    appSettings.snappingFocusNewWindows = newValue;
-                }
+                controller: card.controller
+                anchor: "focusNewWindows"
             }
         }
 
@@ -38,12 +42,10 @@ SettingsCard {
             searchAnchor: "focusFollowsMouse"
             description: i18n("Moving the mouse pointer over a snapped window gives it focus")
 
-            SettingsSwitch {
-                checked: appSettings.snappingFocusFollowsMouse
+            ConfigSwitch {
                 accessibleName: i18n("Snapped window focus follows mouse pointer")
-                onToggled: function (newValue) {
-                    appSettings.snappingFocusFollowsMouse = newValue;
-                }
+                controller: card.controller
+                anchor: "focusFollowsMouse"
             }
         }
     }

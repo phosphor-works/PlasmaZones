@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
- * @file test_snapping_behavior_controller.cpp
+ * @file test_snapping_triggers.cpp
  * @brief Round-trip tests for the AlwaysActive sentinel handling shared by
- *        @c TriggerUtils and @c SnappingBehaviorController (#249).
+ *        @c TriggerUtils and @c SnappingTriggers (#249).
  *
  * Pins two fixes:
  *   1. @c TriggerUtils::mergeAlwaysActiveTrigger prepends the sentinel and
@@ -23,7 +23,7 @@
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Enums.h>
-#include "pages/snappingbehaviorcontroller.h"
+#include "pages/snappingtriggers.h"
 #include "utils/triggerutils.h"
 #include "helpers/IsolatedConfigGuard.h"
 
@@ -48,7 +48,7 @@ bool entryIsSentinel(const QVariant& v)
 
 } // namespace
 
-class TestSnappingBehaviorController : public QObject
+class TestSnappingTriggers : public QObject
 {
     Q_OBJECT
 
@@ -124,7 +124,7 @@ private Q_SLOTS:
         QVERIFY(entryIsSentinel(out.first()));
     }
 
-    // ─── SnappingBehaviorController round-trips through real Settings ─────
+    // ─── SnappingTriggers round-trips through real Settings ─────
 
     /// Regression for the silent-truncation bug: with the user already
     /// holding MAX activation triggers, toggling "always active" on must
@@ -143,8 +143,8 @@ private Q_SLOTS:
         settings.setDragActivationTriggers(userTriggers);
         QCOMPARE(settings.dragActivationTriggers().size(), max);
 
-        SnappingBehaviorController controller(settings);
-        QSignalSpy alwaysSpy(&controller, &SnappingBehaviorController::alwaysActivateOnDragChanged);
+        SnappingTriggers controller(settings);
+        QSignalSpy alwaysSpy(&controller, &SnappingTriggers::alwaysActivateOnDragChanged);
         controller.setAlwaysActivateOnDrag(true);
 
         QVERIFY(controller.alwaysActivateOnDrag());
@@ -164,7 +164,7 @@ private Q_SLOTS:
         userTriggers << storedTrigger(static_cast<int>(DragModifier::Alt));
         settings.setDragActivationTriggers(userTriggers);
 
-        SnappingBehaviorController controller(settings);
+        SnappingTriggers controller(settings);
         controller.setAlwaysActivateOnDrag(true);
         QVERIFY(controller.alwaysActivateOnDrag());
         controller.setAlwaysActivateOnDrag(false);
@@ -190,7 +190,7 @@ private Q_SLOTS:
         // ever configuring a non-sentinel trigger.
         settings.setDragActivationTriggers({storedTrigger(static_cast<int>(DragModifier::AlwaysActive))});
 
-        SnappingBehaviorController controller(settings);
+        SnappingTriggers controller(settings);
         QVERIFY(controller.alwaysActivateOnDrag());
         controller.setAlwaysActivateOnDrag(false);
         QVERIFY(!controller.alwaysActivateOnDrag());
@@ -205,7 +205,7 @@ private Q_SLOTS:
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        SnappingBehaviorController controller(settings);
+        SnappingTriggers controller(settings);
         controller.setAlwaysActivateOnDrag(true);
         QVERIFY(controller.alwaysActivateOnDrag());
 
@@ -225,5 +225,5 @@ private Q_SLOTS:
     }
 };
 
-QTEST_MAIN(TestSnappingBehaviorController)
-#include "test_snapping_behavior_controller.moc"
+QTEST_MAIN(TestSnappingTriggers)
+#include "test_snapping_triggers.moc"

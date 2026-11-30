@@ -8,6 +8,62 @@
 
 namespace PlasmaZones {
 
+namespace {
+
+using Entries = QList<PhosphorControl::ConfigEntry>;
+
+// The shared cards of the Snapping pages. Each card is one QML component that
+// two pages host (SnappingZoneSpanCard.qml, SnappingWindowHandlingCard.qml and
+// SnappingFocusCard.qml), so the entries of a card are written once here and
+// each page that hosts the card adds them.
+
+Entries snappingZoneSpanCardEntries()
+{
+    using CD = ConfigDefaults;
+    const QString group = CD::snappingBehaviorZoneSpanGroup();
+    const QString card = QStringLiteral("zoneSpan");
+    return {
+        // The toggle of the card is this setting, so its anchor is the anchor
+        // of the card.
+        {card, group, CD::enabledKey(), card},
+        // The list is bound through the triggers part (SnappingTriggers).
+        {QStringLiteral("spanModifier"), group, CD::triggersKey(), card},
+        {QStringLiteral("zoneSpanToggleMode"), group, CD::toggleActivationKey(), card},
+        {QStringLiteral("zoneSpanReleaseGracePeriod"), group, CD::releaseGraceMsKey(), card},
+        {QStringLiteral("edgeThreshold"), CD::snappingGapsGroup(), CD::adjacentThresholdKey(), card},
+    };
+}
+
+Entries snappingWindowHandlingCardEntries()
+{
+    using CD = ConfigDefaults;
+    const QString group = CD::snappingBehaviorWindowHandlingGroup();
+    const QString card = QStringLiteral("windowHandling");
+    return {
+        {QStringLiteral("reSnapOnResolutionChange"), group, CD::keepOnResolutionChangeKey(), card},
+        {QStringLiteral("openNewWindowsInLastUsedZone"), group, CD::moveNewToLastZoneKey(), card},
+        {QStringLiteral("autoAssignNewWindowsAllLayouts"), group, CD::autoAssignAllLayoutsKey(), card},
+        {QStringLiteral("restoreSizeOnUnsnap"), group, CD::restoreOnUnsnapKey(), card},
+        {QStringLiteral("restoreWindowsToPreviousZone"), group, CD::restoreOnLoginKey(), card},
+        {QStringLiteral("restoreUnsnappedWindowsPosition"), group, CD::restoreFloatedOnLoginKey(), card},
+        {QStringLiteral("keepFloatingAbove"), group, CD::keepFloatingAboveKey(), card},
+        {QStringLiteral("unfloatToZoneFallback"), group, CD::unfloatFallbackToZoneKey(), card},
+        {QStringLiteral("stickyWindows"), group, CD::stickyWindowHandlingKey(), card},
+    };
+}
+
+Entries snappingFocusCardEntries()
+{
+    using CD = ConfigDefaults;
+    const QString card = QStringLiteral("focus");
+    return {
+        {QStringLiteral("focusNewWindows"), CD::snappingBehaviorGroup(), CD::focusNewWindowsKey(), card},
+        {QStringLiteral("focusFollowsMouse"), CD::snappingBehaviorGroup(), CD::focusFollowsMouseKey(), card},
+    };
+}
+
+} // namespace
+
 const QList<PhosphorControl::ConfigEntry>& editorPageEntries()
 {
     using CD = ConfigDefaults;
@@ -70,6 +126,94 @@ const QList<PhosphorControl::ConfigEntry>& scrollingTabsPageEntries()
             {QStringLiteral("tabIndicatorInactiveColor"), group, CD::inactiveColorKey(), colors},
             {QStringLiteral("tabIndicatorUrgentColor"), group, CD::urgentColorKey(), colors},
         };
+    }();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& snappingOverlayBehaviorPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString group = CD::snappingBehaviorGroup();
+        const QString triggers = QStringLiteral("triggers");
+        const QString display = QStringLiteral("display");
+        Entries out{
+            // The enable switch of the mode. No row of the page shows it: the
+            // sidebar toggle of Snapping writes it. The page owns it so that a
+            // pending flip of the toggle takes part in the dirty mark and in
+            // Discard. Per-page Reset leaves it alone
+            // (SettingsController::resetExemptModeEnableKeys).
+            {QStringLiteral("snappingEnabled"), CD::snappingGroup(), CD::enabledKey()},
+            // The list is bound through the triggers part (SnappingTriggers).
+            // Its AlwaysActive sentinel is the "Activate on every drag" switch.
+            {QStringLiteral("holdToActivate"), group, CD::triggersKey(), triggers},
+            {QStringLiteral("triggersToggleMode"), group, CD::toggleActivationKey(), triggers},
+            {QStringLiteral("releaseGracePeriod"), group, CD::releaseGraceMsKey(), triggers},
+        };
+        out += snappingZoneSpanCardEntries();
+        out += Entries{
+            {QStringLiteral("showZonesOnAllMonitors"), CD::snappingBehaviorDisplayGroup(), CD::showOnAllMonitorsKey(),
+             display},
+            {QStringLiteral("filterByAspectRatio"), CD::snappingBehaviorDisplayGroup(), CD::filterByAspectRatioKey(),
+             display},
+        };
+        return out;
+    }();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& snappingWindowBehaviorPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString group = CD::snappingBehaviorSnapAssistGroup();
+        const QString snapAssist = QStringLiteral("snapAssist");
+        Entries out{
+            // The toggle of the card is this setting, so its anchor is the
+            // anchor of the card.
+            {snapAssist, group, CD::featureEnabledKey(), snapAssist},
+            {QStringLiteral("alwaysShowAfterSnapping"), group, CD::enabledKey(), snapAssist},
+            // The list is bound through the triggers part (SnappingTriggers).
+            {QStringLiteral("holdToEnable"), group, CD::triggersKey(), snapAssist},
+            {QStringLiteral("snapAssistReleaseGracePeriod"), group, CD::releaseGraceMsKey(), snapAssist},
+        };
+        out += snappingWindowHandlingCardEntries();
+        // The default snapping layout. No row of this page shows it: a layout
+        // card on Snapping > Layouts sets it from its context menu. The
+        // library page stages no config, so the key belongs to the page that
+        // owns the rest of its group, and the context menu attributes the
+        // write to this page. Per-page Reset leaves it alone
+        // (SettingsController::resetExemptDefaultSelectionKeys).
+        out += PhosphorControl::ConfigEntry{QStringLiteral("snappingDefaultLayout"),
+                                            CD::snappingBehaviorWindowHandlingGroup(), CD::defaultLayoutIdKey()};
+        out += snappingFocusCardEntries();
+        return out;
+    }();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& snappingSimplePageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString card = QStringLiteral("snappingSimple");
+        Entries out{
+            // The list is bound through the triggers part (SnappingTriggers).
+            // Its AlwaysActive sentinel is the "Show zones on every drag"
+            // switch.
+            {QStringLiteral("simpleHoldToActivate"), CD::snappingBehaviorGroup(), CD::triggersKey(), card},
+            // No row of this page shows the toggle mode. The page reads it to
+            // turn off the grace row, as the Overlay page does.
+            {QStringLiteral("triggersToggleMode"), CD::snappingBehaviorGroup(), CD::toggleActivationKey(), card},
+            {QStringLiteral("simpleReleaseGracePeriod"), CD::snappingBehaviorGroup(), CD::releaseGraceMsKey(), card},
+            {QStringLiteral("simpleSnapAssist"), CD::snappingBehaviorSnapAssistGroup(), CD::featureEnabledKey(), card},
+            {QStringLiteral("simpleAlwaysShowAfterSnapping"), CD::snappingBehaviorSnapAssistGroup(), CD::enabledKey(),
+             card},
+        };
+        out += snappingZoneSpanCardEntries();
+        out += snappingWindowHandlingCardEntries();
+        out += snappingFocusCardEntries();
+        return out;
     }();
     return entries;
 }

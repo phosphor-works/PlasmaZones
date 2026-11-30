@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief The simple-mode snapping surface (SimpleOnly counterpart of the
@@ -23,7 +24,17 @@ import org.kde.kirigami as Kirigami
 SettingsFlickable {
     id: root
 
-    readonly property var settingsBridge: settingsController.snappingBehaviorPage
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context (PageRegistry::Entry::passesContext).
+    // `controller` is this page's ConfigPage: each setting is bound by its
+    // anchor through `controller.values`, and its range and choices come from
+    // `controller.meta()` and `controller.options()`. The trigger lists come
+    // from its `triggers` part (SnappingTriggers). The data of the page is
+    // snappingSimplePageEntries() in pagedata.cpp. settingsApp is declared even though this
+    // page does not read it: PageHost passes it to every such page, and
+    // assigning it to a page that lacks the property logs an error.
+    required property QtObject controller
+    required property ApplicationController settingsApp
     readonly property int sliderPreferredWidth: Kirigami.Units.gridUnit * 16
 
     contentHeight: content.implicitHeight
@@ -55,10 +66,10 @@ SettingsFlickable {
                     SettingsSwitch {
                         id: alwaysActivateSwitch
 
-                        checked: root.settingsBridge.alwaysActivateOnDrag
+                        checked: root.controller.parts.triggers.alwaysActivateOnDrag
                         accessibleName: i18n("Show zones on every window drag")
                         onToggled: function (newValue) {
-                            root.settingsBridge.alwaysActivateOnDrag = newValue;
+                            root.controller.parts.triggers.alwaysActivateOnDrag = newValue;
                         }
                     }
                 }
@@ -73,7 +84,7 @@ SettingsFlickable {
                 // leaves "activate" to the advanced page.
                 SnappingDragTriggerRow {
                     searchAnchor: "simpleHoldToActivate"
-                    settingsBridge: root.settingsBridge
+                    controller: root.controller
                     alwaysActive: alwaysActivateSwitch.checked
                     controlPreferredWidth: root.sliderPreferredWidth
                     activeTitle: i18n("Hold to hide zones")
@@ -82,7 +93,7 @@ SettingsFlickable {
                 }
 
                 SettingsSeparator {
-                    enabled: !alwaysActivateSwitch.checked && !appSettings.toggleActivation
+                    enabled: !alwaysActivateSwitch.checked && !root.controller.values.triggersToggleMode
                 }
 
                 // Simple mode gets this row because the bug it fixes is most
@@ -90,16 +101,13 @@ SettingsFlickable {
                 // page: the trigger above is often a mouse button, and it lifts
                 // before the drop. Gated on the toggleActivation SETTING rather
                 // than on a switch, since simple mode does not show one.
-                TriggerGraceRow {
+                ConfigTriggerGraceRow {
                     title: i18n("Release grace period")
                     searchAnchor: "simpleReleaseGracePeriod"
                     description: i18n("How long the zones stay up after you let go of the trigger, so a window dropped just after letting go still snaps. Helps when the trigger is a mouse button released with the drop. Set 0 to turn it off.")
                     accessibleName: i18n("Release grace period for showing zones")
-                    enabled: !alwaysActivateSwitch.checked && !appSettings.toggleActivation
-                    minMs: root.settingsBridge.triggerGraceMsMin
-                    maxMs: root.settingsBridge.triggerGraceMsMax
-                    graceMs: appSettings.dragActivationGraceMs
-                    onGraceModified: value => appSettings.dragActivationGraceMs = value
+                    enabled: !alwaysActivateSwitch.checked && !root.controller.values.triggersToggleMode
+                    controller: root.controller
                 }
 
                 SettingsSeparator {}
@@ -109,14 +117,12 @@ SettingsFlickable {
                     searchAnchor: "simpleSnapAssist"
                     description: i18n("Offer to fill the remaining empty zones after you snap a window")
 
-                    SettingsSwitch {
+                    ConfigSwitch {
                         id: snapAssistFeatureSwitch
 
-                        checked: appSettings.snapAssistFeatureEnabled
                         accessibleName: i18n("Snap Assist")
-                        onToggled: function (newValue) {
-                            appSettings.snapAssistFeatureEnabled = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "simpleSnapAssist"
                     }
                 }
 
@@ -130,12 +136,10 @@ SettingsFlickable {
                     searchAnchor: "simpleAlwaysShowAfterSnapping"
                     description: i18n("Show the window picker after every snap, without waiting for you to hold anything")
 
-                    SettingsSwitch {
-                        checked: appSettings.snapAssistEnabled
+                    ConfigSwitch {
                         accessibleName: i18n("Always show after snapping")
-                        onToggled: function (newValue) {
-                            appSettings.snapAssistEnabled = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "simpleAlwaysShowAfterSnapping"
                     }
                 }
             }
@@ -150,16 +154,18 @@ SettingsFlickable {
         // titles and without the advanced pages' extra qualifiers.
         SnappingZoneSpanCard {
             Layout.fillWidth: true
-            settingsBridge: root.settingsBridge
+            controller: root.controller
             sliderPreferredWidth: root.sliderPreferredWidth
         }
 
         SnappingWindowHandlingCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
 
         SnappingFocusCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
     }
 }

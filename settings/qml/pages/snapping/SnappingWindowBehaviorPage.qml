@@ -5,15 +5,25 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 // Snapping → Window → Behavior. How snapped WINDOWS behave: snap-assist (the
 // fill-empty-zones picker) and window-handling (restore on login, re-snap on
-// resolution change, sticky handling, …). Binds to the shared
-// snappingBehaviorPage controller for the snap-assist trigger list.
+// resolution change, sticky handling, …).
 SettingsFlickable {
     id: root
 
-    readonly property var settingsBridge: settingsController.snappingBehaviorPage
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context (PageRegistry::Entry::passesContext).
+    // `controller` is this page's ConfigPage: each setting is bound by its
+    // anchor through `controller.values`, and its range and choices come from
+    // `controller.meta()` and `controller.options()`. The trigger lists come
+    // from its `triggers` part (SnappingTriggers). The data of the page is
+    // snappingWindowBehaviorPageEntries() in pagedata.cpp. settingsApp is declared even though this
+    // page does not read it: PageHost passes it to every such page, and
+    // assigning it to a page that lacks the property logs an error.
+    required property QtObject controller
+    required property ApplicationController settingsApp
     readonly property int sliderPreferredWidth: Kirigami.Units.gridUnit * 16
 
     contentHeight: content.implicitHeight
@@ -32,10 +42,10 @@ SettingsFlickable {
             headerText: i18n("Snap Assist")
             searchAnchor: "snapAssist"
             showToggle: true
-            toggleChecked: appSettings.snapAssistFeatureEnabled
+            toggleChecked: root.controller.values.snapAssist
             collapsible: true
             onToggleClicked: checked => {
-                return appSettings.snapAssistFeatureEnabled = checked;
+                root.controller.values.snapAssist = checked;
             }
 
             contentItem: ColumnLayout {
@@ -46,14 +56,12 @@ SettingsFlickable {
                     searchAnchor: "alwaysShowAfterSnapping"
                     description: i18n("Show a window picker after every snap to fill remaining empty zones")
 
-                    SettingsSwitch {
+                    ConfigSwitch {
                         id: snapAssistAlwaysSwitch
 
-                        checked: appSettings.snapAssistEnabled
                         accessibleName: i18n("Always show after snapping")
-                        onToggled: function (newValue) {
-                            appSettings.snapAssistEnabled = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "alwaysShowAfterSnapping"
                     }
                 }
 
@@ -68,11 +76,11 @@ SettingsFlickable {
                     ModifierAndMouseCheckBoxes {
                         width: root.sliderPreferredWidth
                         acceptMode: acceptModeAll
-                        triggers: root.settingsBridge.snapAssistTriggers
-                        defaultTriggers: root.settingsBridge.defaultSnapAssistTriggers
+                        triggers: root.controller.parts.triggers.snapAssistTriggers
+                        defaultTriggers: root.controller.parts.triggers.defaultSnapAssistTriggers
                         tooltipEnabled: false
                         onTriggersModified: triggers => {
-                            root.settingsBridge.snapAssistTriggers = triggers;
+                            root.controller.parts.triggers.snapAssistTriggers = triggers;
                         }
                     }
                 }
@@ -81,16 +89,13 @@ SettingsFlickable {
                     enabled: !snapAssistAlwaysSwitch.checked
                 }
 
-                TriggerGraceRow {
+                ConfigTriggerGraceRow {
                     title: i18n("Release grace period")
                     searchAnchor: "snapAssistReleaseGracePeriod"
                     description: i18n("How long after the trigger is released a drop still counts as holding it. The picker is decided at the moment you let go of the window, which is when a trigger held by the same hand has usually lifted already. Set 0 to turn it off.")
                     accessibleName: i18n("Release grace period for the snap assist picker")
                     enabled: !snapAssistAlwaysSwitch.checked
-                    minMs: root.settingsBridge.triggerGraceMsMin
-                    maxMs: root.settingsBridge.triggerGraceMsMax
-                    graceMs: appSettings.snapAssistGraceMs
-                    onGraceModified: value => appSettings.snapAssistGraceMs = value
+                    controller: root.controller
                 }
             }
         }
@@ -100,6 +105,7 @@ SettingsFlickable {
         // =================================================================
         SnappingWindowHandlingCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
 
         // =================================================================
@@ -107,6 +113,7 @@ SettingsFlickable {
         // =================================================================
         SnappingFocusCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
     }
 }

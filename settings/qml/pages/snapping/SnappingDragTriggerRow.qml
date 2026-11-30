@@ -16,10 +16,9 @@ import org.kde.kirigami as Kirigami
  * alwaysActiveOnDrag. Both surfaces host this one component so the inversion
  * is stated once and the runtime has a single wording to stay in step with.
  *
- * Trigger lists are not plain Settings properties, so the hosting page passes
- * its snappingBehaviorPage bridge in. The reveal anchor differs per page and
- * is passed in too, since the search catalog addresses each surface's row by
- * its own id.
+ * The hosting page passes its ConfigPage in, whose `triggers` part holds the
+ * trigger list. The reveal anchor differs per page and is passed in too,
+ * since the search catalog addresses each surface's row by its own id.
  *
  * The wording is overridable per host and defaults to the advanced page's.
  * Simple mode says "show" and "hide" where the advanced page says "activate"
@@ -29,8 +28,8 @@ import org.kde.kirigami as Kirigami
 SettingsRow {
     id: triggerRow
 
-    /// The snappingBehaviorPage controller (trigger lists live there).
-    required property var settingsBridge
+    /// The ConfigPage of the hosting page.
+    required property QtObject controller
     /// Whether the overlay is already on for every drag, which inverts what
     /// holding a trigger does.
     required property bool alwaysActive
@@ -53,11 +52,11 @@ SettingsRow {
         // below, so Add must stop one early or the merge drops the newest
         // chip on write.
         reservedTriggerSlots: triggerRow.alwaysActive ? 1 : 0
-        triggers: triggerRow.settingsBridge.dragActivationTriggers
-        defaultTriggers: triggerRow.settingsBridge.defaultDragActivationTriggers
+        triggers: triggerRow.controller.parts.triggers.dragActivationTriggers
+        defaultTriggers: triggerRow.controller.parts.triggers.defaultDragActivationTriggers
         tooltipEnabled: false
         onTriggersModified: triggers => {
-            triggerRow.settingsBridge.dragActivationTriggers = triggers;
+            triggerRow.controller.parts.triggers.dragActivationTriggers = triggers;
         }
     }
 }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "snappingbehaviorcontroller.h"
+#include "snappingtriggers.h"
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -10,8 +10,8 @@
 
 namespace PlasmaZones {
 
-SnappingBehaviorController::SnappingBehaviorController(ISettings& settings, QObject* parent)
-    : PhosphorControl::PageController(QStringLiteral("snapping-behavior"), parent)
+SnappingTriggers::SnappingTriggers(ISettings& settings, QObject* parent)
+    : QObject(parent)
     , m_settings(&settings)
 {
     m_lastAlwaysActiveOnDrag = alwaysActivateOnDrag();
@@ -36,18 +36,16 @@ SnappingBehaviorController::SnappingBehaviorController(ISettings& settings, QObj
             Q_EMIT alwaysActivateOnDragChanged();
         }
     });
-    connect(m_settings, &ISettings::zoneSpanTriggersChanged, this,
-            &SnappingBehaviorController::zoneSpanTriggersChanged);
-    connect(m_settings, &ISettings::snapAssistTriggersChanged, this,
-            &SnappingBehaviorController::snapAssistTriggersChanged);
+    connect(m_settings, &ISettings::zoneSpanTriggersChanged, this, &SnappingTriggers::zoneSpanTriggersChanged);
+    connect(m_settings, &ISettings::snapAssistTriggersChanged, this, &SnappingTriggers::snapAssistTriggersChanged);
 }
 
-bool SnappingBehaviorController::alwaysActivateOnDrag() const
+bool SnappingTriggers::alwaysActivateOnDrag() const
 {
     return TriggerUtils::hasAlwaysActiveTrigger(m_settings->dragActivationTriggers());
 }
 
-QVariantList SnappingBehaviorController::dragActivationTriggers() const
+QVariantList SnappingTriggers::dragActivationTriggers() const
 {
     // The trigger widget doesn't represent the AlwaysActive sentinel — that
     // bit is owned by the master "Activate on every drag" toggle. Surface
@@ -58,32 +56,32 @@ QVariantList SnappingBehaviorController::dragActivationTriggers() const
         TriggerUtils::stripAlwaysActiveTrigger(m_settings->dragActivationTriggers()));
 }
 
-QVariantList SnappingBehaviorController::defaultDragActivationTriggers() const
+QVariantList SnappingTriggers::defaultDragActivationTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(ConfigDefaults::dragActivationTriggers());
 }
 
-QVariantList SnappingBehaviorController::zoneSpanTriggers() const
+QVariantList SnappingTriggers::zoneSpanTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(m_settings->zoneSpanTriggers());
 }
 
-QVariantList SnappingBehaviorController::defaultZoneSpanTriggers() const
+QVariantList SnappingTriggers::defaultZoneSpanTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(ConfigDefaults::zoneSpanTriggers());
 }
 
-QVariantList SnappingBehaviorController::snapAssistTriggers() const
+QVariantList SnappingTriggers::snapAssistTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(m_settings->snapAssistTriggers());
 }
 
-QVariantList SnappingBehaviorController::defaultSnapAssistTriggers() const
+QVariantList SnappingTriggers::defaultSnapAssistTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(ConfigDefaults::snapAssistTriggers());
 }
 
-void SnappingBehaviorController::setAlwaysActivateOnDrag(bool enabled)
+void SnappingTriggers::setAlwaysActivateOnDrag(bool enabled)
 {
     if (alwaysActivateOnDrag() == enabled) {
         return;
@@ -101,7 +99,7 @@ void SnappingBehaviorController::setAlwaysActivateOnDrag(bool enabled)
     // the forwarding connect() in the constructor.
 }
 
-void SnappingBehaviorController::setDragActivationTriggers(const QVariantList& triggers)
+void SnappingTriggers::setDragActivationTriggers(const QVariantList& triggers)
 {
     // Centralised in TriggerUtils::normaliseExplicitEdit so the
     // strip-then-conditional-remerge sequence stays in lockstep with
@@ -112,7 +110,7 @@ void SnappingBehaviorController::setDragActivationTriggers(const QVariantList& t
     }
 }
 
-void SnappingBehaviorController::setZoneSpanTriggers(const QVariantList& triggers)
+void SnappingTriggers::setZoneSpanTriggers(const QVariantList& triggers)
 {
     const QVariantList converted = TriggerUtils::convertTriggersForStorage(triggers);
     if (m_settings->zoneSpanTriggers() != converted) {
@@ -120,32 +118,12 @@ void SnappingBehaviorController::setZoneSpanTriggers(const QVariantList& trigger
     }
 }
 
-void SnappingBehaviorController::setSnapAssistTriggers(const QVariantList& triggers)
+void SnappingTriggers::setSnapAssistTriggers(const QVariantList& triggers)
 {
     const QVariantList converted = TriggerUtils::convertTriggersForStorage(triggers);
     if (m_settings->snapAssistTriggers() != converted) {
         m_settings->setSnapAssistTriggers(converted);
     }
-}
-
-int SnappingBehaviorController::adjacentThresholdMin() const
-{
-    return ConfigDefaults::adjacentThresholdMin();
-}
-
-int SnappingBehaviorController::adjacentThresholdMax() const
-{
-    return ConfigDefaults::adjacentThresholdMax();
-}
-
-int SnappingBehaviorController::triggerGraceMsMin() const
-{
-    return ConfigDefaults::triggerGraceMsMin();
-}
-
-int SnappingBehaviorController::triggerGraceMsMax() const
-{
-    return ConfigDefaults::triggerGraceMsMax();
 }
 
 } // namespace PlasmaZones

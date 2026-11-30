@@ -104,7 +104,7 @@ class RegistryShaderPreviewBackend;
 #include "pages/generalpagecontroller.h"
 #include "pages/profilepagecontroller.h"
 #include "pages/snappingzonescontroller.h"
-#include "pages/snappingbehaviorcontroller.h"
+#include "pages/snappingtriggers.h"
 #include "pages/overlayspagecontroller.h"
 #include "pages/snappingzoneselectorcontroller.h"
 #include "pages/decorationpagecontroller.h"
@@ -189,8 +189,7 @@ class SettingsController : public QObject
     // pages, cards and Main.qml), while the Editor, Tiling → Window and
     // Decorations → General pages have none.
     //
-    // Snapping/Scrolling behavior pages — trigger surfaces moved to per-page controllers.
-    Q_PROPERTY(SnappingBehaviorController* snappingBehaviorPage READ snappingBehaviorPage CONSTANT)
+    // Scrolling behavior page — trigger surfaces moved to a per-page controller.
     Q_PROPERTY(ScrollingBehaviorController* scrollingBehaviorPage READ scrollingBehaviorPage CONSTANT)
     Q_PROPERTY(SnappingZoneSelectorController* snappingZoneSelectorPage READ snappingZoneSelectorPage CONSTANT)
     Q_PROPERTY(SnappingZonesController* snappingZonesPage READ snappingZonesPage CONSTANT)
@@ -667,7 +666,6 @@ public:
     Q_INVOKABLE QString urlToLocalFile(const QUrl& url) const;
 
     // ── Page sub-controllers ─────────────────────────────────────────────
-    SnappingBehaviorController* snappingBehaviorPage() const;
     ScrollingBehaviorController* scrollingBehaviorPage() const;
     SnappingZoneSelectorController* snappingZoneSelectorPage() const
     {
@@ -1291,7 +1289,14 @@ private:
     ConfigPage* m_snappingOrderingPage = nullptr;
     ConfigPage* m_tilingOrderingPage = nullptr;
     ConfigPage* m_scrollingOrderingPage = nullptr;
-    SnappingBehaviorController* m_snappingBehaviorPage = nullptr;
+    /// The trigger lists of the Snapping pages, their `triggers` part.
+    SnappingTriggers* m_snappingTriggers = nullptr;
+    /// The simple Snapping page, Snapping > Overlay and Snapping > Window: each
+    /// a ConfigPage over m_settingsValues and its page data, with the
+    /// m_snappingTriggers part.
+    ConfigPage* m_snappingSimplePage = nullptr;
+    ConfigPage* m_snappingOverlayBehaviorPage = nullptr;
+    ConfigPage* m_snappingWindowBehaviorPage = nullptr;
     TilingBehaviorController* m_tilingBehaviorPage = nullptr;
     ScrollingBehaviorController* m_scrollingBehaviorPage = nullptr;
     SnappingZoneSelectorController* m_snappingZoneSelectorPage = nullptr;

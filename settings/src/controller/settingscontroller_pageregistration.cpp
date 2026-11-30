@@ -254,11 +254,9 @@ void SettingsController::buildApplicationController()
 
     // Snapping children — organised by SUBJECT, one leaf each for the drag
     // Overlay's behaviour, the edge Zone Selector popup and the snapped Window,
-    // plus a shared Configuration category. Every leaf is QML-only
-    // (regVirtual). The subject leaves bind an existing per-feature
-    // controller: the simple page, Overlay and Window bind
-    // snappingBehaviorPage, and Zone Selector binds snappingZoneSelectorPage.
-    // Layouts, Priority and Quick Shortcuts bind none. The overlay's look lives under
+    // plus a shared Configuration category. The simple page, Overlay and
+    // Window are ConfigPages that share the triggers part. Zone Selector binds
+    // snappingZoneSelectorPage, and Layouts binds none. The overlay's look lives under
     // Appearance → Overlays (its Appearance page binds snappingZonesPage) and
     // the window border / title bar under Appearance → Decorations → General.
     // Those controllers stay exposed as Q_PROPERTY bridges on
@@ -272,10 +270,11 @@ void SettingsController::buildApplicationController()
     // sensibly. Titled "General": the flat rail nests it under the mode's
     // own expandable header row (which carries the mode name and the enable
     // toggle), the same lead-page shape as animations-general.
-    regVirtual(QStringLiteral("snapping-simple"), QStringLiteral("snapping"),
-               PhosphorI18n::tr("General", "@title settings sidebar page"),
-               QStringLiteral("pages/snapping/SnappingSimplePage.qml"), QStringLiteral("view-split-left-right"),
-               /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("snapping-overlay-behavior"));
+    regPage(m_snappingSimplePage, QStringLiteral("snapping"),
+            PhosphorI18n::tr("General", "@title settings sidebar page"),
+            QStringLiteral("pages/snapping/SnappingSimplePage.qml"), QStringLiteral("view-split-left-right"),
+            /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("snapping-overlay-behavior"),
+            /*passesContext=*/true);
     // The snapping layout library — the browser formerly tabbed into
     // Display → Layouts, now this mode's own leaf. Leads the advanced section
     // (it is the mode's primary artifact; the config tree follows) and in
@@ -292,11 +291,12 @@ void SettingsController::buildApplicationController()
     // entry under Appearance, so a category here would have one child.
     // Advanced-only, its simple face being the condensed SnappingSimplePage
     // (its declared counterpart).
-    regVirtual(QStringLiteral("snapping-overlay-behavior"), QStringLiteral("snapping"),
-               PhosphorI18n::tr("Overlay", "@title settings sidebar page"),
-               QStringLiteral("pages/snapping/SnappingOverlayBehaviorPage.qml"),
-               QStringLiteral("preferences-desktop-color"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly, QStringLiteral("snapping-simple"));
+    regPage(m_snappingOverlayBehaviorPage, QStringLiteral("snapping"),
+            PhosphorI18n::tr("Overlay", "@title settings sidebar page"),
+            QStringLiteral("pages/snapping/SnappingOverlayBehaviorPage.qml"),
+            QStringLiteral("preferences-desktop-color"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, QStringLiteral("snapping-simple"),
+            /*passesContext=*/true);
 
     // Zone Selector is a single top leaf under Snapping (not split into
     // Behavior/Appearance): its behaviour is just the enable toggle + trigger
@@ -311,11 +311,12 @@ void SettingsController::buildApplicationController()
     // Snapping → Window holds just the per-mode Behavior page now. The window
     // border / title-bar appearance moved to the shared Appearance →
     // Decorations → General page (config-backed, mode-neutral).
-    regVirtual(QStringLiteral("snapping-window-behavior"), QStringLiteral("snapping"),
-               PhosphorI18n::tr("Window", "@title settings sidebar page"),
-               QStringLiteral("pages/snapping/SnappingWindowBehaviorPage.qml"),
-               QStringLiteral("preferences-system-windows"),
-               /*collapsible=*/false, /*divider=*/true, AdvancedOnly);
+    regPage(m_snappingWindowBehaviorPage, QStringLiteral("snapping"),
+            PhosphorI18n::tr("Window", "@title settings sidebar page"),
+            QStringLiteral("pages/snapping/SnappingWindowBehaviorPage.qml"),
+            QStringLiteral("preferences-system-windows"),
+            /*collapsible=*/false, /*divider=*/true, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 
     regVirtual(QStringLiteral("snapping-config-cat"), QStringLiteral("snapping"),
                PhosphorI18n::tr("Configuration", "@title settings sidebar page"), QString(),
