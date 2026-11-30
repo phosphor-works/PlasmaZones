@@ -71,8 +71,8 @@ release, and the packs and curves from the pinned phosphor-shader-packs commit. 
 
 - `qt_add_qml_module()` lists every QML file of a module. A QML file that is not listed gives a "not a type" error
   at run time.
-- `USE_KDE_FRAMEWORKS=OFF` is a portable build without the KWin effect, the KCM and dynamic workspaces, which
-  compile out under the `USE_KDE_FRAMEWORKS` define. It still needs KF6 `Kirigami` for the settings app
+- `PLASMAZONES_USE_KDE_FRAMEWORKS=OFF` is a portable build without the KWin effect, the KCM and dynamic workspaces, which
+  compile out under the `PLASMAZONES_USE_KDE_FRAMEWORKS` define. It still needs KF6 `Kirigami` for the settings app
   (`plasmazones/src/settings/CMakeLists.txt`). With `ON`, the build also needs `KCMUtils`, `GlobalAccel`,
   `ColorScheme` (KColorScheme in the KWin effect) and `Config` (kwinrc for dynamic workspaces). `Activities` is
   optional in both modes. Only phosphor-engine-libs' `phosphor-workspaces` looks it up.
@@ -80,14 +80,14 @@ release, and the packs and curves from the pinned phosphor-shader-packs commit. 
 
 | Option | Default | Effect |
 | --- | --- | --- |
-| `USE_KDE_FRAMEWORKS` | `ON` | Builds the KDE integration: the KWin effect, the KCM and dynamic workspaces |
-| `PLASMAZONES_BUILD_KWIN_EFFECT` | `ON` | Builds the KWin effect, which needs KWin 6.7 or later. Only with `USE_KDE_FRAMEWORKS` |
+| `PLASMAZONES_USE_KDE_FRAMEWORKS` | `ON` | Builds the KDE integration: the KWin effect, the KCM and dynamic workspaces |
+| `PLASMAZONES_BUILD_KWIN_EFFECT` | `ON` | Builds the KWin effect, which needs KWin 6.7 or later. Only with `PLASMAZONES_USE_KDE_FRAMEWORKS` |
 | `PLASMAZONES_BUILD_TOOLS` | `OFF` | Builds the developer tools in `tools/`. Every preset turns it on |
 | `PLASMAZONES_INSTALL_SHADER_RENDER_TOOL` | `OFF` | Installs `plasmazones-shader-render`. Only with `PLASMAZONES_BUILD_TOOLS` |
 | `PLASMAZONES_INSTALL_SHADER_PACKS` | `ON` | Installs the shader packs and curves. A distribution that packages phosphor-shader-packs turns it off |
 | `PLASMAZONES_UNITY_BUILD` | `ON` | In a superbuild, builds this tree and the libraries it adds as unity. As the top-level project, the switch is `CMAKE_UNITY_BUILD` |
 | `ENABLE_PCH` | `ON` | Uses precompiled headers |
-| `ENABLE_LTO` | `ON` | Uses link-time optimization in a `Release` build |
+| `PLASMAZONES_ENABLE_LTO` | `ON` | Uses link-time optimization in a `Release` build |
 
 ## Build and test
 
@@ -99,7 +99,7 @@ ctest --test-dir build --output-on-failure --no-tests=error -R <name>   # one te
 - Follow `phosphor-works:build`, then `plasmazones:build`, for the memory cap, the jobs, the warning check and the
   non-unity gate. The presets turn on `BUILD_TESTING` and `PLASMAZONES_BUILD_TOOLS`. A build dir that you configure
   without a preset and without `-DBUILD_TESTING=ON` has no tests, and plain `ctest` then reports success.
-- CI calls the shared C++ CI of the workspace repository with the `dev` preset, and a `USE_KDE_FRAMEWORKS=OFF` job.
+- CI calls the shared C++ CI of the workspace repository with the `dev` preset, and a `PLASMAZONES_USE_KDE_FRAMEWORKS=OFF` job.
 - The `shader_validate_animations`, `shader_validate_surface` and `shader_validate_pointer` tests need
   `glslangValidator` or `glslang`, and fail when neither is on `PATH`. On x86-64 Linux, the configure fetches the
   pinned glslang release and puts it on the `PATH` of those tests. Anywhere else, install the distribution's glslang

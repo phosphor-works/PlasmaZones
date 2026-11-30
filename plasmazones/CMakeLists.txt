@@ -17,7 +17,7 @@ add_compile_definitions(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR="${PHOSPHOR_SURFACE_P
 add_subdirectory(src)
 
 option(PLASMAZONES_BUILD_KWIN_EFFECT "Build KWin C++ effect plugin (needs KWin 6.7+; 6.7 and 6.8 both supported)" ON)
-if(USE_KDE_FRAMEWORKS)
+if(PLASMAZONES_USE_KDE_FRAMEWORKS)
     if(PLASMAZONES_BUILD_KWIN_EFFECT)
         add_subdirectory(kwin-effect)  # KWin C++ Effect (KDE-only)
     endif()

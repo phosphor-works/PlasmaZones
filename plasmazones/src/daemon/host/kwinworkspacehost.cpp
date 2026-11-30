@@ -64,7 +64,7 @@ KWinWorkspaceHost::KWinWorkspaceHost(ShortcutManager* shortcutManager, Settings*
 
 bool KWinWorkspaceHost::supportsDynamicWorkspaces() const
 {
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     return true;
 #else
     return false;

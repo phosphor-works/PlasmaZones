@@ -163,9 +163,9 @@ target_link_libraries(plasmazones_core
 # (common/kwinperoutputdesktops.cpp), the only KConfig user under plasmazones/:
 # the daemon and the settings app reach it through this library and need no
 # link of their own. Dynamic workspaces compile out of the
-# USE_KDE_FRAMEWORKS=OFF build, so the link exists only where the feature
+# PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build, so the link exists only where the feature
 # does. PRIVATE: no plasmazones_core header exposes a KConfig type.
-if(USE_KDE_FRAMEWORKS)
+if(PLASMAZONES_USE_KDE_FRAMEWORKS)
     target_link_libraries(plasmazones_core PRIVATE KF6::ConfigCore)
 endif()
 
@@ -784,7 +784,7 @@ endif()
 # outside a Plasma session. It is NOT framework-free — src/settings/CMakeLists.txt
 # does find_package(KF6Kirigami REQUIRED) and links KF6::Kirigami, and this
 # add_subdirectory is unconditional, so Kirigami is a hard configure-time
-# dependency of the portable USE_KDE_FRAMEWORKS=OFF build too.
+# dependency of the portable PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build too.
 add_subdirectory(settings)
 
 # Separate precompiled headers for executables (different PIC/PIE settings than shared lib)

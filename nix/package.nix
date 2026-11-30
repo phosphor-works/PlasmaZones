@@ -25,7 +25,7 @@
 #
 # BUILD FLAGS
 # ───────────
-# We always pass -DUSE_KDE_FRAMEWORKS=ON. This enables:
+# We always pass -DPLASMAZONES_USE_KDE_FRAMEWORKS=ON. This enables:
 #   • The KWin C++ effect plugin (plasmazones/kwin-effect/)
 #   • The KDE System Settings module / KCM (plasmazones/kcm/)
 #   • KGlobalAccel shortcut integration
@@ -222,7 +222,7 @@ stdenv.mkDerivation (finalAttrs: {
     # Unconditional on purpose. plasmazones/src/settings/CMakeLists.txt opens with
     # find_package(KF6Kirigami REQUIRED) and links KF6::Kirigami, and
     # plasmazones/src/CMakeLists.txt adds the settings subdirectory unconditionally — it is
-    # not behind USE_KDE_FRAMEWORKS. So this is a hard configure-time dependency
+    # not behind PLASMAZONES_USE_KDE_FRAMEWORKS. So this is a hard configure-time dependency
     # of EVERY build, portable one included; gating it on withKdeFrameworks made
     # `.override { withKdeFrameworks = false; }` fail at CMake configure.
     # It is also a runtime QML dependency: this attribute is the wrapper
@@ -263,8 +263,8 @@ stdenv.mkDerivation (finalAttrs: {
 
     # KDE Frameworks integration: ON = full build with KWin effect + KCM + shortcuts.
     # This is what we always want on NixOS/KDE Plasma. The flag name comes
-    # directly from the CMakeLists option(USE_KDE_FRAMEWORKS ...).
-    "-DUSE_KDE_FRAMEWORKS=${if withKdeFrameworks then "ON" else "OFF"}"
+    # directly from the CMakeLists option(PLASMAZONES_USE_KDE_FRAMEWORKS ...).
+    "-DPLASMAZONES_USE_KDE_FRAMEWORKS=${if withKdeFrameworks then "ON" else "OFF"}"
 
     # Always build the KWin effect when KDE Frameworks are enabled.
     # The effect is the visual overlay drawn by KWin during window drags.
@@ -281,7 +281,7 @@ stdenv.mkDerivation (finalAttrs: {
     # LTO (Link-Time Optimization): opt-in, default OFF (see `enableLTO` above).
     # In Nix the toolchain is consistent so LTO is safe, but it is expensive for
     # the host-pkgs rebuild that every module/overlay consumer performs.
-    "-DENABLE_LTO=${if enableLTO then "ON" else "OFF"}"
+    "-DPLASMAZONES_ENABLE_LTO=${if enableLTO then "ON" else "OFF"}"
 
     # Install Qt/KWin plugins into *this package's* $out — never into another
     # derivation's store path. The previous value here was

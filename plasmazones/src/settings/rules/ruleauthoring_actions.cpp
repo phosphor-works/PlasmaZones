@@ -756,7 +756,7 @@ QVariantList actionTypes()
         if (!desc.has_value() || !desc->userAuthorable) {
             continue;
         }
-#ifndef USE_KDE_FRAMEWORKS
+#ifndef PLASMAZONES_USE_KDE_FRAMEWORKS
         // A build without dynamic workspaces compiles the feature out, so a
         // new workspace route could never fire. A rule that already carries
         // one still loads and summarises; it just cannot be authored here.

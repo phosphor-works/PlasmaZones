@@ -24,7 +24,7 @@
  * each one joined; every Scrolling and Editor.* group the schema declares is
  * swept too, found by prefix rather than listed.
  *
- * The dynamic-workspaces pages exist only in a USE_KDE_FRAMEWORKS build. The
+ * The dynamic-workspaces pages exist only in a PLASMAZONES_USE_KDE_FRAMEWORKS build. The
  * Workspaces.* schema rows stay declared in every build, so an OFF build
  * checks the opposite: no page owns them and no exemption names them.
  */
@@ -233,7 +233,7 @@ private Q_SLOTS:
             ConfigDefaults::snappingBehaviorGroup(), ConfigDefaults::snappingBehaviorZoneSpanGroup(),
             ConfigDefaults::tilingBehaviorGroup(),
         };
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         // The Workspaces schema groups joined with dynamic per-monitor
         // workspaces. Workspaces.Behavior holds the gate scalars,
         // Workspaces.Named the named-entry list and Workspaces.Slots the
@@ -328,7 +328,7 @@ private Q_SLOTS:
         const QSet<QString> owned = ownedKeys();
 
         const auto& exempt = SettingsController::resetExemptModeEnableKeys();
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         QCOMPARE(exempt.size(), 4);
 #else
         QCOMPARE(exempt.size(), 3);
@@ -349,7 +349,7 @@ private Q_SLOTS:
         QVERIFY(exemptQualified.contains(qualify(ConfigDefaults::snappingGroup(), ConfigDefaults::enabledKey())));
         QVERIFY(exemptQualified.contains(qualify(ConfigDefaults::tilingGroup(), ConfigDefaults::enabledKey())));
         QVERIFY(exemptQualified.contains(qualify(ConfigDefaults::scrollingGroup(), ConfigDefaults::enabledKey())));
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         QVERIFY(
             exemptQualified.contains(qualify(ConfigDefaults::workspacesBehaviorGroup(), ConfigDefaults::enabledKey())));
 #endif
@@ -364,7 +364,7 @@ private Q_SLOTS:
     {
         const QSet<QString> owned = ownedKeys();
         const auto& exempt = SettingsController::resetExemptConsentKeys();
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         QCOMPARE(exempt.size(), 1);
         const QString consent =
             qualify(ConfigDefaults::workspacesBehaviorGroup(), HostSettings::manageKWinPerOutputKey());
@@ -381,7 +381,7 @@ private Q_SLOTS:
 #endif
     }
 
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     /// The workspace chords are Shortcuts.Global leaves, so the group sweep
     /// above does not reach them. Every one of them, and the target pair of
     /// every quick slot, must be owned by workspaces-shortcuts, the page whose

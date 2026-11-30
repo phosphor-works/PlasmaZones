@@ -250,7 +250,7 @@ case "$REPO" in
 esac
 # Refuse a missing build tree rather than starting a session that silently
 # tests the INSTALLED effect or daemon. bin/ alone is not enough: a partial
-# build, a failed effect link, or a -DUSE_KDE_FRAMEWORKS=OFF dir (which builds
+# build, a failed effect link, or a -DPLASMAZONES_USE_KDE_FRAMEWORKS=OFF dir (which builds
 # no effect) all have it, and kwin_wayland then loads the installed effect and
 # the run looks entirely normal while exercising code that is not under test.
 EFFECT_SO="$REPO/$BUILD/bin/kwin/effects/plugins/kwin_effect_plasmazones.so"
@@ -261,7 +261,7 @@ if [ ! -d "$REPO/$BUILD/bin" ]; then
     exit 1
 fi
 if [ ! -f "$EFFECT_SO" ]; then
-    echo "no build-tree effect at $EFFECT_SO; build the kwin effect (it needs -DUSE_KDE_FRAMEWORKS=ON)" >&2
+    echo "no build-tree effect at $EFFECT_SO; build the kwin effect (it needs -DPLASMAZONES_USE_KDE_FRAMEWORKS=ON)" >&2
     exit 1
 fi
 if [ ! -x "$DAEMON_BIN" ]; then

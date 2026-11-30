@@ -71,7 +71,7 @@ jobs:
       # Run in the suite CI images of the packaging repository.
       ci-images: true
       fedora: true
-      variant-configure-args: -DUSE_KDE_FRAMEWORKS=OFF
+      variant-configure-args: -DPLASMAZONES_USE_KDE_FRAMEWORKS=OFF
       variant-name: KDE Frameworks off
       test-display: true
       # The Clang job builds without unity, and a run with a cold compiler

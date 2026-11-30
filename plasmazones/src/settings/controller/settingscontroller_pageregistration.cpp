@@ -138,12 +138,12 @@ void SettingsController::buildApplicationController()
                QStringLiteral("pages/screens/VirtualScreensPage.qml"), QStringLiteral("virtual-desktops"),
                /*collapsible=*/false,
                /*divider=*/false, AdvancedOnly);
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     // Dynamic per-monitor workspaces: a top-level DRILL-IN parent like the
     // placement modes (empty qmlFile + children), carrying the same sidebar
     // enable toggle (Main.qml trailing delegate). The parent id avoids the
     // existing "overview" (monitor dashboard) id. Compiled out of a
-    // USE_KDE_FRAMEWORKS=OFF build, which carries no dynamic workspaces.
+    // PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build, which carries no dynamic workspaces.
     //
     // The parent and the Behavior and Named pages show in BOTH modes: the
     // enable toggle rides the parent's row, so a simple-mode user running the

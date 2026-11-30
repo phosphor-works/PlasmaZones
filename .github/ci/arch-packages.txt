@@ -32,7 +32,7 @@ wayland
 plasma-wayland-protocols
 wayland-protocols
 
-# KDE Frameworks and KWin (the USE_KDE_FRAMEWORKS=ON leg)
+# KDE Frameworks and KWin (the PLASMAZONES_USE_KDE_FRAMEWORKS=ON leg)
 kwin
 kconfig
 kconfigwidgets

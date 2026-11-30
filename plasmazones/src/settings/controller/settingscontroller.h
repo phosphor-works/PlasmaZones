@@ -360,7 +360,7 @@ public:
     // ── Dynamic workspaces (settingscontroller_workspaces.cpp) ──────────────
 
     /// Whether this build carries dynamic workspaces at all. A
-    /// USE_KDE_FRAMEWORKS=OFF build compiles the feature out (it needs KConfig
+    /// PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build compiles the feature out (it needs KConfig
     /// to touch kwinrc), registers none of its pages, and QML hides every
     /// other surface that names it on this.
     Q_PROPERTY(bool workspacesAvailable READ workspacesAvailable CONSTANT)

@@ -58,15 +58,15 @@ set(CMAKE_AUTOMOC_PARALLEL_ENABLED ON)
 # Benefits: 5-15% runtime performance improvement, smaller binary size
 # Trade-off: Significantly increased link times (2-5x longer) and memory usage
 # Recommendation: Keep enabled for release builds, disable for development
-# To disable: cmake -DENABLE_LTO=OFF ..
-option(ENABLE_LTO "Enable Link-Time Optimization for Release builds" ON)
-if(ENABLE_LTO AND CMAKE_BUILD_TYPE STREQUAL "Release")
+# To disable: cmake -DPLASMAZONES_ENABLE_LTO=OFF ..
+option(PLASMAZONES_ENABLE_LTO "Enable Link-Time Optimization for Release builds" ON)
+if(PLASMAZONES_ENABLE_LTO AND CMAKE_BUILD_TYPE STREQUAL "Release")
     include(CheckIPOSupported)
     check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_OUTPUT)
     if(IPO_SUPPORTED)
         set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
         message(STATUS "Link-Time Optimization (LTO) enabled for Release builds")
-        message(STATUS "  Note: LTO increases link times significantly. Use -DENABLE_LTO=OFF for faster dev builds.")
+        message(STATUS "  Note: LTO increases link times significantly. Use -DPLASMAZONES_ENABLE_LTO=OFF for faster dev builds.")
     else()
         message(WARNING "LTO not supported by compiler: ${IPO_OUTPUT}")
     endif()
@@ -188,7 +188,7 @@ add_compile_definitions(QT_NO_CAST_FROM_ASCII)
 #               and dynamic per-monitor workspaces (KConfig reads kwinrc and
 #               makes the consented PerOutputVirtualDesktops write).
 # OFF: portable build without the KWin effect, the KCM, KGlobalAccel or
-#      dynamic workspaces, which compile out under the USE_KDE_FRAMEWORKS
+#      dynamic workspaces, which compile out under the PLASMAZONES_USE_KDE_FRAMEWORKS
 #      define below. It is not free of KDE dependencies: ECM is required
 #      in both modes (find_package(ECM) above), the settings app is built in
 #      both and requires KF6 Kirigami (plasmazones/src/settings/CMakeLists.txt),
@@ -197,10 +197,10 @@ add_compile_definitions(QT_NO_CAST_FROM_ASCII)
 # Activity support is not part of this switch: PhosphorWorkspaces looks for
 # PlasmaActivities itself (libs/phosphor-workspaces/CMakeLists.txt in
 # phosphor-libs) and links it in either mode when it is installed.
-option(USE_KDE_FRAMEWORKS "Build with KDE Frameworks integration" ON)
+option(PLASMAZONES_USE_KDE_FRAMEWORKS "Build with KDE Frameworks integration" ON)
 
-if(USE_KDE_FRAMEWORKS)
-    add_compile_definitions(USE_KDE_FRAMEWORKS)
+if(PLASMAZONES_USE_KDE_FRAMEWORKS)
+    add_compile_definitions(PLASMAZONES_USE_KDE_FRAMEWORKS)
 
     find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
         KCMUtils

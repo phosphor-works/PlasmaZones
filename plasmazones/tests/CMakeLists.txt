@@ -1528,7 +1528,7 @@ add_test(NAME test_pointer_shader_kwin_bake COMMAND test_pointer_shader_kwin_bak
 # test_transition_pass_pure below (whose block also creates the
 # PkgConfig::TestEpoxy target this links; a `::` target name resolves at
 # generate time, so the later creation is fine).
-if(USE_KDE_FRAMEWORKS AND PLASMAZONES_BUILD_KWIN_EFFECT)
+if(PLASMAZONES_USE_KDE_FRAMEWORKS AND PLASMAZONES_BUILD_KWIN_EFFECT)
     # The effect's compositor-free code, linked from its static library with a
     # fake compositor (phosphor-works/workspace#26): the claim ledger's
     # releases, and the strip retire's selection.
@@ -3271,7 +3271,7 @@ add_test(NAME test_desktop_move_stash COMMAND test_desktop_move_stash)
 # itself (PLASMAZONES_BUILD_KWIN_EFFECT in plasmazones/CMakeLists.txt): a portable build without the effect
 # must neither require libepoxy nor test a component it did not build.
 # test_strip_pack_contract (ui/shaders) shares the gate.
-if(USE_KDE_FRAMEWORKS AND PLASMAZONES_BUILD_KWIN_EFFECT)
+if(PLASMAZONES_USE_KDE_FRAMEWORKS AND PLASMAZONES_BUILD_KWIN_EFFECT)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(TestEpoxy REQUIRED IMPORTED_TARGET epoxy)
     add_executable(test_transition_pass_pure compositor-common/test_transition_pass_pure.cpp)
@@ -3489,7 +3489,7 @@ add_test(NAME test_scroll_tab_layout COMMAND test_scroll_tab_layout)
 # ScreenManager (FakePhysicalScreenSource), with desktop lists fed straight into
 # the VirtualDesktopManager. The controller is the engine runtime's. Dynamic
 # workspaces compile out without KDE Frameworks, so the test does too.
-if(USE_KDE_FRAMEWORKS)
+if(PLASMAZONES_USE_KDE_FRAMEWORKS)
     add_executable(test_workspace_controller
         daemon/test_workspace_controller.cpp)
     target_link_libraries(test_workspace_controller PRIVATE pz_test_fake_screens Qt6::Test Qt6::Core Qt6::Gui

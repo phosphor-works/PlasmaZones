@@ -64,7 +64,7 @@ The consent applies to one machine. A settings profile or a full settings import
 gets kwinrc written because of consent given on another machine. The takeover setting (see "The Pager and the stock
 desktop navigation") does go with profiles.
 
-The feature needs KDE Frameworks, because KConfig reads and writes kwinrc. The portable `-DUSE_KDE_FRAMEWORKS=OFF`
+The feature needs KDE Frameworks, because KConfig reads and writes kwinrc. The portable `-DPLASMAZONES_USE_KDE_FRAMEWORKS=OFF`
 build does not include the feature.
 
 The Behavior and Named Workspaces pages show in the simple mode of the settings app, so you can find the enable

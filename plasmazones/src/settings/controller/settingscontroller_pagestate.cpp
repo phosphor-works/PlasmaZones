@@ -805,7 +805,7 @@ void SettingsController::beginExternalEdit(const QString& page)
         {QStringLiteral("snapping"), QStringLiteral("snapping-overlay-behavior")},
         {QStringLiteral("tiling"), QStringLiteral("tiling-behavior")},
         {QStringLiteral("scrolling"), QStringLiteral("scrolling-columns")},
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         {QStringLiteral("workspaces"), QStringLiteral("workspaces-behavior")},
 #endif
     };

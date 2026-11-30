@@ -88,7 +88,7 @@ void seedSearchCatalog(PhosphorControl::SearchController* search)
                             {PhosphorI18n::tr("split"), PhosphorI18n::tr("subdivide"), PhosphorI18n::tr("region"),
                              PhosphorI18n::tr("monitor")});
 
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     // Dynamic per-monitor workspaces (the three leaves under the "workspaces"
     // drill parent), compiled in with the feature like the pages themselves.
     // Multi-word phrases included whole: the ranker matches the query as one
@@ -362,7 +362,7 @@ void seedSearchCatalog(PhosphorControl::SearchController* search)
                                 PhosphorI18n::tr("monitor"),
                                 PhosphorI18n::tr("priority"),
                                 PhosphorI18n::tr("activity"),
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
                                 // The RouteToWorkspace action, offered only
                                 // where the feature is compiled in.
                                 PhosphorI18n::tr("workspace"),

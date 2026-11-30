@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "common/kwinperoutputdesktops.h"
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
 #include <KConfig>
 #include <KConfigGroup>
 #endif
@@ -11,7 +11,7 @@ namespace PlasmaZones {
 
 bool kwinPerOutputVirtualDesktopsEnabled()
 {
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     // NoGlobals: kdeglobals carries nothing for this group, and KWin's own
     // read cascades the same XDG_CONFIG_DIRS files this one does.
     const KConfig kwinrc(kwinConfigFileName(), KConfig::NoGlobals);
@@ -23,7 +23,7 @@ bool kwinPerOutputVirtualDesktopsEnabled()
 
 bool enableKWinPerOutputVirtualDesktops()
 {
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     // KConfig, never QSettings: QSettings::sync() rewrites the WHOLE file in
     // its own ini dialect, mangling KConfig-only constructs elsewhere in
     // kwinrc (nested [group][subgroup] headers, [$e]/[$i] markers, localized

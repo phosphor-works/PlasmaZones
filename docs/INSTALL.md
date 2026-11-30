@@ -6,7 +6,7 @@
 This page tells users how to install PlasmaZones from a package on each distribution, and what the system must have.
 For openSUSE Tumbleweed, the release tarball and a build from source, see the
 **[Install page](https://phosphor-works.org/plasmazones/#install)**. That page also has the portable build
-(`-DUSE_KDE_FRAMEWORKS=OFF`).
+(`-DPLASMAZONES_USE_KDE_FRAMEWORKS=OFF`).
 
 ## Requirements
 
@@ -21,7 +21,7 @@ For openSUSE Tumbleweed, the release tarball and a build from source, see the
 | KDE Frameworks 6.26+ (the rest) | Optional. Gives the settings KCM and the KGlobalAccel shortcuts. |
 | PlasmaActivities | Optional. Gives layouts for each activity. |
 
-The portable build (`-DUSE_KDE_FRAMEWORKS=OFF`) does not use the optional framework dependencies.
+The portable build (`-DPLASMAZONES_USE_KDE_FRAMEWORKS=OFF`) does not use the optional framework dependencies.
 
 ## Arch Linux
 

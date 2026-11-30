@@ -175,7 +175,7 @@ const QHash<QString, QSet<QString>>& SettingsController::pageGroupChildren()
     static const QSet<QString> kScrollingAllLeaves =
         QSet<QString>{kScrollingSimple, kScrollingColumns, kScrollingTabs, kScrollingWindow, kScrollingZoneSelector}
         + kScrollingConfigChildren;
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     static const QSet<QString> kWorkspacesLeaves{
         QStringLiteral("workspaces-behavior"),
         QStringLiteral("workspaces-named"),
@@ -183,9 +183,9 @@ const QHash<QString, QSet<QString>>& SettingsController::pageGroupChildren()
     };
 #endif
     static const QHash<QString, QSet<QString>> groups{
-    // Dynamic workspaces are compiled out of a USE_KDE_FRAMEWORKS=OFF build,
+    // Dynamic workspaces are compiled out of a PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build,
     // and their pages with them (see buildApplicationController).
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         {QStringLiteral("workspaces"), kWorkspacesLeaves},
 #endif
         {QStringLiteral("snapping"), kSnappingAllLeaves},
@@ -262,7 +262,7 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
     // The dynamic-workspaces pages, compiled in with the feature. Their
     // schema rows stay declared in every build, but no page shows them in a
     // build without it.
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         {QStringLiteral("workspaces-behavior"),
          {
              {CD::workspacesBehaviorGroup(), CD::enabledKey()},
@@ -716,7 +716,7 @@ const Settings::ConfigKeyList& SettingsController::resetExemptModeEnableKeys()
         {CD::tilingGroup(), CD::enabledKey()},
         {CD::scrollingGroup(), CD::enabledKey()},
     // Only where the workspaces-behavior page exists to own it.
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         {CD::workspacesBehaviorGroup(), CD::enabledKey()},
 #endif
     };
@@ -738,7 +738,7 @@ const Settings::ConfigKeyList& SettingsController::resetExemptConsentKeys()
     // never reverts KWin's own flag, so a machine already in per-output mode
     // keeps the feature running (workspacesActive reads that flag too).
     static const Settings::ConfigKeyList keys = {
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         {ConfigDefaults::workspacesBehaviorGroup(), HostSettings::manageKWinPerOutputKey()},
 #endif
     };
@@ -875,7 +875,7 @@ const QSet<QString>& SettingsController::validPageNames()
         QStringLiteral("about"),
         QStringLiteral("virtualscreens"),
     // Registered only where the feature is compiled in.
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         QStringLiteral("workspaces-behavior"),
         QStringLiteral("workspaces-named"),
         QStringLiteral("workspaces-shortcuts"),

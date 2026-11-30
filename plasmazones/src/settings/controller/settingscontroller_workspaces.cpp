@@ -43,7 +43,7 @@ static_assert(PhosphorRules::MaxWorkspaceIdLength >= 38,
 
 namespace {
 
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
 /// The kwinrc this session's user edits. KWin's per-output toggle in System
 /// Settings writes here, which is what the watcher below follows. Only the
 /// KDE Frameworks build has dynamic workspaces, so only it reads kwinrc.
@@ -143,7 +143,7 @@ QString workspaceNameVerdictToken(WorkspaceNameVerdict verdict)
 
 bool SettingsController::workspacesAvailable() const
 {
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     return true;
 #else
     return false;
@@ -152,7 +152,7 @@ bool SettingsController::workspacesAvailable() const
 
 bool SettingsController::kwinPerOutputDesktopsEnabled() const
 {
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     // One shared reader with the daemon's gate. The decoding rationale, and
     // why the two must not drift apart again, lives on the helper.
     return kwinPerOutputVirtualDesktopsEnabled();
@@ -168,7 +168,7 @@ bool SettingsController::workspacesActive() const
 
 void SettingsController::refreshWorkspacesActive()
 {
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     // Ordered so the kwinrc read is the last resort: off, or consent already
     // recorded, needs no file read.
     const bool active = m_settings.workspacesEnabled()
@@ -189,7 +189,7 @@ void SettingsController::wireWorkspaces()
     // pickers. Forwarded rather than re-derived so every consumer sees one
     // notification per change to the list.
     connect(&m_settings, &Settings::workspacesNamedEntriesChanged, this, &SettingsController::namedWorkspacesChanged);
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     connect(&m_settings, &Settings::workspacesEnabledChanged, this, &SettingsController::refreshWorkspacesActive);
     connect(&m_hostSettings, &HostSettings::workspacesManageKWinPerOutputChanged, this,
             &SettingsController::refreshWorkspacesActive);

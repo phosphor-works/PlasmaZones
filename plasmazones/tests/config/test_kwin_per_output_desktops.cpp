@@ -119,7 +119,7 @@ private Q_SLOTS:
                  sandbox.userKwinrc());
     }
 
-#ifdef USE_KDE_FRAMEWORKS
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     void read_absentFileOrKeyIsOff()
     {
         KwinrcSandbox sandbox;
