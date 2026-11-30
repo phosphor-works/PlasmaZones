@@ -14,7 +14,7 @@ class SettingsLaunchController;
  * @brief D-Bus adaptor for the settings app's single-instance launch surface.
  *
  * Implements the `org.phosphor_works.Facet` interface documented in
- * `dbus/org.phosphor_works.Facet.xml`. Forwards calls to the parent
+ * `data/dbus/org.phosphor_works.Facet.xml`. Forwards calls to the parent
  * `SettingsLaunchController` so the `SettingsController` domain object stays
  * free of transport/Q_SCRIPTABLE concerns.
  *

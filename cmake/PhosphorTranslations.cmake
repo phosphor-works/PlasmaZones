@@ -119,11 +119,11 @@ file(GLOB_RECURSE PLASMAZONES_I18N_QML_QSTR CONFIGURE_DEPENDS
 # The stub filenames mirror the real .qml paths (translations/.qml-stubs/
 # src/.../Foo.qml.cpp, same line numbers), so the mapping back to the real
 # source is mechanical.
-set(_qml_stub_dir "${PROJECT_SOURCE_DIR}/plasmazones/translations/.qml-stubs")
+set(_qml_stub_dir "${PROJECT_SOURCE_DIR}/plasmazones/data/translations/.qml-stubs")
 
 # Collect all .ts files once (en template + per-language); the compile list
 # below filters the template back out.
-file(GLOB _all_ts_files CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/plasmazones/translations/plasmazones_*.ts")
+file(GLOB _all_ts_files CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/plasmazones/data/translations/plasmazones_*.ts")
 
 # Per-language .ts files (plasmazones_de.ts, plasmazones_fr.ts, etc.)
 # Flat layout: translations/plasmazones_<lang>.ts → plasmazones_<lang>.qm
@@ -136,7 +136,7 @@ list(FILTER TRANSLATION_TS_FILES EXCLUDE REGEX "plasmazones_en\\.ts$")
 # English plural forms of the overlay's qsTr() calls that pass a count, which
 # the source text alone cannot give.
 file(GLOB _runtime_ts_files CONFIGURE_DEPENDS
-    "${PROJECT_SOURCE_DIR}/plasmazones/translations/phosphor-engine-runtime_*.ts")
+    "${PROJECT_SOURCE_DIR}/plasmazones/data/translations/phosphor-engine-runtime_*.ts")
 set(RUNTIME_TRANSLATION_TS_FILES ${_runtime_ts_files})
 
 # --- update-ts target ---

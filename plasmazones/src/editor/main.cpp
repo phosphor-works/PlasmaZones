@@ -51,7 +51,7 @@ bool activateRunningInstance(const QString& screenId, const QString& layoutId, b
                              const QString& templateId, bool newTemplate)
 {
     // Hand-maintained trio: this arg list, EditorAppAdaptor::handleLaunchRequest,
-    // and dbus/org.phosphor_works.PlasmaZones.Editor.xml must agree (the contract test
+    // and data/dbus/org.phosphor_works.PlasmaZones.Editor.xml must agree (the contract test
     // documents that XML as out of scope). Change all three together.
     return PlasmaZones::SingleInstanceService::forward(
         kEditorIds, QStringLiteral("handleLaunchRequest"),

@@ -88,8 +88,8 @@ through `PhosphorLocalizedContext`.
 
 - **Extract strings** after you change text that users see:
   `cmake --build build --target update-ts`
-  This runs `lupdate` and updates `plasmazones/translations/*.ts`. Commit the results.
-- **Add or update a translation**: see [`plasmazones/translations/README.md`](plasmazones/translations/README.md).
+  This runs `lupdate` and updates `plasmazones/data/translations/*.ts`. Commit the results.
+- **Add or update a translation**: see [`plasmazones/data/translations/README.md`](plasmazones/data/translations/README.md).
 - **Build and install**: the build compiles the `.ts` files to `.qm` and installs them.
 
 ## Questions

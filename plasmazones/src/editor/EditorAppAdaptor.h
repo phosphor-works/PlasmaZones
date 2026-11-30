@@ -14,7 +14,7 @@ class EditorLaunchController;
  * @brief D-Bus adaptor for the editor's single-instance launch surface.
  *
  * Implements the `org.phosphor_works.PlasmaZones.Editor` interface documented in
- * `dbus/org.phosphor_works.PlasmaZones.Editor.xml`. Forwards calls to the parent
+ * `data/dbus/org.phosphor_works.PlasmaZones.Editor.xml`. Forwards calls to the parent
  * `EditorLaunchController` so the controller itself doesn't need
  * `Q_SCRIPTABLE` annotations polluting its signature.
  *
@@ -32,7 +32,7 @@ public:
     ~EditorAppAdaptor() override;
 
 public Q_SLOTS:
-    // Hand-maintained trio: this signature, dbus/org.phosphor_works.PlasmaZones.Editor.xml,
+    // Hand-maintained trio: this signature, data/dbus/org.phosphor_works.PlasmaZones.Editor.xml,
     // and the QVariantList forward in src/editor/main.cpp must agree — the
     // contract test documents EditorApp.xml as out of scope, so nothing
     // mechanical checks them. Change all three together.

@@ -2123,13 +2123,13 @@ target_compile_definitions(test_preset_registry_wiring
 target_link_libraries(test_preset_registry_wiring PRIVATE Qt6::Test Qt6::Core)
 add_test(NAME test_preset_registry_wiring COMMAND test_preset_registry_wiring)
 
-# XML ↔ adaptor contract tripwire: the dbus/*.xml files are the installed
+# XML ↔ adaptor contract tripwire: the data/dbus/*.xml files are the installed
 # public contract while the adaptors are handwritten — this compares each
 # adaptor's staticMetaObject (bus-exposed slots/invokables, signals,
 # properties) against its XML so drift fails CI instead of shipping.
 add_executable(test_dbus_contract_sync dbus/test_dbus_contract_sync.cpp)
 target_compile_definitions(test_dbus_contract_sync
-                           PRIVATE PLASMAZONES_DBUS_XML_DIR="${PROJECT_SOURCE_DIR}/plasmazones/dbus")
+                           PRIVATE PLASMAZONES_DBUS_XML_DIR="${PROJECT_SOURCE_DIR}/plasmazones/data/dbus")
 target_link_libraries(test_dbus_contract_sync PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core plasmazones_dbus)
 add_test(NAME test_dbus_contract_sync COMMAND test_dbus_contract_sync)
 

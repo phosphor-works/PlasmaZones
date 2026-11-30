@@ -20,7 +20,7 @@ path = [
     "plasmazones/data/*.json",
     "plasmazones/kcm/about/kcm_plasmazones_about.json",
     "plasmazones/kwin-effect/metadata.json",
-    "plasmazones/translations/*.ts",
+    "plasmazones/data/translations/*.ts",
     "plasmazones/tests/scripting/data/golden_zones.txt",
     "docs/media/**",
 ]

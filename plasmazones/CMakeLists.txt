@@ -35,26 +35,26 @@ if(BUILD_TESTING)
 endif()
 
 # Install D-Bus interface XMLs (one per interface). Keep in sync with
-# dbus/*.xml on disk, third-party clients (and qdbus-qt6 introspection)
+# data/dbus/*.xml on disk, third-party clients (and qdbus-qt6 introspection)
 # resolve interfaces against these files post-install.
 install(FILES
-    dbus/org.phosphor_works.Placement.Autotile.xml
-    dbus/org.phosphor_works.Placement.CompositorBridge.xml
-    dbus/org.phosphor_works.Placement.Control.xml
-    dbus/org.phosphor_works.PlasmaZones.Editor.xml
-    dbus/org.phosphor_works.Placement.LayoutRegistry.xml
-    dbus/org.phosphor_works.Placement.Overlay.xml
-    dbus/org.phosphor_works.Placement.Rules.xml
-    dbus/org.phosphor_works.Placement.Screen.xml
-    dbus/org.phosphor_works.Placement.Scrolling.xml
-    dbus/org.phosphor_works.Placement.Settings.xml
-    dbus/org.phosphor_works.Facet.xml
-    dbus/org.phosphor_works.Placement.Shader.xml
-    dbus/org.phosphor_works.Placement.Snap.xml
-    dbus/org.phosphor_works.Placement.Tiling.xml
-    dbus/org.phosphor_works.Placement.WindowDrag.xml
-    dbus/org.phosphor_works.Placement.WindowTracking.xml
-    dbus/org.phosphor_works.Placement.ZoneDetection.xml
+    data/dbus/org.phosphor_works.Placement.Autotile.xml
+    data/dbus/org.phosphor_works.Placement.CompositorBridge.xml
+    data/dbus/org.phosphor_works.Placement.Control.xml
+    data/dbus/org.phosphor_works.PlasmaZones.Editor.xml
+    data/dbus/org.phosphor_works.Placement.LayoutRegistry.xml
+    data/dbus/org.phosphor_works.Placement.Overlay.xml
+    data/dbus/org.phosphor_works.Placement.Rules.xml
+    data/dbus/org.phosphor_works.Placement.Screen.xml
+    data/dbus/org.phosphor_works.Placement.Scrolling.xml
+    data/dbus/org.phosphor_works.Placement.Settings.xml
+    data/dbus/org.phosphor_works.Facet.xml
+    data/dbus/org.phosphor_works.Placement.Shader.xml
+    data/dbus/org.phosphor_works.Placement.Snap.xml
+    data/dbus/org.phosphor_works.Placement.Tiling.xml
+    data/dbus/org.phosphor_works.Placement.WindowDrag.xml
+    data/dbus/org.phosphor_works.Placement.WindowTracking.xml
+    data/dbus/org.phosphor_works.Placement.ZoneDetection.xml
     DESTINATION ${KDE_INSTALL_DBUSINTERFACEDIR}
 )
 

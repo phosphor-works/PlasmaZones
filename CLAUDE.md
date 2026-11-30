@@ -56,9 +56,7 @@ Shared placement policy lives in `libs/phosphor-engine` in phosphor-engine-libs.
 | `plasmazones/kwin-effect/` | The KWin effect (C++): overlays, decorations, tab indicators and transitions |
 | `plasmazones/kcm/` | The System Settings module, a launcher of the settings app |
 | `plasmazones/tests/` | The Qt Test suite |
-| `plasmazones/data/` | The desktop entries, the AppStream metadata, the systemd user unit and the D-Bus activation file, the What's New list, the placement host descriptor, and the schema of `whatsnew.json` |
-| `plasmazones/dbus/` | The D-Bus interface XML that installs with the daemon |
-| `plasmazones/translations/` | The Qt translation files |
+| `plasmazones/data/` | The desktop entries, the AppStream metadata, the systemd user unit and the D-Bus activation file, the What's New list, the placement host descriptor, the schema of `whatsnew.json`, the D-Bus interface XML (`dbus/`) and the Qt translation files (`translations/`) |
 | `cmake/` | `PlasmaZonesDependencies.cmake`, which pins the libraries, the branding release and the shader packs, and the CPack, translation and uninstall modules |
 | `tools/` | The developer tools that build with `PLASMAZONES_BUILD_TOOLS` (`shader-render`, `settings-schema-dump`), the repository checks (`check-conventions.py`, `validate-json-schemas.py`), the nested KWin harness (`nested-kwin/`), and `plasmazones-report.sh`, which installs as `plasmazones-report` |
 | `nix/` | The Nix recipe and modules that `flake.nix` imports |
@@ -189,7 +187,7 @@ The surfaces above are the ones `check-conventions.py` reaches. The rest of the 
 - Sanitize file paths to prevent directory traversal
 
 ### D-Bus
-- The daemon adaptors are hand-written `QDBusAbstractAdaptor` subclasses in `plasmazones/src/dbus`, kept in sync with the installed `plasmazones/dbus/*.xml`. Only the shell service libraries generate theirs with `qt6_add_dbus_adaptor()`
+- The daemon adaptors are hand-written `QDBusAbstractAdaptor` subclasses in `plasmazones/src/dbus`, kept in sync with the installed `plasmazones/data/dbus/*.xml`. Only the shell service libraries generate theirs with `qt6_add_dbus_adaptor()`
 - Use `QDBusConnection::sessionBus()`. Keep methods simple. Use `QVariantMap` for complex data
 
 ## Code

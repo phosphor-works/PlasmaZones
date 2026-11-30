@@ -388,7 +388,7 @@ private Q_SLOTS:
     void documentedCompositorOnlyMethodsAreGated()
     {
         const QString appRoot = QDir::cleanPath(QStringLiteral(PLASMAZONES_APP_SOURCE_DIR));
-        const QString xmlDirectory = appRoot + QStringLiteral("/dbus");
+        const QString xmlDirectory = appRoot + QStringLiteral("/data/dbus");
         const QString adaptorSources = appRoot + QStringLiteral("/src/dbus");
         // phosphor-screens is in the phosphor-libs tree this build adds, which
         // CPM unpacks outside this checkout.

@@ -31,9 +31,9 @@
  *
  * NOT covered (documented gap, not an oversight): the settings/editor apps'
  * single-slot launch forwarders — SettingsAppAdaptor (org.phosphor_works.Facet,
- * dbus/org.phosphor_works.Facet.xml) and EditorAppAdaptor
+ * data/dbus/org.phosphor_works.Facet.xml) and EditorAppAdaptor
  * (org.phosphor_works.PlasmaZones.Editor,
- * dbus/org.phosphor_works.PlasmaZones.Editor.xml). Their classes are app-internal (compiled into the app
+ * data/dbus/org.phosphor_works.PlasmaZones.Editor.xml). Their classes are app-internal (compiled into the app
  * binaries, not exported from any linkable target), so their
  * staticMetaObjects cannot be linked here without dragging each app's
  * controller graph into the test. Each is one forwarder slot; drift there
