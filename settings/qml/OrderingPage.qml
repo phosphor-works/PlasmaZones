@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.phosphor.animation
 import Phosphor.Components as Components
+import org.phosphor.control
 
 SettingsFlickable {
     id: root
@@ -16,11 +17,21 @@ SettingsFlickable {
     required property string emptyText
     required property string emptyExplanation
     required property string resetAccessibleName
-    required property bool hasCustomOrder
-    // Callbacks the parent page must provide
-    required property var resolveOrder
-    required property var moveItem
-    required property var resetOrder
+    // PageHost sets both before the page's bindings run, because the
+    // registry entry of each Priority page passes context
+    // (PageRegistry::Entry::passesContext). `controller` is the page's
+    // ConfigPage. It has no settings, only the `order` part of its mode (a
+    // PlacementOrder). settingsApp is declared even though this page does not
+    // read it: PageHost passes it to every such page, and assigning it to a
+    // page that lacks the property logs an error.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+    // The order of the mode: items(), move(), reset(), hasCustomOrder(), and
+    // the itemsChanged and orderChanged signals.
+    readonly property QtObject order: controller.parts.order
+    // Read again on each change of the items or of the staged order. The
+    // part's hasCustomOrder() is an invokable with no change signal of its own.
+    property bool hasCustomOrder: order.hasCustomOrder()
     // Zone preview source: "zones" uses model.zones, "previewZones" uses model.previewZones
     property string previewZonesKey: "zones"
     // Zone count key: "zoneCount" or "defaultMaxWindows"
@@ -50,13 +61,13 @@ SettingsFlickable {
         // freshly built row picks up a permanent visualOffset shift.
         orderContainer.resetDragState();
         orderModel.clear();
-        let items = resolveOrder();
+        let items = order.items();
         let cache = {};
         for (let i = 0; i < items.length; i++) {
             const source = items[i];
             const key = root.previewZonesKey;
             // Always append a shallow copy instead of the caller's object:
-            // resolveOrder may return references the controller still owns
+            // order.items() may return references the controller still owns
             // (mutating them would strip data from the source), and the
             // zones payload stays out of the ListModel either way.
             let copy = {};
@@ -79,14 +90,21 @@ SettingsFlickable {
         _rebuilding = false;
     }
 
-    // Single guard point for the wrapper pages' staged-order Connections:
-    // rebuild unless the change originated from this page's own local move
-    // or an in-progress rebuild. Keeps the guard (and the underscore-private
-    // flags it reads) inside this component instead of copied into every
-    // wrapper.
-    function refreshFromStagedOrder() {
-        if (!_rebuilding && !_movingLocally)
-            rebuildModel();
+    Connections {
+        function onItemsChanged() {
+            root.rebuildModel();
+            root.hasCustomOrder = root.order.hasCustomOrder();
+        }
+
+        // Rebuild unless the change originated from this page's own local
+        // move or an in-progress rebuild.
+        function onOrderChanged() {
+            if (!root._rebuilding && !root._movingLocally)
+                root.rebuildModel();
+            root.hasCustomOrder = root.order.hasCustomOrder();
+        }
+
+        target: root.order
     }
 
     // Move locally within the QML model and notify the controller without a full rebuild
@@ -96,7 +114,7 @@ SettingsFlickable {
 
         _movingLocally = true;
         orderModel.move(from, to, 1);
-        moveItem(from, to);
+        order.move(from, to);
         _movingLocally = false;
     }
 
@@ -526,7 +544,7 @@ SettingsFlickable {
                         text: i18n("Reset to Default Order")
                         icon.name: "edit-reset"
                         enabled: root.hasCustomOrder
-                        onClicked: root.resetOrder()
+                        onClicked: root.order.reset()
                         Accessible.name: root.resetAccessibleName
                     }
                 }

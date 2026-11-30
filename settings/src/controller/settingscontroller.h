@@ -97,6 +97,7 @@ class RegistryShaderPreviewBackend;
 #include "stores/shaderpresetbridge.h"
 #include "pages/configpage.h"
 #include "pages/fontstyles.h"
+#include "pages/placementorder.h"
 #include "pages/quicklayoutslots.h"
 #include "pages/settingsvaluesource.h"
 #include "services/externaleditscope.h"
@@ -766,15 +767,18 @@ public:
     Q_INVOKABLE void removeStagedAssignment(const QString& screenName, int virtualDesktop, const QString& activityId);
 
     // ── Ordering helpers (staged — flushed to settings on save) ────────────
-    Q_INVOKABLE QVariantList resolvedSnappingOrder() const;
-    Q_INVOKABLE QVariantList resolvedTilingOrder(bool stampPreviews = true) const;
-    Q_INVOKABLE QVariantList resolvedScrollingOrder() const;
-    Q_INVOKABLE void moveSnappingLayout(int fromIndex, int toIndex);
-    Q_INVOKABLE void moveTilingAlgorithm(int fromIndex, int toIndex);
-    Q_INVOKABLE void moveScrollingTemplate(int fromIndex, int toIndex);
-    Q_INVOKABLE void resetSnappingOrder();
-    Q_INVOKABLE void resetTilingOrder();
-    Q_INVOKABLE void resetScrollingOrder();
+    // The Priority pages reach the resolved order, the moves and the resets
+    // through their PlacementOrder part. The layout pages still call the
+    // hasCustom*Order and effective*Order invokables.
+    QVariantList resolvedSnappingOrder() const;
+    QVariantList resolvedTilingOrder(bool stampPreviews = true) const;
+    QVariantList resolvedScrollingOrder() const;
+    void moveSnappingLayout(int fromIndex, int toIndex);
+    void moveTilingAlgorithm(int fromIndex, int toIndex);
+    void moveScrollingTemplate(int fromIndex, int toIndex);
+    void resetSnappingOrder();
+    void resetTilingOrder();
+    void resetScrollingOrder();
     Q_INVOKABLE bool hasCustomSnappingOrder() const;
     Q_INVOKABLE bool hasCustomTilingOrder() const;
     Q_INVOKABLE bool hasCustomScrollingOrder() const;
@@ -1282,6 +1286,11 @@ private:
     ConfigPage* m_snappingShortcutsPage = nullptr;
     ConfigPage* m_tilingShortcutsPage = nullptr;
     ConfigPage* m_scrollingShortcutsPage = nullptr;
+    /// The Priority pages of snapping, tiling and scrolling: each a ConfigPage
+    /// with no settings and a PlacementOrder part of its mode.
+    ConfigPage* m_snappingOrderingPage = nullptr;
+    ConfigPage* m_tilingOrderingPage = nullptr;
+    ConfigPage* m_scrollingOrderingPage = nullptr;
     SnappingBehaviorController* m_snappingBehaviorPage = nullptr;
     TilingBehaviorController* m_tilingBehaviorPage = nullptr;
     ScrollingBehaviorController* m_scrollingBehaviorPage = nullptr;

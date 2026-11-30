@@ -598,6 +598,63 @@ SettingsController::SettingsController(QObject* parent)
     m_snappingShortcutsPage = quickShortcutsPage(QuickSlotModeSnapping);
     m_tilingShortcutsPage = quickShortcutsPage(QuickSlotModeTiling);
     m_scrollingShortcutsPage = quickShortcutsPage(QuickSlotModeScrolling);
+    // The Priority pages have no settings either: the order stages here until
+    // Save, and the dirty tracking of the staged order is isPageDirty's.
+    // @p itemsChanged and @p orderChanged are the signals of this controller
+    // that change the items and the staged order of the mode.
+    const auto orderingPage = [this](const QString& id, PlacementOrder::Access access, auto itemsChanged,
+                                     auto orderChanged) {
+        auto* order = new PlacementOrder(std::move(access), this);
+        connect(this, itemsChanged, order, &PlacementOrder::itemsChanged);
+        connect(this, orderChanged, order, &PlacementOrder::orderChanged);
+        return new ConfigPage(id, *m_settingsValues, {},
+                              {{QStringLiteral("order"), QVariant::fromValue<QObject*>(order)}}, this);
+    };
+    m_snappingOrderingPage =
+        orderingPage(QStringLiteral("snapping-ordering"),
+                     {[this] {
+                          return resolvedSnappingOrder();
+                      },
+                      [this](int from, int to) {
+                          moveSnappingLayout(from, to);
+                      },
+                      [this] {
+                          resetSnappingOrder();
+                      },
+                      [this] {
+                          return hasCustomSnappingOrder();
+                      }},
+                     &SettingsController::layoutsChanged, &SettingsController::stagedSnappingOrderChanged);
+    m_tilingOrderingPage =
+        orderingPage(QStringLiteral("tiling-ordering"),
+                     {[this] {
+                          return resolvedTilingOrder();
+                      },
+                      [this](int from, int to) {
+                          moveTilingAlgorithm(from, to);
+                      },
+                      [this] {
+                          resetTilingOrder();
+                      },
+                      [this] {
+                          return hasCustomTilingOrder();
+                      }},
+                     &SettingsController::availableAlgorithmsChanged, &SettingsController::stagedTilingOrderChanged);
+    m_scrollingOrderingPage =
+        orderingPage(QStringLiteral("scrolling-ordering"),
+                     {[this] {
+                          return resolvedScrollingOrder();
+                      },
+                      [this](int from, int to) {
+                          moveScrollingTemplate(from, to);
+                      },
+                      [this] {
+                          resetScrollingOrder();
+                      },
+                      [this] {
+                          return hasCustomScrollingOrder();
+                      }},
+                     &SettingsController::layoutsChanged, &SettingsController::stagedScrollingOrderChanged);
 
     // Snapping→Behavior + Tiling→Behavior + Scrolling→Window page sub-controllers. Their
     // underlying settings ARE Q_PROPERTY on Settings, so the meta-object

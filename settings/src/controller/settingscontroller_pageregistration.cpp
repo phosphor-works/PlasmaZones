@@ -320,11 +320,11 @@ void SettingsController::buildApplicationController()
     regVirtual(QStringLiteral("snapping-config-cat"), QStringLiteral("snapping"),
                PhosphorI18n::tr("Configuration", "@title settings sidebar page"), QString(),
                QStringLiteral("configure"), /*collapsible=*/true);
-    regVirtual(QStringLiteral("snapping-ordering"), QStringLiteral("snapping-config-cat"),
-               PhosphorI18n::tr("Priority", "@title settings sidebar page"),
-               QStringLiteral("pages/snapping/SnappingOrderingPage.qml"), QStringLiteral("view-sort"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
+    regPage(m_snappingOrderingPage, QStringLiteral("snapping-config-cat"),
+            PhosphorI18n::tr("Priority", "@title settings sidebar page"),
+            QStringLiteral("pages/snapping/SnappingOrderingPage.qml"), QStringLiteral("view-sort"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     regPage(m_snappingShortcutsPage, QStringLiteral("snapping-config-cat"),
             PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
             QStringLiteral("pages/snapping/SnappingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
@@ -384,11 +384,11 @@ void SettingsController::buildApplicationController()
     regVirtual(QStringLiteral("tiling-config-cat"), QStringLiteral("tiling"),
                PhosphorI18n::tr("Configuration", "@title settings sidebar page"), QString(),
                QStringLiteral("configure"), /*collapsible=*/true);
-    regVirtual(QStringLiteral("tiling-ordering"), QStringLiteral("tiling-config-cat"),
-               PhosphorI18n::tr("Priority", "@title settings sidebar page"),
-               QStringLiteral("pages/tiling/TilingOrderingPage.qml"), QStringLiteral("view-sort"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
+    regPage(m_tilingOrderingPage, QStringLiteral("tiling-config-cat"),
+            PhosphorI18n::tr("Priority", "@title settings sidebar page"),
+            QStringLiteral("pages/tiling/TilingOrderingPage.qml"), QStringLiteral("view-sort"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     regPage(m_tilingShortcutsPage, QStringLiteral("tiling-config-cat"),
             PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
             QStringLiteral("pages/tiling/TilingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
@@ -459,11 +459,11 @@ void SettingsController::buildApplicationController()
     regVirtual(QStringLiteral("scrolling-config-cat"), QStringLiteral("scrolling"),
                PhosphorI18n::tr("Configuration", "@title settings sidebar page"), QString(),
                QStringLiteral("configure"), /*collapsible=*/true);
-    regVirtual(QStringLiteral("scrolling-ordering"), QStringLiteral("scrolling-config-cat"),
-               PhosphorI18n::tr("Priority", "@title settings sidebar page"),
-               QStringLiteral("pages/scrolling/ScrollingOrderingPage.qml"), QStringLiteral("view-sort"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
+    regPage(m_scrollingOrderingPage, QStringLiteral("scrolling-config-cat"),
+            PhosphorI18n::tr("Priority", "@title settings sidebar page"),
+            QStringLiteral("pages/scrolling/ScrollingOrderingPage.qml"), QStringLiteral("view-sort"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     regPage(m_scrollingShortcutsPage, QStringLiteral("scrolling-config-cat"),
             PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
             QStringLiteral("pages/scrolling/ScrollingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),

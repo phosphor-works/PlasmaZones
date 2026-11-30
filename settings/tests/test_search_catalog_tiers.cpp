@@ -469,6 +469,9 @@ const QHash<QString, QString>& regPageMemberToPageId()
         {QStringLiteral("m_snappingShortcutsPage"), QStringLiteral("snapping-shortcuts")},
         {QStringLiteral("m_tilingShortcutsPage"), QStringLiteral("tiling-shortcuts")},
         {QStringLiteral("m_scrollingShortcutsPage"), QStringLiteral("scrolling-shortcuts")},
+        {QStringLiteral("m_snappingOrderingPage"), QStringLiteral("snapping-ordering")},
+        {QStringLiteral("m_tilingOrderingPage"), QStringLiteral("tiling-ordering")},
+        {QStringLiteral("m_scrollingOrderingPage"), QStringLiteral("scrolling-ordering")},
         {QStringLiteral("m_overlaysPage"), QStringLiteral("overlays-shaders")},
         {QStringLiteral("m_tilingBehaviorPage"), QStringLiteral("tiling-behavior")},
         {QStringLiteral("m_tilingAlgorithmPage"), QStringLiteral("tiling-algorithm")},
@@ -521,9 +524,9 @@ QList<Registration> registrationsInOrder(const QString& regSrc)
 /// about how PageHost must create the page. @p ok is false when no root
 /// object could be found, so a broken parse fails instead of reading as "no".
 ///
-/// LIMITATION: a property the root TYPE declares in its own file (a page
-/// rooted in a shared component that itself requires `controller`) is not
-/// seen. No registered page is built that way today.
+/// A property that the root TYPE declares in its own file (a page rooted in a
+/// shared component, such as OrderingPage) is not seen here. The caller reads
+/// that file too, through rootTypeSource().
 bool rootRequiresController(const QString& src, bool* ok)
 {
     const int rootOpen = src.indexOf(QLatin1Char('{'));
@@ -560,6 +563,22 @@ bool rootDeclaresSettingsApp(const QString& src)
         }
     }
     return false;
+}
+
+/// The QML (comments stripped) of the type of the ROOT object of @p src when
+/// that type is a component of the app: a file `<Type>.qml` under @p qmlDir.
+/// Empty for a type from a module (SettingsFlickable is a file of the app, so
+/// it is read too, and declares neither property).
+QString rootTypeSource(const QString& src, const QString& qmlDir)
+{
+    static const QRegularExpression kRootType(QStringLiteral("(?:^|\\n)\\s*([A-Z][\\w.]*)\\s*\\{"));
+    const QRegularExpressionMatch m = kRootType.match(src);
+    if (!m.hasMatch()) {
+        return QString();
+    }
+    const QString fileName = m.captured(1) + QLatin1String(".qml");
+    QDirIterator it(qmlDir, {fileName}, QDir::Files, QDirIterator::Subdirectories);
+    return it.hasNext() ? stripComments(readAll(it.next())) : QString();
 }
 
 } // namespace
@@ -1428,10 +1447,14 @@ private Q_SLOTS:
             }
             ++qmlPages;
             bool ok = false;
-            if (rootRequiresController(qml, &ok)) {
+            // The root type, when it is a component of the app, declares the
+            // properties for every page rooted in it.
+            const QString base = rootTypeSource(qml, m_qmlDir);
+            bool baseOk = false;
+            if (rootRequiresController(qml, &ok) || (!base.isEmpty() && rootRequiresController(base, &baseOk))) {
                 requiring.insert(r.id);
             }
-            if (rootDeclaresSettingsApp(qml)) {
+            if (rootDeclaresSettingsApp(qml) || (!base.isEmpty() && rootDeclaresSettingsApp(base))) {
                 declaringSettingsApp.insert(r.id);
             }
             if (!ok) {
