@@ -9,8 +9,9 @@ import org.kde.kirigami as Kirigami
 Kirigami.Dialog {
     id: dialog
 
-    // Settings reference for QFontDatabase helpers
-    required property var appSettings
+    // The font database queries: fontStylesForFamily, fontStyleWeight and
+    // fontStyleItalic (FontStyles in C++, the `fonts` part of a ConfigPage).
+    required property QtObject fonts
     // Output properties (committed on accept)
     property string selectedFamily: ""
     property int selectedWeight: Font.Bold
@@ -73,7 +74,7 @@ Kirigami.Dialog {
             workingStyle = "";
             return;
         }
-        availableStyles = dedupStyles(workingFamily, appSettings.fontStylesForFamily(workingFamily));
+        availableStyles = dedupStyles(workingFamily, fonts.fontStylesForFamily(workingFamily));
         // Find the style matching current weight/italic
         workingStyle = findMatchingStyle();
     }
@@ -99,8 +100,8 @@ Kirigami.Dialog {
         var order = [];
         for (var i = 0; i < styles.length; i++) {
             var name = styles[i];
-            var italic = appSettings.fontStyleItalic(family, name);
-            var key = appSettings.fontStyleWeight(family, name) + ":" + italic;
+            var italic = fonts.fontStyleItalic(family, name);
+            var key = fonts.fontStyleWeight(family, name) + ":" + italic;
             if (byKey[key] === undefined) {
                 byKey[key] = name;
                 order.push(key);
@@ -120,8 +121,8 @@ Kirigami.Dialog {
         // request permanently, so a walk through a few families ended on a
         // weight the user never picked.
         for (var i = 0; i < availableStyles.length; i++) {
-            var sw = appSettings.fontStyleWeight(workingFamily, availableStyles[i]);
-            var si = appSettings.fontStyleItalic(workingFamily, availableStyles[i]);
+            var sw = fonts.fontStyleWeight(workingFamily, availableStyles[i]);
+            var si = fonts.fontStyleItalic(workingFamily, availableStyles[i]);
             if (sw === requestedWeight && si === requestedItalic) {
                 workingWeight = sw;
                 workingItalic = si;
@@ -132,8 +133,8 @@ Kirigami.Dialog {
         var bestIdx = 0;
         var bestDist = 9999;
         for (var j = 0; j < availableStyles.length; j++) {
-            var w = appSettings.fontStyleWeight(workingFamily, availableStyles[j]);
-            var it = appSettings.fontStyleItalic(workingFamily, availableStyles[j]);
+            var w = fonts.fontStyleWeight(workingFamily, availableStyles[j]);
+            var it = fonts.fontStyleItalic(workingFamily, availableStyles[j]);
             var dist = Math.abs(w - requestedWeight) + (it !== requestedItalic ? 500 : 0);
             if (dist < bestDist) {
                 bestDist = dist;
@@ -141,8 +142,8 @@ Kirigami.Dialog {
             }
         }
         if (availableStyles.length > 0) {
-            workingWeight = appSettings.fontStyleWeight(workingFamily, availableStyles[bestIdx]);
-            workingItalic = appSettings.fontStyleItalic(workingFamily, availableStyles[bestIdx]);
+            workingWeight = fonts.fontStyleWeight(workingFamily, availableStyles[bestIdx]);
+            workingItalic = fonts.fontStyleItalic(workingFamily, availableStyles[bestIdx]);
             return availableStyles[bestIdx];
         }
         return "";
@@ -185,8 +186,8 @@ Kirigami.Dialog {
     /// it back rather than staying on whatever the last fallback resolved to.
     function selectStyle(style) {
         workingStyle = style;
-        workingWeight = appSettings.fontStyleWeight(workingFamily, style);
-        workingItalic = appSettings.fontStyleItalic(workingFamily, style);
+        workingWeight = fonts.fontStyleWeight(workingFamily, style);
+        workingItalic = fonts.fontStyleItalic(workingFamily, style);
         requestedWeight = workingWeight;
         requestedItalic = workingItalic;
     }

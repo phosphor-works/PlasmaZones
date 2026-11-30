@@ -96,6 +96,7 @@ class RegistryShaderPreviewBackend;
 #include "pages/animationspagecontroller.h"
 #include "stores/shaderpresetbridge.h"
 #include "pages/configpage.h"
+#include "pages/fontstyles.h"
 #include "pages/settingsvaluesource.h"
 #include "services/externaleditscope.h"
 #include "pages/generalpagecontroller.h"
@@ -139,6 +140,9 @@ class SettingsController : public QObject
     /// shows a persistent warning for it.
     Q_PROPERTY(bool configUnreadable READ configUnreadable NOTIFY configUnreadableChanged)
     Q_PROPERTY(DaemonController* daemonController READ daemonController CONSTANT)
+    /// The font database queries of FontPickerDialog, for a page that has no
+    /// ConfigPage yet. A ConfigPage gives the same object as its `fonts` part.
+    Q_PROPERTY(FontStyles* fontStyles READ fontStyles CONSTANT)
 
     // What's New — see loadWhatsNew() for the baseline snapshot contract.
     Q_PROPERTY(bool hasUnseenWhatsNew READ hasUnseenWhatsNew NOTIFY lastSeenWhatsNewVersionChanged)
@@ -532,16 +536,13 @@ public:
     /// not a hot path) and change-notified by layoutsChanged.
     QVariantList activeLayoutMatchOptions() const;
 
-    /// The options an enum-valued setting's picker should offer, as
-    /// `[{ text, value }, ...]` in declaration order — a WideComboBox model
-    /// with textRole "text" / valueRole "value". Values come from the config
-    /// schema's choices (filtered by SettingsValueLabels::uiChoiceSubset) and
-    /// words from the label table, so a picker cannot drift from the key.
-    /// Empty list + warning for a key with no declared choices.
+    /// The options of the picker of an enum-valued setting, for a page that
+    /// has no ConfigPage yet. See choiceOptions() (pages/choiceoptions.h). A
+    /// ConfigPage gives the same through options(anchor).
     Q_INVOKABLE QVariantList valueOptions(const QString& group, const QString& key) const;
 
-    /// The scrolling kind vocabularies and value bounds, from ConfigDefaults.
-    /// See the definition for what the map carries and why.
+    /// The scrolling kind vocabularies and value bounds, for a page that has
+    /// no ConfigPage yet. See scrollingConstants() (pages/scrollingconstants.h).
     Q_INVOKABLE QVariantMap scrollingConstants() const;
 
     // ─── Daemon-independent layout previews (PhosphorZones::ILayoutSource) ───
@@ -645,10 +646,10 @@ public:
     Q_INVOKABLE void setLayoutAutoAssign(const QString& layoutId, bool enabled);
     Q_INVOKABLE void setLayoutAspectRatio(const QString& layoutId, int aspectRatioClass);
 
-    // Font helpers (for FontPickerDialog)
-    Q_INVOKABLE QStringList fontStylesForFamily(const QString& family) const;
-    Q_INVOKABLE int fontStyleWeight(const QString& family, const QString& style) const;
-    Q_INVOKABLE bool fontStyleItalic(const QString& family, const QString& style) const;
+    FontStyles* fontStyles() const
+    {
+        return m_fontStyles;
+    }
 
     // Quick layout slots (D-Bus to daemon)
     Q_INVOKABLE QString getQuickLayoutSlot(int slotNumber) const;
@@ -1272,6 +1273,11 @@ private:
     /// The Editor page, a ConfigPage over m_settingsValues and
     /// editorPageEntries().
     ConfigPage* m_editorPage = nullptr;
+    /// The font database queries that the pages with a font setting share.
+    FontStyles* m_fontStyles = nullptr;
+    /// Scrolling > Tabs, a ConfigPage over m_settingsValues and
+    /// scrollingTabsPageEntries().
+    ConfigPage* m_scrollingTabsPage = nullptr;
     SnappingBehaviorController* m_snappingBehaviorPage = nullptr;
     TilingBehaviorController* m_tilingBehaviorPage = nullptr;
     ScrollingBehaviorController* m_scrollingBehaviorPage = nullptr;

@@ -7,6 +7,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Phosphor.Components as Components
+import org.phosphor.control
 
 /**
  * @brief Scrolling → Tabs: the indicator drawn alongside a tabbed column.
@@ -31,32 +32,32 @@ import Phosphor.Components as Components
 SettingsFlickable {
     id: root
 
-    // Slider bounds and steps, read once through the controller so the C++
-    // side stays the single home for these numbers. The two enum vocabularies
-    // do NOT come through here: the Style and Position combos take their
-    // options from settingsController.valueOptions(), which carries the
-    // labels along with the values.
-    readonly property var _scrollConsts: settingsController.scrollingConstants()
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context (PageRegistry::Entry::passesContext).
+    // `controller` is this page's ConfigPage: each setting is bound by its
+    // anchor through `controller.values`, and its range, default and choices
+    // come from `controller.meta()` and `controller.options()`. The data of the
+    // page is scrollingTabsPageEntries() in pagedata.cpp. settingsApp is
+    // declared even though this page does not read it: PageHost passes it to
+    // every such page, and assigning it to a page that lacks the property logs
+    // an error.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    // The steps and the pill sentinel of the corner radius, from
+    // ConfigDefaults (the scrollingConstants part). The ranges come from the
+    // schema through controller.meta().
+    readonly property var _scrollConsts: root.controller.parts.scrollingConstants
 
     /// Every row below the master switch is dead while the indicator is off.
     /// Named once here rather than repeated per row so the gate cannot drift.
-    readonly property bool indicatorOn: appSettings.scrollingTabIndicatorEnabled
+    readonly property bool indicatorOn: root.controller.values.tabIndicatorEnabled
 
-    /// The shipped tab label weight, named once so the Font row's reset button
-    /// and the predicate that shows it cannot drift apart. Only the weight
-    /// needs a name: the other four defaults are an empty family and three
-    /// false flags, which read as their own defaults where they are written.
-    readonly property int _defaultTabFontWeight: Font.Bold
-
-    // The ISettings object (the `appSettings` context property), captured at
-    // page scope. FontPickerDialog declares its own `appSettings:
-    // settingsController` (the controller carries the QFontDatabase helper
-    // invokables it needs), which SHADOWS the context property inside the
-    // dialog's onAccepted, so a write to `appSettings.scrollingTabIndicatorFont*`
-    // there would hit a nonexistent property on the controller and throw. The
-    // font writes go through this reference instead (same capture
-    // OverlaysAppearancePage makes for the zone label font).
-    readonly property var appSettingsObj: appSettings
+    /// The five settings of the Font row. Its reset button puts them to their
+    /// defaults (no family, which follows the system font, bold, and none of
+    /// the three effects), and shows only while one of them differs.
+    readonly property var _fontAnchors: ["tabIndicatorFontFamily", "tabIndicatorFontWeight", "tabIndicatorFontItalic", "tabIndicatorFontUnderline", "tabIndicatorFontStrikeout"]
+    readonly property bool _fontIsDefault: root._fontAnchors.every(anchor => root.controller.values[anchor] === root.controller.meta(anchor).defaultValue)
 
     // PAGE-LEVEL, shared by the three colour rows: a page rebuild while the
     // dialog is open would destroy a row-scoped dialog and tear the popup down
@@ -113,12 +114,10 @@ SettingsFlickable {
                     searchAnchor: "tabIndicatorEnabled"
                     description: i18n("Mark a tabbed column's windows on screen. Tabbed columns keep working without it.")
 
-                    SettingsSwitch {
-                        checked: appSettings.scrollingTabIndicatorEnabled
+                    ConfigSwitch {
                         accessibleName: i18n("Show the tab indicator")
-                        onToggled: function (newValue) {
-                            appSettings.scrollingTabIndicatorEnabled = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "tabIndicatorEnabled"
                     }
                 }
 
@@ -128,12 +127,10 @@ SettingsFlickable {
                     description: i18n("Leave a tabbed column unmarked while it holds only one window.")
                     enabled: root.indicatorOn
 
-                    SettingsSwitch {
-                        checked: appSettings.scrollingTabIndicatorHideWhenSingleTab
+                    ConfigSwitch {
                         accessibleName: i18n("Hide the tab indicator for a single window")
-                        onToggled: function (newValue) {
-                            appSettings.scrollingTabIndicatorHideWhenSingleTab = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "tabIndicatorHideWhenSingleTab"
                     }
                 }
 
@@ -147,13 +144,10 @@ SettingsFlickable {
                     description: i18n("Titled chips label each window. A segment bar is thinner and shows only how many there are.")
                     enabled: root.indicatorOn
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Tab indicator style")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Scrolling.TabIndicator", "Style")
-                        storedValue: appSettings.scrollingTabIndicatorStyle
-                        onActivated: appSettings.scrollingTabIndicatorStyle = currentValue
+                        controller: root.controller
+                        anchor: "tabIndicatorStyle"
                     }
                 }
 
@@ -163,13 +157,10 @@ SettingsFlickable {
                     description: i18n("Which edge of the column the indicator runs along.")
                     enabled: root.indicatorOn
 
-                    WideComboBox {
+                    ConfigComboBox {
                         Accessible.name: i18n("Tab indicator position")
-                        textRole: "text"
-                        valueRole: "value"
-                        model: settingsController.valueOptions("Scrolling.TabIndicator", "Position")
-                        storedValue: appSettings.scrollingTabIndicatorPosition
-                        onActivated: appSettings.scrollingTabIndicatorPosition = currentValue
+                        controller: root.controller
+                        anchor: "tabIndicatorPosition"
                     }
                 }
 
@@ -187,43 +178,35 @@ SettingsFlickable {
                         spacing: Kirigami.Units.smallSpacing
 
                         Button {
-                            text: appSettings.scrollingTabIndicatorFontFamily || i18n("System font")
-                            font.family: appSettings.scrollingTabIndicatorFontFamily
-                            font.weight: appSettings.scrollingTabIndicatorFontWeight
-                            font.italic: appSettings.scrollingTabIndicatorFontItalic
-                            font.underline: appSettings.scrollingTabIndicatorFontUnderline
-                            font.strikeout: appSettings.scrollingTabIndicatorFontStrikeout
+                            text: root.controller.values.tabIndicatorFontFamily || i18n("System font")
+                            font.family: root.controller.values.tabIndicatorFontFamily
+                            font.weight: root.controller.values.tabIndicatorFontWeight
+                            font.italic: root.controller.values.tabIndicatorFontItalic
+                            font.underline: root.controller.values.tabIndicatorFontUnderline
+                            font.strikeout: root.controller.values.tabIndicatorFontStrikeout
                             icon.name: "font-select-symbolic"
                             // Names the family, so a screen reader reads out
                             // the same thing the button shows. A static name
                             // left the current setting readable only to
                             // sighted users.
-                            Accessible.name: i18n("Tab label font: %1", appSettings.scrollingTabIndicatorFontFamily || i18n("System font"))
+                            Accessible.name: i18n("Tab label font: %1", root.controller.values.tabIndicatorFontFamily || i18n("System font"))
                             onClicked: {
-                                fontPickerDialog.selectedFamily = appSettings.scrollingTabIndicatorFontFamily;
-                                fontPickerDialog.selectedWeight = appSettings.scrollingTabIndicatorFontWeight;
-                                fontPickerDialog.selectedItalic = appSettings.scrollingTabIndicatorFontItalic;
-                                fontPickerDialog.selectedUnderline = appSettings.scrollingTabIndicatorFontUnderline;
-                                fontPickerDialog.selectedStrikeout = appSettings.scrollingTabIndicatorFontStrikeout;
+                                fontPickerDialog.selectedFamily = root.controller.values.tabIndicatorFontFamily;
+                                fontPickerDialog.selectedWeight = root.controller.values.tabIndicatorFontWeight;
+                                fontPickerDialog.selectedItalic = root.controller.values.tabIndicatorFontItalic;
+                                fontPickerDialog.selectedUnderline = root.controller.values.tabIndicatorFontUnderline;
+                                fontPickerDialog.selectedStrikeout = root.controller.values.tabIndicatorFontStrikeout;
                                 fontPickerDialog.open();
                             }
                         }
 
                         Button {
                             icon.name: "edit-clear"
-                            // The defaults: no family (follow the system font),
-                            // bold, and none of the three effects.
-                            visible: appSettings.scrollingTabIndicatorFontFamily !== "" || appSettings.scrollingTabIndicatorFontWeight !== root._defaultTabFontWeight || appSettings.scrollingTabIndicatorFontItalic || appSettings.scrollingTabIndicatorFontUnderline || appSettings.scrollingTabIndicatorFontStrikeout
+                            visible: !root._fontIsDefault
                             ToolTip.visible: hovered
                             ToolTip.text: i18n("Reset the tab label font")
                             Accessible.name: i18n("Reset the tab label font")
-                            onClicked: {
-                                appSettings.scrollingTabIndicatorFontFamily = "";
-                                appSettings.scrollingTabIndicatorFontWeight = root._defaultTabFontWeight;
-                                appSettings.scrollingTabIndicatorFontItalic = false;
-                                appSettings.scrollingTabIndicatorFontUnderline = false;
-                                appSettings.scrollingTabIndicatorFontStrikeout = false;
-                            }
+                            onClicked: root.controller.resetAnchors(root._fontAnchors)
                         }
                     }
                 }
@@ -252,12 +235,10 @@ SettingsFlickable {
                     searchAnchor: "tabIndicatorPlaceWithinColumn"
                     description: i18n("Shrink the windows to fit the indicator. Off, it is drawn beside the column and can overlap a neighbor or run off screen.")
 
-                    SettingsSwitch {
-                        checked: appSettings.scrollingTabIndicatorPlaceWithinColumn
+                    ConfigSwitch {
                         accessibleName: i18n("Make room for the tab indicator inside the column")
-                        onToggled: function (newValue) {
-                            appSettings.scrollingTabIndicatorPlaceWithinColumn = newValue;
-                        }
+                        controller: root.controller
+                        anchor: "tabIndicatorPlaceWithinColumn"
                     }
                 }
 
@@ -266,23 +247,10 @@ SettingsFlickable {
                     searchAnchor: "tabIndicatorGap"
                     description: i18n("Space between the indicator and the window. A negative gap draws it over the window instead.")
 
-                    SettingsSpinBox {
-                        id: tabGapSpin
-
+                    ConfigSpinBox {
                         accessibleName: i18n("Gap around the tab indicator")
-                        from: root._scrollConsts.tabGapMin
-                        to: root._scrollConsts.tabGapMax
-                        stepSize: 1
-                        onValueModified: value => appSettings.scrollingTabIndicatorGap = value
-                        // Guarded Binding, not a plain `value:` one: the control
-                        // echoes each edit back into its own value, which would
-                        // destroy a plain binding after the first edit and strand
-                        // every later config-side change.
-                        Binding on value {
-                            value: appSettings.scrollingTabIndicatorGap
-                            when: !tabGapSpin.editing
-                            restoreMode: Binding.RestoreNone
-                        }
+                        controller: root.controller
+                        anchor: "tabIndicatorGap"
                     }
                 }
 
@@ -293,19 +261,10 @@ SettingsFlickable {
                     searchAnchor: "tabIndicatorWidth"
                     description: i18n("How thick the indicator is. When it makes room inside the column, this is exactly how much room it takes. A segment bar reads well at a few pixels. Titled chips need enough for their labels, which on a left or right edge means a lot.")
 
-                    SettingsSpinBox {
-                        id: tabWidthSpin
-
+                    ConfigSpinBox {
                         accessibleName: i18n("Tab indicator thickness")
-                        from: root._scrollConsts.tabWidthMin
-                        to: root._scrollConsts.tabWidthMax
-                        stepSize: 1
-                        onValueModified: value => appSettings.scrollingTabIndicatorWidth = value
-                        Binding on value {
-                            value: appSettings.scrollingTabIndicatorWidth
-                            when: !tabWidthSpin.editing
-                            restoreMode: Binding.RestoreNone
-                        }
+                        controller: root.controller
+                        anchor: "tabIndicatorWidth"
                     }
                 }
 
@@ -316,15 +275,15 @@ SettingsFlickable {
 
                     SettingsSlider {
                         accessibleName: i18n("Tab indicator length")
-                        from: root._scrollConsts.tabLengthMin
-                        to: root._scrollConsts.tabLengthMax
+                        from: root.controller.meta("tabIndicatorLength").minimum
+                        to: root.controller.meta("tabIndicatorLength").maximum
                         stepSize: root._scrollConsts.tabLengthStep
-                        value: appSettings.scrollingTabIndicatorLengthProportion
+                        value: root.controller.values.tabIndicatorLength
                         formatValue: function (v) {
                             return i18nc("a whole-number percentage", "%1%", Math.round(v * 100));
                         }
                         onMoved: function (newValue) {
-                            appSettings.scrollingTabIndicatorLengthProportion = newValue;
+                            root.controller.values.tabIndicatorLength = newValue;
                         }
                     }
                 }
@@ -336,19 +295,10 @@ SettingsFlickable {
                     searchAnchor: "tabIndicatorGapsBetweenTabs"
                     description: i18n("Space separating one tab from the next.")
 
-                    SettingsSpinBox {
-                        id: tabGapsBetweenSpin
-
+                    ConfigSpinBox {
                         accessibleName: i18n("Gap between tabs")
-                        from: root._scrollConsts.tabGapsBetweenMin
-                        to: root._scrollConsts.tabGapsBetweenMax
-                        stepSize: 1
-                        onValueModified: value => appSettings.scrollingTabIndicatorGapsBetweenTabs = value
-                        Binding on value {
-                            value: appSettings.scrollingTabIndicatorGapsBetweenTabs
-                            when: !tabGapsBetweenSpin.editing
-                            restoreMode: Binding.RestoreNone
-                        }
+                        controller: root.controller
+                        anchor: "tabIndicatorGapsBetweenTabs"
                     }
                 }
 
@@ -358,7 +308,7 @@ SettingsFlickable {
                     description: i18n("Round each tab to a pill. Off, the corner radius below applies instead.")
 
                     SettingsSwitch {
-                        checked: appSettings.scrollingTabIndicatorCornerRadius === root._scrollConsts.tabCornerRadiusPill
+                        checked: root.controller.values.tabIndicatorCornerRadius === root._scrollConsts.tabCornerRadiusPill
                         accessibleName: i18n("Fully rounded tabs")
                         // The pill is stored as a sentinel in the same key the
                         // radius uses, so the toggle writes the sentinel one way
@@ -366,7 +316,7 @@ SettingsFlickable {
                         // partner for "not a pill": any other seed would be this
                         // switch inventing a radius the user never chose.
                         onToggled: function (newValue) {
-                            appSettings.scrollingTabIndicatorCornerRadius = newValue ? root._scrollConsts.tabCornerRadiusPill : 0;
+                            root.controller.values.tabIndicatorCornerRadius = newValue ? root._scrollConsts.tabCornerRadiusPill : 0;
                         }
                     }
                 }
@@ -389,7 +339,7 @@ SettingsFlickable {
                     // a row that is not on screen until the sentinel is
                     // cleared, which it shares with every disabled row in the
                     // app rather than being specific to this one.
-                    enabled: appSettings.scrollingTabIndicatorCornerRadius !== root._scrollConsts.tabCornerRadiusPill
+                    enabled: root.controller.values.tabIndicatorCornerRadius !== root._scrollConsts.tabCornerRadiusPill
 
                     SettingsSpinBox {
                         id: tabCornerRadiusSpin
@@ -399,13 +349,13 @@ SettingsFlickable {
                         // switch's job, and letting this spin reach -1 would
                         // give the same state two controls.
                         from: 0
-                        to: root._scrollConsts.tabCornerRadiusMax
+                        to: root.controller.meta("tabIndicatorCornerRadius").maximum
                         stepSize: 1
-                        onValueModified: value => appSettings.scrollingTabIndicatorCornerRadius = value
+                        onValueModified: value => root.controller.values.tabIndicatorCornerRadius = value
                         // Clamped at 0 on the way in so the pill sentinel shows
                         // as a square rather than as a nonsensical -1.
                         Binding on value {
-                            value: Math.max(0, appSettings.scrollingTabIndicatorCornerRadius)
+                            value: Math.max(0, root.controller.values.tabIndicatorCornerRadius)
                             when: !tabCornerRadiusSpin.editing
                             restoreMode: Binding.RestoreNone
                         }
@@ -439,11 +389,11 @@ SettingsFlickable {
                     title: i18n("Active tab")
                     searchAnchor: "tabIndicatorActiveColor"
                     description: i18n("The tab of the window the column is currently showing.")
-                    storedColor: appSettings.scrollingTabIndicatorActiveColor
+                    storedColor: root.controller.values.tabIndicatorActiveColor
                     themeColor: Components.ZoneColorDefaults.tabActiveColor
                     picker: tabColorDialog
                     onColorChosen: function (hex) {
-                        appSettings.scrollingTabIndicatorActiveColor = hex;
+                        root.controller.values.tabIndicatorActiveColor = hex;
                     }
                 }
 
@@ -453,12 +403,12 @@ SettingsFlickable {
                     title: i18n("Inactive tabs")
                     searchAnchor: "tabIndicatorInactiveColor"
                     description: i18n("The tabs of the column's other windows.")
-                    storedColor: appSettings.scrollingTabIndicatorInactiveColor
+                    storedColor: root.controller.values.tabIndicatorInactiveColor
                     // 0 = titled chips (see ISettings::scrollingTabIndicatorStyle).
-                    themeColor: appSettings.scrollingTabIndicatorStyle === 0 ? Components.ZoneColorDefaults.tabInactiveChipColor : Components.ZoneColorDefaults.tabInactiveBarColor
+                    themeColor: root.controller.values.tabIndicatorStyle === 0 ? Components.ZoneColorDefaults.tabInactiveChipColor : Components.ZoneColorDefaults.tabInactiveBarColor
                     picker: tabColorDialog
                     onColorChosen: function (hex) {
-                        appSettings.scrollingTabIndicatorInactiveColor = hex;
+                        root.controller.values.tabIndicatorInactiveColor = hex;
                     }
                 }
 
@@ -468,11 +418,11 @@ SettingsFlickable {
                     title: i18n("Urgent tab")
                     searchAnchor: "tabIndicatorUrgentColor"
                     description: i18n("The tab of a window that is asking for attention.")
-                    storedColor: appSettings.scrollingTabIndicatorUrgentColor
+                    storedColor: root.controller.values.tabIndicatorUrgentColor
                     themeColor: Components.ZoneColorDefaults.tabUrgentColor
                     picker: tabColorDialog
                     onColorChosen: function (hex) {
-                        appSettings.scrollingTabIndicatorUrgentColor = hex;
+                        root.controller.values.tabIndicatorUrgentColor = hex;
                     }
                 }
             }
@@ -483,22 +433,16 @@ SettingsFlickable {
     FontPickerDialog {
         id: fontPickerDialog
 
-        // The controller on purpose: it carries the QFontDatabase helper
-        // invokables (fontStylesForFamily / fontStyleWeight / fontStyleItalic)
-        // the dialog calls. It does NOT carry the scrollingTabIndicatorFont*
-        // settings, so the writes below go through root.appSettingsObj rather
-        // than the bare `appSettings` this declaration shadows in the dialog's
-        // scope (see appSettingsObj above).
-        appSettings: settingsController
+        fonts: root.controller.parts.fonts
         // The shared dialog names the zone labels in its own title, so say what
         // this instance edits instead.
         title: i18n("Choose Tab Font")
         onAccepted: {
-            root.appSettingsObj.scrollingTabIndicatorFontFamily = selectedFamily;
-            root.appSettingsObj.scrollingTabIndicatorFontWeight = selectedWeight;
-            root.appSettingsObj.scrollingTabIndicatorFontItalic = selectedItalic;
-            root.appSettingsObj.scrollingTabIndicatorFontUnderline = selectedUnderline;
-            root.appSettingsObj.scrollingTabIndicatorFontStrikeout = selectedStrikeout;
+            root.controller.values.tabIndicatorFontFamily = selectedFamily;
+            root.controller.values.tabIndicatorFontWeight = selectedWeight;
+            root.controller.values.tabIndicatorFontItalic = selectedItalic;
+            root.controller.values.tabIndicatorFontUnderline = selectedUnderline;
+            root.controller.values.tabIndicatorFontStrikeout = selectedStrikeout;
         }
     }
 }

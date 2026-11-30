@@ -430,11 +430,10 @@ void SettingsController::buildApplicationController()
     // marked (Tabs), how the strip treats windows generally (Window) — with
     // Strip Selector trailing as the interaction leaf, and the Configuration
     // category (Priority + Quick Shortcuts) after it.
-    regVirtual(QStringLiteral("scrolling-tabs"), QStringLiteral("scrolling"),
-               PhosphorI18n::tr("Tabs", "@title settings sidebar page"),
-               QStringLiteral("pages/scrolling/ScrollingTabsPage.qml"), QStringLiteral("tab-detach"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
+    regPage(m_scrollingTabsPage, QStringLiteral("scrolling"), PhosphorI18n::tr("Tabs", "@title settings sidebar page"),
+            QStringLiteral("pages/scrolling/ScrollingTabsPage.qml"), QStringLiteral("tab-detach"),
+            /*collapsible=*/false,
+            /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
     regVirtual(QStringLiteral("scrolling-window"), QStringLiteral("scrolling"),
                PhosphorI18n::tr("Window", "@title settings sidebar page"),
                QStringLiteral("pages/scrolling/ScrollingWindowPage.qml"), QStringLiteral("preferences-system-windows"),

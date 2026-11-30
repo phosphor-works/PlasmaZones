@@ -537,32 +537,12 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         // The Tabs leaf owns the whole Scrolling.TabIndicator subtree and
         // nothing else, so its per-page Reset covers the indicator's
         // visibility, layout and colours together rather than leaving a third
-        // of it behind. Every key of the subtree is listed for that reason;
+        // of it behind. Its data lists every key of the subtree for that reason;
         // the one-owner invariant holds because no other page OWNS the group.
         // ScrollingSimplePage surfaces three of these keys, but a simple page
         // carries no pageOwnedConfigKeys entry of its own — it delegates
         // through simplePageBackingPages, so ownership stays here.
-        {QStringLiteral("scrolling-tabs"),
-         {
-             {CD::scrollingTabIndicatorGroup(), CD::enabledKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::styleKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::positionKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::hideWhenSingleTabKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::placeWithinColumnKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::gapKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::widthKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::lengthProportionKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::gapsBetweenTabsKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::cornerRadiusKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::fontFamilyKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::fontWeightKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::fontItalicKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::fontUnderlineKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::fontStrikeoutKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::activeColorKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::inactiveColorKey()},
-             {CD::scrollingTabIndicatorGroup(), CD::urgentColorKey()},
-         }},
+        {QStringLiteral("scrolling-tabs"), PhosphorControl::configKeys(scrollingTabsPageEntries())},
         // As on scrolling-columns, only the GLOBAL Scrolling.* keys are listed.
         // The Strip direction card's per-monitor override lives in the
         // per-screen scrolling store rather than in a flat config key, so it is

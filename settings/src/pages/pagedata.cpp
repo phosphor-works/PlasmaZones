@@ -39,4 +39,39 @@ const QList<PhosphorControl::ConfigEntry>& editorPageEntries()
     return entries;
 }
 
+const QList<PhosphorControl::ConfigEntry>& scrollingTabsPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const QList<PhosphorControl::ConfigEntry> entries = [] {
+        const QString group = CD::scrollingTabIndicatorGroup();
+        const QString indicator = QStringLiteral("tabIndicator");
+        const QString sizing = QStringLiteral("tabIndicatorSizing");
+        const QString colors = QStringLiteral("tabIndicatorColors");
+        return QList<PhosphorControl::ConfigEntry>{
+            {QStringLiteral("tabIndicatorEnabled"), group, CD::enabledKey(), indicator},
+            {QStringLiteral("tabIndicatorStyle"), group, CD::styleKey(), indicator},
+            {QStringLiteral("tabIndicatorPosition"), group, CD::positionKey(), indicator},
+            {QStringLiteral("tabIndicatorHideWhenSingleTab"), group, CD::hideWhenSingleTabKey(), indicator},
+            {QStringLiteral("tabIndicatorPlaceWithinColumn"), group, CD::placeWithinColumnKey(), sizing},
+            {QStringLiteral("tabIndicatorGap"), group, CD::gapKey(), sizing},
+            {QStringLiteral("tabIndicatorWidth"), group, CD::widthKey(), sizing},
+            {QStringLiteral("tabIndicatorLength"), group, CD::lengthProportionKey(), sizing},
+            {QStringLiteral("tabIndicatorGapsBetweenTabs"), group, CD::gapsBetweenTabsKey(), sizing},
+            // The "Fully rounded tabs" switch and the "Corner radius" spin box
+            // both write this key. The floor of its range is the pill.
+            {QStringLiteral("tabIndicatorCornerRadius"), group, CD::cornerRadiusKey(), sizing},
+            // The five keys of the Font row (anchor "tabIndicatorFont").
+            {QStringLiteral("tabIndicatorFontFamily"), group, CD::fontFamilyKey(), indicator},
+            {QStringLiteral("tabIndicatorFontWeight"), group, CD::fontWeightKey(), indicator},
+            {QStringLiteral("tabIndicatorFontItalic"), group, CD::fontItalicKey(), indicator},
+            {QStringLiteral("tabIndicatorFontUnderline"), group, CD::fontUnderlineKey(), indicator},
+            {QStringLiteral("tabIndicatorFontStrikeout"), group, CD::fontStrikeoutKey(), indicator},
+            {QStringLiteral("tabIndicatorActiveColor"), group, CD::activeColorKey(), colors},
+            {QStringLiteral("tabIndicatorInactiveColor"), group, CD::inactiveColorKey(), colors},
+            {QStringLiteral("tabIndicatorUrgentColor"), group, CD::urgentColorKey(), colors},
+        };
+    }();
+    return entries;
+}
+
 } // namespace PlasmaZones

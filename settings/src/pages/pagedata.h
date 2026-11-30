@@ -18,4 +18,8 @@ namespace PlasmaZones {
 /// The Editor page (EditorPage.qml): the Editor.* settings.
 const QList<PhosphorControl::ConfigEntry>& editorPageEntries();
 
+/// Scrolling > Tabs (ScrollingTabsPage.qml): the Scrolling.TabIndicator
+/// settings.
+const QList<PhosphorControl::ConfigEntry>& scrollingTabsPageEntries();
+
 } // namespace PlasmaZones

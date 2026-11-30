@@ -68,18 +68,24 @@ target_link_libraries(test_scrolling_behavior_controller PRIVATE pz_test_trigger
     plasmazones_core PhosphorControl::PhosphorControl)
 add_test(NAME test_scrolling_behavior_controller COMMAND test_scrolling_behavior_controller)
 
-# The Editor page: a ConfigPage over the Settings value source, bound to its
-# page data. Same compile-the-sources-directly reason as above.
-add_executable(test_editor_config_page
-    pages/test_editor_config_page.cpp
+# The pages whose settings are data: each a ConfigPage over the Settings value
+# source, bound to its page data. Each page test compiles the sources of a
+# ConfigPage and of the page data, for the same reason as above.
+set(_pz_config_page_srcs
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/choiceoptions.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/configpage.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/fontstyles.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/scrollingconstants.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/settingsvaluesource.cpp
 )
-target_link_libraries(test_editor_config_page PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
-    PhosphorControl::PhosphorControl)
-target_compile_definitions(test_editor_config_page PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_editor_config_page COMMAND test_editor_config_page)
+foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page)
+    add_executable(${_pz_page_test} pages/${_pz_page_test}.cpp ${_pz_config_page_srcs})
+    target_link_libraries(${_pz_page_test} PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
+        PhosphorControl::PhosphorControl)
+    target_compile_definitions(${_pz_page_test} PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+    add_test(NAME ${_pz_page_test} COMMAND ${_pz_page_test})
+endforeach()
 
 # Pure string helpers behind AlgorithmService::createNewAlgorithm. Compiled
 # directly because they live in the plasmazones-settings executable rather than

@@ -18,15 +18,6 @@ SettingsFlickable {
 
     readonly property var zonesBridge: settingsController.snappingZonesPage
     readonly property int opacitySliderMax: 100
-    // The ISettings object (the `appSettings` context property), captured at
-    // page scope. FontPickerDialog declares its own `appSettings:
-    // settingsController` (the controller carries the QFontDatabase helper
-    // invokables it needs), which SHADOWS the context property inside the
-    // dialog's onAccepted — writing `appSettings.labelFontFamily` there hit a
-    // nonexistent property on the controller and threw, so font picks never
-    // persisted. Write the label font settings through this reference so they
-    // always target ISettings (mirrors TilingAlgorithmPage's m-13 capture).
-    readonly property var appSettingsObj: appSettings
 
     contentHeight: content.implicitHeight
     clip: true
@@ -446,19 +437,13 @@ SettingsFlickable {
     FontPickerDialog {
         id: fontPickerDialog
 
-        // The controller on purpose: it carries the QFontDatabase helper
-        // invokables (fontStylesForFamily / fontStyleWeight / fontStyleItalic)
-        // the dialog calls. It does NOT carry the labelFont* settings, so the
-        // writes below go through root.appSettingsObj — NOT the bare
-        // `appSettings`, which this declaration shadows in the dialog's scope
-        // (see appSettingsObj above).
-        appSettings: settingsController
+        fonts: settingsController.fontStyles
         onAccepted: {
-            root.appSettingsObj.labelFontFamily = selectedFamily;
-            root.appSettingsObj.labelFontWeight = selectedWeight;
-            root.appSettingsObj.labelFontItalic = selectedItalic;
-            root.appSettingsObj.labelFontUnderline = selectedUnderline;
-            root.appSettingsObj.labelFontStrikeout = selectedStrikeout;
+            appSettings.labelFontFamily = selectedFamily;
+            appSettings.labelFontWeight = selectedWeight;
+            appSettings.labelFontItalic = selectedItalic;
+            appSettings.labelFontUnderline = selectedUnderline;
+            appSettings.labelFontStrikeout = selectedStrikeout;
         }
     }
 }

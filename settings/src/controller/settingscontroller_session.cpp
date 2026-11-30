@@ -42,7 +42,6 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
-#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -51,21 +50,6 @@
 #include <QSettings>
 
 namespace PlasmaZones {
-
-QStringList SettingsController::fontStylesForFamily(const QString& family) const
-{
-    return QFontDatabase::styles(family);
-}
-
-int SettingsController::fontStyleWeight(const QString& family, const QString& style) const
-{
-    return QFontDatabase::weight(family, style);
-}
-
-bool SettingsController::fontStyleItalic(const QString& family, const QString& style) const
-{
-    return QFontDatabase::italic(family, style);
-}
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Assignment staging — the QML-callable atomic mode+layout staging entry point
