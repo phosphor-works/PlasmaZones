@@ -1140,6 +1140,11 @@ private:
     /// Appearance > Overlays > Appearance, a ConfigPage over m_settingsValues
     /// and overlaysAppearancePageEntries(), with the part `fonts`.
     ConfigPage* m_overlaysAppearancePage = nullptr;
+    /// Animations > General and the simple Animations page, ConfigPages over
+    /// m_settingsValues and animationsGeneralPageEntries(). General has the
+    /// part `animationConstants`.
+    ConfigPage* m_animationsGeneralPage = nullptr;
+    ConfigPage* m_animationsSimplePage = nullptr;
     /// The Workspaces pages, ConfigPages over their page data, with the parts
     /// `workspaces` (m_workspaces) and, on Named Workspaces, `scope`
     /// (m_monitorScope). Registered only in a build with dynamic workspaces.

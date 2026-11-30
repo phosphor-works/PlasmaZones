@@ -476,15 +476,16 @@ void SettingsController::buildApplicationController()
     // filtered out and the General page leads instead. The two are declared as
     // each other's counterparts so a mode flip (or a deep link landing on the
     // hidden one) redirects between them instead of falling back to Overview.
-    regVirtual(QStringLiteral("animations-simple"), QStringLiteral("animations"),
-               PhosphorI18n::tr("Animations", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsSimplePage.qml"), QStringLiteral("media-playback-start"),
-               /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("animations-general"));
-    regVirtual(QStringLiteral("animations-general"), QStringLiteral("animations"),
-               PhosphorI18n::tr("General", "@title settings sidebar page"),
-               QStringLiteral("pages/animations/AnimationsGeneralPage.qml"), QStringLiteral("configure"),
-               /*collapsible=*/false,
-               /*divider=*/true, AdvancedOnly, QStringLiteral("animations-simple"));
+    regPage(m_animationsSimplePage, QStringLiteral("animations"),
+            PhosphorI18n::tr("Animations", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsSimplePage.qml"), QStringLiteral("media-playback-start"),
+            /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("animations-general"),
+            /*passesContext=*/true);
+    regPage(m_animationsGeneralPage, QStringLiteral("animations"),
+            PhosphorI18n::tr("General", "@title settings sidebar page"),
+            QStringLiteral("pages/animations/AnimationsGeneralPage.qml"), QStringLiteral("configure"),
+            /*collapsible=*/false,
+            /*divider=*/true, AdvancedOnly, QStringLiteral("animations-simple"), /*passesContext=*/true);
     // Transitions — shader-driven appearance and reveal events (window
     // open/close/minimize, OSDs, overlays, desktop switch, shell surfaces),
     // grouped so each child page carries ONE shader contract. This keeps the

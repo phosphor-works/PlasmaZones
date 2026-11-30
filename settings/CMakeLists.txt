@@ -198,6 +198,8 @@ set(plasmazones_settings_SRCS
     src/pages/fontstyles.cpp
     src/pages/scrollingconstants.h
     src/pages/scrollingconstants.cpp
+    src/pages/animationconstants.h
+    src/pages/animationconstants.cpp
     src/pages/placementorder.h
     src/pages/placementorder.cpp
     src/pages/monitorscope.h

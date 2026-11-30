@@ -700,4 +700,30 @@ const QList<PhosphorControl::ConfigEntry>& windowAppearancePageEntries()
     return entries;
 }
 
+const QList<PhosphorControl::ConfigEntry>& animationsGeneralPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString animations = CD::animationsGroup();
+        const QString filtering = CD::animationsWindowFilteringGroup();
+        const QString defaults = QStringLiteral("globalAnimationDefaults");
+        const QString windowFiltering = QStringLiteral("windowFiltering");
+        return Entries{
+            // The toggle of the Global animation defaults card is this
+            // setting, so its anchor is the anchor of the card.
+            {defaults, animations, CD::enabledKey(), defaults},
+            // The global motion Profile is one blob. Its fields (curve,
+            // duration, sequence mode, stagger, minimum distance) have rows,
+            // but no row binds the blob: each row writes its field through
+            // the per-field setter of Settings, which merges and clamps it.
+            {QStringLiteral("animationProfile"), animations, CD::animationProfileKey()},
+            {QStringLiteral("excludeTransient"), filtering, CD::transientWindowsKey(), windowFiltering},
+            {QStringLiteral("excludeNotificationsAndOsds"), filtering, CD::notificationsAndOsdKey(), windowFiltering},
+            {QStringLiteral("minimumWindowWidth"), filtering, CD::minimumWindowWidthKey(), windowFiltering},
+            {QStringLiteral("minimumWindowHeight"), filtering, CD::minimumWindowHeightKey(), windowFiltering},
+        };
+    }();
+    return entries;
+}
+
 } // namespace PlasmaZones

@@ -31,8 +31,13 @@ import org.kde.kirigami as Kirigami
 SettingsCard {
     id: card
 
-    /// The ISettings object holding the global animation profile.
+    /// The ISettings object holding the global animation profile. The rows of
+    /// the Profile write its fields through the per-field setters of
+    /// Settings, which merge them into the one Profile blob.
     required property QtObject cardSettings
+    /// The ConfigPage of the host page. Its data has the switch of the
+    /// animations at the anchor of this card (animationsGeneralPageEntries()).
+    required property QtObject controller
     /// Extra rows appended below the timing editor. Aliased to `children`
     /// rather than `data` so it agrees with the empty-slot collapse below,
     /// which measures visual children: `data` also accepts non-Item objects
@@ -154,9 +159,9 @@ SettingsCard {
     headerText: i18n("Global animation defaults")
     searchAnchor: "globalAnimationDefaults"
     showToggle: true
-    toggleChecked: card.cardSettings.animationsEnabled
+    toggleChecked: card.controller.values.globalAnimationDefaults
     onToggleClicked: function (checked) {
-        card.cardSettings.animationsEnabled = checked;
+        card.controller.values.globalAnimationDefaults = checked;
     }
 
     contentItem: ColumnLayout {

@@ -16,6 +16,7 @@
 #include "common/engineruntimenamespace.h"
 
 #include "settingscontroller.h"
+#include "pages/pagedata.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 
@@ -109,15 +110,8 @@ bool isAnimationPage(const QString& page)
 // way. Both appear in animationConfigKeys() below, which is the whole-tree list.
 const Settings::ConfigKeyList& animationGeneralConfigKeys()
 {
-    using CD = ConfigDefaults;
-    static const Settings::ConfigKeyList keys{
-        {CD::animationsGroup(), CD::enabledKey()},
-        {CD::animationsGroup(), CD::animationProfileKey()},
-        {CD::animationsWindowFilteringGroup(), CD::transientWindowsKey()},
-        {CD::animationsWindowFilteringGroup(), CD::notificationsAndOsdKey()},
-        {CD::animationsWindowFilteringGroup(), CD::minimumWindowWidthKey()},
-        {CD::animationsWindowFilteringGroup(), CD::minimumWindowHeightKey()},
-    };
+    // The keys come from the page data of Animations > General.
+    static const Settings::ConfigKeyList keys = PhosphorControl::configKeys(animationsGeneralPageEntries());
     return keys;
 }
 

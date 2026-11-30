@@ -24,11 +24,13 @@ class HostSettings;
 /// backend picker's options come from SettingsController::valueOptions and
 /// the schema), the enumerated GPU list for the rendering-device picker, the
 /// CONSTANT bounds of the Shader Effects and Audio Spectrum sliders with a
-/// one-shot `cavaAvailable` probe, plus the animation-duration / min-distance
-/// / stagger-interval slider bounds that the animation curve editors consume,
-/// plus the snap-side and animation-side window-filtering bounds that the
-/// shared WindowFilterCard reads. The decoration-side filtering bounds come
-/// from the page data of the page that hosts them (windowAppearancePageEntries).
+/// one-shot `cavaAvailable` probe, plus the animation-duration slider bounds
+/// that the animation curve editors consume, plus the snap-side
+/// window-filtering bounds that the shared WindowFilterCard reads. The
+/// decoration-side and animation-side filtering bounds come from the page
+/// data of the pages that host them (windowAppearancePageEntries,
+/// animationsGeneralPageEntries), and the stagger and minimum-distance bounds
+/// from the `animationConstants` part of Animations > General.
 ///
 /// Import/export of the full config stays on SettingsController — those are
 /// top-level app actions that touch every page, not a "General" concern.
@@ -78,27 +80,18 @@ class GeneralPageController : public PhosphorControl::PageController
 
     Q_PROPERTY(int animationDurationMin READ animationDurationMin CONSTANT)
     Q_PROPERTY(int animationDurationMax READ animationDurationMax CONSTANT)
-    Q_PROPERTY(int animationMinDistanceMin READ animationMinDistanceMin CONSTANT)
-    Q_PROPERTY(int animationMinDistanceMax READ animationMinDistanceMax CONSTANT)
-    Q_PROPERTY(int animationStaggerIntervalMin READ animationStaggerIntervalMin CONSTANT)
-    Q_PROPERTY(int animationStaggerIntervalMax READ animationStaggerIntervalMax CONSTANT)
 
     // Window-filtering SpinBox bounds — bound from the schema, NOT from
     // QML literals, so the SpinBox visible range always tracks the
     // schema-allowed range. A user value persisted at the high end of
     // the schema range (e.g. 1500 px when the schema allows 0–2000)
     // would otherwise silently truncate when the SpinBox clamped the
-    // bound `value` to the QML literal. Both the snap-side
-    // (GeneralPage's "Window filtering" card) and the animation-side
-    // (AnimationWindowFilterCard's filtering knobs) bind through these.
+    // bound `value` to the QML literal. GeneralPage's "Window filtering"
+    // card binds through these.
     Q_PROPERTY(int minimumWindowWidthMin READ minimumWindowWidthMin CONSTANT)
     Q_PROPERTY(int minimumWindowWidthMax READ minimumWindowWidthMax CONSTANT)
     Q_PROPERTY(int minimumWindowHeightMin READ minimumWindowHeightMin CONSTANT)
     Q_PROPERTY(int minimumWindowHeightMax READ minimumWindowHeightMax CONSTANT)
-    Q_PROPERTY(int animationMinimumWindowWidthMin READ animationMinimumWindowWidthMin CONSTANT)
-    Q_PROPERTY(int animationMinimumWindowWidthMax READ animationMinimumWindowWidthMax CONSTANT)
-    Q_PROPERTY(int animationMinimumWindowHeightMin READ animationMinimumWindowHeightMin CONSTANT)
-    Q_PROPERTY(int animationMinimumWindowHeightMax READ animationMinimumWindowHeightMax CONSTANT)
 
 public:
     /// Reference parameter, not pointer: the ISettings instance is required
@@ -208,22 +201,6 @@ public:
     {
         return ConfigDefaults::animationDurationMax();
     }
-    int animationMinDistanceMin() const
-    {
-        return ConfigDefaults::animationMinDistanceMin();
-    }
-    int animationMinDistanceMax() const
-    {
-        return ConfigDefaults::animationMinDistanceMax();
-    }
-    int animationStaggerIntervalMin() const
-    {
-        return ConfigDefaults::animationStaggerIntervalMin();
-    }
-    int animationStaggerIntervalMax() const
-    {
-        return ConfigDefaults::animationStaggerIntervalMax();
-    }
 
     int minimumWindowWidthMin() const
     {
@@ -240,22 +217,6 @@ public:
     int minimumWindowHeightMax() const
     {
         return ConfigDefaults::minimumWindowHeightMax();
-    }
-    int animationMinimumWindowWidthMin() const
-    {
-        return ConfigDefaults::animationMinimumWindowWidthMin();
-    }
-    int animationMinimumWindowWidthMax() const
-    {
-        return ConfigDefaults::animationMinimumWindowWidthMax();
-    }
-    int animationMinimumWindowHeightMin() const
-    {
-        return ConfigDefaults::animationMinimumWindowHeightMin();
-    }
-    int animationMinimumWindowHeightMax() const
-    {
-        return ConfigDefaults::animationMinimumWindowHeightMax();
     }
 
 Q_SIGNALS:

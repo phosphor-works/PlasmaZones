@@ -21,6 +21,7 @@
 #include "pages/pagedata.h"
 #include "settingscontroller_pagekeys.h"
 #include "pages/scrollingconstants.h"
+#include "pages/animationconstants.h"
 #include "pages/generalpagecontroller.h"
 #include "utils/registryshaderpreviewbackend.h"
 #include "shaderpreview/shaderpreviewcontroller.h"
@@ -606,6 +607,14 @@ SettingsController::SettingsController(QObject* parent)
     m_overlaysAppearancePage =
         new ConfigPage(QStringLiteral("overlays-appearance"), *m_settingsValues, overlaysAppearancePageEntries(),
                        {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)}}, this);
+    // Animations > General and the simple Animations page, which host the same
+    // two cards. Their settings are Q_PROPERTY on Settings, so their changed()
+    // is not connected.
+    m_animationsGeneralPage =
+        new ConfigPage(QStringLiteral("animations-general"), *m_settingsValues, animationsGeneralPageEntries(),
+                       {{QStringLiteral("animationConstants"), animationConstants()}}, this);
+    m_animationsSimplePage =
+        new ConfigPage(QStringLiteral("animations-simple"), *m_settingsValues, animationsGeneralPageEntries(), this);
     // The Snapping, Tiling and Scrolling pages that share the trigger lists
     // of their mode, as their `triggers` part. Their settings are Q_PROPERTY on
     // Settings, so their changed() is not connected either.

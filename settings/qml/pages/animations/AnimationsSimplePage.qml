@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Animations (simple mode) — the pared-down animation surface.
@@ -41,7 +42,13 @@ import org.kde.kirigami as Kirigami
 AnimationEventCardList {
     id: simplePage
 
-    readonly property QtObject globalSettings: settingsController.settings
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context. `controller` is this page's ConfigPage,
+    // with the data of the two cards of the header
+    // (animationsGeneralPageEntries()). settingsApp is declared even though
+    // this page does not read it: PageHost passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
 
     Accessible.name: i18n("Animation essentials")
     simpleTiming: true
@@ -61,7 +68,8 @@ AnimationEventCardList {
 
             GlobalTimingDefaultsCard {
                 Layout.fillWidth: true
-                cardSettings: simplePage.globalSettings
+                cardSettings: appSettings
+                controller: simplePage.controller
                 collapsible: false
             }
 
@@ -70,7 +78,7 @@ AnimationEventCardList {
             // snapping/tiling and decoration filters), explainer banner
             // included.
             AnimationWindowFilterCard {
-                cardSettings: simplePage.globalSettings
+                controller: simplePage.controller
             }
         }
     }

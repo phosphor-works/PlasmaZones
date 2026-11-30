@@ -26,8 +26,9 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: card
 
-    /// The ISettings object holding the animation* filter keys.
-    required property QtObject cardSettings
+    /// The ConfigPage of the host page. Its data has the four filter
+    /// settings (animationsGeneralPageEntries()).
+    required property QtObject controller
     Layout.fillWidth: true
     spacing: Kirigami.Units.largeSpacing
 
@@ -42,11 +43,11 @@ ColumnLayout {
     WindowFilterCard {
         Layout.fillWidth: true
 
-        excludeTransient: card.cardSettings.animationExcludeTransientWindows
+        excludeTransient: card.controller.values.excludeTransient
         transientDescription: i18n("Skip animations for dialogs, popups, tooltips, and dropdown menus")
         transientAccessibleName: i18n("Exclude transient windows from animations")
         onExcludeTransientToggled: value => {
-            card.cardSettings.animationExcludeTransientWindows = value;
+            card.controller.values.excludeTransient = value;
         }
 
         // Animations-only extra row: exclude notifications / OSDs. Supplies
@@ -68,34 +69,34 @@ ColumnLayout {
                     description: i18n("Skip animations for notification popups and on-screen displays such as volume and brightness")
 
                     SettingsSwitch {
-                        checked: card.cardSettings.animationExcludeNotificationsAndOsd
+                        checked: card.controller.values.excludeNotificationsAndOsds
                         accessibleName: i18n("Exclude notifications and on-screen displays from animations")
                         onToggled: function (newValue) {
-                            card.cardSettings.animationExcludeNotificationsAndOsd = newValue;
+                            card.controller.values.excludeNotificationsAndOsds = newValue;
                         }
                     }
                 }
             }
         }
 
-        minWidth: card.cardSettings.animationMinimumWindowWidth
-        minWidthFrom: settingsController.generalPage.animationMinimumWindowWidthMin
-        minWidthTo: settingsController.generalPage.animationMinimumWindowWidthMax
+        minWidth: card.controller.values.minimumWindowWidth
+        minWidthFrom: card.controller.meta("minimumWindowWidth").minimum
+        minWidthTo: card.controller.meta("minimumWindowWidth").maximum
         minWidthDescription: i18n("Windows narrower than this will not animate")
         minWidthDisabledDescription: i18n("Disabled. No width threshold.")
         minWidthAccessibleName: i18n("Minimum window width for animations")
         onMinWidthModified: value => {
-            card.cardSettings.animationMinimumWindowWidth = value;
+            card.controller.values.minimumWindowWidth = value;
         }
 
-        minHeight: card.cardSettings.animationMinimumWindowHeight
-        minHeightFrom: settingsController.generalPage.animationMinimumWindowHeightMin
-        minHeightTo: settingsController.generalPage.animationMinimumWindowHeightMax
+        minHeight: card.controller.values.minimumWindowHeight
+        minHeightFrom: card.controller.meta("minimumWindowHeight").minimum
+        minHeightTo: card.controller.meta("minimumWindowHeight").maximum
         minHeightDescription: i18n("Windows shorter than this will not animate")
         minHeightDisabledDescription: i18n("Disabled. No height threshold.")
         minHeightAccessibleName: i18n("Minimum window height for animations")
         onMinHeightModified: value => {
-            card.cardSettings.animationMinimumWindowHeight = value;
+            card.controller.values.minimumWindowHeight = value;
         }
     }
 }

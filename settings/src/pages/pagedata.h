@@ -109,4 +109,12 @@ const QList<PhosphorControl::ConfigEntry>& scrollingZoneSelectorPageEntries();
 /// screen in scope before the global value of each gap anchor.
 const QList<PhosphorControl::ConfigEntry>& windowAppearancePageEntries();
 
+/// Animations > General (AnimationsGeneralPage.qml): the switch of the
+/// animations, the global motion Profile and the animation window filter. The
+/// simple Animations page (AnimationsSimplePage.qml) hosts the same two cards,
+/// so it has the same data. The Animations tree keeps the dirty mark, Reset and
+/// Discard of these keys (animationGeneralConfigKeys()), not
+/// SettingsController::pageOwnedConfigKeys.
+const QList<PhosphorControl::ConfigEntry>& animationsGeneralPageEntries();
+
 } // namespace PlasmaZones

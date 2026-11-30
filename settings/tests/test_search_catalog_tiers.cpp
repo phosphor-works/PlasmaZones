@@ -471,6 +471,8 @@ const QHash<QString, QString>& regPageMemberToPageId()
         {QStringLiteral("m_workspacesBehaviorPage"), QStringLiteral("workspaces-behavior")},
         {QStringLiteral("m_workspacesNamedPage"), QStringLiteral("workspaces-named")},
         {QStringLiteral("m_workspacesShortcutsPage"), QStringLiteral("workspaces-shortcuts")},
+        {QStringLiteral("m_animationsSimplePage"), QStringLiteral("animations-simple")},
+        {QStringLiteral("m_animationsGeneralPage"), QStringLiteral("animations-general")},
         {QStringLiteral("m_animationsSetsPage"), QStringLiteral("animations-motionsets")},
         {QStringLiteral("m_animationsShadersPage"), QStringLiteral("animations-shaders")},
         {QStringLiteral("m_decorationSetsPage"), QStringLiteral("decorations-sets")},

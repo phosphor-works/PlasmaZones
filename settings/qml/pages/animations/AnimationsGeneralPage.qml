@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Animations → General — global defaults that apply to every event.
@@ -25,11 +26,24 @@ import org.kde.kirigami as Kirigami
  * preview. This page adds the sequencing, stagger and minimum-distance rows
  * to that card as default children, plus the animation window filter below
  * it.
+ *
+ * The switch and the filter settings bind through `controller.values`. The
+ * sequencing, stagger and minimum-distance rows are fields of the global
+ * motion Profile blob: they write through the per-field setters of Settings
+ * (`appSettings`), which merge and clamp each field, and read their bounds
+ * from the `animationConstants` part.
  */
 SettingsFlickable {
     id: page
 
-    readonly property QtObject appSettings: settingsController.settings
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context. `controller` is this page's ConfigPage
+    // (animationsGeneralPageEntries()). settingsApp is declared even though
+    // this page does not read it: PageHost passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    readonly property var constants: page.controller.parts.animationConstants
 
     contentHeight: content.implicitHeight
     clip: true
@@ -52,7 +66,8 @@ SettingsFlickable {
             id: defaultsCard
 
             Layout.fillWidth: true
-            cardSettings: page.appSettings
+            cardSettings: appSettings
+            controller: page.controller
             collapsible: true
 
             SettingsSeparator {}
@@ -75,7 +90,7 @@ SettingsFlickable {
                     enabled: defaultsCard.toggleChecked
                     model: [i18n("All at once"), i18n("One by one")]
                     onActivated: index => {
-                        page.appSettings.animationSequenceMode = index;
+                        appSettings.animationSequenceMode = index;
                     }
 
                     // Guarded Binding so a user activation can't sever the
@@ -83,7 +98,7 @@ SettingsFlickable {
                     // control. RestoreNone + the popup gate keeps an open
                     // dropdown from being clobbered mid-selection.
                     Binding on currentIndex {
-                        value: page.appSettings.animationSequenceMode
+                        value: appSettings.animationSequenceMode
                         when: !sequenceModeCombo.popup.visible
                         restoreMode: Binding.RestoreNone
                     }
@@ -91,7 +106,7 @@ SettingsFlickable {
             }
 
             SettingsRow {
-                visible: page.appSettings.animationSequenceMode === sequenceModeCombo.cascadeMode
+                visible: appSettings.animationSequenceMode === sequenceModeCombo.cascadeMode
                 title: i18n("Stagger delay")
                 searchAnchor: "staggerDelay"
                 description: i18n("Pause between each window's animation start")
@@ -99,14 +114,14 @@ SettingsFlickable {
                 SettingsSlider {
                     accessibleName: i18n("Stagger delay")
                     enabled: defaultsCard.toggleChecked
-                    from: settingsController.generalPage.animationStaggerIntervalMin
-                    to: settingsController.generalPage.animationStaggerIntervalMax
+                    from: page.constants.staggerIntervalMin
+                    to: page.constants.staggerIntervalMax
                     stepSize: 10
-                    value: page.appSettings.animationStaggerInterval
+                    value: appSettings.animationStaggerInterval
                     valueSuffix: " " + i18nc("milliseconds, unit appended to a slider value", "ms")
                     labelWidth: Kirigami.Units.gridUnit * 4
                     onMoved: value => {
-                        page.appSettings.animationStaggerInterval = Math.round(value);
+                        appSettings.animationStaggerInterval = Math.round(value);
                     }
                 }
             }
@@ -116,15 +131,15 @@ SettingsFlickable {
             SettingsRow {
                 title: i18n("Minimum distance")
                 searchAnchor: "minimumDistance"
-                description: page.appSettings.animationMinDistance === 0 ? i18n("Always animates with no distance threshold") : i18n("Skip animation when geometry changes less than this")
+                description: appSettings.animationMinDistance === 0 ? i18n("Always animates with no distance threshold") : i18n("Skip animation when geometry changes less than this")
 
                 SettingsSpinBox {
                     id: minDistanceSpin
 
                     accessibleName: i18n("Minimum distance")
                     enabled: defaultsCard.toggleChecked
-                    from: settingsController.generalPage.animationMinDistanceMin
-                    to: settingsController.generalPage.animationMinDistanceMax
+                    from: page.constants.minDistanceMin
+                    to: page.constants.minDistanceMax
                     stepSize: 5
                     // Feed value through a guarded Binding so a config change
                     // keeps refreshing the control: a plain `value:` binding is
@@ -132,7 +147,7 @@ SettingsFlickable {
                     // first edit. RestoreNone + the focus gate keeps a live edit
                     // from being clobbered.
                     Binding on value {
-                        value: page.appSettings.animationMinDistance
+                        value: appSettings.animationMinDistance
                         when: !minDistanceSpin.editing
                         restoreMode: Binding.RestoreNone
                     }
@@ -142,7 +157,7 @@ SettingsFlickable {
                     // across every threshold-with-disable spinbox on the page.
                     unitText: ""
                     onValueModified: value => {
-                        page.appSettings.animationMinDistance = value;
+                        appSettings.animationMinDistance = value;
                     }
                     textFromValue: function (value) {
                         return value === 0 ? i18n("Off") : i18nc("pixel-unit suffix in spin box", "%1 px", value);
@@ -159,7 +174,7 @@ SettingsFlickable {
         // overrides now live on the unified Rules page. The card carries its
         // own explainer banner, so both hosts get it from one declaration.
         AnimationWindowFilterCard {
-            cardSettings: page.appSettings
+            controller: page.controller
         }
     }
 }
