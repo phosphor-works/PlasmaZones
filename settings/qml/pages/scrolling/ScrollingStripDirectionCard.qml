@@ -12,33 +12,37 @@ import org.kde.kirigami as Kirigami
  * could take a per-monitor scope chip without the chip appearing to govern
  * the app-wide rows around it.
  *
- * The chip scopes to the AXIS sub-domain (hasPerScreenScrollingAxisSettings /
- * clearPerScreenScrollingAxisSettings), the complement of the New columns
- * card's sizing chip on the Columns page — the two share one per-screen
- * entry, and the split keeps either card's reset off the other's override.
+ * The chip scopes to the "axis" section of the scrolling overrides, the
+ * complement of the New columns card's "sizing" chip on the Columns page —
+ * the two share one per-screen entry, and the split keeps either card's
+ * reset off the other's override.
  * The SetScrollStripAxis context rule layers over whatever this card
  * resolves, per screen, desktop, or activity.
  */
 SettingsCard {
     id: stripDirectionCard
 
+    /// The ConfigPage of the host page (Scrolling > Window or the simple
+    /// Scrolling page), with the anchor `stripAxis` and the parts `scope`
+    /// and `overrides` (the scrolling overrides).
+    required property QtObject controller
+
     headerText: i18n("Strip direction")
     searchAnchor: "stripDirection"
     collapsible: true
     scopeEnabled: true
-    scopeAppSettings: settingsController
-    scopeHasOverridesMethod: "hasPerScreenScrollingAxisSettings"
-    scopeClearerMethod: "clearPerScreenScrollingAxisSettings"
+    scope: stripDirectionCard.controller.parts.scope
+    scopeOverrides: stripDirectionCard.controller.parts.overrides
+    scopeSection: "axis"
 
     PerScreenOverrideHelper {
         id: psHelper
 
-        appSettings: settingsController
+        controller: stripDirectionCard.controller
         // Shared app-wide scope — a monitor picked on any per-monitor page
         // stays picked here.
-        selectedScreenName: settingsController.scopeScreenName
-        getterMethod: "getPerScreenScrollingSettings"
-        setterMethod: "setPerScreenScrollingSetting"
+        scope: stripDirectionCard.controller.parts.scope
+        overrides: stripDirectionCard.controller.parts.overrides
     }
 
     contentItem: ColumnLayout {
@@ -49,15 +53,12 @@ SettingsCard {
             searchAnchor: "stripAxis"
             description: i18nc("the words Match the screen shape, Side to side, and Top to bottom must match the option labels shown in the picker beside this text", "Which way the strip runs. Match the screen shape runs it top to bottom when the usable area is taller than it is wide, and side to side otherwise. Columns still divide across the strip whichever way it runs.")
 
-            WideComboBox {
+            ConfigComboBox {
                 Accessible.name: i18n("Strip direction")
-                textRole: "text"
-                valueRole: "value"
-                model: settingsController.valueOptions("Scrolling", "StripAxis")
-                storedValue: psHelper.settingValue("StripAxis", appSettings.scrollingStripAxis)
-                onActivated: psHelper.writeSetting("StripAxis", currentValue, function (v) {
-                    appSettings.scrollingStripAxis = v;
-                })
+                controller: stripDirectionCard.controller
+                anchor: "stripAxis"
+                scopeHelper: psHelper
+                overrideKey: "StripAxis"
             }
         }
     }

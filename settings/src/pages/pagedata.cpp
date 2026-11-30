@@ -155,6 +155,17 @@ Entries zoneSelectorCardEntries(const QString& group)
     };
 }
 
+// The Strip direction card (ScrollingStripDirectionCard.qml), hosted by
+// Scrolling > Window and the simple Scrolling page. The card reads the
+// override of the screen in scope before the global value.
+Entries scrollingStripDirectionCardEntries()
+{
+    using CD = ConfigDefaults;
+    return {
+        {QStringLiteral("stripAxis"), CD::scrollingGroup(), CD::stripAxisKey(), QStringLiteral("stripDirection")},
+    };
+}
+
 } // namespace
 
 const QList<PhosphorControl::ConfigEntry>& editorPageEntries()
@@ -411,13 +422,10 @@ const QList<PhosphorControl::ConfigEntry>& scrollingWindowPageEntries()
             {QStringLiteral("scrollingDropIndicatorBorderRadius"), drop, CD::radiusKey(), dropIndicator},
         };
         out += scrollingWindowHandlingCardEntries();
-        // The global strip direction. The Strip direction card binds it
-        // through the per-monitor scope of SettingsController, not through
-        // the values of this page. The page owns the global key for its
+        // The global strip direction. The page owns the global key for its
         // dirty mark, Reset and Discard. The per-monitor overrides are not
         // config keys, and the scope chip of the card clears them.
-        out += PhosphorControl::ConfigEntry{QStringLiteral("stripAxis"), CD::scrollingGroup(), CD::stripAxisKey(),
-                                            QStringLiteral("stripDirection")};
+        out += scrollingStripDirectionCardEntries();
         out += scrollingFocusCardEntries();
         return out;
     }();
@@ -448,7 +456,7 @@ const QList<PhosphorControl::ConfigEntry>& scrollingSimplePageEntries()
                    {QStringLiteral("tabIndicatorStyle"), tabs, CD::styleKey(), simpleTabs},
                    {QStringLiteral("tabIndicatorPosition"), tabs, CD::positionKey(), simpleTabs},
                }
-        + scrollingWindowHandlingCardEntries() + scrollingFocusCardEntries();
+        + scrollingWindowHandlingCardEntries() + scrollingStripDirectionCardEntries() + scrollingFocusCardEntries();
     }();
     return entries;
 }

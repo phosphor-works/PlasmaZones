@@ -434,9 +434,9 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         // Strip direction card's per-monitor override lives in the per-screen
         // scrolling store rather than in a flat config key, so it is NOT part
         // of this page's per-page dirty/Reset/Discard. It is cleared through
-        // that card's own scope chip (clearPerScreenScrollingAxisSettings),
-        // and the global footer Save/Discard handles it via the per-screen
-        // save path.
+        // that card's own scope chip (the "axis" section of the scrolling
+        // overrides part), and the global footer Save/Discard handles it via
+        // the per-screen save path.
         {QStringLiteral("scrolling-window"), PhosphorControl::configKeys(scrollingWindowPageEntries())},
         // Only the GLOBAL Windows.* / Gaps.* keys are listed. Per-monitor gap
         // overrides live in the per-screen autotile store (AutotileScreen:*), not

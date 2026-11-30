@@ -627,11 +627,18 @@ SettingsController::SettingsController(QObject* parent)
                         {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)}},
                        this);
     m_scrollingTriggers = new ScrollingTriggers(m_settings, this);
+    // Scrolling > Window hosts the Strip direction card, which is
+    // per-monitor, so it has the `scope` and `overrides` parts too.
     m_scrollingWindowPage =
-        triggersPage(QStringLiteral("scrolling-window"), scrollingWindowPageEntries(), m_scrollingTriggers);
+        new ConfigPage(QStringLiteral("scrolling-window"), *m_settingsValues, scrollingWindowPageEntries(),
+                       {{QStringLiteral("triggers"), QVariant::fromValue<QObject*>(m_scrollingTriggers)},
+                        {QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                        {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_scrollingOverrides)}},
+                       this);
     // The simple Scrolling page shows a notice while a monitor has an
-    // override of the "sizing" section, and its width rows take their ranges
-    // from the scrolling constants.
+    // override of the "sizing" section, hosts the per-monitor Strip direction
+    // card, and its width rows take their ranges from the scrolling
+    // constants.
     m_scrollingSimplePage =
         new ConfigPage(QStringLiteral("scrolling-simple"), *m_settingsValues, scrollingSimplePageEntries(),
                        {{QStringLiteral("triggers"), QVariant::fromValue<QObject*>(m_scrollingTriggers)},

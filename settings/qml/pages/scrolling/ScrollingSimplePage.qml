@@ -320,6 +320,7 @@ SettingsFlickable {
 
         ScrollingStripDirectionCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
 
         ScrollingFocusCard {

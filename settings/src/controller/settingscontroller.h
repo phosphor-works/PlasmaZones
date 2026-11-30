@@ -1271,8 +1271,8 @@ private:
     ScrollingTriggers* m_scrollingTriggers = nullptr;
     /// Scrolling > Window and the simple Scrolling page: each a ConfigPage
     /// over m_settingsValues and its page data, with the m_scrollingTriggers
-    /// part. The simple page also has the parts `scope`, `overrides`
-    /// (m_scrollingOverrides) and `scrollingConstants`.
+    /// part and the parts `scope` and `overrides` (m_scrollingOverrides). The
+    /// simple page also has the part `scrollingConstants`.
     ConfigPage* m_scrollingWindowPage = nullptr;
     ConfigPage* m_scrollingSimplePage = nullptr;
     /// Snapping > Zone Selector and Scrolling > Strip Selector: each a

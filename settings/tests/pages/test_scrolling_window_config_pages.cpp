@@ -192,7 +192,7 @@ private Q_SLOTS:
                  Range(CD::scrollingDropIndicatorBorderRadiusMin(), CD::scrollingDropIndicatorBorderRadiusMax()));
     }
 
-    /// The three pickers offer the schema's choices, in order.
+    /// The four pickers offer the schema's choices, in order.
     void options_areTheSchemaChoices()
     {
         using CD = ConfigDefaults;
@@ -204,6 +204,7 @@ private Q_SLOTS:
             {QStringLiteral("scrollingNewWindowPlacement"), CD::insertPositionKey()},
             {QStringLiteral("scrollingStickyWindows"), CD::stickyWindowHandlingKey()},
             {QStringLiteral("centerFocusedColumn"), CD::centerFocusedColumnKey()},
+            {QStringLiteral("stripAxis"), CD::stripAxisKey()},
         };
         for (const auto& [anchor, key] : pickers) {
             const QString group = window.meta(anchor).value(QStringLiteral("group")).toString();
@@ -228,7 +229,10 @@ private Q_SLOTS:
                                                 QStringLiteral("ScrollingDropIndicatorCard.qml"),
                                                 QStringLiteral("ScrollingStripDirectionCard.qml")}
                                     + shared);
-        QTest::newRow("simple") << false << (QStringList{QStringLiteral("ScrollingSimplePage.qml")} + shared);
+        QTest::newRow("simple") << false
+                                << (QStringList{QStringLiteral("ScrollingSimplePage.qml"),
+                                                QStringLiteral("ScrollingStripDirectionCard.qml")}
+                                    + shared);
     }
     void data_anchorsAreThePageAnchors()
     {
