@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
- * @file test_scrolling_behavior_controller.cpp
- * @brief Coverage for ScrollingBehaviorController, the scrolling twin of
+ * @file test_scrolling_triggers.cpp
+ * @brief Coverage for ScrollingTriggers, the scrolling twin of
  *        SnappingTriggers and TilingBehaviorController.
  *
  * The controller shipped with no tests while both siblings had them. What is
@@ -34,7 +34,7 @@
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/Enums.h>
 #include "helpers/IsolatedConfigGuard.h"
-#include "pages/scrollingbehaviorcontroller.h"
+#include "pages/scrollingtriggers.h"
 #include "utils/triggerutils.h"
 
 using namespace PlasmaZones;
@@ -67,7 +67,7 @@ bool listHasSentinel(const QVariantList& l)
 
 } // namespace
 
-class TestScrollingBehaviorController : public QObject
+class TestScrollingTriggers : public QObject
 {
     Q_OBJECT
 
@@ -99,7 +99,7 @@ private Q_SLOTS:
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        ScrollingBehaviorController controller(settings);
+        ScrollingTriggers controller(settings);
 
         QVariantList user;
         user << storedTrigger(static_cast<int>(DragModifier::Ctrl));
@@ -123,7 +123,7 @@ private Q_SLOTS:
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        ScrollingBehaviorController controller(settings);
+        ScrollingTriggers controller(settings);
 
         // Sentinel only: nothing of the user's is left underneath it.
         QVariantList sentinelOnly;
@@ -144,7 +144,7 @@ private Q_SLOTS:
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        ScrollingBehaviorController controller(settings);
+        ScrollingTriggers controller(settings);
 
         controller.setAlwaysReinsertIntoStrip(true);
         QVERIFY(controller.alwaysReinsertIntoStrip());
@@ -168,9 +168,9 @@ private Q_SLOTS:
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        ScrollingBehaviorController controller(settings);
+        ScrollingTriggers controller(settings);
 
-        QSignalSpy alwaysSpy(&controller, &ScrollingBehaviorController::alwaysReinsertIntoStripChanged);
+        QSignalSpy alwaysSpy(&controller, &ScrollingTriggers::alwaysReinsertIntoStripChanged);
         QVERIFY(alwaysSpy.isValid());
 
         controller.setAlwaysReinsertIntoStrip(true);
@@ -194,12 +194,12 @@ private Q_SLOTS:
     {
         IsolatedConfigGuard guard;
         Settings settings;
-        ScrollingBehaviorController controller(settings);
+        ScrollingTriggers controller(settings);
 
         // The shipped pair differs by one modifier, which is the whole point.
         QVERIFY(!controller.wheelTriggersCollide());
 
-        QSignalSpy collideSpy(&controller, &ScrollingBehaviorController::wheelTriggersCollideChanged);
+        QSignalSpy collideSpy(&controller, &ScrollingTriggers::wheelTriggersCollideChanged);
         QVERIFY(collideSpy.isValid());
 
         // Point the view chord at the focus chord's modifier.
@@ -221,5 +221,5 @@ private Q_SLOTS:
     }
 };
 
-QTEST_MAIN(TestScrollingBehaviorController)
-#include "test_scrolling_behavior_controller.moc"
+QTEST_MAIN(TestScrollingTriggers)
+#include "test_scrolling_triggers.moc"

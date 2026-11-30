@@ -39,12 +39,8 @@ SettingsCard {
     /// user.
     required property var picker
 
-    /// Bounds, read through the controller so C++ stays the single home for
-    /// these numbers (the same accessor the Columns and Tabs pages use).
-    readonly property var _scrollConsts: settingsController.scrollingConstants()
-    /// The opacity slider is integral, so the stored 0..1 fraction rides it as
-    /// whole percent. Matches the snapping Appearance page's opacity rows.
-    readonly property int opacitySliderMax: 100
+    /// The ConfigPage of the hosting page.
+    required property QtObject controller
 
     headerText: i18n("Drop indicator")
     searchAnchor: "scrollingDropIndicator"
@@ -55,8 +51,8 @@ SettingsCard {
     // indicator is off, and that fallback scrolls to and pulses the card
     // header on the assumption its toggle is what un-hides the target.
     showToggle: true
-    toggleChecked: appSettings.scrollingDropIndicatorEnabled
-    onToggleClicked: checked => appSettings.scrollingDropIndicatorEnabled = checked
+    toggleChecked: root.controller.values.scrollingDropIndicator
+    onToggleClicked: checked => root.controller.values.scrollingDropIndicator = checked
 
     contentItem: ColumnLayout {
         spacing: Kirigami.Units.smallSpacing
@@ -71,12 +67,13 @@ SettingsCard {
             searchAnchor: "scrollingDropIndicatorColor"
             description: i18n("Color filling the space the window will land in. Follows the color scheme unless you pick one.")
 
-            storedColor: appSettings.scrollingDropIndicatorColorRaw
+            storedColor: root.controller.values.scrollingDropIndicatorColor
             // The RESOLVED colour, not Kirigami.Theme's own highlight: Settings
             // owns the fallback now (resolvedSystemColor), and previewing a
             // second resolution here could show a swatch the indicator never
             // paints. Its NOTIFY rides the palette-change fan-out, so the
-            // preview still follows a theme switch live.
+            // preview still follows a theme switch live. It is not a setting,
+            // so it comes from appSettings and not from the page's values.
             themeColor: appSettings.scrollingDropIndicatorColor
             picker: root.picker
             onColorChosen: function (hex) {
@@ -87,7 +84,7 @@ SettingsCard {
                 // indicator never draws. The border row keeps its alpha:
                 // it has no slider, so the colour's alpha is its single
                 // control.
-                appSettings.scrollingDropIndicatorColorRaw = hex === dropFillColorRow.sentinel ? hex : "#FF" + hex.slice(3);
+                root.controller.values.scrollingDropIndicatorColor = hex === dropFillColorRow.sentinel ? hex : "#FF" + hex.slice(3);
             }
         }
 
@@ -98,14 +95,11 @@ SettingsCard {
             searchAnchor: "scrollingDropIndicatorOpacity"
             description: i18n("How solid the fill is. This replaces any transparency carried by the fill color.")
 
-            SettingsSlider {
+            ConfigPercentSlider {
                 accessibleName: i18n("Fill opacity")
-                from: root._scrollConsts.dropOpacityMin * root.opacitySliderMax
-                to: root._scrollConsts.dropOpacityMax * root.opacitySliderMax
-                value: appSettings.scrollingDropIndicatorOpacity * root.opacitySliderMax
-                onMoved: value => {
-                    return appSettings.scrollingDropIndicatorOpacity = value / root.opacitySliderMax;
-                }
+                tickMarkStepSize: 0
+                controller: root.controller
+                anchor: "scrollingDropIndicatorOpacity"
             }
         }
 
@@ -118,13 +112,13 @@ SettingsCard {
             searchAnchor: "scrollingDropIndicatorBorderColor"
             description: i18n("Color of the indicator's edge. Follows the color scheme unless you pick one.")
 
-            storedColor: appSettings.scrollingDropIndicatorBorderColorRaw
+            storedColor: root.controller.values.scrollingDropIndicatorBorderColor
             // See the fill row: the resolved colour, which is opaque so an
             // unset border previews as solid as it draws.
             themeColor: appSettings.scrollingDropIndicatorBorderColor
             picker: root.picker
             onColorChosen: function (hex) {
-                appSettings.scrollingDropIndicatorBorderColorRaw = hex;
+                root.controller.values.scrollingDropIndicatorBorderColor = hex;
             }
         }
 
@@ -135,25 +129,10 @@ SettingsCard {
             searchAnchor: "scrollingDropIndicatorBorderWidth"
             description: i18n("Thickness of the indicator's edge in pixels. Zero draws the fill with no edge.")
 
-            SettingsSpinBox {
-                id: dropBorderWidthSpin
-
+            ConfigSpinBox {
                 accessibleName: i18n("Border width")
-                from: root._scrollConsts.dropBorderWidthMin
-                to: root._scrollConsts.dropBorderWidthMax
-                onValueModified: value => {
-                    return appSettings.scrollingDropIndicatorBorderWidth = value;
-                }
-                // Guarded Binding rather than a plain `value:` binding, which
-                // SettingsSpinBox's own edit echo destroys after the first
-                // edit. RestoreNone + the focus gate keeps a live edit from
-                // being clobbered. Same shape as the snapping Appearance
-                // page's border spins.
-                Binding on value {
-                    value: appSettings.scrollingDropIndicatorBorderWidth
-                    when: !dropBorderWidthSpin.editing
-                    restoreMode: Binding.RestoreNone
-                }
+                controller: root.controller
+                anchor: "scrollingDropIndicatorBorderWidth"
             }
         }
 
@@ -164,22 +143,10 @@ SettingsCard {
             searchAnchor: "scrollingDropIndicatorBorderRadius"
             description: i18n("Corner rounding of the indicator in pixels.")
 
-            SettingsSpinBox {
-                id: dropBorderRadiusSpin
-
+            ConfigSpinBox {
                 accessibleName: i18n("Corner radius")
-                from: root._scrollConsts.dropBorderRadiusMin
-                to: root._scrollConsts.dropBorderRadiusMax
-                onValueModified: value => {
-                    return appSettings.scrollingDropIndicatorBorderRadius = value;
-                }
-                // See the border width spin: guarded Binding so a config change
-                // keeps refreshing after the first edit destroys a plain one.
-                Binding on value {
-                    value: appSettings.scrollingDropIndicatorBorderRadius
-                    when: !dropBorderRadiusSpin.editing
-                    restoreMode: Binding.RestoreNone
-                }
+                controller: root.controller
+                anchor: "scrollingDropIndicatorBorderRadius"
             }
         }
     }

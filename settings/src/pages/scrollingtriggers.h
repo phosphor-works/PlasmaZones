@@ -5,7 +5,6 @@
 
 #include "common/engineruntimenamespace.h"
 
-#include <PhosphorControl/PageController.h>
 #include <QObject>
 #include <QVariantList>
 
@@ -15,26 +14,24 @@ class ISettings;
 
 namespace PlasmaZones {
 
-/// Q_PROPERTY surface for the scrolling trigger lists on the
-/// "Scrolling → Window" page: the drag re-insert triggers (the Triggers
-/// card) and the two wheel chords, or "scroll keys" (the Focus and view
-/// card). The scrolling twin of TilingBehaviorController.
+/// The scrolling trigger lists: the drag re-insert triggers (the Triggers
+/// card of Scrolling > Window) and the two wheel chords, or "scroll keys"
+/// (the Focus and view card). Scrolling > Window and the simple Scrolling page
+/// give it to their QML as their `triggers` part (ConfigPage::parts). The
+/// scrolling twin of SnappingTriggers.
 ///
-/// Exposed as a child Q_PROPERTY on SettingsController; QML reads
-/// `settingsController.scrollingBehaviorPage.scrollingDragInsertTriggers`
-/// etc. The drag re-insert list also carries a derived
-/// `alwaysReinsertIntoStrip` boolean (the AlwaysActive sentinel stored inside
-/// the list) and the shared trigger release-grace bounds; the two wheel lists
-/// cannot carry that sentinel at all, because canonicalWheelTriggerList drops
-/// it. Trigger-list conversion lives in `PlasmaZones::TriggerUtils`, shared
-/// with the snapping and tiling controllers.
+/// A trigger list is not a plain setting of a page: each list has a
+/// hand-written setter that converts between the storage form and the Qt
+/// bitmask that the QML widgets take (TriggerUtils). The drag re-insert list
+/// also carries the derived `alwaysReinsertIntoStrip` switch (the AlwaysActive
+/// sentinel stored inside the list). The two wheel lists cannot carry that
+/// sentinel, because canonicalWheelTriggerList drops it.
 ///
-/// Dirty tracking: all three underlying properties ARE Q_PROPERTY on
-/// Settings, so SettingsController's meta-object loop already wires their
-/// NOTIFY to `onSettingsPropertyChanged()`. This class just forwards those
-/// to QML, and caches the derived boolean so it only fires when it actually
-/// flips.
-class ScrollingBehaviorController : public PhosphorControl::PageController
+/// Dirty tracking: all three lists are Q_PROPERTY on Settings, so the
+/// meta-object loop of SettingsController already drives the dirty mark. This
+/// object only forwards the change signals to QML, and caches the derived
+/// values so that they fire only when they change.
+class ScrollingTriggers : public QObject
 {
     Q_OBJECT
 
@@ -61,28 +58,13 @@ class ScrollingBehaviorController : public PhosphorControl::PageController
     /// matcher exists to prevent between two DIFFERENT chords. Derived here
     /// rather than in QML so the comparison lives beside the lists it reads.
     Q_PROPERTY(bool wheelTriggersCollide READ wheelTriggersCollide NOTIFY wheelTriggersCollideChanged)
-    Q_PROPERTY(int triggerGraceMsMin READ triggerGraceMsMin CONSTANT)
-    Q_PROPERTY(int triggerGraceMsMax READ triggerGraceMsMax CONSTANT)
 
 public:
-    explicit ScrollingBehaviorController(ISettings& settings, QObject* parent = nullptr);
-
-    bool isDirty() const override
-    {
-        return false;
-    }
-    void apply() override
-    {
-    }
-    void discard() override
-    {
-    }
+    explicit ScrollingTriggers(ISettings& settings, QObject* parent = nullptr);
 
     bool alwaysReinsertIntoStrip() const;
     QVariantList scrollingDragInsertTriggers() const;
     QVariantList defaultScrollingDragInsertTriggers() const;
-    int triggerGraceMsMin() const;
-    int triggerGraceMsMax() const;
 
     QVariantList scrollingWheelFocusTriggers() const;
     QVariantList defaultScrollingWheelFocusTriggers() const;

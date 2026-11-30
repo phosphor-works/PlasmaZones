@@ -18,19 +18,19 @@ import org.kde.kirigami as Kirigami
  * direction card above this one, which moved out to take a per-monitor scope
  * chip.
  *
- * Most rows bind the appSettings context property, so the card carries no
- * per-page state. App-wide only, matching the tiling/snapping window pages:
+ * The hosting page passes its ConfigPage in, and each row binds its setting
+ * by anchor. App-wide only, matching the tiling/snapping window pages:
  * per-context centering is a rules job (the SetCenterFocusedColumn context
- * action), not a per-monitor chip. The two scroll-key rows are the
- * exception: trigger lists need the bitmask/enum conversion the
- * scrollingBehaviorPage sub-controller performs, exactly as the drag
- * re-insert card's trigger row does.
+ * action), not a per-monitor chip. The two scroll-key rows bind the
+ * `triggers` part of the page (ScrollingTriggers), because trigger lists
+ * need the bitmask/enum conversion, exactly as the drag re-insert card's
+ * trigger row does.
  */
 SettingsCard {
     id: root
 
-    readonly property var settingsBridge: settingsController.scrollingBehaviorPage
-    readonly property var _scrollConsts: settingsController.scrollingConstants()
+    /// The ConfigPage of the hosting page.
+    required property QtObject controller
 
     headerText: i18n("Focus and view")
     searchAnchor: "scrollingFocus"
@@ -44,13 +44,10 @@ SettingsCard {
             searchAnchor: "centerFocusedColumn"
             description: i18nc("the words Never, Always, and On overflow must match the option labels shown in the picker beside this text", "With Never, the strip stays still until the focused column would leave the screen. With Always, the focused column parks in the middle. With On overflow, it centers only once the strip runs past the edge of the screen.")
 
-            WideComboBox {
+            ConfigComboBox {
                 Accessible.name: i18n("Center the focused column")
-                textRole: "text"
-                valueRole: "value"
-                model: settingsController.valueOptions("Scrolling", "CenterFocusedColumn")
-                storedValue: appSettings.scrollingCenterFocusedColumn
-                onActivated: appSettings.scrollingCenterFocusedColumn = currentValue
+                controller: root.controller
+                anchor: "centerFocusedColumn"
             }
         }
 
@@ -61,12 +58,10 @@ SettingsCard {
             searchAnchor: "alwaysCenterSingleColumn"
             description: i18nc("the quoted phrase Center the focused column and the word Never must match the sibling row's title and option label", "When the strip holds a single column, center it even when Center the focused column is set to Never.")
 
-            SettingsSwitch {
-                checked: appSettings.scrollingAlwaysCenterSingleColumn
+            ConfigSwitch {
                 accessibleName: i18n("Center a lone column")
-                onToggled: function (newValue) {
-                    appSettings.scrollingAlwaysCenterSingleColumn = newValue;
-                }
+                controller: root.controller
+                anchor: "alwaysCenterSingleColumn"
             }
         }
 
@@ -77,12 +72,10 @@ SettingsCard {
             searchAnchor: "cropStraddlers"
             description: i18n("When this is on, a column at the screen edge keeps its full size and is cut off at the edge. When it is off, the column shrinks to fit, or slides away once too little of it is left. Cropping stops fullscreen video and games from being sent straight to the screen, so they use more power while any screen uses scrolling.")
 
-            SettingsSwitch {
-                checked: appSettings.scrollingCropStraddlers
+            ConfigSwitch {
                 accessibleName: i18n("Crop columns at the screen edge")
-                onToggled: function (newValue) {
-                    appSettings.scrollingCropStraddlers = newValue;
-                }
+                controller: root.controller
+                anchor: "cropStraddlers"
             }
         }
 
@@ -93,12 +86,10 @@ SettingsCard {
             searchAnchor: "scrollingFocusNewWindows"
             description: i18n("Focus a window when it opens.")
 
-            SettingsSwitch {
-                checked: appSettings.scrollingFocusNewWindows
+            ConfigSwitch {
                 accessibleName: i18n("Focus newly opened windows")
-                onToggled: function (newValue) {
-                    appSettings.scrollingFocusNewWindows = newValue;
-                }
+                controller: root.controller
+                anchor: "scrollingFocusNewWindows"
             }
         }
 
@@ -109,14 +100,12 @@ SettingsCard {
             searchAnchor: "scrollingFocusFollowsMouse"
             description: i18n("Moving the mouse pointer over a window gives it focus.")
 
-            SettingsSwitch {
+            ConfigSwitch {
                 id: focusFollowsMouseSwitch
 
-                checked: appSettings.scrollingFocusFollowsMouse
                 accessibleName: i18n("Focus follows mouse pointer")
-                onToggled: function (newValue) {
-                    appSettings.scrollingFocusFollowsMouse = newValue;
-                }
+                controller: root.controller
+                anchor: "scrollingFocusFollowsMouse"
             }
         }
 
@@ -130,16 +119,11 @@ SettingsCard {
             enabled: focusFollowsMouseSwitch.checked
             visible: true
 
-            SettingsSlider {
+            ConfigIntPercentSlider {
                 accessibleName: i18n("Limit how far the strip scrolls")
-                from: root._scrollConsts.ffmMaxScrollMin
-                to: root._scrollConsts.ffmMaxScrollMax
-                stepSize: 1
                 tickMarkStepSize: 5
-                value: appSettings.scrollingFocusFollowsMouseMaxScroll
-                onMoved: function (newValue) {
-                    appSettings.scrollingFocusFollowsMouseMaxScroll = Math.round(newValue);
-                }
+                controller: root.controller
+                anchor: "scrollingFocusFollowsMouseMaxScroll"
             }
         }
 
@@ -150,14 +134,12 @@ SettingsCard {
             searchAnchor: "wheelFocusEnabled"
             description: i18n("Turn the wheel with a scroll key held to move along the strip. When this is off, both scroll keys are left to the compositor.")
 
-            SettingsSwitch {
+            ConfigSwitch {
                 id: wheelEnabledSwitch
 
-                checked: appSettings.scrollingWheelFocusEnabled
                 accessibleName: i18n("Scroll the strip with the mouse wheel")
-                onToggled: function (newValue) {
-                    appSettings.scrollingWheelFocusEnabled = newValue;
-                }
+                controller: root.controller
+                anchor: "wheelFocusEnabled"
             }
         }
 
@@ -168,7 +150,7 @@ SettingsCard {
             Layout.fillWidth: true
             type: Kirigami.MessageType.Warning
             text: i18n("Both scroll keys use the same chord, so the view scroll key never runs. Give them different chords to use both.")
-            visible: root.settingsBridge.wheelTriggersCollide && wheelEnabledSwitch.checked
+            visible: root.controller.parts.triggers.wheelTriggersCollide && wheelEnabledSwitch.checked
         }
 
         // The two scroll keys hug the switch that gates them, and stay
@@ -199,11 +181,11 @@ SettingsCard {
                 // shape in storage.
                 acceptMode: acceptModeAll
                 accessibleContext: i18nc("@info:accessibility a sentence fragment substituted into 'Remove trigger for %1' and 'Reset %1 to defaults'", "the column focus scroll key")
-                triggers: root.settingsBridge.scrollingWheelFocusTriggers
-                defaultTriggers: root.settingsBridge.defaultScrollingWheelFocusTriggers
+                triggers: root.controller.parts.triggers.scrollingWheelFocusTriggers
+                defaultTriggers: root.controller.parts.triggers.defaultScrollingWheelFocusTriggers
                 tooltipEnabled: false
                 onTriggersModified: triggers => {
-                    root.settingsBridge.scrollingWheelFocusTriggers = triggers;
+                    root.controller.parts.triggers.scrollingWheelFocusTriggers = triggers;
                 }
             }
         }
@@ -220,11 +202,11 @@ SettingsCard {
                 // Same either-or capture as the focus row above.
                 acceptMode: acceptModeAll
                 accessibleContext: i18nc("@info:accessibility a sentence fragment substituted into 'Remove trigger for %1' and 'Reset %1 to defaults'", "the view scroll key")
-                triggers: root.settingsBridge.scrollingWheelViewTriggers
-                defaultTriggers: root.settingsBridge.defaultScrollingWheelViewTriggers
+                triggers: root.controller.parts.triggers.scrollingWheelViewTriggers
+                defaultTriggers: root.controller.parts.triggers.defaultScrollingWheelViewTriggers
                 tooltipEnabled: false
                 onTriggersModified: triggers => {
-                    root.settingsBridge.scrollingWheelViewTriggers = triggers;
+                    root.controller.parts.triggers.scrollingWheelViewTriggers = triggers;
                 }
             }
         }
@@ -241,12 +223,10 @@ SettingsCard {
             enabled: wheelEnabledSwitch.checked
             visible: true
 
-            SettingsSwitch {
-                checked: appSettings.scrollingWheelFocusInverted
+            ConfigSwitch {
                 accessibleName: i18n("Invert wheel direction")
-                onToggled: function (newValue) {
-                    appSettings.scrollingWheelFocusInverted = newValue;
-                }
+                controller: root.controller
+                anchor: "wheelFocusInverted"
             }
         }
     }

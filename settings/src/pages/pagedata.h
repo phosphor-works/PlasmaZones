@@ -34,4 +34,14 @@ const QList<PhosphorControl::ConfigEntry>& snappingWindowBehaviorPageEntries();
 /// the Overlay and Window pages, which own their keys.
 const QList<PhosphorControl::ConfigEntry>& snappingSimplePageEntries();
 
+/// Scrolling > Window (ScrollingWindowPage.qml): the drag triggers, edge
+/// auto-scroll, the drop indicator, window handling, the strip direction, and
+/// focus and view.
+const QList<PhosphorControl::ConfigEntry>& scrollingWindowPageEntries();
+
+/// The settings of the simple Scrolling page (ScrollingSimplePage.qml) that a
+/// ConfigPage binds: the Window handling and the Focus and view cards, which
+/// it shares with Scrolling > Window. That page owns their keys.
+const QList<PhosphorControl::ConfigEntry>& scrollingSimplePageEntries();
+
 } // namespace PlasmaZones

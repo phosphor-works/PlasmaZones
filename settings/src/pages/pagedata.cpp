@@ -62,6 +62,47 @@ Entries snappingFocusCardEntries()
     };
 }
 
+Entries scrollingWindowHandlingCardEntries()
+{
+    using CD = ConfigDefaults;
+    const QString group = CD::scrollingBehaviorGroup();
+    const QString card = QStringLiteral("scrollingWindowHandling");
+    return {
+        {QStringLiteral("scrollingNewWindowPlacement"), group, CD::insertPositionKey(), card},
+        {QStringLiteral("scrollingGroupSameAppAsTabs"), group, CD::groupSameAppAsTabsKey(), card},
+        {QStringLiteral("scrollingSmartGaps"), group, CD::smartGapsKey(), card},
+        {QStringLiteral("scrollingRespectMinimumSize"), group, CD::respectMinimumSizeKey(), card},
+        {QStringLiteral("scrollingCenterShortColumns"), group, CD::centerShortColumnsKey(), card},
+        {QStringLiteral("scrollingRestoreStripsOnLogin"), group, CD::restoreOnLoginKey(), card},
+        {QStringLiteral("scrollingRestoreFloatedOnLogin"), group, CD::restoreFloatedOnLoginKey(), card},
+        {QStringLiteral("scrollingKeepFloatingAbove"), group, CD::keepFloatingAboveKey(), card},
+        {QStringLiteral("scrollingStickyWindows"), group, CD::stickyWindowHandlingKey(), card},
+        {QStringLiteral("scrollingColumnWidthStep"), group, CD::columnWidthStepPercentKey(), card},
+        {QStringLiteral("scrollingWindowHeightStep"), group, CD::windowHeightStepPercentKey(), card},
+        {QStringLiteral("scrollingViewScrollStep"), group, CD::viewScrollStepPercentKey(), card},
+    };
+}
+
+Entries scrollingFocusCardEntries()
+{
+    using CD = ConfigDefaults;
+    const QString card = QStringLiteral("scrollingFocus");
+    return {
+        {QStringLiteral("centerFocusedColumn"), CD::scrollingGroup(), CD::centerFocusedColumnKey(), card},
+        {QStringLiteral("alwaysCenterSingleColumn"), CD::scrollingGroup(), CD::alwaysCenterSingleColumnKey(), card},
+        {QStringLiteral("cropStraddlers"), CD::scrollingGroup(), CD::cropStraddlersKey(), card},
+        {QStringLiteral("scrollingFocusNewWindows"), CD::scrollingBehaviorGroup(), CD::focusNewWindowsKey(), card},
+        {QStringLiteral("scrollingFocusFollowsMouse"), CD::scrollingBehaviorGroup(), CD::focusFollowsMouseKey(), card},
+        {QStringLiteral("scrollingFocusFollowsMouseMaxScroll"), CD::scrollingBehaviorGroup(),
+         CD::focusFollowsMouseMaxScrollKey(), card},
+        {QStringLiteral("wheelFocusEnabled"), CD::scrollingGroup(), CD::wheelFocusEnabledKey(), card},
+        // The two lists are bound through the triggers part (ScrollingTriggers).
+        {QStringLiteral("wheelFocusTriggers"), CD::scrollingWheelFocusGroup(), CD::triggersKey(), card},
+        {QStringLiteral("wheelViewTriggers"), CD::scrollingWheelViewGroup(), CD::triggersKey(), card},
+        {QStringLiteral("wheelFocusInverted"), CD::scrollingGroup(), CD::wheelFocusInvertedKey(), card},
+    };
+}
+
 } // namespace
 
 const QList<PhosphorControl::ConfigEntry>& editorPageEntries()
@@ -215,6 +256,58 @@ const QList<PhosphorControl::ConfigEntry>& snappingSimplePageEntries()
         out += snappingFocusCardEntries();
         return out;
     }();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& scrollingWindowPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString triggers = QStringLiteral("scrollingTriggers");
+        const QString dragScroll = QStringLiteral("scrollingDragScroll");
+        const QString dropIndicator = QStringLiteral("scrollingDropIndicator");
+        const QString behavior = CD::scrollingBehaviorGroup();
+        const QString drop = CD::scrollingDropIndicatorGroup();
+        Entries out{
+            // The list is bound through the triggers part (ScrollingTriggers).
+            // Its AlwaysActive sentinel is the "Always re-insert on drag"
+            // switch.
+            {QStringLiteral("scrollingHoldToReinsert"), behavior, CD::triggersKey(), triggers},
+            {QStringLiteral("scrollingTriggersToggleMode"), behavior, CD::toggleActivationKey(), triggers},
+            {QStringLiteral("scrollingReleaseGracePeriod"), behavior, CD::releaseGraceMsKey(), triggers},
+            // The toggle of each of the next two cards is a setting, so its
+            // anchor is the anchor of the card.
+            {dragScroll, CD::scrollingDragScrollGroup(), CD::enabledKey(), dragScroll},
+            {QStringLiteral("scrollingDragScrollTriggerWidth"), CD::scrollingDragScrollGroup(), CD::triggerWidthKey(),
+             dragScroll},
+            {QStringLiteral("scrollingDragScrollDelayMs"), CD::scrollingDragScrollGroup(), CD::delayMsKey(),
+             dragScroll},
+            {QStringLiteral("scrollingDragScrollMaxSpeed"), CD::scrollingDragScrollGroup(), CD::maxSpeedKey(),
+             dragScroll},
+            {dropIndicator, drop, CD::enabledKey(), dropIndicator},
+            {QStringLiteral("scrollingDropIndicatorColor"), drop, CD::colorKey(), dropIndicator},
+            {QStringLiteral("scrollingDropIndicatorOpacity"), drop, CD::opacityKey(), dropIndicator},
+            {QStringLiteral("scrollingDropIndicatorBorderColor"), drop, CD::borderColorKey(), dropIndicator},
+            {QStringLiteral("scrollingDropIndicatorBorderWidth"), drop, CD::widthKey(), dropIndicator},
+            {QStringLiteral("scrollingDropIndicatorBorderRadius"), drop, CD::radiusKey(), dropIndicator},
+        };
+        out += scrollingWindowHandlingCardEntries();
+        // The global strip direction. The Strip direction card binds it
+        // through the per-monitor scope of SettingsController, not through
+        // the values of this page. The page owns the global key for its
+        // dirty mark, Reset and Discard. The per-monitor overrides are not
+        // config keys, and the scope chip of the card clears them.
+        out += PhosphorControl::ConfigEntry{QStringLiteral("stripAxis"), CD::scrollingGroup(), CD::stripAxisKey(),
+                                            QStringLiteral("stripDirection")};
+        out += scrollingFocusCardEntries();
+        return out;
+    }();
+    return entries;
+}
+
+const QList<PhosphorControl::ConfigEntry>& scrollingSimplePageEntries()
+{
+    static const Entries entries = scrollingWindowHandlingCardEntries() + scrollingFocusCardEntries();
     return entries;
 }
 

@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Scrolling → Window: how the strip treats windows (placement,
@@ -22,6 +23,21 @@ import org.kde.kirigami as Kirigami
  * the target it is aiming at.
  */
 SettingsFlickable {
+    id: root
+
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context (PageRegistry::Entry::passesContext).
+    // `controller` is this page's ConfigPage, with the data
+    // scrollingWindowPageEntries() in pagedata.cpp. The cards bind each setting
+    // by its anchor through it, and the trigger lists through its `triggers`
+    // part (ScrollingTriggers). The Strip direction card binds its setting
+    // through the per-monitor scope of settingsController. settingsApp is
+    // declared even though this page does not read it: PageHost passes it to
+    // every such page, and assigning it to a page that lacks the property logs
+    // an error.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
     // PAGE-LEVEL for the drop-indicator colour row, the same reason the Tabs
     // page hosts its own: a page rebuild while the dialog is open would
     // destroy a card-scoped dialog and tear the popup down under the user.
@@ -62,19 +78,23 @@ SettingsFlickable {
 
         ScrollingDragInsertCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
 
         ScrollingEdgeScrollCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
 
         ScrollingDropIndicatorCard {
             Layout.fillWidth: true
+            controller: root.controller
             picker: dropIndicatorColorDialog
         }
 
         ScrollingWindowHandlingCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
 
         ScrollingStripDirectionCard {
@@ -83,6 +103,7 @@ SettingsFlickable {
 
         ScrollingFocusCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
     }
 }

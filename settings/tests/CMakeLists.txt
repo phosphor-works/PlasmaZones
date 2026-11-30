@@ -60,13 +60,12 @@ target_link_libraries(test_snapping_triggers PRIVATE pz_test_trigger_utils Qt6::
 add_test(NAME test_snapping_triggers COMMAND test_snapping_triggers)
 
 # The scrolling twin, same compile-the-sources-directly reason as above.
-add_executable(test_scrolling_behavior_controller
-    pages/test_scrolling_behavior_controller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/scrollingbehaviorcontroller.cpp
+add_executable(test_scrolling_triggers
+    pages/test_scrolling_triggers.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/scrollingtriggers.cpp
 )
-target_link_libraries(test_scrolling_behavior_controller PRIVATE pz_test_trigger_utils Qt6::Test Qt6::Core
-    plasmazones_core PhosphorControl::PhosphorControl)
-add_test(NAME test_scrolling_behavior_controller COMMAND test_scrolling_behavior_controller)
+target_link_libraries(test_scrolling_triggers PRIVATE pz_test_trigger_utils Qt6::Test Qt6::Core plasmazones_core)
+add_test(NAME test_scrolling_triggers COMMAND test_scrolling_triggers)
 
 # The pages whose settings are data: each a ConfigPage over the Settings value
 # source, bound to its page data. Each page test compiles the sources of a
@@ -79,7 +78,8 @@ set(_pz_config_page_srcs
     ${PROJECT_SOURCE_DIR}/settings/src/pages/scrollingconstants.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/settingsvaluesource.cpp
 )
-foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page test_snapping_behavior_config_pages)
+foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page test_snapping_behavior_config_pages
+                     test_scrolling_window_config_pages)
     add_executable(${_pz_page_test} pages/${_pz_page_test}.cpp ${_pz_config_page_srcs})
     target_link_libraries(${_pz_page_test} PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
         PhosphorControl::PhosphorControl)

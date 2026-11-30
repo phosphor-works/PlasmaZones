@@ -242,8 +242,8 @@ set(plasmazones_settings_SRCS
     src/pages/tilingalgorithmcontroller.cpp
     src/pages/tilingbehaviorcontroller.h
     src/pages/tilingbehaviorcontroller.cpp
-    src/pages/scrollingbehaviorcontroller.h
-    src/pages/scrollingbehaviorcontroller.cpp
+    src/pages/scrollingtriggers.h
+    src/pages/scrollingtriggers.cpp
     # PhosphorControl integration scaffold. PageAdapter wraps existing
     # plain-QObject page controllers so they can be registered with
     # PhosphorControl::PageRegistry without changing each controller's
@@ -657,6 +657,7 @@ qt_add_qml_module(plasmazones-settings
         ${_pz_settings_qml}/components/ShortcutCaptureField.qml
         ${_pz_settings_qml}/components/ModifierComboBox.qml
         ${_pz_settings_qml}/components/ConfigComboBox.qml
+        ${_pz_settings_qml}/components/ConfigIntPercentSlider.qml
         ${_pz_settings_qml}/components/ConfigModifierComboBox.qml
         ${_pz_settings_qml}/components/ConfigPercentSlider.qml
         ${_pz_settings_qml}/components/ConfigShortcutField.qml

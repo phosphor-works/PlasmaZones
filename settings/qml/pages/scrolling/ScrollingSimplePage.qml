@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 import "../../js/PresetList.js" as PresetList
 
 /**
@@ -16,7 +17,8 @@ import "../../js/PresetList.js" as PresetList
  * advanced leaves via simplePageBackingPages.
  *
  * Scope: every row this page OWNS binds appSettings directly, like
- * TilingSimplePage. The one deliberate exception is the shared Strip
+ * TilingSimplePage. The shared Window Handling and Focus cards bind through
+ * the page's ConfigPage. The one deliberate exception is the shared Strip
  * direction card, which carries its per-monitor scope chip on both hosting
  * pages — a portrait monitor is exactly the everyday case the card exists
  * for, so simple mode edits the per-monitor axis in place. Column SIZING
@@ -29,6 +31,18 @@ import "../../js/PresetList.js" as PresetList
  */
 SettingsFlickable {
     id: root
+
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context (PageRegistry::Entry::passesContext).
+    // `controller` is this page's ConfigPage, with the data
+    // scrollingSimplePageEntries() in pagedata.cpp. The cards bind each setting
+    // by its anchor through it, and the trigger lists through its `triggers`
+    // part (ScrollingTriggers). The rows of the page itself still bind
+    // appSettings. settingsApp is declared even though this page does not read
+    // it: PageHost passes it to every such page, and assigning it to a page
+    // that lacks the property logs an error.
+    required property QtObject controller
+    required property ApplicationController settingsApp
 
     readonly property var _scrollConsts: settingsController.scrollingConstants()
     readonly property int widthKindProportion: _scrollConsts.kindProportion
@@ -296,6 +310,7 @@ SettingsFlickable {
 
         ScrollingWindowHandlingCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
 
         ScrollingStripDirectionCard {
@@ -304,6 +319,7 @@ SettingsFlickable {
 
         ScrollingFocusCard {
             Layout.fillWidth: true
+            controller: root.controller
         }
     }
 }

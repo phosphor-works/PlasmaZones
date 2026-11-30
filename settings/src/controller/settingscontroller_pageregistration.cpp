@@ -401,11 +401,11 @@ void SettingsController::buildApplicationController()
     // enable toggle). The SimpleOnly condensed page leads, mirroring its
     // siblings; its advanced counterpart is the Columns page, the first of the
     // advanced leaves described below.
-    regVirtual(QStringLiteral("scrolling-simple"), QStringLiteral("scrolling"),
-               PhosphorI18n::tr("General", "@title settings sidebar page"),
-               QStringLiteral("pages/scrolling/ScrollingSimplePage.qml"), QStringLiteral("distribute-horizontal-equal"),
-               /*collapsible=*/false,
-               /*divider=*/true, SimpleOnly, QStringLiteral("scrolling-columns"));
+    regPage(m_scrollingSimplePage, QStringLiteral("scrolling"),
+            PhosphorI18n::tr("General", "@title settings sidebar page"),
+            QStringLiteral("pages/scrolling/ScrollingSimplePage.qml"), QStringLiteral("distribute-horizontal-equal"),
+            /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("scrolling-columns"),
+            /*passesContext=*/true);
     // The scrolling-template library — the browser formerly tabbed into
     // Display → Layouts, now this mode's own leaf. Leads the advanced section
     // (in simple mode it follows the condensed General page) and stays
@@ -437,11 +437,11 @@ void SettingsController::buildApplicationController()
             QStringLiteral("pages/scrolling/ScrollingTabsPage.qml"), QStringLiteral("tab-detach"),
             /*collapsible=*/false,
             /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
-    regVirtual(QStringLiteral("scrolling-window"), QStringLiteral("scrolling"),
-               PhosphorI18n::tr("Window", "@title settings sidebar page"),
-               QStringLiteral("pages/scrolling/ScrollingWindowPage.qml"), QStringLiteral("preferences-system-windows"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
+    regPage(m_scrollingWindowPage, QStringLiteral("scrolling"),
+            PhosphorI18n::tr("Window", "@title settings sidebar page"),
+            QStringLiteral("pages/scrolling/ScrollingWindowPage.qml"), QStringLiteral("preferences-system-windows"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     // Strip Selector — the drag popup's scrolling twin, a single top leaf
     // like Snapping's Zone Selector (enable + trigger + position + preview
     // size; no arrangement page, the strip popup is one row along the strip).

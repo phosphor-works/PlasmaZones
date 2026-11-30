@@ -28,12 +28,10 @@ import org.kde.kirigami as Kirigami
 SettingsCard {
     id: root
 
-    /// Bounds, read through the controller so C++ stays the single home for
-    /// the RANGES (the same accessor the other scrolling cards use). The
-    /// step sizes are this card's own editing granularity, deliberately not
-    /// exported — the controller's stated policy for these blocks is bounds
-    /// only.
-    readonly property var _scrollConsts: settingsController.scrollingConstants()
+    /// The ConfigPage of the hosting page.
+    required property QtObject controller
+    // The ranges come from the schema through controller.meta(). The step
+    // sizes are this card's own editing granularity.
 
     headerText: i18n("Edge auto-scroll")
     searchAnchor: "scrollingDragScroll"
@@ -44,8 +42,8 @@ SettingsCard {
     // scrolls to the card header on the assumption its toggle is what
     // un-hides the target.
     showToggle: true
-    toggleChecked: appSettings.scrollingDragScrollEnabled
-    onToggleClicked: checked => appSettings.scrollingDragScrollEnabled = checked
+    toggleChecked: root.controller.values.scrollingDragScroll
+    onToggleClicked: checked => root.controller.values.scrollingDragScroll = checked
 
     contentItem: ColumnLayout {
         spacing: Kirigami.Units.smallSpacing
@@ -55,25 +53,12 @@ SettingsCard {
             searchAnchor: "scrollingDragScrollTriggerWidth"
             description: i18n("How close to the edge of the work area the pointer has to be before the strip can start scrolling.")
 
-            SettingsSpinBox {
-                id: triggerWidthSpin
-
+            ConfigSpinBox {
                 accessibleName: i18n("Edge auto-scroll trigger width")
-                from: root._scrollConsts.dragScrollTriggerWidthMin
-                to: root._scrollConsts.dragScrollTriggerWidthMax
                 stepSize: 5
                 editable: true
-                onValueModified: value => {
-                    appSettings.scrollingDragScrollTriggerWidth = value;
-                }
-                // Guarded Binding rather than a plain `value:` binding, which
-                // SettingsSpinBox's own edit echo destroys after the first
-                // edit. Same shape as the drop indicator card's spins.
-                Binding on value {
-                    value: appSettings.scrollingDragScrollTriggerWidth
-                    when: !triggerWidthSpin.editing
-                    restoreMode: Binding.RestoreNone
-                }
+                controller: root.controller
+                anchor: "scrollingDragScrollTriggerWidth"
             }
         }
 
@@ -84,23 +69,13 @@ SettingsCard {
             searchAnchor: "scrollingDragScrollDelayMs"
             description: i18n("How long the pointer has to stay near the edge before the strip moves. Stops a drag that only passes by an edge from scrolling.")
 
-            SettingsSpinBox {
-                id: delaySpin
-
+            ConfigSpinBox {
                 accessibleName: i18n("Edge auto-scroll start delay")
                 unitText: i18nc("milliseconds unit suffix in a spin box", "ms")
-                from: root._scrollConsts.dragScrollDelayMsMin
-                to: root._scrollConsts.dragScrollDelayMsMax
                 stepSize: 10
                 editable: true
-                onValueModified: value => {
-                    appSettings.scrollingDragScrollDelayMs = value;
-                }
-                Binding on value {
-                    value: appSettings.scrollingDragScrollDelayMs
-                    when: !delaySpin.editing
-                    restoreMode: Binding.RestoreNone
-                }
+                controller: root.controller
+                anchor: "scrollingDragScrollDelayMs"
             }
         }
 
@@ -111,26 +86,16 @@ SettingsCard {
             searchAnchor: "scrollingDragScrollMaxSpeed"
             description: i18n("How fast the strip scrolls with the pointer held right at the edge. It moves more slowly the further from the edge the pointer sits.")
 
-            SettingsSpinBox {
-                id: maxSpeedSpin
-
+            ConfigSpinBox {
                 accessibleName: i18n("Edge auto-scroll maximum speed")
                 unitText: i18nc("pixels per second unit suffix in a spin box", "px/s")
-                from: root._scrollConsts.dragScrollMaxSpeedMin
-                to: root._scrollConsts.dragScrollMaxSpeedMax
                 stepSize: 50
                 // Typing enabled on all three spins: this range is ~200
                 // arrow steps end to end, and the default textFromValue is
                 // the plain number the default parser round-trips.
                 editable: true
-                onValueModified: value => {
-                    appSettings.scrollingDragScrollMaxSpeed = value;
-                }
-                Binding on value {
-                    value: appSettings.scrollingDragScrollMaxSpeed
-                    when: !maxSpeedSpin.editing
-                    restoreMode: Binding.RestoreNone
-                }
+                controller: root.controller
+                anchor: "scrollingDragScrollMaxSpeed"
             }
         }
     }

@@ -20,10 +20,9 @@ namespace PlasmaZones {
 //
 // The map covers both dimensions, not just widths: width kinds and their
 // value bounds, the height kinds and their fixed-pixel range, the editing
-// steps for each, the preset-index ceiling, the shortcut adjust-step percent
-// bounds, and the tab indicator's numeric ranges and its fully-rounded
-// corner-radius sentinel. Only the height kinds the QML actually keys rows off
-// are exported. Auto and ClientDecides have no rows of their own (they are the
+// steps for each, the preset-index ceiling, and the tab indicator's numeric
+// ranges and its fully-rounded corner-radius sentinel. Only the height kinds
+// the QML actually keys rows off are exported. Auto and ClientDecides have no rows of their own (they are the
 // fall-through when neither Fixed nor Preset matches), so exporting them would
 // be unread entries.
 QVariantMap scrollingConstants()
@@ -38,13 +37,6 @@ QVariantMap scrollingConstants()
         {QStringLiteral("fixedMax"), ConfigDefaults::scrollingDefaultColumnWidthFixedMax()},
         {QStringLiteral("proportionStep"), ConfigDefaults::scrollingDefaultColumnWidthProportionStep()},
         {QStringLiteral("fixedStep"), ConfigDefaults::scrollingDefaultColumnWidthFixedStep()},
-        // Bounds for the shortcut adjust-step percent rows (Window Handling
-        // card) — a different thing from the editor-granularity steps above,
-        // see ConfigDefaults.
-        {QStringLiteral("stepPercentMin"), ConfigDefaults::scrollingStepPercentMin()},
-        {QStringLiteral("stepPercentMax"), ConfigDefaults::scrollingStepPercentMax()},
-        {QStringLiteral("ffmMaxScrollMin"), ConfigDefaults::scrollingFocusFollowsMouseMaxScrollMin()},
-        {QStringLiteral("ffmMaxScrollMax"), ConfigDefaults::scrollingFocusFollowsMouseMaxScrollMax()},
         // Preset kind + the schema's stored-index ceiling. The QML spins take
         // the smaller of this and the live list length, so a shrunk list can
         // never leave the spin offering an index the schema would clamp.
@@ -77,23 +69,6 @@ QVariantMap scrollingConstants()
         {QStringLiteral("tabGapsBetweenMax"), ConfigDefaults::scrollingTabIndicatorGapsBetweenTabsMax()},
         {QStringLiteral("tabCornerRadiusPill"), ConfigDefaults::scrollingTabIndicatorCornerRadiusPill()},
         {QStringLiteral("tabCornerRadiusMax"), ConfigDefaults::scrollingTabIndicatorCornerRadiusMax()},
-        // Drop indicator (Scrolling.DropIndicator). Bounds only, same policy
-        // as the tab block above. The border bounds mirror the snapping zone
-        // overlay's so the two highlights cannot drift apart visually.
-        {QStringLiteral("dropOpacityMin"), ConfigDefaults::scrollingDropIndicatorOpacityMin()},
-        {QStringLiteral("dropOpacityMax"), ConfigDefaults::scrollingDropIndicatorOpacityMax()},
-        {QStringLiteral("dropBorderWidthMin"), ConfigDefaults::scrollingDropIndicatorBorderWidthMin()},
-        {QStringLiteral("dropBorderWidthMax"), ConfigDefaults::scrollingDropIndicatorBorderWidthMax()},
-        {QStringLiteral("dropBorderRadiusMin"), ConfigDefaults::scrollingDropIndicatorBorderRadiusMin()},
-        {QStringLiteral("dropBorderRadiusMax"), ConfigDefaults::scrollingDropIndicatorBorderRadiusMax()},
-        // Edge auto-scroll (Scrolling.Behavior.DragScroll). Bounds only,
-        // same policy as the two indicator blocks above.
-        {QStringLiteral("dragScrollTriggerWidthMin"), ConfigDefaults::scrollingDragScrollTriggerWidthMin()},
-        {QStringLiteral("dragScrollTriggerWidthMax"), ConfigDefaults::scrollingDragScrollTriggerWidthMax()},
-        {QStringLiteral("dragScrollDelayMsMin"), ConfigDefaults::scrollingDragScrollDelayMsMin()},
-        {QStringLiteral("dragScrollDelayMsMax"), ConfigDefaults::scrollingDragScrollDelayMsMax()},
-        {QStringLiteral("dragScrollMaxSpeedMin"), ConfigDefaults::scrollingDragScrollMaxSpeedMin()},
-        {QStringLiteral("dragScrollMaxSpeedMax"), ConfigDefaults::scrollingDragScrollMaxSpeedMax()},
     };
 }
 

@@ -502,72 +502,15 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         // carries no pageOwnedConfigKeys entry of its own — it delegates
         // through simplePageBackingPages, so ownership stays here.
         {QStringLiteral("scrolling-tabs"), PhosphorControl::configKeys(scrollingTabsPageEntries())},
-        // As on scrolling-columns, only the GLOBAL Scrolling.* keys are listed.
-        // The Strip direction card's per-monitor override lives in the
-        // per-screen scrolling store rather than in a flat config key, so it is
-        // NOT part of this page's per-page dirty/Reset/Discard. It is cleared
-        // through that card's own scope chip
-        // (clearPerScreenScrollingAxisSettings), and the global footer
-        // Save/Discard handles it via the per-screen save path.
-        {QStringLiteral("scrolling-window"),
-         {
-             // Scrolling — the viewport rows the Focus and view card carries
-             // (they followed the card over when the View leaf was folded in).
-             // Which way the strip runs — its own card above the Focus and
-             // view card, still on this page. Sits with the viewport rows
-             // because it changes what every "width"/"height" row means.
-             {CD::scrollingGroup(), CD::stripAxisKey()},
-             {CD::scrollingGroup(), CD::centerFocusedColumnKey()},
-             {CD::scrollingGroup(), CD::alwaysCenterSingleColumnKey()},
-             // The crop-at-edge switch on the Focus and view card.
-             {CD::scrollingGroup(), CD::cropStraddlersKey()},
-             {CD::scrollingGroup(), CD::wheelFocusEnabledKey()},
-             {CD::scrollingGroup(), CD::wheelFocusInvertedKey()},
-             // The two scroll keys, on the same Focus and view card as the
-             // switches above.
-             {CD::scrollingWheelFocusGroup(), CD::triggersKey()},
-             {CD::scrollingWheelViewGroup(), CD::triggersKey()},
-             // Scrolling.Behavior — the strip's window-handling and focus
-             // knobs, smart gaps among them. The gap VALUES are shared and
-             // mode-neutral, but whether a lone column drops them is per-mode
-             // behaviour, so scrolling owns its own (group, key) pair here and
-             // tiling-behavior keeps the Tiling.Gaps one.
-             {CD::scrollingBehaviorGroup(), CD::insertPositionKey()},
-             {CD::scrollingBehaviorGroup(), CD::smartGapsKey()},
-             {CD::scrollingBehaviorGroup(), CD::focusNewWindowsKey()},
-             {CD::scrollingBehaviorGroup(), CD::groupSameAppAsTabsKey()},
-             {CD::scrollingBehaviorGroup(), CD::focusFollowsMouseKey()},
-             {CD::scrollingBehaviorGroup(), CD::focusFollowsMouseMaxScrollKey()},
-             {CD::scrollingBehaviorGroup(), CD::stickyWindowHandlingKey()},
-             {CD::scrollingBehaviorGroup(), CD::respectMinimumSizeKey()},
-             {CD::scrollingBehaviorGroup(), CD::centerShortColumnsKey()},
-             {CD::scrollingBehaviorGroup(), CD::restoreOnLoginKey()},
-             {CD::scrollingBehaviorGroup(), CD::restoreFloatedOnLoginKey()},
-             {CD::scrollingBehaviorGroup(), CD::keepFloatingAboveKey()},
-             {CD::scrollingBehaviorGroup(), CD::columnWidthStepPercentKey()},
-             {CD::scrollingBehaviorGroup(), CD::windowHeightStepPercentKey()},
-             {CD::scrollingBehaviorGroup(), CD::viewScrollStepPercentKey()},
-             // Drag re-insert triggers (the Triggers card on this page).
-             {CD::scrollingBehaviorGroup(), CD::triggersKey()},
-             {CD::scrollingBehaviorGroup(), CD::toggleActivationKey()},
-             {CD::scrollingBehaviorGroup(), CD::releaseGraceMsKey()},
-             // Scrolling.Behavior.DragScroll — the Edge auto-scroll card,
-             // between the two for the same reason: it runs only during that
-             // drag, and the drop indicator is what follows it.
-             {CD::scrollingDragScrollGroup(), CD::enabledKey()},
-             {CD::scrollingDragScrollGroup(), CD::triggerWidthKey()},
-             {CD::scrollingDragScrollGroup(), CD::delayMsKey()},
-             {CD::scrollingDragScrollGroup(), CD::maxSpeedKey()},
-             // Scrolling.DropIndicator — the Drop indicator card on this page.
-             // It lives beside the Triggers card because it only appears
-             // during the drag those triggers arm.
-             {CD::scrollingDropIndicatorGroup(), CD::enabledKey()},
-             {CD::scrollingDropIndicatorGroup(), CD::colorKey()},
-             {CD::scrollingDropIndicatorGroup(), CD::borderColorKey()},
-             {CD::scrollingDropIndicatorGroup(), CD::opacityKey()},
-             {CD::scrollingDropIndicatorGroup(), CD::widthKey()},
-             {CD::scrollingDropIndicatorGroup(), CD::radiusKey()},
-         }},
+        // The keys of a ConfigPage come from its page data. As on
+        // scrolling-columns, only the GLOBAL Scrolling.* keys are listed. The
+        // Strip direction card's per-monitor override lives in the per-screen
+        // scrolling store rather than in a flat config key, so it is NOT part
+        // of this page's per-page dirty/Reset/Discard. It is cleared through
+        // that card's own scope chip (clearPerScreenScrollingAxisSettings),
+        // and the global footer Save/Discard handles it via the per-screen
+        // save path.
+        {QStringLiteral("scrolling-window"), PhosphorControl::configKeys(scrollingWindowPageEntries())},
         // Only the GLOBAL Windows.* / Gaps.* keys are listed. Per-monitor gap
         // overrides live in the per-screen autotile store (AutotileScreen:*), not
         // in flat config keys, so — like the Tiling Algorithm page's per-monitor

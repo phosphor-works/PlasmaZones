@@ -469,6 +469,8 @@ const QHash<QString, QString>& regPageMemberToPageId()
         {QStringLiteral("m_snappingSimplePage"), QStringLiteral("snapping-simple")},
         {QStringLiteral("m_snappingOverlayBehaviorPage"), QStringLiteral("snapping-overlay-behavior")},
         {QStringLiteral("m_snappingWindowBehaviorPage"), QStringLiteral("snapping-window-behavior")},
+        {QStringLiteral("m_scrollingWindowPage"), QStringLiteral("scrolling-window")},
+        {QStringLiteral("m_scrollingSimplePage"), QStringLiteral("scrolling-simple")},
         {QStringLiteral("m_snappingShortcutsPage"), QStringLiteral("snapping-shortcuts")},
         {QStringLiteral("m_tilingShortcutsPage"), QStringLiteral("tiling-shortcuts")},
         {QStringLiteral("m_scrollingShortcutsPage"), QStringLiteral("scrolling-shortcuts")},

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "scrollingbehaviorcontroller.h"
+#include "scrollingtriggers.h"
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -10,14 +10,8 @@
 
 namespace PlasmaZones {
 
-// The PageController id is INERT here, exactly as it is for the snapping and
-// tiling twins: none of the three is passed to registerPage, so nothing
-// resolves a nav node or a staging domain by it. They are child Q_PROPERTY
-// surfaces on SettingsController and the page they serve is registered by the
-// QML side. The id satisfies the base constructor and names the page for a
-// reader; do not expect a deep link or a dirty-badge to key off it.
-ScrollingBehaviorController::ScrollingBehaviorController(ISettings& settings, QObject* parent)
-    : PhosphorControl::PageController(QStringLiteral("scrolling-window"), parent)
+ScrollingTriggers::ScrollingTriggers(ISettings& settings, QObject* parent)
+    : QObject(parent)
     , m_settings(&settings)
 {
     m_lastAlwaysReinsertIntoStrip = alwaysReinsertIntoStrip();
@@ -45,9 +39,9 @@ ScrollingBehaviorController::ScrollingBehaviorController(ISettings& settings, QO
     // QML-visible list changes (Settings::writeTriggerList compares the
     // canonicalised before/after and stays silent otherwise).
     connect(m_settings, &ISettings::scrollingWheelFocusTriggersChanged, this,
-            &ScrollingBehaviorController::scrollingWheelFocusTriggersChanged);
+            &ScrollingTriggers::scrollingWheelFocusTriggersChanged);
     connect(m_settings, &ISettings::scrollingWheelViewTriggersChanged, this,
-            &ScrollingBehaviorController::scrollingWheelViewTriggersChanged);
+            &ScrollingTriggers::scrollingWheelViewTriggersChanged);
     // The collision flag is derived from BOTH lists, so it re-evaluates on
     // either. Cached and compared rather than forwarded, because most edits to
     // one list leave the answer alone and the banner should not re-announce
@@ -64,7 +58,7 @@ ScrollingBehaviorController::ScrollingBehaviorController(ISettings& settings, QO
     connect(m_settings, &ISettings::scrollingWheelViewTriggersChanged, this, reEvaluateCollision);
 }
 
-bool ScrollingBehaviorController::wheelTriggersCollide() const
+bool ScrollingTriggers::wheelTriggersCollide() const
 {
     // Compared in STORAGE form, which is what the effect matches on. The
     // QML-facing bitmask conversion is lossy for values the editor cannot
@@ -80,27 +74,27 @@ bool ScrollingBehaviorController::wheelTriggersCollide() const
     return false;
 }
 
-QVariantList ScrollingBehaviorController::scrollingWheelFocusTriggers() const
+QVariantList ScrollingTriggers::scrollingWheelFocusTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(m_settings->scrollingWheelFocusTriggers());
 }
 
-QVariantList ScrollingBehaviorController::defaultScrollingWheelFocusTriggers() const
+QVariantList ScrollingTriggers::defaultScrollingWheelFocusTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(ConfigDefaults::scrollingWheelFocusTriggers());
 }
 
-QVariantList ScrollingBehaviorController::scrollingWheelViewTriggers() const
+QVariantList ScrollingTriggers::scrollingWheelViewTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(m_settings->scrollingWheelViewTriggers());
 }
 
-QVariantList ScrollingBehaviorController::defaultScrollingWheelViewTriggers() const
+QVariantList ScrollingTriggers::defaultScrollingWheelViewTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(ConfigDefaults::scrollingWheelViewTriggers());
 }
 
-void ScrollingBehaviorController::setScrollingWheelFocusTriggers(const QVariantList& triggers)
+void ScrollingTriggers::setScrollingWheelFocusTriggers(const QVariantList& triggers)
 {
     const QVariantList next = TriggerUtils::convertTriggersForStorage(triggers);
     if (m_settings->scrollingWheelFocusTriggers() != next) {
@@ -108,7 +102,7 @@ void ScrollingBehaviorController::setScrollingWheelFocusTriggers(const QVariantL
     }
 }
 
-void ScrollingBehaviorController::setScrollingWheelViewTriggers(const QVariantList& triggers)
+void ScrollingTriggers::setScrollingWheelViewTriggers(const QVariantList& triggers)
 {
     const QVariantList next = TriggerUtils::convertTriggersForStorage(triggers);
     if (m_settings->scrollingWheelViewTriggers() != next) {
@@ -116,12 +110,12 @@ void ScrollingBehaviorController::setScrollingWheelViewTriggers(const QVariantLi
     }
 }
 
-bool ScrollingBehaviorController::alwaysReinsertIntoStrip() const
+bool ScrollingTriggers::alwaysReinsertIntoStrip() const
 {
     return TriggerUtils::hasAlwaysActiveTrigger(m_settings->scrollingDragInsertTriggers());
 }
 
-QVariantList ScrollingBehaviorController::scrollingDragInsertTriggers() const
+QVariantList ScrollingTriggers::scrollingDragInsertTriggers() const
 {
     // Strip the AlwaysActive sentinel BEFORE converting so QML never sees a
     // phantom "no-modifier, no-mouse-button" chip when the master toggle is
@@ -131,22 +125,12 @@ QVariantList ScrollingBehaviorController::scrollingDragInsertTriggers() const
         TriggerUtils::stripAlwaysActiveTrigger(m_settings->scrollingDragInsertTriggers()));
 }
 
-QVariantList ScrollingBehaviorController::defaultScrollingDragInsertTriggers() const
+QVariantList ScrollingTriggers::defaultScrollingDragInsertTriggers() const
 {
     return TriggerUtils::convertTriggersForQml(ConfigDefaults::scrollingDragInsertTriggers());
 }
 
-int ScrollingBehaviorController::triggerGraceMsMin() const
-{
-    return ConfigDefaults::triggerGraceMsMin();
-}
-
-int ScrollingBehaviorController::triggerGraceMsMax() const
-{
-    return ConfigDefaults::triggerGraceMsMax();
-}
-
-void ScrollingBehaviorController::setAlwaysReinsertIntoStrip(bool enabled)
+void ScrollingTriggers::setAlwaysReinsertIntoStrip(bool enabled)
 {
     if (alwaysReinsertIntoStrip() == enabled) {
         return;
@@ -156,7 +140,7 @@ void ScrollingBehaviorController::setAlwaysReinsertIntoStrip(bool enabled)
     m_settings->setScrollingDragInsertTriggers(next);
 }
 
-void ScrollingBehaviorController::setScrollingDragInsertTriggers(const QVariantList& triggers)
+void ScrollingTriggers::setScrollingDragInsertTriggers(const QVariantList& triggers)
 {
     const QVariantList next = TriggerUtils::normaliseExplicitEdit(triggers, alwaysReinsertIntoStrip());
     if (m_settings->scrollingDragInsertTriggers() != next) {

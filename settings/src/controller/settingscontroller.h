@@ -110,7 +110,7 @@ class RegistryShaderPreviewBackend;
 #include "pages/decorationpagecontroller.h"
 #include "services/stagingservice.h"
 #include "pages/tilingalgorithmcontroller.h"
-#include "pages/scrollingbehaviorcontroller.h"
+#include "pages/scrollingtriggers.h"
 #include "pages/tilingbehaviorcontroller.h"
 #include "pages/windowappearancecontroller.h"
 #include "rules/rulecontroller.h"
@@ -189,8 +189,6 @@ class SettingsController : public QObject
     // pages, cards and Main.qml), while the Editor, Tiling → Window and
     // Decorations → General pages have none.
     //
-    // Scrolling behavior page — trigger surfaces moved to a per-page controller.
-    Q_PROPERTY(ScrollingBehaviorController* scrollingBehaviorPage READ scrollingBehaviorPage CONSTANT)
     Q_PROPERTY(SnappingZoneSelectorController* snappingZoneSelectorPage READ snappingZoneSelectorPage CONSTANT)
     Q_PROPERTY(SnappingZonesController* snappingZonesPage READ snappingZonesPage CONSTANT)
     Q_PROPERTY(OverlaysPageController* overlaysPage READ overlaysPage CONSTANT)
@@ -666,7 +664,6 @@ public:
     Q_INVOKABLE QString urlToLocalFile(const QUrl& url) const;
 
     // ── Page sub-controllers ─────────────────────────────────────────────
-    ScrollingBehaviorController* scrollingBehaviorPage() const;
     SnappingZoneSelectorController* snappingZoneSelectorPage() const
     {
         return m_snappingZoneSelectorPage;
@@ -1298,7 +1295,13 @@ private:
     ConfigPage* m_snappingOverlayBehaviorPage = nullptr;
     ConfigPage* m_snappingWindowBehaviorPage = nullptr;
     TilingBehaviorController* m_tilingBehaviorPage = nullptr;
-    ScrollingBehaviorController* m_scrollingBehaviorPage = nullptr;
+    /// The trigger lists of the Scrolling pages, their `triggers` part.
+    ScrollingTriggers* m_scrollingTriggers = nullptr;
+    /// Scrolling > Window and the simple Scrolling page: each a ConfigPage
+    /// over m_settingsValues and its page data, with the m_scrollingTriggers
+    /// part.
+    ConfigPage* m_scrollingWindowPage = nullptr;
+    ConfigPage* m_scrollingSimplePage = nullptr;
     SnappingZoneSelectorController* m_snappingZoneSelectorPage = nullptr;
     SnappingZonesController* m_snappingZonesPage = nullptr;
     WindowAppearanceController* m_windowAppearancePage = nullptr;
