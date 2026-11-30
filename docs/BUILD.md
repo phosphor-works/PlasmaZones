@@ -42,8 +42,10 @@ keeps them in `.cache/cpm`, which every build directory shares. For a build with
 ctest --test-dir build --output-on-failure --no-tests=error
 ```
 
-The tests are in `plasmazones/tests/`. Add a test for each new function, and a test that finds each bug that you
-fix.
+Each program has its tests in its own `tests/` folder: `plasmazones/tests/` (the daemon and the tests that
+cross programs), `settings/tests/`, `editor/tests/` and `libs/plasmazones-core/tests/`. Add a test for each new
+function, and a test that finds each bug that you fix. Register it above `phosphor_apply_directory_test_isolation()`
+in its `CMakeLists.txt`. The configure stops when a test runs without the isolation.
 
 - The `shader_validate_animations`, `shader_validate_surface` and `shader_validate_pointer` tests need
   `glslangValidator` or `glslang`. On x86-64 Linux, the configure fetches it. On other systems, install the glslang

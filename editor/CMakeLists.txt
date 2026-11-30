@@ -253,3 +253,7 @@ install(FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/data/org.phosphor_works.PlasmaZones.Editor.metainfo.xml
     DESTINATION ${KDE_INSTALL_METAINFODIR}
 )
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

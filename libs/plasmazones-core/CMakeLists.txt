@@ -196,3 +196,7 @@ endif()
 # directory.
 set_target_properties(plasmazones_core PROPERTIES INSTALL_RPATH "$ORIGIN")
 install(TARGETS plasmazones_core LIBRARY DESTINATION ${PLASMAZONES_PRIVATE_LIBDIR} NAMELINK_SKIP)
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

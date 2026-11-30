@@ -5,7 +5,7 @@
 
 #include <PhosphorSurface/DecorationProfileTree.h>
 
-#include "StubSettings.h"
+#include "helpers/StubSettings.h"
 
 /// Named StubSettings alias for the decoration-tree tests (page-controller and
 /// decoration-set), shared so their setup reads the same way and cannot drift.

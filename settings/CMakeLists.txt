@@ -746,3 +746,7 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/data/org.phosphor_works.Facet.desktop 
 # settings app with its summary, screenshots and content rating.
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/data/org.phosphor_works.Facet.metainfo.xml
         DESTINATION ${KDE_INSTALL_METAINFODIR})
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

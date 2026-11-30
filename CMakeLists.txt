@@ -394,6 +394,13 @@ include_directories("${PROJECT_BINARY_DIR}/generated")
 # build its own pack search list.
 add_compile_definitions(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR="${PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR}")
 
+# The shared test support, ahead of the programs whose tests include it.
+if(BUILD_TESTING)
+    enable_testing()
+    set(PLASMAZONES_TEST_SUPPORT_DIR "${PROJECT_SOURCE_DIR}/libs/plasmazones-test-support")
+    add_subdirectory(libs/plasmazones-test-support)
+endif()
+
 add_subdirectory(libs/plasmazones-core)
 add_subdirectory(libs/plasmazones-mesh-sim)
 add_subdirectory(plasmazones)
@@ -410,10 +417,11 @@ if(PLASMAZONES_USE_KDE_FRAMEWORKS)
     add_subdirectory(kcm)
 endif()
 
-# The test suite, after every program and library that it links. The option is
-# declared above KDECMakeSettings, which is what makes the OFF default win.
+# The tests of the daemon and the tests that cross programs, after every program
+# and library that they link. Each other program and library adds its own
+# tests/ folder. The option is declared above KDECMakeSettings, which is what
+# makes the OFF default win.
 if(BUILD_TESTING)
-    enable_testing()
     add_subdirectory(plasmazones/tests)
 endif()
 
@@ -430,6 +438,12 @@ endif()
 if(BUILD_TESTING AND ENABLE_PCH)
     include(PhosphorTestPch)
     phosphor_share_test_pch()
+endif()
+
+# Every test of this tree runs with the test isolation. Last, so that it sees
+# the tests of every folder.
+if(BUILD_TESTING)
+    plasmazones_check_test_isolation()
 endif()
 
 # Custom uninstall target that cleans up directories properly. Top level only,

@@ -67,8 +67,10 @@ private Q_SLOTS:
 
     void everyAnimationsPageCallFromQmlIsReachable()
     {
-        static const QStringList kQmlRoots{QStringLiteral(P_SOURCE_DIR "/settings/qml"),
-                                           QStringLiteral(P_SOURCE_DIR "/kcm")};
+        // The settings app's own QML. The KCM only starts the app and calls no
+        // animations controller, and the tests of the app read nothing
+        // outside settings/, so that they move with it.
+        static const QStringList kQmlRoots{QStringLiteral(P_SOURCE_DIR "/settings/qml")};
 
         // `<receiver>.<name>`, with or without a call paren. Word-boundary
         // anchored so a longer identifier ending in the receiver name cannot

@@ -1,26 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Phosphor Works Team
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# The PlasmaZones test suite (Qt Test).
-#
-# This file is one flat list of test target declarations because of the
-# isolation block at the bottom. That block walks
-# `get_property(DIRECTORY . PROPERTY TESTS)`, which is DIRECTORY-scoped, so
-# every target it covers has to be declared in THIS file. Moving a group out
-# into an add_subdirectory would silently strip those targets of the
-# private-bus TEST_LAUNCHER and the per-target XDG sandbox — the exact
-# ctest-hang and cross-test config-clobbering the block exists to prevent —
-# unless each new subdirectory repeated it, which trades one long file for
-# several copies of the part that must not drift.
+# The tests of plasmazonesd and the tests that cross programs: the engine
+# runtime as the daemon hosts it, the D-Bus adaptors, the KWin effect's pure
+# helpers, the data and the contracts between the programs. The settings app,
+# the editor and plasmazones_core have their tests in their own folders.
 
-find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Test)
+include(${PLASMAZONES_TEST_SUPPORT_DIR}/cmake/PlasmaZonesTestSupport.cmake)
+plasmazones_test_directory()
 
-# Include paths: this directory, so that a test includes a shared fixture as
-# "helpers/X.h" from any depth, the daemon's plasmazones/src (source and build
-# tree, for plasmazones_dbus_export.h), and the sources of the settings app (with
-# its build tree, for plasmazones_shaderpreview_export.h) and of the editor,
-# which some tests compile. Their relative paths do not collide. They apply to every target
-# here, so no target repeats them. A target names only the extra roots it
+# Include paths: this directory, for the helpers/ that only these tests use, the
+# daemon's plasmazones/src (source and build tree, for
+# plasmazones_dbus_export.h), and the sources of the settings app (with its build
+# tree) and of the editor, which some contract tests compile or read. Their
+# relative paths do not collide. A target names only the extra roots that it
 # needs (the effect tree, a library's tests directory).
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -30,34 +23,6 @@ include_directories(
     ${PROJECT_BINARY_DIR}/settings
     ${PROJECT_SOURCE_DIR}/editor/src
 )
-
-# The shader packs are not in this tree: the tests that load them read the
-# pinned phosphor-shader-packs tree (the root CMakeLists.txt fetches it).
-add_compile_definitions(
-    PHOSPHOR_SURFACE_PACKS_DIR="${PHOSPHOR_SURFACE_PACKS_DIR}"
-    PHOSPHOR_ANIMATION_PACKS_DIR="${PHOSPHOR_ANIMATION_PACKS_DIR}"
-    PHOSPHOR_OVERLAY_PACKS_DIR="${PHOSPHOR_OVERLAY_PACKS_DIR}"
-    PHOSPHOR_POINTER_PACKS_DIR="${PHOSPHOR_POINTER_PACKS_DIR}")
-
-# The bundled layouts, Luau algorithms and scrolling templates are
-# phosphor-engine-libs' data. That tree names its data/ directory in
-# PHOSPHOR_ENGINE_LIBS_DATA_DIR when it is added, and the tests that load the
-# bundled files read them there through P_ENGINE_DATA_DIR.
-if(NOT PHOSPHOR_ENGINE_LIBS_DATA_DIR)
-    message(FATAL_ERROR "PHOSPHOR_ENGINE_LIBS_DATA_DIR is not set: the phosphor-engine-libs tree this build adds "
-                        "has no data/ tree. Move the pin in cmake/PlasmaZonesDependencies.cmake forward.")
-endif()
-add_compile_definitions("P_ENGINE_DATA_DIR=\"${PHOSPHOR_ENGINE_LIBS_DATA_DIR}\"")
-
-# Simple tests get Qt6::Test, Qt6::Core, and plasmazones_core. Tests using other
-# components must declare them explicitly with target_link_libraries; transitive
-# core dependencies are not a contract. QTEST_MAIN tests needing QGuiApplication
-# must link Qt6::Gui explicitly to select the correct application type.
-macro(p_add_test _name _src)
-    add_executable(${_name} ${_src})
-    target_link_libraries(${_name} PRIVATE Qt6::Test Qt6::Core plasmazones_core)
-    add_test(NAME ${_name} COMMAND ${_name})
-endmacro()
 
 # Sources several test executables compile, built ONCE as OBJECT libraries.
 #
@@ -645,10 +610,6 @@ p_add_test(test_virtualscreen_staged config/test_virtualscreen_staged.cpp)
 # config/ - ConfigDefaults Tests (standalone, no external dependency)
 # ═══════════════════════════════════════════════════════════════════════════════
 p_add_test(test_configdefaults config/test_configdefaults.cpp)
-# kwinrc reader and writer for KWin's PerOutputVirtualDesktops flag
-# (common/kwinperoutputdesktops.cpp, in plasmazones_core). The KConfig link is
-# plasmazones_core's own; the test writes kwinrc as plain text.
-p_add_test(test_kwin_per_output_desktops config/test_kwin_per_output_desktops.cpp)
 
 p_add_test(test_configbackend_json config/test_configbackend_json.cpp)
 
@@ -689,26 +650,6 @@ add_test(NAME test_scrolling_zone_selector_settings COMMAND test_scrolling_zone_
 add_executable(test_settings_perscreen_scrolling config/settings/test_settings_perscreen_scrolling.cpp)
 target_link_libraries(test_settings_perscreen_scrolling PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core)
 add_test(NAME test_settings_perscreen_scrolling COMMAND test_settings_perscreen_scrolling)
-
-# Ownership invariants for SettingsController's per-page config manifest.
-# Source lives under settings/ rather than config/, because it compiles the
-# settings app's page-topology TU. It is grouped under this banner because
-# what it asserts is config-key ownership, and there is no settings/ banner.
-# Compiles the page-topology and page-keys TUs directly (SettingsController
-# lives in the settings executable, not a library) and only ever calls their
-# static accessors, so no moc/vtable for the class itself is needed. The
-# page-keys TU reads the workspace types, and the test walks the PhosphorConfig
-# schema, so both libraries are named rather than reached through
-# plasmazones_core's PUBLIC link.
-add_executable(test_page_owned_config_keys
-    settings/test_page_owned_config_keys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
-)
-target_link_libraries(test_page_owned_config_keys PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
-    PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
-    PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
-add_test(NAME test_page_owned_config_keys COMMAND test_page_owned_config_keys)
 
 # Binds the schema's declared choices to their user-facing labels.
 add_executable(test_settingsvaluelabels config/settings/test_settingsvaluelabels.cpp)
@@ -1251,11 +1192,6 @@ add_test(NAME test_topleveldrag COMMAND test_topleveldrag)
 add_executable(test_foreigntoplevel core/wayland/test_foreigntoplevel.cpp)
 target_link_libraries(test_foreigntoplevel PRIVATE Qt6::Test Qt6::Core Qt6::Gui PhosphorWayland::PhosphorWayland)
 add_test(NAME test_foreigntoplevel COMMAND test_foreigntoplevel)
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# core/ - Support Report Tests (redaction, generation)
-# ═══════════════════════════════════════════════════════════════════════════════
-p_add_test(test_support_report core/test_support_report.cpp)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # core/ - Zone Detection Tests (layout, service)
@@ -1927,9 +1863,9 @@ target_link_libraries(test_wta_bus_boundary PRIVATE Qt6::Test Qt6::Core Qt6::DBu
 add_test(NAME test_wta_bus_boundary COMMAND test_wta_bus_boundary)
 
 # The bus snap gate: a D-Bus snap of one window lands only where a keyboard
-# snap could. Same fixture. helpers/BusPeer.h is listed so AUTOMOC generates
+# snap could. Same fixture. ${PLASMAZONES_TEST_SUPPORT_DIR}/helpers/BusPeer.h is listed so AUTOMOC generates
 # the BusHost metaobject a stranger peer's batch is called through.
-add_executable(test_snap_adaptor_gates dbus/test_snap_adaptor_gates.cpp helpers/BusPeer.h)
+add_executable(test_snap_adaptor_gates dbus/test_snap_adaptor_gates.cpp ${PLASMAZONES_TEST_SUPPORT_DIR}/helpers/BusPeer.h)
 target_link_libraries(test_snap_adaptor_gates PRIVATE pz_test_fake_screens)
 target_link_libraries(test_snap_adaptor_gates PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core plasmazones_dbus
                                                       PhosphorWorkspaces::PhosphorWorkspaces)
@@ -2052,24 +1988,14 @@ add_test(NAME test_settings_schema COMMAND test_settings_schema)
 # keys into one SettingsAdaptor::getSettings call. If the daemon-side
 # batch drops known keys or propagates unknown keys, the editor silently
 # falls back to defaults.
-# helpers/BusPeer.h declares the Q_OBJECT BusHost; listing it as a source is
+# ${PLASMAZONES_TEST_SUPPORT_DIR}/helpers/BusPeer.h declares the Q_OBJECT BusHost; listing it as a source is
 # what makes AUTOMOC generate its metaobject, and Qt finds the call context
 # through that metaobject's qt_metacast.
-add_executable(test_settings_adaptor_batch dbus/test_settings_adaptor_batch.cpp helpers/BusPeer.h)
+add_executable(test_settings_adaptor_batch dbus/test_settings_adaptor_batch.cpp ${PLASMAZONES_TEST_SUPPORT_DIR}/helpers/BusPeer.h)
 target_link_libraries(test_settings_adaptor_batch PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core plasmazones_dbus)
 add_test(NAME test_settings_adaptor_batch COMMAND test_settings_adaptor_batch)
 
-# A bus call's context reaches an adaptor through the object it is exported
-# through (DbusHelpers::busContext / busCaller / sendBusError), and
-# OverlayAdaptor's thumbnail gate refuses a bus peer that is not the
-# compositor. Called by a second connection on the private test bus.
-# DBusVariantUtils::convertDbusArgument on each array shape a bus client can
-# send, over a private bus, since setSetting runs every value through it.
-add_executable(test_dbus_variant_convert dbus/test_dbus_variant_convert.cpp helpers/BusPeer.h)
-target_link_libraries(test_dbus_variant_convert PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core)
-add_test(NAME test_dbus_variant_convert COMMAND test_dbus_variant_convert)
-
-add_executable(test_adaptor_bus_context dbus/test_adaptor_bus_context.cpp helpers/BusPeer.h)
+add_executable(test_adaptor_bus_context dbus/test_adaptor_bus_context.cpp ${PLASMAZONES_TEST_SUPPORT_DIR}/helpers/BusPeer.h)
 target_link_libraries(test_adaptor_bus_context PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core plasmazones_dbus)
 add_test(NAME test_adaptor_bus_context COMMAND test_adaptor_bus_context)
 
@@ -2077,7 +2003,7 @@ add_test(NAME test_adaptor_bus_context COMMAND test_adaptor_bus_context)
 # over a private bus (#1155), plus a source tripwire tying every XML method
 # documented compositor-only to a gated slot. Links plasmazones_core only;
 # PhosphorProtocol arrives through it.
-add_executable(test_compositor_only_gate dbus/test_compositor_only_gate.cpp helpers/BusPeer.h)
+add_executable(test_compositor_only_gate dbus/test_compositor_only_gate.cpp ${PLASMAZONES_TEST_SUPPORT_DIR}/helpers/BusPeer.h)
 target_link_libraries(test_compositor_only_gate PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core plasmazones_dbus)
 # PLASMAZONES_APP_SOURCE_DIR, not a path from __FILE__: without a unity build
 # __FILE__ is relative to the build directory, so it names nothing from the
@@ -2269,854 +2195,12 @@ add_test(NAME test_windowdrag_cross_screen COMMAND test_windowdrag_cross_screen)
 # unregisterDropProxy, dropproxy.h): strict parsing and hit-testing of the
 # registry, and the drag path resolving a proxy cell to its real zone through
 # updateDragCursor / endDrag on the offscreen platform's screen, and a proxy
-# registered over the bus retiring with its owner (helpers/BusPeer.h, listed
+# registered over the bus retiring with its owner (${PLASMAZONES_TEST_SUPPORT_DIR}/helpers/BusPeer.h, listed
 # so AUTOMOC generates its BusHost metaobject).
-add_executable(test_windowdrag_drop_proxy dbus/test_windowdrag_drop_proxy.cpp helpers/BusPeer.h)
+add_executable(test_windowdrag_drop_proxy dbus/test_windowdrag_drop_proxy.cpp ${PLASMAZONES_TEST_SUPPORT_DIR}/helpers/BusPeer.h)
 target_link_libraries(test_windowdrag_drop_proxy PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core plasmazones_dbus
                                                          PhosphorSnapEngine::PhosphorSnapEngine)
 add_test(NAME test_windowdrag_drop_proxy COMMAND test_windowdrag_drop_proxy)
-
-# TriggerUtils lives in the plasmazones-settings executable, so the two
-# behavior-controller suites below link it from this OBJECT library rather
-# than each compiling it.
-add_library(pz_test_trigger_utils OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/utils/triggerutils.cpp
-)
-target_link_libraries(pz_test_trigger_utils PUBLIC Qt6::Core plasmazones_core)
-
-# Round-trip guard for the AlwaysActive sentinel handling shared by
-# TriggerUtils and SnappingBehaviorController (#249). Pins the cap-aware
-# merge that prevents the sentinel from being silently truncated when the
-# user already holds MAX activation triggers - without this, the
-# always-active toggle would quietly fail. Compiles the controller source
-# directly because it lives in the plasmazones-settings executable rather than
-# plasmazones_core, and links triggerutils from pz_test_trigger_utils.
-add_executable(test_snapping_behavior_controller
-    settings/pages/test_snapping_behavior_controller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/snappingbehaviorcontroller.cpp
-)
-target_link_libraries(test_snapping_behavior_controller PRIVATE pz_test_trigger_utils Qt6::Test Qt6::Core
-    plasmazones_core PhosphorControl::PhosphorControl)
-add_test(NAME test_snapping_behavior_controller COMMAND test_snapping_behavior_controller)
-
-# The scrolling twin, same compile-the-sources-directly reason as above.
-add_executable(test_scrolling_behavior_controller
-    settings/pages/test_scrolling_behavior_controller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/scrollingbehaviorcontroller.cpp
-)
-target_link_libraries(test_scrolling_behavior_controller PRIVATE pz_test_trigger_utils Qt6::Test Qt6::Core
-    plasmazones_core PhosphorControl::PhosphorControl)
-add_test(NAME test_scrolling_behavior_controller COMMAND test_scrolling_behavior_controller)
-
-# The Editor page's property surface over the Editor.* settings, which have no
-# Q_PROPERTY on Settings. Same compile-the-source-directly reason as above.
-add_executable(test_editor_page_controller
-    settings/pages/test_editor_page_controller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/editorpagecontroller.cpp
-)
-target_link_libraries(test_editor_page_controller PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
-    PhosphorControl::PhosphorControl)
-add_test(NAME test_editor_page_controller COMMAND test_editor_page_controller)
-
-# Pure string helpers behind AlgorithmService::createNewAlgorithm. Compiled
-# directly because they live in the plasmazones-settings executable rather than
-# plasmazones_core. Split by surface: the template splice / metadata rewrite
-# here, the shapes it refuses in _rejects, the blank scaffold next door, and the
-# copy-suffix naming in _copy_suffix. They share no fixture beyond a copyright line.
-#
-# All four targets link algorithmscaffold.cpp, which reads AutotileConstants.h's
-# ScriptedDefaultMaxWindows and DefaultSplitRatio so a generated algorithm
-# matches the engine's own fallbacks - header-only constants, no .so coupling
-# beyond the include path. Linking PhosphorTiles rather than hand-listing paths
-# lets its interface carry the transitive PhosphorLayoutApi include it needs.
-add_library(pz_test_algorithm_scaffold OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/services/algorithmscaffold.cpp)
-target_link_libraries(pz_test_algorithm_scaffold PUBLIC Qt6::Core PhosphorTiles::PhosphorTiles)
-
-add_executable(test_algorithm_scaffold
-    settings/services/test_algorithm_scaffold.cpp
-)
-target_link_libraries(test_algorithm_scaffold PRIVATE Qt6::Test Qt6::Core PhosphorTiles::PhosphorTiles
-    pz_test_algorithm_scaffold)
-target_compile_definitions(test_algorithm_scaffold PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_algorithm_scaffold COMMAND test_algorithm_scaffold)
-
-# The one AlgorithmService surface that feeds the scaffold's
-# already-sanitized-caller contract from the translation catalog: the duplicate
-# name suffix. Drives the real service against a real loader + registry over an
-# isolated XDG root, so it needs the service and scaffold TUs (both live in the
-# plasmazones-settings executable) plus PhosphorTiles for the Luau loader.
-add_executable(test_algorithm_copy_suffix
-    settings/services/test_algorithm_copy_suffix.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/services/algorithmservice.cpp
-)
-target_link_libraries(test_algorithm_copy_suffix PRIVATE Qt6::Test Qt6::Core plasmazones_core
-    PhosphorTiles::PhosphorTiles pz_test_algorithm_scaffold)
-add_test(NAME test_algorithm_copy_suffix COMMAND test_algorithm_copy_suffix)
-
-add_executable(test_algorithm_scaffold_rejects
-    settings/services/test_algorithm_scaffold_rejects.cpp
-)
-target_link_libraries(test_algorithm_scaffold_rejects PRIVATE Qt6::Test Qt6::Core PhosphorTiles::PhosphorTiles
-    pz_test_algorithm_scaffold)
-add_test(NAME test_algorithm_scaffold_rejects COMMAND test_algorithm_scaffold_rejects)
-
-add_executable(test_algorithm_blank_scaffold
-    settings/services/test_algorithm_blank_scaffold.cpp
-)
-target_link_libraries(test_algorithm_blank_scaffold PRIVATE Qt6::Test Qt6::Core PhosphorTiles::PhosphorTiles
-    pz_test_algorithm_scaffold)
-add_test(NAME test_algorithm_blank_scaffold COMMAND test_algorithm_blank_scaffold)
-
-# clampName is header-only in libs/plasmazones-core/src/core/types/constants.h, so there is no source
-# to compile in beyond the test itself. plasmazones_core supplies LayoutAdaptor
-# (plasmazones/src/dbus/layoutadaptor/layoutadaptor.cpp), whose duplicateLayout clamp the
-# test drives, and carries the include chain constants.h pulls (PhosphorEngine,
-# PhosphorLayoutApi, PhosphorZones). PhosphorZones is named for the
-# LayoutRegistry and Layout symbols the duplicate cases construct — duplicateNameSuffix() alone would need
-# no link, being inline in the header. Qt6::DBus is LayoutAdaptor's own base
-# class (QDBusAbstractAdaptor); the test calls the slot directly, never a bus.
-add_executable(test_layoutadaptor_nameclamp
-    settings/test_layoutadaptor_nameclamp.cpp
-)
-target_link_libraries(test_layoutadaptor_nameclamp PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core
-    PhosphorZones::PhosphorZones)
-add_test(NAME test_layoutadaptor_nameclamp COMMAND test_layoutadaptor_nameclamp)
-
-add_executable(test_window_appearance_controller
-    settings/pages/test_window_appearance_controller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/windowappearancecontroller.cpp
-)
-target_link_libraries(test_window_appearance_controller PRIVATE Qt6::Test Qt6::Core plasmazones_core
-    PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules)
-add_test(NAME test_window_appearance_controller COMMAND test_window_appearance_controller)
-
-add_executable(test_tiling_algorithm_controller
-    settings/pages/test_tiling_algorithm_controller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/tilingalgorithmcontroller.cpp
-)
-target_link_libraries(test_tiling_algorithm_controller PRIVATE Qt6::Test Qt6::Core plasmazones_core
-    PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules)
-target_compile_definitions(test_tiling_algorithm_controller PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_tiling_algorithm_controller COMMAND test_tiling_algorithm_controller)
-
-# The shader-set store and the files it reads and installs, which the
-# animations, decoration and overlays page controllers all construct. Built
-# once (see pz_test_fake_screens at the top of this file); every test that
-# links one of those controllers links this too.
-add_library(pz_test_shader_sets OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/stores/shadersetstore.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/utils/animationfileutils.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/services/shaderpackinstaller.cpp
-)
-target_link_libraries(pz_test_shader_sets PUBLIC Qt6::Core plasmazones_core)
-
-# Animations-controller sources shared by the animations test executables
-# below (page controller, preview controller, QML contracts, profile-store sync,
-# motion sets, presets, shader overrides and writes, suppression mirror, stale
-# params). One library so a new controller source file cannot silently miss one
-# of them; each links it together with pz_test_shader_sets.
-add_library(pz_test_animations_ctrl OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationspagecontroller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationpreviewcontroller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationspagecontroller_shaders.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationspagecontroller_overrides.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationspagecontroller_groupwrites.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationspagecontroller_paths.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/stores/animationpresetlibrary.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/services/motionsetdomain.cpp
-)
-target_link_libraries(pz_test_animations_ctrl
-    PUBLIC
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-        plasmazones_mesh_sim  # AnimationPreviewController's wobble lattice
-)
-
-# Phase 0 of the animation-settings UI rework: AnimationsPageController
-# round-trips per-event override files in `<userProfilesDir>/<path>.json`,
-# walks the ProfilePaths inheritance chain for resolvedProfile(), and
-# surfaces the built-in taxonomy as section-grouped lists for the QML
-# drilldown. Links the controller sources through pz_test_animations_ctrl
-# (they live in the plasmazones-settings executable, not plasmazones_core).
-# No animationpagescope.cpp and no P_SOURCE_DIR: the slots that needed either
-# moved to test_animations_qml_contracts.
-add_executable(test_animations_page_controller
-    settings/pages/test_animations_page_controller.cpp
-)
-target_link_libraries(test_animations_page_controller PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_page_controller
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_animations_page_controller COMMAND test_animations_page_controller)
-
-# AnimationPreviewController's per-frame drive (driveFrameClock) against a
-# real PhosphorRendering::ShaderEffect item, off-window: the iTimeDelta cap,
-# the 0-first iFrame counter, and its resets on configure and item change.
-add_executable(test_animation_preview_controller
-    settings/pages/test_animation_preview_controller.cpp
-)
-target_link_libraries(test_animation_preview_controller PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animation_preview_controller
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        Qt6::Quick
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        PhosphorRendering::PhosphorRendering
-        plasmazones_core
-)
-add_test(NAME test_animation_preview_controller COMMAND test_animation_preview_controller)
-
-# The stock-animation suppression mirror, split out of the sibling above
-# when it crossed the 1150-line hard ceiling.
-add_executable(test_animations_suppression_mirror
-    settings/pages/test_animations_suppression_mirror.cpp
-)
-target_link_libraries(test_animations_suppression_mirror PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_suppression_mirror
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_animations_suppression_mirror COMMAND test_animations_suppression_mirror)
-
-# Companion test executable: the contracts between the animations QML and its
-# controller, pinned by parsing the QML source. Separate from the sibling
-# because these are the only animations slots that need P_SOURCE_DIR to read
-# the source tree.
-add_executable(test_animations_qml_contracts
-    settings/pages/test_animations_qml_contracts.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationpagescope.cpp
-)
-target_link_libraries(test_animations_qml_contracts PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_compile_definitions(test_animations_qml_contracts
-    PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\""
-)
-target_link_libraries(test_animations_qml_contracts
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_animations_qml_contracts COMMAND test_animations_qml_contracts)
-
-# Companion test executable: how inheritance resolution stays honest against
-# the debounced-watcher-fed PhosphorProfileRegistry. Split out of
-# test_animations_page_controller.cpp.
-# No animationpagescope.cpp: nothing in these slots or in pz_test_animations_ctrl
-# references AnimationPageScope. Only test_animations_qml_contracts needs it.
-add_executable(test_animations_profile_store_sync
-    settings/pages/test_animations_profile_store_sync.cpp
-)
-target_link_libraries(test_animations_profile_store_sync PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_profile_store_sync
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_animations_profile_store_sync COMMAND test_animations_profile_store_sync)
-
-# Companion test executable: the group-write API an event card applies across
-# its whole write-path group (the per-field merge, the per-field clear, the
-# divergence measure, the shader-leg group queries). These rules lived as JS
-# loops in AnimationEventCard.qml until they moved to the controller, where they
-# can be driven directly instead of scraped out of the QML source.
-add_executable(test_animations_group_writes
-    settings/pages/test_animations_group_writes.cpp
-)
-target_link_libraries(test_animations_group_writes PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_group_writes
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_animations_group_writes COMMAND test_animations_group_writes)
-
-add_executable(test_animations_group_write_bounds
-    settings/pages/test_animations_group_write_bounds.cpp
-)
-target_link_libraries(test_animations_group_write_bounds PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_group_write_bounds
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_animations_group_write_bounds COMMAND test_animations_group_write_bounds)
-
-# Companion test executable: motion-set + pending-changes coverage.
-add_executable(test_animations_motion_sets
-    settings/pages/test_animations_motion_sets.cpp
-)
-target_link_libraries(test_animations_motion_sets PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_motion_sets
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-# The shader-half round-trip tests use AnimationsControllerFixture, whose
-# PopulatedControllerFixture::dataDir() names the bundled pack tree.
-target_compile_definitions(test_animations_motion_sets PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_animations_motion_sets COMMAND test_animations_motion_sets)
-
-# Companion test executable: the user-preset library (AnimationPresetLibrary).
-# Split from test_animations_motion_sets because presets and sets are separate
-# sub-services of the controller.
-add_executable(test_animations_presets
-    settings/pages/test_animations_presets.cpp
-)
-target_link_libraries(test_animations_presets PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_presets
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_animations_presets COMMAND test_animations_presets)
-
-# Companion test executable: shader-override end-to-end coverage.
-add_executable(test_animations_shader_overrides
-    settings/pages/test_animations_shader_overrides.cpp
-)
-target_link_libraries(test_animations_shader_overrides PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_shader_overrides
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-target_compile_definitions(test_animations_shader_overrides PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_animations_shader_overrides COMMAND test_animations_shader_overrides)
-
-# Params-only shader writer + the group readers that answer what a path owns.
-# Its own suite rather than part of test_animations_shader_overrides, because
-# this is a coherent slice (pack-versus-parameters) on its own.
-add_executable(test_animations_shader_param_writes
-    settings/pages/test_animations_shader_param_writes.cpp
-)
-target_link_libraries(test_animations_shader_param_writes PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_shader_param_writes
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-target_compile_definitions(test_animations_shader_param_writes PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_animations_shader_param_writes COMMAND test_animations_shader_param_writes)
-
-# The orphaned-parameter surface. Its own TU rather than more slots in the
-# param-writes file above: every slot here needs the POPULATED registry (the
-# predicate refuses to judge without one), which is a different fixture from
-# the one that file is built around.
-add_executable(test_animations_stale_params
-    settings/pages/test_animations_stale_params.cpp
-)
-target_link_libraries(test_animations_stale_params PRIVATE pz_test_animations_ctrl pz_test_shader_sets)
-target_link_libraries(test_animations_stale_params
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-        PhosphorAudio::PhosphorAudio  # AnimationPreviewController's CAVA provider
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-target_compile_definitions(test_animations_stale_params PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_animations_stale_params COMMAND test_animations_stale_params)
-
-# Decoration page (per-surface DecorationProfileTree editor): reader /
-# mutator coverage for DecorationPageController — chain resolution,
-# override engage/clear, per-pack parameter merge/prune, subtree ops and
-# profilesChanged reload propagation. Compiles the controller sources
-# directly (they live in the plasmazones-settings executable, not
-# plasmazones_core); the split _paths / _browser / _sets TUs carry
-# parentChain(), the shader-browser bridge and the set-store wiring.
-#
-# The two preview controllers, each also tested on its own below
-# (test_decorationpreviewcontroller, test_pointer_qml_contracts).
-add_library(pz_test_decoration_preview OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/decorationpreviewcontroller.cpp)
-target_link_libraries(pz_test_decoration_preview
-    PUBLIC
-        Qt6::Core
-        Qt6::Gui
-        PhosphorSurface::PhosphorSurface
-        PhosphorAudio::PhosphorAudio  # its CAVA provider
-        PhosphorShaders::PhosphorShaders  # its wallpaperPath / loadWallpaperImage calls
-        plasmazones_core
-)
-add_library(pz_test_pointer_preview OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pointerpreviewcontroller.cpp)
-target_link_libraries(pz_test_pointer_preview
-    PUBLIC
-        Qt6::Core
-        Qt6::Gui
-        Qt6::Quick
-        PhosphorPointer::PhosphorPointer
-        PhosphorRendering::PhosphorRendering
-        PhosphorShaders::PhosphorShaders
-        plasmazones_core
-)
-
-# The decoration page controller, shared by test_decorationpagecontroller,
-# test_decoration_sets and test_decoration_sets_validation below, so a new
-# controller TU can't silently miss one of the three. Each of them also links
-# pz_test_shader_sets and both preview libraries above: the page controller
-# constructs a decoration preview controller in its ctor, and a pointer one
-# since the pointer became another decoration surface, so omitting either is
-# a link error in each of the three, not a silent degradation.
-add_library(pz_test_decoration_ctrl OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/decorationpagecontroller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/decorationpagecontroller_paths.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/decorationpagecontroller_browser.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/decorationpagecontroller_sets.cpp
-)
-target_link_libraries(pz_test_decoration_ctrl
-    PUBLIC
-        Qt6::Core
-        Qt6::Gui
-        PhosphorSurface::PhosphorSurface
-        PhosphorPointer::PhosphorPointer  # the controller serves the pointer surface too
-        PhosphorAudio::PhosphorAudio
-        PhosphorShaders::PhosphorShaders
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-
-# decorationpagecontroller_sets.cpp carries the same GCC-only LTO
-# suppression it gets in settings/CMakeLists.txt (see the full
-# rationale there): source-file properties are directory-scoped, so the
-# settings dir's suppression does not reach pz_test_decoration_ctrl, which
-# compiles it here, and a Release+LTO build would re-emit the GCC 16
-# std::optional maybe-uninitialized false positive from the test build.
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    set_source_files_properties(${PROJECT_SOURCE_DIR}/settings/src/pages/decorationpagecontroller_sets.cpp PROPERTIES
-        COMPILE_OPTIONS "-fno-lto;-Wno-maybe-uninitialized")
-endif()
-add_executable(test_decorationpagecontroller
-    settings/pages/test_decorationpagecontroller.cpp
-)
-target_link_libraries(test_decorationpagecontroller PRIVATE pz_test_decoration_ctrl pz_test_decoration_preview
-                                                            pz_test_pointer_preview pz_test_shader_sets)
-target_link_libraries(test_decorationpagecontroller
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorSurface::PhosphorSurface
-        PhosphorPointer::PhosphorPointer  # the controller serves the pointer surface too
-        PhosphorAudio::PhosphorAudio  # DecorationPreviewController's CAVA provider
-        PhosphorShaders::PhosphorShaders  # its wallpaperPath / loadWallpaperImage calls
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-# P_SOURCE_DIR: the previewKind slot pins the controller's route token against
-# the QML that compares literally against it. The QML side falls back to the
-# zone pane when the token does not match, so a drift is silent otherwise.
-target_compile_definitions(test_decorationpagecontroller PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_decorationpagecontroller COMMAND test_decorationpagecontroller)
-
-# The overlays page controller, shared by test_overlays_page_controller,
-# test_overlays_qml_contracts and test_overlays_sets below, so a new
-# controller TU can't silently miss one of the three. Each of them also links
-# pz_test_shader_sets: the ctor builds the set store, and installShaderPack
-# forwards into the shared installer, so omitting it is a link error, not a
-# silent degradation, even though the suites do not exercise the installer.
-add_library(pz_test_overlays_ctrl OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/overlayspagecontroller.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/overlayspagecontroller_sets.cpp
-)
-target_link_libraries(pz_test_overlays_ctrl
-    PUBLIC
-        Qt6::Core
-        Qt6::Gui
-        PhosphorShaders::PhosphorShaders  # ShaderRegistry base the ctor connects to
-        PhosphorAudio::PhosphorAudio  # shaderpreviewcontroller.h -> ishaderpreviewbackend.h include chain
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-
-add_executable(test_overlays_page_controller
-    settings/pages/test_overlays_page_controller.cpp
-)
-target_link_libraries(test_overlays_page_controller PRIVATE pz_test_overlays_ctrl pz_test_shader_sets)
-target_link_libraries(test_overlays_page_controller
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        # Named, not left to the coincidental link: two slots build a real
-        # LayoutRegistry (with the RuleStore its ctor needs) because a null
-        # registry makes every label identical and the sort vacuous.
-        PhosphorZones::PhosphorZones
-        PhosphorRules::PhosphorRules
-        PhosphorShaders::PhosphorShaders  # ShaderRegistry base the ctor connects to
-        PhosphorAudio::PhosphorAudio  # shaderpreviewcontroller.h -> ishaderpreviewbackend.h include chain
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_overlays_page_controller COMMAND test_overlays_page_controller)
-
-# Contracts between the Appearance -> Overlays QML and its controller, pinned
-# by parsing the QML source. Needs P_SOURCE_DIR to read the source tree, which
-# is what keeps it out of the controller suite above.
-add_executable(test_overlays_qml_contracts
-    settings/pages/test_overlays_qml_contracts.cpp
-)
-target_link_libraries(test_overlays_qml_contracts PRIVATE pz_test_overlays_ctrl pz_test_shader_sets)
-target_compile_definitions(test_overlays_qml_contracts PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-target_link_libraries(test_overlays_qml_contracts
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorShaders::PhosphorShaders
-        PhosphorAudio::PhosphorAudio
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_overlays_qml_contracts COMMAND test_overlays_qml_contracts)
-
-# Overlay sets — the domain closures over the shared ShaderSetStore. Needs a
-# real LayoutRegistry (and so PhosphorRules, which its ctor takes a store from)
-# because the layout-applicability rule is the whole point of the suite.
-add_executable(test_overlays_sets
-    settings/pages/test_overlays_sets.cpp
-)
-target_link_libraries(test_overlays_sets PRIVATE pz_test_overlays_ctrl pz_test_shader_sets)
-target_link_libraries(test_overlays_sets
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorShaders::PhosphorShaders
-        PhosphorAudio::PhosphorAudio
-        PhosphorControl::PhosphorControl
-        PhosphorRules::PhosphorRules
-        plasmazones_core
-)
-add_test(NAME test_overlays_sets COMMAND test_overlays_sets)
-
-# Data surface behind the settings app's live decoration preview: chain
-# composition, the extended-FBO padding request, and the degraded paths a
-# browsing user can reach (unknown pack, no registry). Links only the preview
-# controller — it has no page-controller dependency.
-add_executable(test_decorationpreviewcontroller
-    settings/pages/test_decorationpreviewcontroller.cpp
-)
-target_link_libraries(test_decorationpreviewcontroller PRIVATE pz_test_decoration_preview)
-target_link_libraries(test_decorationpreviewcontroller
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorSurface::PhosphorSurface
-        PhosphorAudio::PhosphorAudio
-        PhosphorShaders::PhosphorShaders  # its wallpaperPath / loadWallpaperImage calls
-        plasmazones_core
-)
-# P_SOURCE_DIR: the QML-contract slot scrapes the decoration preview QML for
-# `previewController.*` names and checks each against the controller's
-# metaobject. The animations route has the same guard for its `bridge.*`
-# surface, but it only ever instantiates AnimationsPageController, so it cannot
-# speak for this route's controllers.
-target_compile_definitions(test_decorationpreviewcontroller PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_decorationpreviewcontroller COMMAND test_decorationpreviewcontroller)
-
-# The pointer route's counterpart to the guard above. The decoration sweep
-# deliberately excludes the pointer preview QML (its previewController is a
-# PointerPreviewController, a different class), so without this the pointer
-# preview's QML calls would go unchecked — the exact gap that sweep exists to
-# close.
-add_executable(test_pointer_qml_contracts
-    settings/pages/test_pointer_qml_contracts.cpp
-)
-target_link_libraries(test_pointer_qml_contracts PRIVATE pz_test_pointer_preview)
-target_link_libraries(test_pointer_qml_contracts
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        Qt6::Quick
-        PhosphorPointer::PhosphorPointer
-        PhosphorRendering::PhosphorRendering
-        PhosphorShaders::PhosphorShaders
-        plasmazones_core
-)
-target_include_directories(test_pointer_qml_contracts PRIVATE ${PROJECT_SOURCE_DIR}/settings/src)
-target_compile_definitions(test_pointer_qml_contracts PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_pointer_qml_contracts COMMAND test_pointer_qml_contracts)
-
-# Companion test executable: decoration-set CRUD over the shared
-# ShaderSetStore (save / list / apply / remove / update / export / import,
-# the active-flag containment semantics, and the format-version gate). Mirrors
-# the motion side's test_animations_motion_sets.
-add_executable(test_decoration_sets
-    settings/stores/test_decoration_sets.cpp
-)
-target_link_libraries(test_decoration_sets PRIVATE pz_test_decoration_ctrl pz_test_decoration_preview
-                                                   pz_test_pointer_preview pz_test_shader_sets)
-target_link_libraries(test_decoration_sets
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorSurface::PhosphorSurface
-        PhosphorPointer::PhosphorPointer  # the controller serves the pointer surface too
-        PhosphorAudio::PhosphorAudio  # DecorationPreviewController's CAVA provider
-        PhosphorShaders::PhosphorShaders  # its wallpaperPath / loadWallpaperImage calls
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_decoration_sets COMMAND test_decoration_sets)
-
-# The refusal half of the decoration-set suite. It shares the sandbox guard and
-# the payload builders in helpers/DecorationSetHelpers.h with the round-trip
-# half.
-add_executable(test_decoration_sets_validation
-    settings/stores/test_decoration_sets_validation.cpp
-)
-target_link_libraries(test_decoration_sets_validation PRIVATE pz_test_decoration_ctrl pz_test_decoration_preview
-                                                              pz_test_pointer_preview pz_test_shader_sets)
-target_link_libraries(test_decoration_sets_validation
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorSurface::PhosphorSurface
-        PhosphorPointer::PhosphorPointer  # the controller serves the pointer surface too
-        PhosphorAudio::PhosphorAudio  # DecorationPreviewController's CAVA provider
-        PhosphorShaders::PhosphorShaders  # its wallpaperPath / loadWallpaperImage calls
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_decoration_sets_validation COMMAND test_decoration_sets_validation)
-
-# The WRITE half of the shader-preset feature: ShaderPresetBridge, the
-# `presetBridge` every pack editor binds. The library half (parse, resolve,
-# loader, store) is covered by phosphor-shaders' own test_shaderpresets. Compiles
-# the bridge source directly rather than pulling in the settings app, so no
-# controller is constructed. plasmazones_core still comes in, for PhosphorI18n and
-# the logging categories the bridge uses; the test never builds a config store.
-add_executable(test_shaderpresetbridge
-    settings/stores/test_shaderpresetbridge.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/stores/shaderpresetbridge.cpp
-)
-target_link_libraries(test_shaderpresetbridge
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorShaders::PhosphorShaders
-        plasmazones_core
-)
-# P_SOURCE_DIR for the presetBridge QML-reachability guard, which scrapes the
-# settings QML tree the way the decoration preview's previewController guard
-# scrapes its own.
-target_compile_definitions(test_shaderpresetbridge PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_shaderpresetbridge COMMAND test_shaderpresetbridge)
-
-# Settings profiles: the ProfileStore delta / inheritance-resolution engine
-# behind ProfilePageController::bridge. Driven with stub config closures, so it
-# links only the store itself (no PhosphorConfig::Store needed).
-add_executable(test_profilestore
-    settings/stores/test_profilestore.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore_diff.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore_revert.cpp
-)
-target_link_libraries(test_profilestore
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        plasmazones_core
-        PhosphorRules::PhosphorRules
-)
-add_test(NAME test_profilestore COMMAND test_profilestore)
-
-# Rules page (Phase 4 of the window-rule refactor): RuleModel
-# derives SectionRole / summaries from a rule's shape; RuleController
-# stages CRUD by UUID and builds the monitor overview. Compiles the model /
-# controller sources directly (they live in the plasmazones-settings
-# executable, not plasmazones_core). The two libraries are declared ONCE here
-# and shared by every rules-page test target below, so a TU added to the
-# controller's multi-file class definition cannot be forgotten in one copy.
-# A controller test links both: the controller is built on the model.
-add_library(pz_test_rule_model OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulemodel.cpp
-    # Label tables + summaries, split from rulemodel.cpp for file-size; the
-    # match-side labels split again into rulemodel_matchlabels.cpp.
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulemodel_labels.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulemodel_matchlabels.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulemodel_fieldtables.cpp
-    # rulemodel's action summary shares its boolean polarity phrasing with
-    # the editor via RuleAuthoring::boolActionStateLabel.
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/ruleauthoring.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/ruleauthoring_actiondescriptions.cpp
-    # Per-param labels, hints, schema, and defaultPayloadFor, split from
-    # ruleauthoring_actions.cpp for file-size.
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/ruleauthoring_actionparams.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/ruleauthoring_actions.cpp
-)
-target_link_libraries(pz_test_rule_model PUBLIC Qt6::Core PhosphorRules::PhosphorRules plasmazones_core)
-add_library(pz_test_rule_controller OBJECT
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulecontroller.cpp
-    # Read-only / projection methods (sections, rulesSnapshot, monitorOverview,
-    # author surfaces, validation). The controller's class definition spans
-    # this TU and rulecontroller.cpp.
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulecontroller_views.cpp
-    # Label-lookup setters + wiring-completion gate. The controller's class
-    # definition spans this TU and rulecontroller.cpp.
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulecontroller_lookups.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulecontroller_baseline.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/ruletemplates.cpp
-)
-target_link_libraries(pz_test_rule_controller
-    PUBLIC
-        Qt6::Core
-        Qt6::DBus
-        PhosphorRules::PhosphorRules
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_executable(test_rule_model
-    settings/rules/test_rule_model.cpp
-)
-target_link_libraries(test_rule_model PRIVATE pz_test_rule_model)
-target_link_libraries(test_rule_model
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        PhosphorRules::PhosphorRules
-        plasmazones_core
-)
-add_test(NAME test_rule_model COMMAND test_rule_model)
-
-add_executable(test_rule_controller
-    settings/rules/test_rule_controller.cpp
-)
-target_link_libraries(test_rule_controller PRIVATE pz_test_rule_controller pz_test_rule_model)
-target_link_libraries(test_rule_controller
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::DBus
-        PhosphorRules::PhosphorRules
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_rule_controller COMMAND test_rule_controller)
-
-# Overview half of the controller suite (monitorOverview projections and the
-# curve-label resolver bridge). Same libraries as test_rule_controller; the
-# controller's class definition spans several TUs.
-add_executable(test_rule_controller_overview
-    settings/rules/test_rule_controller_overview.cpp
-)
-target_link_libraries(test_rule_controller_overview PRIVATE pz_test_rule_controller pz_test_rule_model)
-target_link_libraries(test_rule_controller_overview
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::DBus
-        PhosphorRules::PhosphorRules
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-# rulesSnapshotFeedsEveryRuleRowRequiredProperty scrapes RuleRow.qml from the
-# source tree to check the snapshot carries every property the row requires.
-target_compile_definitions(test_rule_controller_overview PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_rule_controller_overview COMMAND test_rule_controller_overview)
-
-# Vocabulary half of the controller suite (engine-mode picker tokens, input
-# hints, templates, action domains, default payload seeding), split from
-# test_rule_controller_overview for file-size.
-add_executable(test_rule_controller_vocabulary
-    settings/rules/test_rule_controller_vocabulary.cpp
-)
-target_link_libraries(test_rule_controller_vocabulary PRIVATE pz_test_rule_controller pz_test_rule_model)
-target_link_libraries(test_rule_controller_vocabulary
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::DBus
-        PhosphorRules::PhosphorRules
-        PhosphorControl::PhosphorControl
-        plasmazones_core
-)
-add_test(NAME test_rule_controller_vocabulary COMMAND test_rule_controller_vocabulary)
-
-# The option lists the rule editor's pickers are built from
-# (rules/rulepickeroptions.cpp): the Zone condition's zones and the parsed
-# running-windows rows.
-add_executable(test_rule_picker_options
-    settings/rules/test_rule_picker_options.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulepickeroptions.cpp
-)
-target_link_libraries(test_rule_picker_options
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        plasmazones_core
-)
-add_test(NAME test_rule_picker_options COMMAND test_rule_picker_options)
 
 # Validation methods on D-Bus struct types - pins the accept/reject table
 # for validationError() so cross-field invariants (DragOutcome action range,
@@ -3204,12 +2288,6 @@ add_executable(test_exact_trigger_match compositor-common/test_exact_trigger_mat
 target_link_libraries(test_exact_trigger_match PRIVATE Qt6::Test PhosphorCompositor::PhosphorCompositor)
 add_test(NAME test_exact_trigger_match COMMAND test_exact_trigger_match)
 
-#   test_modifier_utils: the DragModifier <-> Qt bitmask bridge, which the
-#   trigger editor round-trips every captured chord through.
-add_executable(test_modifier_utils core/test_modifier_utils.cpp)
-target_link_libraries(test_modifier_utils PRIVATE Qt6::Test plasmazones_core)
-add_test(NAME test_modifier_utils COMMAND test_modifier_utils)
-
 add_executable(test_tiling_state compositor-common/test_tiling_state.cpp)
 target_link_libraries(test_tiling_state PRIVATE Qt6::Test PhosphorCompositor::PhosphorCompositor
                                                   PhosphorIdentity::PhosphorIdentity)
@@ -3287,155 +2365,6 @@ add_executable(test_decoration_manager compositor-common/test_decoration_manager
 target_link_libraries(test_decoration_manager PRIVATE Qt6::Test PhosphorCompositor::PhosphorCompositor)
 add_test(NAME test_decoration_manager COMMAND test_decoration_manager)
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# editor/ - Zone z-order
-# ═══════════════════════════════════════════════════════════════════════════════
-# zOrder is the zone's index in the list, and EditorWindow.qml stacks zones at
-# zoneBaseZ + zOrder while DividerManager derives its own z from the zone count.
-# A hole or a tie in the zOrder run therefore mis-paints the canvas and breaks
-# divider hit-testing, silently. This pins density across every mutation, plus
-# the contract that undoing a delete returns the zone to its original height
-# rather than to the top. Beside those, the manager's fixed-zone and input
-# edges: a resync of fixed zones is no edit, non-finite input is refused,
-# switching custom colours on sets only that property, the geometry snapshot
-# the fill and divider undo replay (pixels back verbatim, the relative copy
-# re-derived against the current reference, and a cancel's restore left
-# unclamped and unmarked), and the clipboard's round trip of a fixed zone.
-# ZoneManager, the undo commands and the clipboard helper live in the editor
-# executable rather than a library, so their TUs are compiled into the test
-# directly.
-add_executable(test_zone_zorder editor/test_zone_zorder.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/helpers/ZoneSerialization.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/services/ZoneManager.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/services/ZoneAutoFiller.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/services/zonemanager/divider.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/services/zonemanager/zorder.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/services/zonemanager/serialization.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/undo/commands/BaseZoneCommand.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/undo/commands/DeleteZoneCommand.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/undo/commands/DividerResizeCommand.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/undo/commands/FillZoneCommand.cpp)
-# Qt6::Gui is explicit: DeleteZoneCommand derives from QUndoCommand. It arrives
-# transitively via plasmazones_core today, but that is not a contract.
-target_link_libraries(test_zone_zorder PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core)
-add_test(NAME test_zone_zorder COMMAND test_zone_zorder)
-
-# Scrolling-template edit state: the snapshot/applyState round trip and its
-# per-field signal discipline, the wire payload speaking the library's
-# ScrollingTemplate schema, undo/redo with gesture-scoped merging and the
-# obsolete collapse, and normalizePresetList's floor/sort/dedupe/cap
-# contract. EditorTemplateModel lives in the editor executable rather than a
-# library, so its TU (plus the undo command's) is compiled into the test
-# directly; EditorController is NOT — the test's link stubs cover the two
-# member references the mutation path carries, and every mutation here goes
-# through hand-built commands against a raw QUndoStack. UndoController.cpp
-# rides along only because pushCommand references its push(); the stubs keep
-# it unreached. Qt6::Gui is explicit for QUndoCommand, same rationale as
-# test_zone_zorder above.
-add_executable(test_editor_template_model editor/test_editor_template_model.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/EditorTemplateModel.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/undo/UndoController.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/undo/commands/UpdateTemplateCommand.cpp)
-target_link_libraries(test_editor_template_model PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
-                                                         PhosphorZones::PhosphorZones)
-add_test(NAME test_editor_template_model COMMAND test_editor_template_model)
-
-# The editor's D-Bus client has to read the daemon's ANSWER, not just the reply
-# type: updateLayout is declared bool and a refusal comes back as an ordinary
-# ReplyMessage, which EditorController::saveLayout then treats as a landed write
-# (clean undo stack, no unsaved-changes prompt, work lost on close). The client
-# hard-binds the daemon's bus name, so the stub registry has to claim it — the
-# shared TEST_LAUNCHER's private bus (see the D-Bus isolation block at the
-# bottom) guarantees the name is unowned; when the launcher is unavailable the
-# test skips itself if a real daemon already owns the name. DBusLayoutService
-# lives in the editor executable rather than a library, so its TU is compiled
-# into the test directly. ILayoutService.h declares its Q_OBJECT base entirely
-# in the header, so it is listed explicitly: AUTOMOC has to see it to emit the
-# base's metaobject.
-add_executable(test_dbus_layout_service_replies editor/test_dbus_layout_service_replies.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/services/DBusLayoutService.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/services/ILayoutService.h)
-target_link_libraries(test_dbus_layout_service_replies
-                      PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core
-                              PhosphorProtocol::PhosphorProtocol)
-add_test(NAME test_dbus_layout_service_replies COMMAND test_dbus_layout_service_replies)
-
-# The layout editor's own read and write of the Editor.* settings: it must read
-# config.json exactly as the daemon does (schema defaults, clamps, modifier
-# masks) and write only the keys it changed. EditorOwnedConfig lives in the
-# editor executable, so its TU is compiled into the test directly.
-add_executable(test_editor_owned_config editor/test_editor_owned_config.cpp
-               ${PROJECT_SOURCE_DIR}/editor/src/helpers/EditorOwnedConfig.cpp)
-target_link_libraries(test_editor_owned_config PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core)
-add_test(NAME test_editor_owned_config COMMAND test_editor_owned_config)
-
-# Decoration page→root scoping helpers (decorationpagescope.{h,cpp}): the pure
-# dispatch/prefix/diff logic behind SettingsController's per-page decoration
-# Reset/Discard/dirty branches, compiled directly (it lives in the
-# plasmazones-settings executable). Pure QString + DecorationProfileTree — no
-# controller construction needed.
-add_executable(test_decoration_page_scope
-    settings/pages/test_decoration_page_scope.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/decorationpagescope.cpp
-)
-
-target_link_libraries(test_decoration_page_scope
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorSurface::PhosphorSurface
-)
-add_test(NAME test_decoration_page_scope COMMAND test_decoration_page_scope)
-
-# Animation page→event-root scoping — the same split, same rationale (pure
-# QString + ShaderProfileTree, no controller construction). Pins the one
-# include/exclude carve-out in the taxonomy (Window Motion vs Dragging), and
-# that the condensed simple page scopes to its own cards rather than the whole
-# tree.
-add_executable(test_animation_page_scope
-    settings/pages/test_animation_page_scope.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationpagescope.cpp
-)
-target_link_libraries(test_animation_page_scope
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-        Qt6::Gui
-        PhosphorAnimation::PhosphorAnimation
-)
-add_test(NAME test_animation_page_scope COMMAND test_animation_page_scope)
-
-# The settings app's cached getScreenStates answer: coalescing, request
-# numbering, the failed-call arm and publish-on-difference. The helper has no
-# D-Bus dependency, so the test drives it directly.
-add_executable(test_screen_states_cache
-    settings/test_screen_states_cache.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/screenstatescache.h
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/screenstatescache.cpp
-)
-target_link_libraries(test_screen_states_cache
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-)
-add_test(NAME test_screen_states_cache COMMAND test_screen_states_cache)
-
-# Search-catalogue advanced-only flags vs the QML that declares the tier. Reads
-# both trees as TEXT (no Qt Quick engine, no page construction), so it needs
-# only the source dir — see the file comment for why the flag has to be
-# mirrored at all.
-add_executable(test_search_catalog_tiers
-    settings/test_search_catalog_tiers.cpp
-)
-target_compile_definitions(test_search_catalog_tiers PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-target_link_libraries(test_search_catalog_tiers
-    PRIVATE
-        Qt6::Test
-        Qt6::Core
-)
-add_test(NAME test_search_catalog_tiers COMMAND test_search_catalog_tiers)
-
 # GPU-gated orientation guard for the per-render-target NDC Y-flip: renders a
 # two-stage surface-decoration chain (border + shadow via ShaderEffectSource
 # taps, mirroring SurfaceDecoration.qml) on a forced OpenGL scene graph and
@@ -3501,66 +2430,19 @@ if(PLASMAZONES_USE_KDE_FRAMEWORKS)
     add_test(NAME test_workspace_controller COMMAND test_workspace_controller)
 endif()
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# Headless environment + config isolation
-# Apply a shared environment to every test in this directory so new tests added
-# above automatically inherit it - a hand-maintained list rotted and left tests
-# aborting in CI when the author forgot to append.
-#
-#   QT_QPA_PLATFORM=offscreen — headless rendering.
-#   XDG_{CONFIG,DATA,STATE,CACHE}_HOME — redirect QStandardPaths into a per-target
-#     build-tree directory (it persists across ctest runs until the build tree
-#     is wiped) so tests that exercise config-writing paths
-#     (LayoutManager assignments, mode toggles, the Rule store) never
-#     mutate the developer's real ~/.config/plasmazones. Without this, running
-#     ctest wrote sample-screen rules (e.g. "eDP-1") into the live config.
-#
-# IMPORTANT: get_property(... PROPERTY TESTS) reads the test list at CMake
-# configure time, which means tests added BELOW this line are NOT covered.
-# Always add new test targets ABOVE this block — never after it.
-# ═══════════════════════════════════════════════════════════════════════════════
-include(${PHOSPHOR_LIBS_CMAKE_DIR}/PhosphorTestIsolation.cmake)
-
-# The shared sweep, not a hand-rolled copy. It supplies the private-bus
-# TEST_LAUNCHER and a per-target XDG sandbox. The bus config declares no service
-# directories, which is the essential part: a stock dbus-run-session bus still
-# reads /usr/share/dbus-1/services, so the installed daemon would be activated
-# on the private bus too — as a child of the private dbus-daemon, which then
-# holds the test's stdout pipe open and hangs ctest AFTER the test itself
-# passed. Several tests here compile client sources whose async calls target
-# org.phosphor_works.Placement with QDBus's default auto-start flag.
+# ─── ABOVE THIS LINE: ADD NEW TESTS ───
+# The shared sweep: a private-bus TEST_LAUNCHER and a per-target XDG sandbox
+# (XDG_{CONFIG,DATA,STATE,CACHE}_HOME in the build tree) for every test of this
+# folder, and QT_QPA_PLATFORM=offscreen. The bus config declares no service
+# directories, so the installed daemon is not activated on the private bus,
+# where it would hold the test's stdout open and hang ctest after the test
+# passed. It reads the TESTS of this folder, so a test registered below it runs
+# on the user's session bus and in the user's ~/.config. The root
+# CMakeLists.txt stops the configure when that happens.
 phosphor_apply_directory_test_isolation()
+plasmazones_finish_test_directory()
 
-# The compositor bake tests run glslang out of process, as the
-# shader_validate_* gates do. Every test here gets the pinned glslang on PATH
-# (cmake/PlasmaZonesDependencies.cmake), not a hand-kept list of the ones that
-# reach it today, so a new shader test cannot silently fall back to whatever
-# glslang the host has, or to none.
-get_property(_pz_unit_tests DIRECTORY . PROPERTY TESTS)
-phosphor_put_glslang_on_test_path(${_pz_unit_tests})
-
-# Every stage-compile assertion in this directory can be answered from the
-# PERSISTENT shader cache instead of a fresh bake: a hit deserializes a QShader
-# from disk and skips QShaderBaker entirely. Its key is SHA-256 over the stage
-# byte plus the expanded source and NOTHING ELSE, so the baker configuration
-# (bakeTargets(), the generated variant set) is not in it. Change either without
-# moving the cache directory's "-v1" tag and a warm tree validates the PREVIOUS
-# bake while a cold one bakes fresh. That reaches the bake tests (the animation, zone and pointer bakes and their entry
-# scaffolds), so it is set for every test here, not a hand-kept list.
-#
-# The isolation sweep above is not enough on its own, though it is closer than
-# it looks: it DOES set XDG_CACHE_HOME, per target, so the developer's own
-# ~/.cache copy is already out of reach. What it cannot do is make the cache
-# cold, because that per-target directory lives under the build tree and
-# survives every ctest run in it. So the stale-hit window is a rebuilt baker
-# against a build tree that was not wiped, which is exactly the configuration a
-# developer has and CI never does.
-foreach(_pz_unit_test IN LISTS _pz_unit_tests)
-    phosphor_append_test_environment(${_pz_unit_test} "PHOSPHOR_DISABLE_SHADER_DISK_CACHE=1")
-endforeach()
-
-# ─── ABOVE THIS LINE: ADD NEW TESTS — BELOW THIS LINE: env wiring only ───
-
+# Environment of single tests, after the isolation, which they append to.
 # The drop-proxy drag test resolves the cursor's screen through the QScreen
 # under it and registers its proxy under that screen's identifier. The sweep's
 # unnamed single offscreen screen identifies as the empty string, which the
@@ -3575,19 +2457,3 @@ phosphor_append_test_environment(test_windowdrag_drop_proxy
 # which the unnamed offscreen screen does not have. Same named config.
 phosphor_append_test_environment(test_layout_adaptor_signals
     "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/helpers/two-screens.json")
-
-# Every test sets PlasmaZones' app directory name before main, as the
-# executables do at the top of theirs (core/platform/appdirectoryname.h): the
-# config and data paths have no default and abort when read unset. Linked into
-# every executable declared above, whatever else it links, so a test that
-# reaches plasmazones_core only through another library is covered too. It
-# stays at the end of the file so it sees every test target.
-add_library(pz_test_app_directory_name OBJECT helpers/appdirectoryname_init.cpp)
-target_link_libraries(pz_test_app_directory_name PUBLIC plasmazones_core)
-get_property(_pz_test_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
-foreach(_pz_test_target IN LISTS _pz_test_targets)
-    get_target_property(_pz_test_type ${_pz_test_target} TYPE)
-    if(_pz_test_type STREQUAL "EXECUTABLE")
-        target_link_libraries(${_pz_test_target} PRIVATE pz_test_app_directory_name)
-    endif()
-endforeach()
