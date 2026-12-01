@@ -230,6 +230,9 @@ QString paramLabel(const QString& type, const QString& key)
     if (type == ActionType::SnapToZone && key == ActionParam::ZoneNames) {
         return PhosphorI18n::tr("Zone names");
     }
+    if (type == ActionType::SnapToZone && key == ActionParam::EnforceGeometry) {
+        return PhosphorI18n::tr("Lock window to zone");
+    }
     // Unsnapped-position restore override (window-domain, single bool value).
     // off is not inert: it force-suppresses restore for matched windows,
     // overriding the per-engine restore-on-login setting, so the off meaning
@@ -414,6 +417,11 @@ QString paramHint(const QString& type, const QString& key)
         return PhosphorI18n::tr(
             "Zone names like “Editor, Terminal”, found in whichever layout is active. "
             "Give numbers, names, or both.");
+    }
+    if (type == ActionType::SnapToZone && key == ActionParam::EnforceGeometry) {
+        return PhosphorI18n::tr(
+            "Re-snap automatically if the window resizes, moves, or maximizes itself. "
+            "Yields to fullscreen and manual float/unsnap.");
     }
     if (type == ActionType::RouteToWorkspace && key == ActionParam::TargetWorkspaceName) {
         return PhosphorI18n::tr(

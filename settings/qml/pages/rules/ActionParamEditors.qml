@@ -340,6 +340,7 @@ QtObject {
         Item {
             readonly property var _param: parent.modelData
 
+            implicitWidth: boolToggle.implicitWidth
             implicitHeight: boolToggle.implicitHeight
 
             SettingsSwitch {
