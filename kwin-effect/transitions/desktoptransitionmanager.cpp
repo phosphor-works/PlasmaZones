@@ -87,6 +87,7 @@ bool DesktopTransitionManager::prepareTransitionPrototype(const QString& effectI
     proto->effectId = effectId;
     translatePackParams(eff, params, proto->customParams, proto->customColors);
     proto->startTimeMs = ShaderInternal::shaderClockNowMs();
+    proto->legSeed = PhosphorAnimationShaders::AnimationShaderContract::drawLegSeed();
     // Spring lifetime + envelope clamp, shared with the per-window shader path.
     // No separate non-positive fallback: resolveTransitionLifetimeMs floors every
     // result at Limits::MinAnimationDurationMs, so even a 0 arrives as a sane
@@ -380,6 +381,10 @@ void DesktopTransitionManager::beginPeek(bool showing, const QString& effectId, 
         // `continue`, and nothing between them touches m_active.
         if (live != m_active.end() && live->second.kind != Kind::Switch && live->second.kind != desiredKind) {
             const OutputTransition& old = live->second;
+            // A resumed leg is the same leg played back, so it keeps its seed.
+            // A new one would jump a seed-reading pack to another pattern at
+            // the handover.
+            tr.legSeed = old.legSeed;
             // The split is on the NEW leg's curve, because that alone decides
             // how paintOutput reads t back out: easeProgress returns
             // state.value for a stateful curve and IGNORES the linear clock,
@@ -752,6 +757,9 @@ bool DesktopTransitionManager::paintOutput(const KWin::RenderTarget& renderTarge
         cs->shader->setUniform(cs->iFrameLoc, tr.frameCount);
     }
     ++tr.frameCount;
+    if (cs->iLegSeedLoc >= 0) {
+        cs->shader->setUniform(cs->iLegSeedLoc, tr.legSeed);
+    }
     // Actual switch direction (grid delta + unit vector) for packs that follow
     // the navigation instead of a fixed configured direction.
     if (cs->iSwitchDeltaLoc >= 0) {

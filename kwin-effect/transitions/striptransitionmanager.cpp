@@ -130,6 +130,7 @@ void StripTransitionManager::notifyLeg(KWin::LogicalOutput* output, const QStrin
         OutputStripPass pass;
         pass.effectId = effectId;
         pass.strip = strip;
+        pass.legSeed = PhosphorAnimationShaders::AnimationShaderContract::drawLegSeed();
         TransitionPass::translatePackParams(eff, params, pass.customParams, pass.customColors);
         m_active.emplace(output, std::move(pass));
         return;
@@ -152,6 +153,7 @@ void StripTransitionManager::notifyLeg(KWin::LogicalOutput* output, const QStrin
         // texture stays (size/format revalidation owns its lifetime).
         pass.motion.reset();
         pass.frameCount = 0;
+        pass.legSeed = PhosphorAnimationShaders::AnimationShaderContract::drawLegSeed();
     } else {
         // RETARGET: the batch is about to step the spring's committed value
         // by viewDelta with no time passing. Shift the sampler's offset
@@ -761,6 +763,9 @@ bool StripTransitionManager::paintOutput(const KWin::RenderTarget& renderTarget,
             cs->shader->setUniform(cs->iFrameLoc, pass->frameCount);
         }
         ++pass->frameCount;
+        if (cs->iLegSeedLoc >= 0) {
+            cs->shader->setUniform(cs->iLegSeedLoc, pass->legSeed);
+        }
         if (cs->iStripMotionLoc >= 0) {
             cs->shader->setUniform(
                 cs->iStripMotionLoc,

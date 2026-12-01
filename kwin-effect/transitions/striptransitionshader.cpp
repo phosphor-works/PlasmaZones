@@ -157,6 +157,7 @@ StripTransitionManager::CompiledStripShader* StripTransitionManager::compiledSha
         compiled.iTimeLoc = shader->uniformLocation("iTime");
         compiled.iResolutionLoc = shader->uniformLocation("iResolution");
         compiled.iFrameLoc = shader->uniformLocation("iFrame");
+        compiled.iLegSeedLoc = shader->uniformLocation(PhosphorAnimationShaders::AnimationShaderContract::kILegSeed);
         compiled.iStripMotionLoc = shader->uniformLocation("iStripMotion");
         compiled.iStripAxisLoc = shader->uniformLocation("iStripAxis");
         compiled.iStripRectLoc = shader->uniformLocation("iStripRect");

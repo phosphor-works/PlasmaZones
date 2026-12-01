@@ -474,6 +474,7 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
         cached.iMouseLoc = shader->uniformLocation(PhosphorAnimationShaders::AnimationShaderContract::kIMouse);
         cached.iIsReversedLoc =
             shader->uniformLocation(PhosphorAnimationShaders::AnimationShaderContract::kIIsReversed);
+        cached.iLegSeedLoc = shader->uniformLocation(PhosphorAnimationShaders::AnimationShaderContract::kILegSeed);
         cached.iSurfaceScreenPosLoc =
             shader->uniformLocation(PhosphorAnimationShaders::AnimationShaderContract::kISurfaceScreenPos);
         cached.iAnchorSizeLoc =

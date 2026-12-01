@@ -68,6 +68,7 @@ struct CachedShader
     int iDateLoc = -1;
     int iMouseLoc = -1;
     int iIsReversedLoc = -1;
+    int iLegSeedLoc = -1;
     int iSurfaceScreenPosLoc = -1;
     int iAnchorSizeLoc = -1;
     int iAnchorPosInFboLoc = -1;
@@ -234,6 +235,11 @@ struct ShaderTransition
     /// "fully revealed", which is exactly the semantic users expect for
     /// the corresponding `disappear` event.
     bool reverse = false;
+    /// Per-leg random seed pushed as `iLegSeed`, in [0, 1). Drawn once at
+    /// install with `AnimationShaderContract::drawLegSeed()`, the generator
+    /// SurfaceAnimator uses on the daemon, and held for the whole leg so a
+    /// pack that offsets its hash by it gets a new pattern on each play.
+    float legSeed = 0.0f;
     /// True for a leg beginMaximizeShaderMorph installed for a KWin maximize
     /// edge. A second edge inside it (a rapid toggle) supersedes it from the
     /// rect it is drawing instead of riding it: the same-effect short-circuit

@@ -99,6 +99,7 @@ DesktopTransitionManager::CompiledDesktopShader* DesktopTransitionManager::compi
         compiled.iTimeLoc = shader->uniformLocation("iTime");
         compiled.iResolutionLoc = shader->uniformLocation("iResolution");
         compiled.iFrameLoc = shader->uniformLocation("iFrame");
+        compiled.iLegSeedLoc = shader->uniformLocation(PhosphorAnimationShaders::AnimationShaderContract::kILegSeed);
         compiled.iSwitchDeltaLoc = shader->uniformLocation("iSwitchDelta");
         for (int slot = 0; slot < PhosphorAnimationShaders::AnimationShaderContract::kMaxCustomParams; ++slot) {
             compiled.customParamsLoc[slot] = shader->uniformLocation(ShaderInternal::kCustomParamsElementNames[slot]);

@@ -10,6 +10,7 @@
 #include "phosphor_i18n.h"
 
 #include <PhosphorAnimation/AnimationLimits.h>
+#include <PhosphorAnimation/AnimationShaderContract.h>
 #include <PhosphorAnimation/AnimationShaderEffect.h>
 #include <PhosphorAnimation/AnimationShaderItemConfig.h>
 #include <PhosphorAnimation/AnimationShaderRegistry.h>
@@ -246,6 +247,11 @@ QVariantMap AnimationPreviewController::packInfo(const QString& packId) const
     return info;
 }
 
+qreal AnimationPreviewController::drawLegSeed() const
+{
+    return PhosphorAnimationShaders::AnimationShaderContract::drawLegSeed();
+}
+
 bool AnimationPreviewController::configurePreviewItem(QQuickItem* item, const QString& packId,
                                                       const QVariantMap& friendlyParams)
 {
@@ -277,6 +283,9 @@ bool AnimationPreviewController::configurePreviewItem(QQuickItem* item, const QS
     // end-state frame.
     shaderItem->setITime(0.0);
     shaderItem->setIsReversed(false);
+    // The first leg's seed. The pane draws a new one at each later leg start,
+    // so a seed-reading pack previews a new pattern per leg, as it plays.
+    shaderItem->setLegSeed(PhosphorAnimationShaders::AnimationShaderContract::drawLegSeed());
     updatePreviewParams(item, packId, friendlyParams);
     return true;
 }
