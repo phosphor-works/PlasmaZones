@@ -770,6 +770,11 @@ void PlasmaZonesEffect::slotApplyGeometryRequested(const QString& windowId, int 
         // drain-time restore veto. Idempotent local FloatingCache write.
         m_navigationHandler->setWindowFloating(liveWindowId, false);
         m_snapHandler->markWindowSnapped(liveWindowId, screenId);
+        if (!skipGeometry && matchesSnapToZoneRule(w, liveWindowId)) {
+            recordEnforcedSnapTarget(w, geometry);
+        } else {
+            clearEnforcedSnapTarget(w);
+        }
     }
     // Note: windowSnapped/recordSnapIntent are NOT called here. For daemon-driven
     // navigation, the daemon handles zone bookkeeping internally before emitting
@@ -985,6 +990,11 @@ void PlasmaZonesEffect::slotApplyGeometriesBatch(const PhosphorProtocol::WindowG
                 // unconditionally — no need to read-guard a no-op overwrite.
                 m_navigationHandler->setWindowFloating(batchWid, false);
                 m_snapHandler->markWindowSnapped(batchWid, p.screenId);
+                if (matchesSnapToZoneRule(p.window, batchWid)) {
+                    recordEnforcedSnapTarget(p.window, p.geometry);
+                } else {
+                    clearEnforcedSnapTarget(p.window);
+                }
             }
         },
         [this, action]() {

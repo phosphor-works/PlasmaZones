@@ -156,14 +156,18 @@ bool PlasmaZonesEffect::tryInstantSnapRestore(KWin::EffectWindow* w, const QStri
         // restoring session state) keeps that state: the zone is seated as the
         // rect it returns to, nothing moves, and the resolve that follows
         // re-states the same zone (F560).
-        const PlacementStatement::Verdict verdict =
-            m_tilingHandler->preparePlacement(w, cached->geometry, PlacementStatement::Purpose::Restatement);
+        const bool matchesSnapRule = matchesSnapToZoneRule(w, windowId);
+        const PlacementStatement::Purpose purpose =
+            matchesSnapRule ? PlacementStatement::Purpose::UserVerb : PlacementStatement::Purpose::Restatement;
+        const PlacementStatement::Verdict verdict = m_tilingHandler->preparePlacement(w, cached->geometry, purpose);
         if (!verdict.apply) {
             return false;
         }
         applyWindowGeometry(w, verdict.applyRect, false, /*skipAnimation=*/true,
-                            PhosphorAnimation::ProfilePaths::WindowPlaceIn, QRectF(), QRectF(),
-                            PlacementStatement::Purpose::Restatement);
+                            PhosphorAnimation::ProfilePaths::WindowPlaceIn, QRectF(), QRectF(), purpose);
+        if (matchesSnapRule) {
+            recordEnforcedSnapTarget(w, cached->geometry);
+        }
         return true;
     }
     return false;

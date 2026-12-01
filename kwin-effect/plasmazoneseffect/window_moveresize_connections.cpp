@@ -516,6 +516,9 @@ void PlasmaZonesEffect::drainResizeHold(const QRect& frame)
         notifyWindowResized(w, start, frame);
     }
     m_tilingHandler->noteFreeGeometryAfterGesture(w, /*resized=*/true);
+    if (m_enforcedSnapTargets.contains(w)) {
+        scheduleSnapGeometryWatchdogCheck(w, "userResize");
+    }
 }
 
 } // namespace PlasmaZones
