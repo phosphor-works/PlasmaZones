@@ -468,6 +468,9 @@ Item {
     function _setShaderParamsOnAll() {
         return writers._setShaderParamsOnAll.apply(writers, arguments);
     }
+    function _setShaderParamOnAll() {
+        return writers._setShaderParamOnAll.apply(writers, arguments);
+    }
     function _setShaderPresetOnAll() {
         return writers._setShaderPresetOnAll.apply(writers, arguments);
     }
