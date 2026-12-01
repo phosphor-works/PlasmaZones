@@ -1231,6 +1231,12 @@ private:
                              std::optional<QRect> stripOfferOnDeferredReplay = std::nullopt);
     bool fullscreenBailsApply(KWin::EffectWindow* window) const; ///< applyWindowGeometry's (fullscreenBails)
     quint64 beginGeometryCommand(KWin::EffectWindow* window); ///< bump its command stamp, drop a pending replay
+    void scheduleWaylandTileResizeNudge(KWin::EffectWindow* window, const QRect& target, const QSize& committedBefore,
+                                        quint64 commandStamp);
+    bool matchesSnapToZoneRule(KWin::EffectWindow* w, const QString& windowId = QString()) const;
+    void recordEnforcedSnapTarget(KWin::EffectWindow* window, const QRect& target);
+    void clearEnforcedSnapTarget(KWin::EffectWindow* window);
+    void scheduleSnapGeometryWatchdogCheck(KWin::EffectWindow* window, const char* reason);
     void notifyActiveWindowRawFirst(); ///< KWin's raw active window, else the stacking walk's (F523)
     /// The rect applyWindowGeometry will REQUEST of KWin for a tile request:
     /// X11/XWayland frames are constrained to the client's WM_SIZE_HINTS and
@@ -1280,6 +1286,9 @@ public Q_SLOTS:
     // KWinCompositorBridge via clearScreenIdCache)
     // ═══════════════════════════════════════════════════════════════════════════════
 public:
+    /// Clear any enforced snap-rule watchdog target for @p windowId (called when unsnapped/floated).
+    void clearEnforcedSnapTargetById(const QString& windowId);
+
     /// Access the compositor bridge (for shared code that needs compositor-agnostic window ops)
     ICompositorBridge* compositorBridge() const
     {
@@ -3528,6 +3537,21 @@ private:
     // contract as the pair above.
     PhosphorRules::RuleSet m_decorationExclusionRuleSet;
     PhosphorRules::RuleEvaluator m_decorationExclusionEvaluator{m_decorationExclusionRuleSet};
+
+    // SnapToZone rule slice of the unified Rule store, refreshed at
+    // loadRuleAnimationsFromDbus. Drives open-time maximize hand-back and the
+    // continuous geometry watchdog for windows snapped by a SnapToZone rule.
+    PhosphorRules::RuleSet m_snapZoneRuleSet;
+    PhosphorRules::RuleEvaluator m_snapZoneRuleEvaluator{m_snapZoneRuleSet};
+
+    struct EnforcedSnapTarget
+    {
+        QRect target;
+        qint64 lastReapplyMs = 0;
+        int consecutiveReapplies = 0;
+        bool pendingCheck = false;
+    };
+    QHash<const KWin::EffectWindow*, EnforcedSnapTarget> m_enforcedSnapTargets;
 
     // Set-level gates for the live-field rule evictions, recomputed at the
     // loadRuleAnimationsFromDbus sync point (recomputeLiveFieldRuleGates): any

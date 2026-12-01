@@ -241,9 +241,16 @@ void PlasmaZonesEffect::setupWindowConnections(KWin::EffectWindow* w)
                     pushRestoreRect(window);
                 }
                 m_tilingHandler->cancelAxisOnlyMaximize(window);
+                if ((horizontal || vertical) && !m_daemonGate.inGeometryApply
+                    && m_enforcedSnapTargets.contains(window)) {
+                    scheduleSnapGeometryWatchdogCheck(window, "axisMaximized");
+                }
                 return;
             }
             m_shaderManager.m_lastFullyMaximized.insert(window, fullyMaximized);
+            if (fullyMaximized && !m_daemonGate.inGeometryApply && m_enforcedSnapTargets.contains(window)) {
+                scheduleSnapGeometryWatchdogCheck(window, "fullMaximized");
+            }
             // IsMaximized is a matchable rule field with the same
             // cache-key staleness as IsMinimized (see the minimizedChanged
             // metadata lambda below) — invalidate on the genuine
@@ -746,6 +753,10 @@ void PlasmaZonesEffect::setupWindowConnections(KWin::EffectWindow* w)
             // way.
             if (!m_daemonGate.inGeometryApply && !m_scrollOfferedColumn.isEmpty()) {
                 readColumnAnswer(safeW.data(), windowId);
+            }
+            if (!m_daemonGate.inGeometryApply && !safeW->isUserMove() && !safeW->isUserResize()
+                && m_enforcedSnapTargets.contains(safeW.data())) {
+                scheduleSnapGeometryWatchdogCheck(safeW.data(), "frameChanged");
             }
             // Body 0 — deferred maximize-morph completion. The maximize
             // state edge above arms this entry when it fires before the

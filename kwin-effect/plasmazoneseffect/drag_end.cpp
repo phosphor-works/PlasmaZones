@@ -611,6 +611,11 @@ void PlasmaZonesEffect::callEndDrag(KWin::EffectWindow* window, const QString& w
                         // broadcast already landed.
                         m_navigationHandler->setWindowFloating(windowId, false);
                         m_snapHandler->markWindowSnapped(windowId, scr);
+                        if (matchesSnapToZoneRule(safeWindow, windowId)) {
+                            recordEnforcedSnapTarget(safeWindow, snapGeometry);
+                        } else {
+                            clearEnforcedSnapTarget(safeWindow);
+                        }
                         // Floating → snapped changes the Mode / IsSnapped rule
                         // match fields. Invalidate the per-window match cache so a
                         // placement-scoped border / opacity rule re-resolves now,

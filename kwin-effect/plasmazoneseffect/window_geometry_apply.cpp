@@ -11,10 +11,14 @@
 #include "placementstatement.h"
 
 #include "tilinghandler/tilinghandler.h"
+#include "handlers/screenchangehandler.h"
 #include "compositor/windowanimator.h"
+#include "shader_internal.h"
 #include "shader_resolve.h"
 #include "window_query.h"
 #include "compositor/effectlogging.h"
+
+#include <PhosphorRules/RuleAction.h>
 
 #include <effect/effecthandler.h>
 #include <window.h>
@@ -384,6 +388,26 @@ void PlasmaZonesEffect::applyWindowGeometry(KWin::EffectWindow* window, const QR
     if (geo == commandedRectOf(window) && !m_windowAnimator->hasAnimation(window)
         && !ScrollDecisions::departureOwesLeg(m_daemonGate.departureLegOwed, originOverride, geo)) {
         qCDebug(lcEffect) << "moveResize: window already at target geometry, skipping:" << geo;
+        // A repeat apply of the same target rect (e.g. resolveWindowRestore
+        // landing milliseconds after instant snap restore, or a user re-snap)
+        // bumped commandStamp above and would otherwise cancel a pending
+        // Wayland tile-resize nudge. Re-arm it whenever the client still has
+        // not committed the commanded size.
+        if (window->isWaylandClient() && !allowDuringDrag && !m_tilingHandler->rectAtScrollPark(geo)) {
+            const QRect currentFrame = window->frameGeometry().toRect();
+            if (currentFrame.size() != geo.size()) {
+                scheduleWaylandTileResizeNudge(window, geo, currentFrame.size(), commandStamp);
+            } else if (currentFrame.topLeft() != geo.topLeft()) {
+                if (KWin::Window* kwMove = window->window()) {
+                    const QRectF beforeMove = window->frameGeometry();
+                    {
+                        const auto applyGuard = geometryApplyScope();
+                        kwMove->move(QPointF(geo.topLeft()));
+                    }
+                    repaintSnapRegions(window, beforeMove, geo);
+                }
+            }
+        }
         // Release first-frame open suppression here. The settle-detection
         // hook on windowFrameGeometryChanged would otherwise wait forever
         // for a configure that never fires (the resolved zone equals the
@@ -671,11 +695,16 @@ void PlasmaZonesEffect::applyWindowGeometry(KWin::EffectWindow* window, const QR
             const auto commitGuard = qScopeGuard([this, prevCommit] {
                 m_daemonGate.animatedApplyCommit = prevCommit;
             });
+            const QSize committedBefore = trueOldFrame.toRect().size();
+            const bool leavingPark = leavesScrollPark(window, geo);
             if (targetFrame.toRect().size() == commandedRectOf(window).size()) {
                 moveCarryingStaleAck(window, kw, targetFrame, commandStamp, m_daemonGate.commandStamps);
             } else {
                 moveResizeAnsweringStaleAck(window, kw, targetFrame, commandStamp, m_daemonGate.commandStamps,
-                                            leavesScrollPark(window, geo));
+                                            leavingPark);
+            }
+            if (!leavingPark && !m_tilingHandler->rectAtScrollPark(geo)) {
+                scheduleWaylandTileResizeNudge(window, geo, committedBefore, commandStamp);
             }
         }
 
@@ -1040,11 +1069,16 @@ void PlasmaZonesEffect::applyWindowGeometry(KWin::EffectWindow* window, const QR
         // skip above: the geometry carries qreal precision and a fractional-scale output leaves
         // sub-pixel residue, so an exact QSizeF equality would miss and send a
         // size-preserving placement down the configure path anyway.
+        const QSize committedBefore = trueOldFrame.toRect().size();
+        const bool leavingPark = leavesScrollPark(window, geo);
         if (geo.size() == commandedRectOf(window).size()) {
             moveCarryingStaleAck(window, kwinWindow, QRectF(geo), commandStamp, m_daemonGate.commandStamps);
         } else {
             moveResizeAnsweringStaleAck(window, kwinWindow, QRectF(geo), commandStamp, m_daemonGate.commandStamps,
-                                        leavesScrollPark(window, geo));
+                                        leavingPark);
+        }
+        if (!allowDuringDrag && !leavingPark && !m_tilingHandler->rectAtScrollPark(geo)) {
+            scheduleWaylandTileResizeNudge(window, geo, committedBefore, commandStamp);
         }
         // removeAnimation runs no completion, and an animator-driven shader
         // leg (durationMs == 0, the default window-morph on the placement
@@ -1063,6 +1097,227 @@ void PlasmaZonesEffect::applyWindowGeometry(KWin::EffectWindow* window, const QR
         qCWarning(lcEffect) << "Cannot get underlying Window from EffectWindow";
         endRestoreSuppression(window);
     }
+}
+
+void PlasmaZonesEffect::scheduleWaylandTileResizeNudge(KWin::EffectWindow* window, const QRect& target,
+                                                       const QSize& committedBefore, quint64 commandStamp)
+{
+    // Some Wayland clients (notably winewayland.drv) ignore plain
+    // xdg_toplevel.configure(w, h) resizes unless a Wayland state flag
+    // (such as xdg_toplevel_state::tiled) accompanies the configure.
+    // Wait briefly so normal Wayland clients ack the plain moveResize untouched;
+    // only if the committed frame size has not moved at all, briefly enter
+    // KWin's quick-tile state while overriding the geometry to @p target in the
+    // same tick (zero half-screen flash), then untile and re-anchor at @p target.
+    if (!window || !window->isWaylandClient() || target.size() == committedBefore) {
+        return;
+    }
+    const QPointer<KWin::EffectWindow> safeWindow = window;
+    QTimer::singleShot(150, this, [this, safeWindow, target, committedBefore, commandStamp]() {
+        if (!safeWindow || safeWindow->isDeleted()) {
+            return;
+        }
+        if (!m_daemonGate.commandStamps.isCurrent(safeWindow.data(), commandStamp)
+            || safeWindow->isUserMove() || safeWindow->isUserResize()
+            || fullscreenBailsApply(safeWindow.data())) {
+            return;
+        }
+        const QRect currentFrame = safeWindow->frameGeometry().toRect();
+        const QSize currentSize = currentFrame.size();
+        const int dw = qAbs(currentSize.width() - target.width());
+        const int dh = qAbs(currentSize.height() - target.height());
+        if (dw <= 2 && dh <= 2) {
+            // A Wayland client whose titlebar was stripped right after
+            // moveResize() can already match target.size() without sending a
+            // resize ack, stranding it at its pre-snap position. Commit the
+            // position directly via move().
+            if (currentFrame.topLeft() != target.topLeft()) {
+                if (KWin::Window* kwMove = safeWindow->window()) {
+                    qCInfo(lcEffect) << "Wayland client matched size but stayed at" << currentFrame.topLeft()
+                                     << "for" << getWindowId(safeWindow.data()) << "- moving to" << target.topLeft();
+                    const QRectF beforeMove = safeWindow->frameGeometry();
+                    {
+                        const auto applyGuard = geometryApplyScope();
+                        kwMove->move(QPointF(target.topLeft()));
+                    }
+                    repaintSnapRegions(safeWindow.data(), beforeMove, target);
+                }
+            }
+            return;
+        }
+        // Only nudge if the client ignored the resize (allow small deltas from
+        // titlebar/border toggling right after placement, without fighting
+        // clients like aspect-locked PiP that actively resized toward target).
+        const bool sizeUnchanged = qAbs(currentSize.width() - committedBefore.width()) <= 16
+            && qAbs(currentSize.height() - committedBefore.height()) <= 48;
+        if (!sizeUnchanged) {
+            return;
+        }
+        KWin::Window* kw = safeWindow->window();
+        if (!kw || kw->requestedTile()) {
+            return;
+        }
+        qCInfo(lcEffect) << "Wayland client ignored non-tiled resize for" << getWindowId(safeWindow.data())
+                         << "committed=" << currentSize << "target=" << target
+                         << "- nudging via temporary KWin tile state";
+        {
+            const auto applyGuard = geometryApplyScope();
+            kw->setQuickTileModeAtCurrentPosition(KWin::QuickTileFlag::Left);
+            kw->moveResize(QRectF(target));
+        }
+        QTimer::singleShot(120, this, [this, safeWindow, target, commandStamp]() {
+            if (!safeWindow || safeWindow->isDeleted()) {
+                return;
+            }
+            if (!m_daemonGate.commandStamps.isCurrent(safeWindow.data(), commandStamp)
+                || safeWindow->isUserMove() || safeWindow->isUserResize()) {
+                return;
+            }
+            KWin::Window* kwUntile = safeWindow->window();
+            if (!kwUntile) {
+                return;
+            }
+            const QRectF beforeUntile = safeWindow->frameGeometry();
+            {
+                const auto applyGuard = geometryApplyScope();
+                kwUntile->setQuickTileModeAtCurrentPosition(KWin::QuickTileFlag::None);
+                if (kwUntile->requestedTile()) {
+                    kwUntile->requestTile(nullptr);
+                }
+                kwUntile->moveResize(QRectF(target));
+            }
+            repaintSnapRegions(safeWindow.data(), beforeUntile, target);
+        });
+    });
+}
+
+bool PlasmaZonesEffect::matchesSnapToZoneRule(KWin::EffectWindow* w, const QString& windowId) const
+{
+    if (!w || w->isDeleted() || m_snapZoneRuleSet.isEmpty() || isExcludedBySnappingRule(w)) {
+        return false;
+    }
+    const QString wid = windowId.isEmpty() ? getWindowId(w) : windowId;
+    const PhosphorRules::ResolvedActions resolved = wid.isEmpty()
+        ? m_snapZoneRuleEvaluator.resolve(ruleQuery(w))
+        : m_snapZoneRuleEvaluator.resolveCached(wid, ruleQuery(w));
+    const auto placement = resolved.slot(QString(PhosphorRules::ActionSlot::Placement));
+    return placement && placement->type == PhosphorRules::ActionType::SnapToZone
+        && placement->params.value(PhosphorRules::ActionParam::EnforceGeometry).toBool(false);
+}
+
+void PlasmaZonesEffect::recordEnforcedSnapTarget(KWin::EffectWindow* window, const QRect& target)
+{
+    if (!window || window->isDeleted() || !target.isValid() || target.width() <= 0 || target.height() <= 0) {
+        return;
+    }
+    auto& entry = m_enforcedSnapTargets[window];
+    if (entry.target != target) {
+        entry.target = target;
+        entry.consecutiveReapplies = 0;
+    }
+}
+
+void PlasmaZonesEffect::clearEnforcedSnapTarget(KWin::EffectWindow* window)
+{
+    if (window) {
+        m_enforcedSnapTargets.remove(window);
+    }
+}
+
+void PlasmaZonesEffect::clearEnforcedSnapTargetById(const QString& windowId)
+{
+    if (windowId.isEmpty() || m_enforcedSnapTargets.isEmpty()) {
+        return;
+    }
+    if (KWin::EffectWindow* w = findWindowById(windowId)) {
+        m_enforcedSnapTargets.remove(w);
+    }
+}
+
+void PlasmaZonesEffect::scheduleSnapGeometryWatchdogCheck(KWin::EffectWindow* window, const char* reason)
+{
+    if (!window || window->isDeleted()) {
+        return;
+    }
+    auto it = m_enforcedSnapTargets.find(window);
+    if (it == m_enforcedSnapTargets.end() || it->pendingCheck) {
+        return;
+    }
+    it->pendingCheck = true;
+    const QPointer<KWin::EffectWindow> safeWindow = window;
+    const QByteArray reasonCopy(reason ? reason : "unknown");
+    QTimer::singleShot(250, this, [this, safeWindow, reasonCopy]() {
+        if (!safeWindow || safeWindow->isDeleted()) {
+            return;
+        }
+        auto entryIt = m_enforcedSnapTargets.find(safeWindow.data());
+        if (entryIt == m_enforcedSnapTargets.end()) {
+            return;
+        }
+        entryIt->pendingCheck = false;
+        if (safeWindow->isUserMove() || safeWindow->isUserResize() || fullscreenBailsApply(safeWindow.data())
+            || m_screenChangeHandler->isScreenChangeInProgress()) {
+            return;
+        }
+        const QString wid = getWindowId(safeWindow.data());
+        if (wid.isEmpty() || !isWindowMarkedSnapped(wid) || !matchesSnapToZoneRule(safeWindow.data(), wid)) {
+            m_enforcedSnapTargets.erase(entryIt);
+            return;
+        }
+        KWin::Window* kw = safeWindow->window();
+        if (!kw) {
+            return;
+        }
+        // Let an active Wayland tile-resize nudge finish untiling before checking drift.
+        if (kw->requestedTile()) {
+            return;
+        }
+        const QRect target = entryIt->target;
+        const bool isMaximized =
+            kw->maximizeMode() != KWin::MaximizeRestore || kw->requestedMaximizeMode() != KWin::MaximizeRestore;
+        const QRect current = safeWindow->frameGeometry().toRect();
+        const bool sizeDrifted =
+            qAbs(current.width() - target.width()) > 2 || qAbs(current.height() - target.height()) > 2;
+        const bool posDrifted = current.topLeft() != target.topLeft();
+        if (!isMaximized && !sizeDrifted && !posDrifted) {
+            entryIt->consecutiveReapplies = 0;
+            return;
+        }
+        const qint64 nowMs = ShaderInternal::shaderClockNowMs();
+        constexpr qint64 kBurstResetMs = 5000;
+        constexpr qint64 kMinReapplyIntervalMs = 400;
+        constexpr int kMaxConsecutiveReapplies = 6;
+        if (entryIt->lastReapplyMs > 0 && nowMs - entryIt->lastReapplyMs > kBurstResetMs) {
+            entryIt->consecutiveReapplies = 0;
+        }
+        if (entryIt->consecutiveReapplies >= kMaxConsecutiveReapplies) {
+            qCDebug(lcEffect) << "Snap rule watchdog pausing after" << entryIt->consecutiveReapplies
+                              << "re-applies for" << wid << "current=" << current << "target=" << target;
+            return;
+        }
+        if (entryIt->lastReapplyMs > 0 && nowMs - entryIt->lastReapplyMs < kMinReapplyIntervalMs) {
+            const int delayMs = static_cast<int>(kMinReapplyIntervalMs - (nowMs - entryIt->lastReapplyMs));
+            entryIt->pendingCheck = true;
+            QTimer::singleShot(qMax(50, delayMs), this, [this, safeWindow, reasonCopy]() {
+                if (auto retryIt = m_enforcedSnapTargets.find(safeWindow.data());
+                    retryIt != m_enforcedSnapTargets.end()) {
+                    retryIt->pendingCheck = false;
+                }
+                scheduleSnapGeometryWatchdogCheck(safeWindow.data(), reasonCopy.constData());
+            });
+            return;
+        }
+        entryIt->lastReapplyMs = nowMs;
+        ++entryIt->consecutiveReapplies;
+        qCInfo(lcEffect) << "Snap rule watchdog re-applying" << target << "for" << wid
+                         << "reason=" << reasonCopy.constData() << "current=" << current
+                         << "maximized=" << isMaximized;
+        if (isMaximized) {
+            const auto applyGuard = geometryApplyScope();
+            kw->maximize(KWin::MaximizeRestore);
+        }
+        applyWindowGeometry(safeWindow.data(), target, /*allowDuringDrag=*/false, /*skipAnimation=*/true);
+    });
 }
 
 } // namespace PlasmaZones
