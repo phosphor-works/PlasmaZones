@@ -472,6 +472,9 @@ PlasmaZonesEffect::ShaderBranchOutcome PlasmaZonesEffect::paintShaderTransitionW
             if (cached->iIsReversedLoc >= 0) {
                 shader->setUniform(cached->iIsReversedLoc, transition.reverse ? 1 : 0);
             }
+            if (cached->iLegSeedLoc >= 0) {
+                shader->setUniform(cached->iLegSeedLoc, transition.legSeed);
+            }
             if (cached->iSurfaceScreenPosLoc >= 0) {
                 // (surfaceX, surfaceY, screenW, screenH) in logical pixels.
                 // Window position is the redirected surface origin on

@@ -254,6 +254,11 @@ private:
         // packs get a per-frame stutter that is independent of the linear iTime
         // progress — matching the canonical animation contract's iFrame.
         int frameCount = 0;
+        // Per-leg random seed uploaded as iLegSeed, in [0, 1). Drawn once in
+        // the shared resolve prologue, so the outputs of one switch share one
+        // value, and the next switch or peek leg draws a new one. A peek leg
+        // that resumes the displaced one keeps that leg's seed.
+        float legSeed = 0.0f;
         bool captured = false;
     };
 
@@ -278,6 +283,7 @@ private:
         int iTimeLoc = -1;
         int iResolutionLoc = -1;
         int iFrameLoc = -1;
+        int iLegSeedLoc = -1;
         int iSwitchDeltaLoc = -1;
         // customParams[slot] / customColors[slot] uniform locations (-1 when the
         // shader omits the slot — the GLSL compiler prunes unreferenced ones).

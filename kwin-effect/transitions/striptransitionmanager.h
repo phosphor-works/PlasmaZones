@@ -277,6 +277,10 @@ private:
         StripMotionSampler motion;
         // Monotonic paint counter uploaded as iFrame, zero-based.
         int frameCount = 0;
+        // Per-leg random seed uploaded as iLegSeed, in [0, 1). Drawn on a
+        // fresh leg (a new pass, or the reset arm of notifyLeg) and kept
+        // through a retarget, which continues the same leg.
+        float legSeed = 0.0f;
     };
 
     /// An array of @p N uniform locations, every slot "unset" (-1).
@@ -300,6 +304,7 @@ private:
         int iTimeLoc = -1;
         int iResolutionLoc = -1;
         int iFrameLoc = -1;
+        int iLegSeedLoc = -1;
         int iStripMotionLoc = -1;
         int iStripAxisLoc = -1;
         int iStripRectLoc = -1;

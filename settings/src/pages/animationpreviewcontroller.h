@@ -109,6 +109,11 @@ public:
     /// is unknown.
     Q_INVOKABLE QVariantMap packInfo(const QString& packId) const;
 
+    /// A fresh `iLegSeed` value in [0, 1) for one preview leg. It uses
+    /// AnimationShaderContract::drawLegSeed(), the generator and range that
+    /// SurfaceAnimator and the compositor use.
+    Q_INVOKABLE qreal drawLegSeed() const;
+
     /// Advance the move-class simulation by one pane frame and upload its
     /// products: the 15 ms trail ring (phosphor-vortex's ghosts) and the
     /// wobble lattice, stepped through the same mesh_sim spring integrator

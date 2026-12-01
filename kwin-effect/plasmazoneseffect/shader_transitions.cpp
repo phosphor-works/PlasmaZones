@@ -592,6 +592,9 @@ bool PlasmaZonesEffect::beginShaderTransition(KWin::EffectWindow* window,
     // lifetime to the settle gate.
     transition.generation = ++m_shaderManager.m_shaderTransitionGenerationCounter;
     transition.reverse = reverse;
+    // Every install is a new leg, supersession included, so each one draws its
+    // own iLegSeed. The generator is the one SurfaceAnimator uses.
+    transition.legSeed = PhosphorAnimationShaders::AnimationShaderContract::drawLegSeed();
     // Stamp the close-grab flag so endShaderTransition knows to release
     // refWindow + WindowClosedGrabRole on teardown. The new transition
     // inherits the prior transition's grab if supersession was a close-
