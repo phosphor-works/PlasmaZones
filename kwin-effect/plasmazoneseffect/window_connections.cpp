@@ -395,7 +395,7 @@ void PlasmaZonesEffect::setupWindowConnections(KWin::EffectWindow* w)
         connect(
             kwTile, &KWin::Window::requestedTileChanged, this,
             [this, safeW]() {
-                if (safeW) {
+                if (safeW && !m_waylandTileNudgeActive.contains(safeW.data())) {
                     m_tilingHandler->cancelStripQuickTile(safeW.data());
                 }
             },

@@ -3552,6 +3552,10 @@ private:
         bool pendingCheck = false;
     };
     QHash<const KWin::EffectWindow*, EnforcedSnapTarget> m_enforcedSnapTargets;
+    // Windows currently inside scheduleWaylandTileResizeNudge's temporary 120 ms
+    // KWin QuickTileFlag::Left state, so Scrolling mode's queued requestedTileChanged
+    // handler does not immediately strip the nudge before the client receives it.
+    QSet<const KWin::EffectWindow*> m_waylandTileNudgeActive;
 
     // Set-level gates for the live-field rule evictions, recomputed at the
     // loadRuleAnimationsFromDbus sync point (recomputeLiveFieldRuleGates): any

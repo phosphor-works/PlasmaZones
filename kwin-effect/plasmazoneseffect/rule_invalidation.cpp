@@ -56,8 +56,8 @@ void PlasmaZonesEffect::invalidateRuleCacheForStateChange(const QString& windowI
     // where its cache clear lives — gating it out would pin a placement-scoped
     // ScrollFactor verdict for the session.
     if (m_shaderManager.animationRuleSet().isEmpty() && !hasWindowAppearanceDefault() && !hasDecorationTreeContent()
-        && m_snappingExclusionRuleSet.isEmpty() && m_decorationExclusionRuleSet.isEmpty()
-        && m_snapZoneRuleSet.isEmpty() && m_shaderManager.effectVerdictRuleSet().isEmpty()) {
+        && m_snappingExclusionRuleSet.isEmpty() && m_decorationExclusionRuleSet.isEmpty() && m_snapZoneRuleSet.isEmpty()
+        && m_shaderManager.effectVerdictRuleSet().isEmpty()) {
         return;
     }
     // Coalesce: a single float toggle emits BOTH windowFloatingChanged and

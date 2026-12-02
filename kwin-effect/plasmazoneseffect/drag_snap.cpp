@@ -104,10 +104,9 @@ void PlasmaZonesEffect::tryAsyncSnapCall(const QString& interface, const QString
                 // verb sets (the auto-fill on drop); a restore reply
                 // re-states a placement the window had.
                 const bool matchesSnapRule = matchesSnapToZoneRule(window, windowId);
-                const PlacementStatement::Purpose purpose =
-                    (storePreSnap || matchesSnapRule)
-                        ? PlacementStatement::Purpose::UserVerb
-                        : PlacementStatement::Purpose::Restatement;
+                const PlacementStatement::Purpose purpose = (storePreSnap || matchesSnapRule)
+                    ? PlacementStatement::Purpose::UserVerb
+                    : PlacementStatement::Purpose::Restatement;
                 // The screen the reply places the window on, read from the
                 // rect, not from the window: an apply that changes its size
                 // or output has not landed yet (F117). The tracked screen is
