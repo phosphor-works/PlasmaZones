@@ -137,10 +137,9 @@ for all apps configures with `-DPLASMAZONES_INSTALL_SHADER_PACKS=OFF`.
 
 ## Contributing
 
-Report a bug or propose a change in the
-[PlasmaZones issues](https://github.com/phosphor-works/PlasmaZones/issues), or ask on the
-[Discord](https://discord.gg/9CQzAptdJ5). Commit messages use Conventional Commits. Every change follows the
-[phosphor-works conventions](https://github.com/phosphor-works/workspace/blob/main/claude/conventions.md).
+Report a bug in the [PlasmaZones issues](https://github.com/phosphor-works/PlasmaZones/issues), or ask on the
+[Discord](https://discord.gg/9CQzAptdJ5). [CONTRIBUTING.md](CONTRIBUTING.md) tells how to propose a change, which
+licenses apply, and how to sign off your commits.
 [Build and install](docs/BUILD.md) tells how to build and test a change and how to update the translations.
 
 To support the development, use [Ko-fi](https://ko-fi.com/fuddlesworth) or
