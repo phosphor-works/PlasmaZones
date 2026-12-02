@@ -422,6 +422,14 @@ public:
     /// offered-column centring for good (F123).
     void cancelStripQuickTile(KWin::EffectWindow* w);
 
+    /// Whether the Wayland reactive centring pass already centred @p windowId
+    /// inside @p zone (e.g. a fixed-size or min-size Wayland client).
+    bool isCenteredInZone(const QString& windowId, const QRect& zone) const
+    {
+        const auto it = m_centeredWaylandZones.constFind(windowId);
+        return it != m_centeredWaylandZones.constEnd() && it.value() == zone;
+    }
+
     /// What dropKWinTile found when it took a tile off: KWin's move-resize
     /// size and the client's frame size just before.
     struct KWinTileDrop

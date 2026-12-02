@@ -1090,9 +1090,9 @@ void PlasmaZonesEffect::fetchAllRulesOnce()
                 snapZoneRules.append(rule);
             }
         }
-        m_snapZoneRuleSet.setRules(
-            anyEnforcedSnapRule ? withoutNeverStampedRules(snapZoneRules, layoutsSeeded, &activeLayoutWithheld)
-                                : QList<PhosphorRules::Rule>{});
+        m_snapZoneRuleSet.setRules(anyEnforcedSnapRule
+                                       ? withoutNeverStampedRules(snapZoneRules, layoutsSeeded, &activeLayoutWithheld)
+                                       : QList<PhosphorRules::Rule>{});
         if (m_snapZoneRuleSet.isEmpty()) {
             m_enforcedSnapTargets.clear();
         }

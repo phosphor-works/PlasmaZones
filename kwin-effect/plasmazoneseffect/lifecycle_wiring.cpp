@@ -1025,6 +1025,7 @@ void PlasmaZonesEffect::connectWindowAndScreenSignals()
         // belongs to the new window.
         m_deferredGeometryReplay.remove(w);
         m_enforcedSnapTargets.remove(w);
+        m_waylandTileNudgeActive.remove(w);
         // Command stamp: bounded, and a recycled address starts with no stamp.
         m_daemonGate.commandStamps.forget(w);
         // Spurious-minimize-pair stamp — raw-pointer-keyed like its
