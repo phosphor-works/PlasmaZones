@@ -490,3 +490,4 @@ feature_summary(WHAT REQUIRED_PACKAGES_FOUND REQUIRED_PACKAGES_NOT_FOUND
                 FATAL_ON_MISSING_REQUIRED_PACKAGES)
 
 include(cmake/PhosphorCPack.cmake)
+# A probe of the Nix dependency cache. Not for merge.
