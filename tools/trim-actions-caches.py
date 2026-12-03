@@ -4,12 +4,13 @@
 """Delete the GitHub Actions caches no CI run will restore again.
 
 The repository's caches share 10 GB, and past that GitHub evicts the least
-recently used, which can be the very entry the next run on main restores. CI
-saves a new compiler cache on every run (.github/workflows/ci.yml), and the
-packaging repository's release workflow saves one for every package build
-(ccache-plasmazones-release-<flavour>-<run>-<attempt>, in that repository's own
-store, which its cache-cleanup.yml trims with this script), so without this the
-store fills with entries nothing reads:
+recently used, which can be the very entry the next run on main restores. The
+shared CI saves compiler caches only on main and deletes the older ones itself
+(.github/workflows/ci.yml). Other entries stay until something deletes them,
+and the packaging repository's release workflow saves one for every package
+build (ccache-plasmazones-release-<flavour>-<run>-<attempt>, in that
+repository's own store, which its cache-cleanup.yml trims with this script).
+Without this, the store fills with entries nothing reads:
 
   * a closed pull request's caches, which only that pull request restores;
   * a deleted branch's, and a tag's, which no later run restores;
