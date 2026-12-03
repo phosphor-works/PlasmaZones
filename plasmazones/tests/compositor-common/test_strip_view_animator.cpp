@@ -124,9 +124,11 @@ private:
     QList<KWin::LogicalOutput*> m_repaintedOutputs;
 
     /// AnimatedValue latches its start time on the FIRST advance() rather than
-    /// in start(), so a fresh or retargeted leg needs one tick before wall
-    /// time means anything to it. The effect gets this for free — every
-    /// prePaintScreen advances — but a hand-driven clock has to say it.
+    /// in start(), so a fresh leg needs one tick before wall time means
+    /// anything to it. The effect gets this for free, because every
+    /// prePaintScreen advances, but a hand-driven clock has to say it. A
+    /// retargeted leg needs no latch: its new segment starts at the last tick,
+    /// so the next tick moves it by the time since that tick.
     void latch()
     {
         m_animator->advanceAnimations();
@@ -344,8 +346,15 @@ void TestStripViewAnimator::secondDeltaMidFlightAccumulatesWithoutJumping()
     scroll(stripA(), fakeOutputA(), 600);
     QCOMPARE(m_animator->offsetAlongAxis(stripA()), 900.0);
 
+    // The retarget keeps the time base of the leg: its new segment starts at
+    // the last tick, so the first tick after it moves the strip with no latch.
+    // A held key retargets on every repeat, and a retarget that waited a tick
+    // to latch lost a frame of motion on each. The new 100 ms linear segment
+    // runs from the 900 offset, so 50 ms later the strip is halfway there.
+    tick(50);
+    QCOMPARE(m_animator->offsetAlongAxis(stripA()), 450.0);
+
     // And it still converges rather than accumulating forever.
-    latch();
     tick(500);
     QCOMPARE(m_animator->offsetAlongAxis(stripA()), 0.0);
 }
