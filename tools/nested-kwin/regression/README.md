@@ -215,6 +215,9 @@ daemon died or was replaced.
 | f1266-strip-fullscreen-keeps-column | 1 | a strip tile that goes fullscreen keeps its column, so the other columns keep their frames while it covers the output and after it leaves fullscreen (#1266) |
 | f1301-resume-strip-returns | 2 | a scrolling strip whose monitor is dropped and returns, the shape of a sleep that drops the connection, comes back whole: no window floats, the order holds, and each window is back at its frame, the focused one in view (#1301) |
 | f1313-desktop-move-follows | 1 | a move shortcut that takes a snapped window past the last zone to the next desktop also takes the view there, and the window keeps the focus (#1313) |
+| f1381-snapped-on-second-output | 2, S | staging for the two rows below: two apps snapped on Virtual-1 are saved in session.json |
+| f1381-login-autostart | 2, SK | in the login phase, two apps that KWin opens on Virtual-0 are restored to their snapped records on Virtual-1 (#1381) |
+| f1381-no-login-phase | 2, SK | control: with no login phase, the same two apps stay floating on Virtual-0 |
 | f1333-tile-self-resize | 1, S | a tiled Wayland window that resizes itself after it takes its tile, as Zen Browser does at launch, is put back in its tile once (#1333) |
 | fdrag-float-keeps-size | 1, FS | with column width and window height on "Window decides", a resized floating window drag-inserted into the strip with the trigger held is a column at its size on both axes (the drop indicator, the popup drop and the adopted arm are not staged) |
 | fsplash-sibling-size-scroll / -tile / -snap | 1, S | a splash under the minimum window size that closes before its app's main window opens does not hand the main window its frame: on scrolling and tiling it is a column or a tile, on snapping it opens at its own size |

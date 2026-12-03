@@ -18,7 +18,17 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 
+#include <chrono>
+
 namespace PlasmaZones {
+
+namespace {
+/// The PLASMAZONES_SESSION_START_NOW test switch (see queryPlasmaWorkspaceState).
+bool sessionStartsNow()
+{
+    return qEnvironmentVariableIntValue("PLASMAZONES_SESSION_START_NOW") == 1;
+}
+} // namespace
 
 void Daemon::queryPlasmaWorkspaceState()
 {
@@ -45,6 +55,13 @@ void Daemon::queryPlasmaWorkspaceState()
     // Every query starts from the fail-open default, so an inactive answer from a
     // previous run, or none at all, does not carry into this one.
     setPlasmaWorkspaceActive(true);
+    // A test switch: the nested-KWin harness has no systemd user manager, so it
+    // sets PLASMAZONES_SESSION_START_NOW to start the login phase when this
+    // daemon starts. Without it, a session with no systemd has no login phase.
+    if (sessionStartsNow()) {
+        m_runtime->setSessionStart(std::chrono::steady_clock::now());
+        qCInfo(lcDaemon) << "PLASMAZONES_SESSION_START_NOW is set: the session starts now";
+    }
     QDBusConnection sessionBus = QDBusConnection::sessionBus();
     if (!sessionBus.isConnected()) {
         qCDebug(lcDaemon) << "queryPlasmaWorkspaceState: session bus unavailable, leaving m_plasmaWorkspaceActive=true";
@@ -122,6 +139,9 @@ void Daemon::fetchPlasmaWorkspaceActiveState()
         setPlasmaWorkspaceActive(state == QLatin1String("active"));
         qCInfo(lcDaemon) << "plasma-workspace.target ActiveState at startup:" << state
                          << "plasmaWorkspaceActive=" << m_plasmaWorkspaceActive << "path=" << path;
+        if (m_plasmaWorkspaceActive) {
+            fetchPlasmaWorkspaceStartTime();
+        }
 
         QDBusConnection bus = QDBusConnection::sessionBus();
         // Disconnect first: QtDBus refuses a hook identical to one already
@@ -144,6 +164,48 @@ void Daemon::fetchPlasmaWorkspaceActiveState()
     });
 }
 
+void Daemon::fetchPlasmaWorkspaceStartTime()
+{
+    // The start of the session, for the login exception of the reopen contract
+    // (#1381): until the first window takes focus, KWin opens windows on its
+    // fallback output, so an autostarted app can open on a monitor where it has
+    // no record. The target's ActiveEnterTimestampMonotonic is when the session
+    // became active, in microseconds of CLOCK_MONOTONIC, the clock that
+    // std::chrono::steady_clock reads on Linux. It stays true across a restart
+    // of this daemon, so a restart does not start a second login phase.
+    const QString path = m_plasmaWorkspaceTargetPath;
+    if (path.isEmpty() || sessionStartsNow()) {
+        return;
+    }
+    QDBusMessage msg =
+        QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.systemd1"), path,
+                                       QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    msg << QStringLiteral("org.freedesktop.systemd1.Unit") << QStringLiteral("ActiveEnterTimestampMonotonic");
+    auto* watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, path](QDBusPendingCallWatcher* w) {
+        w->deleteLater();
+        if (m_shuttingDown || path != m_plasmaWorkspaceTargetPath) {
+            return;
+        }
+        QDBusPendingReply<QVariant> reply = *w;
+        if (reply.isError()) {
+            qCInfo(lcDaemon) << "plasma-workspace.target: ActiveEnterTimestampMonotonic Get failed:"
+                             << reply.error().message() << "— no login phase";
+            return;
+        }
+        const qulonglong usec = reply.value().toULongLong();
+        if (usec == 0) {
+            return;
+        }
+        const std::chrono::steady_clock::time_point start{std::chrono::microseconds(usec)};
+        m_runtime->setSessionStart(start);
+        qCInfo(lcDaemon)
+            << "plasma-workspace.target became active"
+            << std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - start).count()
+            << "s ago";
+    });
+}
+
 void Daemon::onPlasmaWorkspaceTargetPropertiesChanged(const QString& interfaceName,
                                                       const QVariantMap& changedProperties,
                                                       const QStringList& /*invalidatedProperties*/)
@@ -157,10 +219,16 @@ void Daemon::onPlasmaWorkspaceTargetPropertiesChanged(const QString& interfaceNa
     }
     const QString state = it->toString();
     const bool nowActive = (state == QLatin1String("active"));
+    const bool becameActive = nowActive && !m_plasmaWorkspaceActive;
     if (m_plasmaWorkspaceActive != nowActive) {
         qCInfo(lcDaemon) << "plasma-workspace.target state changed:" << state;
     }
     setPlasmaWorkspaceActive(nowActive);
+    // The session started while this daemon was already running (it can start
+    // before the target is active at login): the session starts now.
+    if (becameActive) {
+        m_runtime->setSessionStart(std::chrono::steady_clock::now());
+    }
 }
 
 void Daemon::setPlasmaWorkspaceActive(bool active)

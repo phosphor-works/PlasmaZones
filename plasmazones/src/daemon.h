@@ -100,6 +100,10 @@ private:
     /// Continuation of `queryPlasmaWorkspaceState()`: fetches ActiveState and
     /// subscribes to PropertiesChanged after GetUnit resolves.
     void fetchPlasmaWorkspaceActiveState();
+    /// Continuation of `fetchPlasmaWorkspaceActiveState()` for an active
+    /// target: fetches ActiveEnterTimestampMonotonic and hands it to the
+    /// runtime as the start of the session (EngineRuntime::setSessionStart).
+    void fetchPlasmaWorkspaceStartTime();
     /// Record the target's state and hand it to the runtime as whether the
     /// session is presentable.
     void setPlasmaWorkspaceActive(bool active);

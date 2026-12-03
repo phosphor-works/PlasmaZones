@@ -10,7 +10,8 @@
  * 2. PhosphorZones::Layout change -> stale assignment removal
  * 3. The free-geometry captures (recordFreeGeometry, recordFloatingClose)
  * 4. recordedSnapZones and the resnap from an autotile order
- * 5. The open claim (claimPlacementForOpen)
+ * 5. The open claim (claimPlacementForOpen), with the login exception
+ * 6. The engine's login restore onto another output (#1381)
  *
  * WIRE FORMAT NOTE: These tests construct WTS without a WindowRegistry, so
  * they drive legacy-compat "appId|uuid" composite fixtures to exercise the
@@ -26,6 +27,7 @@
 #include <QRect>
 #include <QScopeGuard>
 #include <QSignalSpy>
+#include <chrono>
 #include <memory>
 
 #include <PhosphorEngine/WindowRegistry.h>
@@ -1055,6 +1057,159 @@ private Q_SLOTS:
                                                                  QString(WindowPlacement::snapEngineId()));
         QVERIFY(onSnapping.has_value());
         QCOMPARE(onSnapping->windowId, QStringLiteral("app|k1"));
+    }
+
+    // The login exception (#1381). An app snapped on DP-1 opens at login on
+    // HDMI-A-1, where KWin put it before any window had focus. In the login
+    // phase the opener claims the snapped record on the other output; before
+    // the session start is known, and after the phase, it does not.
+    void testClaimPlacementForOpen_loginPhaseCrossOutput_data()
+    {
+        QTest::addColumn<int>("sessionAgeSeconds"); // -1: the start is not known
+        QTest::addColumn<bool>("claims");
+        QTest::newRow("login phase") << 1 << true;
+        QTest::newRow("start not known") << -1 << false;
+        QTest::newRow("after the login phase")
+            << static_cast<int>(PhosphorPlacement::WindowTrackingService::LoginPhaseDuration.count() + 1) << false;
+    }
+
+    void testClaimPlacementForOpen_loginPhaseCrossOutput()
+    {
+        using PhosphorEngine::WindowPlacement;
+        QFETCH(int, sessionAgeSeconds);
+        QFETCH(bool, claims);
+        if (sessionAgeSeconds >= 0) {
+            m_service->setSessionStart(std::chrono::steady_clock::now() - std::chrono::seconds(sessionAgeSeconds));
+        }
+        QCOMPARE(m_service->inLoginPhase(), claims);
+        const int desktop = m_layoutManager->currentVirtualDesktop();
+        auto snapped = PlasmaZones::TestHelpers::makePlacement(QStringLiteral("app|k1"), QStringLiteral("app"),
+                                                               WindowPlacement::stateSnapped(),
+                                                               WindowPlacement::snapEngineId(), QStringLiteral("DP-1"));
+        snapped.virtualDesktop = desktop;
+        QVERIFY(m_service->placementStore().record(snapped));
+
+        const auto claimed = m_service->claimPlacementForOpen(QStringLiteral("app|n1"), QStringLiteral("HDMI-A-1"),
+                                                              QString(WindowPlacement::snapEngineId()));
+        QCOMPARE(claimed.has_value(), claims);
+        if (claims) {
+            QCOMPARE(claimed->windowId, QStringLiteral("app|k1"));
+        }
+    }
+
+    // In the login phase the newest candidate still wins, so the last choice
+    // the user made counts: a float on the opening output that is newer than
+    // the snapped record on the other output is claimed, and an older one is
+    // not (the stale float that a failed login restore left, #1381).
+    void testClaimPlacementForOpen_loginPhaseNewestWins_data()
+    {
+        QTest::addColumn<bool>("floatIsNewer");
+        QTest::newRow("newer float on the opening output") << true;
+        QTest::newRow("older float on the opening output") << false;
+    }
+
+    void testClaimPlacementForOpen_loginPhaseNewestWins()
+    {
+        using PhosphorEngine::WindowPlacement;
+        QFETCH(bool, floatIsNewer);
+        m_service->setSessionStart(std::chrono::steady_clock::now());
+        const int desktop = m_layoutManager->currentVirtualDesktop();
+        auto snapped = PlasmaZones::TestHelpers::makePlacement(QStringLiteral("app|snapped"), QStringLiteral("app"),
+                                                               WindowPlacement::stateSnapped(),
+                                                               WindowPlacement::snapEngineId(), QStringLiteral("DP-1"));
+        snapped.virtualDesktop = desktop;
+        auto floated = PlasmaZones::TestHelpers::makePlacement(
+            QStringLiteral("app|floated"), QStringLiteral("app"), WindowPlacement::stateFloating(),
+            WindowPlacement::snapEngineId(), QStringLiteral("HDMI-A-1"), QRect(100, 100, 400, 300));
+        floated.virtualDesktop = desktop;
+        // record() stamps a rising sequence, so the order of the two calls
+        // decides which record is newer.
+        if (floatIsNewer) {
+            QVERIFY(m_service->placementStore().record(snapped));
+            QVERIFY(m_service->placementStore().record(floated));
+        } else {
+            QVERIFY(m_service->placementStore().record(floated));
+            QVERIFY(m_service->placementStore().record(snapped));
+        }
+
+        const auto claimed = m_service->claimPlacementForOpen(QStringLiteral("app|n1"), QStringLiteral("HDMI-A-1"),
+                                                              QString(WindowPlacement::snapEngineId()));
+        QVERIFY(claimed.has_value());
+        QCOMPARE(claimed->windowId, floatIsNewer ? QStringLiteral("app|floated") : QStringLiteral("app|snapped"));
+    }
+
+    // The login exception takes only a record whose own context still snaps:
+    // a record snapped on an output that tiles now is not claimed there.
+    void testClaimPlacementForOpen_loginPhaseSkipsATilingOutput()
+    {
+        using PhosphorEngine::WindowPlacement;
+        m_service->setSessionStart(std::chrono::steady_clock::now());
+        const int desktop = m_layoutManager->currentVirtualDesktop();
+        PhosphorZones::AssignmentEntry autotileEntry;
+        autotileEntry.mode = PhosphorZones::AssignmentEntry::Autotile;
+        autotileEntry.tilingAlgorithm = QStringLiteral("bsp");
+        m_layoutManager->setAssignmentEntryDirect(QStringLiteral("DP-1"), desktop, QString(), autotileEntry);
+        auto snapped = PlasmaZones::TestHelpers::makePlacement(QStringLiteral("app|k1"), QStringLiteral("app"),
+                                                               WindowPlacement::stateSnapped(),
+                                                               WindowPlacement::snapEngineId(), QStringLiteral("DP-1"));
+        snapped.virtualDesktop = desktop;
+        QVERIFY(m_service->placementStore().record(snapped));
+
+        const auto claimed = m_service->claimPlacementForOpen(QStringLiteral("app|n1"), QStringLiteral("HDMI-A-1"),
+                                                              QString(WindowPlacement::snapEngineId()));
+        QVERIFY(!claimed.has_value());
+    }
+
+    // The engine side of the login exception: a genuine open in the login
+    // phase restores the app's snapped record on the other output, into that
+    // output's zone. Outside the phase, and for a re-drive that is not an
+    // open, the window floats where it opened (the reopen contract).
+    void testResolveWindowRestore_loginOpenRestoresOnAnotherOutput_data()
+    {
+        QTest::addColumn<bool>("loginPhase");
+        QTest::addColumn<int>("reason");
+        QTest::addColumn<bool>("restores");
+        QTest::newRow("login open") << true << static_cast<int>(PhosphorEngine::RestoreReason::Open) << true;
+        QTest::newRow("open after login") << false << static_cast<int>(PhosphorEngine::RestoreReason::Open) << false;
+        QTest::newRow("pending sweep in the login phase")
+            << true << static_cast<int>(PhosphorEngine::RestoreReason::PendingSweep) << false;
+    }
+
+    void testResolveWindowRestore_loginOpenRestoresOnAnotherOutput()
+    {
+        using PhosphorEngine::WindowPlacement;
+        QFETCH(bool, loginPhase);
+        QFETCH(int, reason);
+        QFETCH(bool, restores);
+        m_engine->setLoginPhasePredicate([loginPhase] {
+            return loginPhase;
+        });
+        const auto clearPredicate = qScopeGuard([this] {
+            m_engine->setLoginPhasePredicate({});
+        });
+        const int desktop = m_layoutManager->currentVirtualDesktop();
+        WindowPlacement rec;
+        rec.windowId = QStringLiteral("app|orig");
+        rec.appId = QStringLiteral("app");
+        rec.screenId = QStringLiteral("DP-1");
+        rec.virtualDesktop = desktop;
+        PhosphorEngine::EngineSlot slot;
+        slot.state = WindowPlacement::stateSnapped();
+        slot.zoneIds = QStringList{m_zoneIds[1]};
+        rec.engines.insert(WindowPlacement::snapEngineId(), slot);
+        QVERIFY(m_service->placementStore().record(rec));
+
+        const PhosphorEngine::SnapResult result =
+            m_engine->resolveWindowRestore(QStringLiteral("app|new"), QStringLiteral("HDMI-A-1"), false,
+                                           static_cast<PhosphorEngine::RestoreReason>(reason));
+        QCOMPARE(result.shouldSnap, restores);
+        if (restores) {
+            QCOMPARE(result.screenId, QStringLiteral("DP-1"));
+            QCOMPARE(result.zoneIds, QStringList{m_zoneIds[1]});
+        } else {
+            QVERIFY2(m_service->placementStore().contains(QStringLiteral("app|orig"), QStringLiteral("app")),
+                     "the snapped record stays for an instance that opens on DP-1");
+        }
     }
 
 private:

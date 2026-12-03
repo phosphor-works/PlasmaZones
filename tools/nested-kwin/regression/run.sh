@@ -199,6 +199,9 @@ fown-restart-scroll fown-restart.sh 1 - PZ_FOWN_MODE=scroll
 f1266-strip-fullscreen-keeps-column f1266-strip-fullscreen-keeps-column.sh 1 -
 f1301-resume-strip-returns f1301-resume-strip-returns.sh 2 -
 f1313-desktop-move-follows f1313-desktop-move-follows.sh 1 -
+f1381-snapped-on-second-output f1381-snapped-on-second-output.sh 2 S
+f1381-login-autostart f1381-login-autostart.sh 2 SK after=f1381-snapped-on-second-output PZR_LOGIN=1
+f1381-no-login-phase f1381-login-autostart.sh 2 SK after=f1381-snapped-on-second-output PZR_LOGIN=0
 fdrag-float-keeps-size fdrag-float-keeps-size.sh 1 FS
 frestore-floated-size-gate frestore-floated-size-gate.sh 1 -
 fsplash-sibling-size-scroll fsplash-sibling-size.sh 1 S PZ_FSPLASH_MODE=scroll
