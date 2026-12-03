@@ -82,6 +82,11 @@ jobs:
         got="$(./result/bin/plasmazonesd --version)"
         echo "Built: $got"
         test -n "$got" || { echo "::error::plasmazonesd --version printed nothing"; exit 1; }
+        # The Phosphor libraries are a derivation of their own: the wrapper
+        # points Qt at their layer-shell plugin, which the daemon loads.
+        plugins=$(grep -a -o -E '/nix/store/[a-z0-9]{32}-phosphor-libs-[0-9a-f]{40}/lib/qt-6/plugins' result/bin/plasmazonesd | head -n 1)
+        test -n "$plugins" || { echo "::error::the wrapper of plasmazonesd names no plugin directory of phosphor-libs"; exit 1; }
+        ls "$plugins"/wayland-shell-integration/*phosphorwayland* || { echo "::error::$plugins has no layer-shell plugin"; exit 1; }
 
   # ─── JSON Schema: validate every bundled data file, and the packs and
   # curves of the pinned phosphor-shader-packs commit, against the committed

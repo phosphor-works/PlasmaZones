@@ -37,6 +37,7 @@
   # -- Nixpkgs standard arguments injected by callPackage --
   lib,
   stdenv,
+  callPackage,           # Builds the pinned phosphor-libs (nix/phosphor-libs.nix)
   fetchFromGitHub,       # Used when building from a pinned upstream release
   fetchurl,              # The pinned Luau and jsoncons archives (see `depsArchives`)
   linkFarm,              # Gathers them into one directory under their file names
@@ -86,13 +87,14 @@
 
 let
   # ── Source archives ──────────────────────────────────────────────────────
-  # The phosphor-libs commit, the branding release and the shader packs commit
-  # pinned (version, URL and SHA-256) in cmake/PlasmaZonesDependencies.cmake, and Luau and jsoncons,
-  # pinned by that phosphor-libs commit in its cmake/PhosphorDependencies.cmake. The build
-  # runs in the sandbox with no network, so they are fetched here as fixed-output
+  # The phosphor-libs, phosphor-engine-libs and phosphor-components commits,
+  # the branding release and the shader packs commit pinned (version, URL and
+  # SHA-256) in cmake/PlasmaZonesDependencies.cmake. The build runs in the
+  # sandbox with no network, so they are fetched here as fixed-output
   # derivations and handed to CMake as one directory (PHOSPHOR_DEPS_ARCHIVES in
   # cmakeFlags), holding each under the FILE name the pin gives it. CMake
-  # checks each archive against the pin's hash again before unpacking it.
+  # checks each archive against the pin's hash again before unpacking it. The
+  # phosphor-libs archive is also the source of the Phosphor libraries below.
   #
   # fetchurl, not fetchFromGitHub: the pin hashes the archive file itself, and
   # fetchurl's flat hash is that same SHA-256, where fetchFromGitHub would hash
@@ -100,31 +102,16 @@ let
   # sits in the comment beside it because check-conventions.py's dep-pins rule
   # reads it there, and fails when a URL or hex hash here stops matching the
   # pin. Bump both forms together.
+  phosphorLibsArchive = {
+    name = "phosphor-libs-f07072a3f69096e65a25b95b7b69d52ccc88e1fe.tar.gz";
+    path = fetchurl {
+      url = "https://github.com/phosphor-works/phosphor-libs/archive/f07072a3f69096e65a25b95b7b69d52ccc88e1fe.tar.gz";
+      # sha256 77c9c6ab07f4dc2e2af5e115ce4b8c0808bb3900a2a39e798fabc9b08550bae9
+      hash = "sha256-d8nGqwf03C4q9eEVzkuMCAi7OQCio555j6vJsIVQuuk=";
+    };
+  };
   depsArchives = linkFarm "plasmazones-deps-archives" [
-    {
-      name = "phosphor-libs-03f78403efbcaf210c7782fd89a7831817b472d4.tar.gz";
-      path = fetchurl {
-        url = "https://github.com/phosphor-works/phosphor-libs/archive/03f78403efbcaf210c7782fd89a7831817b472d4.tar.gz";
-        # sha256 e4067066fa36cb65681f8d9c3d28da44ff8d6f4352c909b70d00c50a4d06fb07
-        hash = "sha256-5AZwZvo2y2VoH42cPSjaRP+Nb0NSyQm3DQDFCk0G+wc=";
-      };
-    }
-    {
-      name = "luau-0.745.tar.gz";
-      path = fetchurl {
-        url = "https://github.com/luau-lang/luau/archive/refs/tags/0.745.tar.gz";
-        # sha256 53c22773bace6cabbabaead576fbc08d11a0317fce11a3dbf9d027dda6849248
-        hash = "sha256-U8Inc7rObKu6uurVdvvAjRGgMX/OEaPb+dAn3aaEkkg=";
-      };
-    }
-    {
-      name = "jsoncons-1.10.0.tar.gz";
-      path = fetchurl {
-        url = "https://github.com/danielaparker/jsoncons/archive/refs/tags/v1.10.0.tar.gz";
-        # sha256 c829350a2eece662beb378143e2ab1c1cbb07d703687bf168626665a8a7d8bc1
-        hash = "sha256-yCk1Ci7s5mK+s3gUPiqxwcuwfXA2h78WhiZmWop9i8E=";
-      };
-    }
+    phosphorLibsArchive
     {
       name = "phosphor-branding-0.3.1.tar.gz";
       path = fetchurl {
@@ -142,22 +129,53 @@ let
       };
     }
     {
-      name = "phosphor-components-c37070d08bec9ad46ff505d5f7d83b660283cb02.tar.gz";
+      name = "phosphor-components-8b25dbde7e0fc9782c2fb20685c9ec7ade02ed5e.tar.gz";
       path = fetchurl {
-        url = "https://github.com/phosphor-works/phosphor-components/archive/c37070d08bec9ad46ff505d5f7d83b660283cb02.tar.gz";
-        # sha256 7cc9d24dd2e90deaeeef99d952eb05206f0f131fba724b05c318120d6bfb8fd8
-        hash = "sha256-fMnSTdLpDeru75nZUusFIG8PEx+6cksFwxgSDWv7j9g=";
+        url = "https://github.com/phosphor-works/phosphor-components/archive/8b25dbde7e0fc9782c2fb20685c9ec7ade02ed5e.tar.gz";
+        # sha256 b377ba2eef2135a7d3d209ad88748eed2444bc2fa56c9de5a3d0ffa84ac4855a
+        hash = "sha256-s3e6Lu8hNafT0gmtiHSO7SREvC+lbJ3lo9D/qErEhVo=";
       };
     }
     {
-      name = "phosphor-engine-libs-9c7e68094e7eeea816962a8a824cf534357d8ca9.tar.gz";
+      name = "phosphor-engine-libs-c18d54b40fdd4f6d10c6ef5c48c7e9bb924baa15.tar.gz";
       path = fetchurl {
-        url = "https://github.com/phosphor-works/phosphor-engine-libs/archive/9c7e68094e7eeea816962a8a824cf534357d8ca9.tar.gz";
-        # sha256 ce00e1cc5fa99b8d39356086ed09eac6bec22b2894ebcbd97a9b43e1c306a9dd
-        hash = "sha256-zgDhzF+pm405NWCG7Qnqxr7CKyiU68vZeptD4cMGqd0=";
+        url = "https://github.com/phosphor-works/phosphor-engine-libs/archive/c18d54b40fdd4f6d10c6ef5c48c7e9bb924baa15.tar.gz";
+        # sha256 e5e18808e958281e1ee7865ce32b11b0fe890513ca2c6acc24b3940e6f75a179
+        hash = "sha256-5eGICOlYKB4e54Zc4ysRsP6JBRPKLGrMJLOUDm91oXk=";
       };
     }
   ];
+
+  # ── The Phosphor libraries ────────────────────────────────────────────────
+  # Built on their own from the pinned phosphor-libs archive, with the Luau and
+  # jsoncons archives that the pinned commit pins in its
+  # cmake/PhosphorDependencies.cmake. A derivation of its own, so a change to
+  # PlasmaZones does not build them again, and the Nix job of the shared CI
+  # caches it (passthru.dependencies below).
+  phosphorLibs = callPackage ./phosphor-libs.nix {
+    inherit withKdeFrameworks;
+    src = phosphorLibsArchive.path;
+    # The pinned commit.
+    version = lib.removeSuffix ".tar.gz" (lib.removePrefix "phosphor-libs-" phosphorLibsArchive.name);
+    archives = linkFarm "phosphor-libs-deps-archives" [
+      {
+        name = "luau-0.745.tar.gz";
+        path = fetchurl {
+          url = "https://github.com/luau-lang/luau/archive/refs/tags/0.745.tar.gz";
+          # sha256 53c22773bace6cabbabaead576fbc08d11a0317fce11a3dbf9d027dda6849248
+          hash = "sha256-U8Inc7rObKu6uurVdvvAjRGgMX/OEaPb+dAn3aaEkkg=";
+        };
+      }
+      {
+        name = "jsoncons-1.10.0.tar.gz";
+        path = fetchurl {
+          url = "https://github.com/danielaparker/jsoncons/archive/refs/tags/v1.10.0.tar.gz";
+          # sha256 c829350a2eece662beb378143e2ab1c1cbb07d703687bf168626665a8a7d8bc1
+          hash = "sha256-yCk1Ci7s5mK+s3gUPiqxwcuwfXA2h78WhiZmWop9i8E=";
+        };
+      }
+    ];
+  };
 in
 
 stdenv.mkDerivation (finalAttrs: {
@@ -197,6 +215,12 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   buildInputs = [
+    # ── The Phosphor libraries (nix/phosphor-libs.nix) ───────────────────────
+    # Linked with -DPHOSPHOR_LIBS_INSTALLED=ON below. wrapQtAppsHook also puts
+    # their Qt plugin directory, which holds the layer-shell plugin, on
+    # QT_PLUGIN_PATH.
+    phosphorLibs
+
     # ── Qt 6 runtime libraries ──────────────────────────────────────────────
     qt6.qtbase            # Core, Gui, Widgets, DBus — the Qt foundation
     qt6.qtdeclarative     # Qml, Quick, QuickControls2 — QML engine + runtime
@@ -299,10 +323,31 @@ stdenv.mkDerivation (finalAttrs: {
     # NixOS plugin layout — the same approach quickshell uses for its QML/plugins.
     "-DKDE_INSTALL_QTPLUGINDIR=${placeholder "out"}/${qt6.qtbase.qtPluginPrefix}"
 
-    # The pinned Luau and jsoncons archives (`depsArchives` above), for the
-    # offline build the sandbox requires.
+    # The pinned archives (`depsArchives` above), for the offline build the
+    # sandbox requires.
     "-DPHOSPHOR_DEPS_ARCHIVES=${depsArchives}"
+
+    # Link the Phosphor libraries of `phosphorLibs` where they are installed,
+    # instead of building the pinned tree and installing a private copy.
+    "-DPHOSPHOR_LIBS_INSTALLED=ON"
   ];
+
+  # Every derivation that the package builds from pinned sources and that is
+  # not PlasmaZones itself: the Phosphor libraries and the archives. The Nix
+  # job of the shared CI caches it.
+  passthru = {
+    inherit phosphorLibs;
+    dependencies = linkFarm "plasmazones-dependencies" [
+      {
+        name = "phosphor-libs";
+        path = phosphorLibs;
+      }
+      {
+        name = "archives";
+        path = depsArchives;
+      }
+    ];
+  };
 
   # ── Post-install fixups ───────────────────────────────────────────────────
   #

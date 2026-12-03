@@ -389,6 +389,11 @@ Use a skill in place of writing its procedure again.
   subprojects (`plasmazones_add_phosphor_libs()`, then `plasmazones_add_phosphor_engine_libs()`). PlasmaZones
   installs its own copy of the libraries that its programs use in `lib/phosphor-works/plasmazones`
   (`PHOSPHOR_EMBED_APP` of phosphor-libs).
+- The Nix package builds the pinned phosphor-libs as a derivation of its own (`nix/phosphor-libs.nix`) and links it
+  with `-DPHOSPHOR_LIBS_INSTALLED=ON`: no private copy of those libraries, and the layer-shell plugin comes from Qt's
+  plugin path. phosphor-engine-libs and phosphor-components are still built in the tree. Every other build embeds
+  phosphor-libs. `PLASMAZONES_PHOSPHOR_PACKAGES` in `cmake/PlasmaZonesDependencies.cmake` lists the packages that
+  the Nix build finds, so a new phosphor-libs library that PlasmaZones links goes there too.
 
 The items below name phosphor-libs. They apply to phosphor-engine-libs in the same way:
 `-DCPM_phosphor-engine-libs_SOURCE=<dir>`, `PHOSPHOR_ENGINE_LIBS_DIR=<checkout>` and
