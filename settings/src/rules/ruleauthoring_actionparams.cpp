@@ -130,7 +130,7 @@ QString paramLabel(const QString& type, const QString& key)
         return PhosphorI18n::tr("Respect minimum window sizes (off = let columns go narrower than their windows)");
     }
     if (type == ActionType::SetScrollCropStraddlers && key == ActionParam::Value) {
-        return PhosphorI18n::tr("Crop columns at the screen edge (off = keep them whole)");
+        return PhosphorI18n::tr("Crop columns at the screen edge (off = shrink them to fit)");
     }
     if (type == ActionType::SetScrollFocusNewWindows && key == ActionParam::Value) {
         return PhosphorI18n::tr("Focus new windows (off = keep focus where it is)");

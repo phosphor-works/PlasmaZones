@@ -3683,7 +3683,8 @@ private:
     /// presented on a hardware plane bypasses the effect chain and with it
     /// the crop, so the gate only forces composition where a crop is actually
     /// resolved).
-    bool m_cachedScrollCropStraddlers = false;
+    /// Seeded on, as ConfigDefaults::scrollingCropStraddlers() is.
+    bool m_cachedScrollCropStraddlers = true;
 
     // ── Scrolling tab indicator paint settings (compositor-drawn pills) ──
     //
