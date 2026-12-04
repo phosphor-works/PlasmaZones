@@ -573,6 +573,34 @@ SettingsController::SettingsController(QObject* parent)
         },
         this);
     connect(m_monitorScope, &MonitorScope::scopeScreenNameChanged, this, &SettingsController::scopeScreenNameChanged);
+    // The Virtual Screens page. Its state is staged, not config: the
+    // controller keeps its dirty mark, Reset and Discard (the "virtualscreens"
+    // branches of isPageDirty, resetPage and discardPage). A change of the
+    // dirty set covers an edit, an Apply, a Discard and a Reset, so the page
+    // reads its configuration again on it.
+    m_virtualScreenStaging = new VirtualScreenStaging({[this](const QString& id) {
+                                                           return getVirtualScreenConfig(id);
+                                                       },
+                                                       [this](const QString& id) {
+                                                           return getStagedVirtualScreenConfig(id);
+                                                       },
+                                                       [this](const QString& id) {
+                                                           return hasUnsavedVirtualScreenConfig(id);
+                                                       },
+                                                       [this](const QString& id, const QVariantList& screens) {
+                                                           stageVirtualScreenConfig(id, screens);
+                                                       },
+                                                       [this](const QString& id) {
+                                                           stageVirtualScreenRemoval(id);
+                                                       }},
+                                                      this);
+    connect(this, &SettingsController::dirtyPagesChanged, m_virtualScreenStaging,
+            &VirtualScreenStaging::stagingChanged);
+    m_virtualScreensPage =
+        new ConfigPage(QStringLiteral("virtualscreens"), *m_settingsValues, {},
+                       {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                        {QStringLiteral("virtualScreens"), QVariant::fromValue<QObject*>(m_virtualScreenStaging)}},
+                       this);
     // The Workspaces pages. Their Settings keys are Q_PROPERTY on Settings,
     // and the two HostSettings keys reach dirty tracking through
     // Settings::hostValueChanged, so no changed() of these pages is

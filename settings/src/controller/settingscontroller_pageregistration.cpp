@@ -133,11 +133,10 @@ void SettingsController::buildApplicationController()
     // category, but once the layout library moved into the placement modes
     // that category held this single child, and a one-child dropdown is pure
     // friction.
-    regVirtual(QStringLiteral("virtualscreens"), QString(),
-               PhosphorI18n::tr("Virtual Screens", "@title settings sidebar page"),
-               QStringLiteral("pages/screens/VirtualScreensPage.qml"), QStringLiteral("virtual-desktops"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
+    regPage(m_virtualScreensPage, QString(), PhosphorI18n::tr("Virtual Screens", "@title settings sidebar page"),
+            QStringLiteral("pages/screens/VirtualScreensPage.qml"), QStringLiteral("virtual-desktops"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
 #ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
     // Dynamic per-monitor workspaces: a top-level DRILL-IN parent like the
     // placement modes (empty qmlFile + children), carrying the same sidebar

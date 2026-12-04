@@ -120,7 +120,8 @@ foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page te
                      test_zone_selector_config_pages test_scrolling_columns_config_page
                      test_tiling_algorithm_config_page test_window_appearance_config_page
                      test_overlays_appearance_config_page test_shader_domain_config_pages
-                     test_workspaces_config_pages test_animations_general_config_page)
+                     test_workspaces_config_pages test_animations_general_config_page
+                     test_virtual_screens_config_page)
     add_executable(${_pz_page_test} pages/${_pz_page_test}.cpp ${_pz_config_page_srcs})
     target_link_libraries(${_pz_page_test} PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
         PhosphorControl::PhosphorControl)
@@ -135,6 +136,9 @@ target_sources(test_zone_selector_config_pages PRIVATE
 )
 target_sources(test_tiling_window_config_pages PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/perscreenoverrides.cpp
+)
+target_sources(test_virtual_screens_config_page PRIVATE
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/virtualscreenstaging.cpp
 )
 target_sources(test_workspaces_config_pages PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/namedworkspaces.cpp
