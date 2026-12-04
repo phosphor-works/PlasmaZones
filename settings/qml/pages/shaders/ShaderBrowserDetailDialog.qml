@@ -29,7 +29,11 @@ import "../../js/FontUtils.js" as FontUtils
  * Required:
  *   - `effect`: var — set by the host before calling `open()`.
  *   - `bridge`: QtObject — `shaderEffectUsages(id)`; optionally `previewController`.
+ *   - `presets`: QtObject — the preset bridge (ShaderPresetBridge) of the
+ *     family, or null. The host page gives it from its ConfigPage.
  * Optional:
+ *   - `pointerPresets`: QtObject — the preset bridge of the pointer packs,
+ *     for the decoration browser, which has two families.
  *   - `usagesRev`: int — invalidates the cached `shaderEffectUsages` result.
  *   - `usageHeaderTextFn`: function(count) → string — domain-tuned copy.
  *   - `usageCountFn`: function(effectId, usages) → int — the count the header
@@ -41,6 +45,8 @@ Kirigami.Dialog {
 
     property var effect: null
     required property var bridge
+    required property QtObject presets
+    property QtObject pointerPresets: null
     property int usagesRev: 0
     property var usageHeaderTextFn: function (count) {
         return i18ncp("@info shader usage section header", "Used in %n event", "Used in %n events", count);
@@ -155,18 +161,14 @@ Kirigami.Dialog {
     /// to the dialog: the browser has no assignment to store it on.
     property string _browsePresetId: ""
 
-    /// The family's preset bridge, picked the same way `previewController` is.
-    /// Null for a family the host did not hand one over for, which hides the
-    /// row rather than breaking it.
+    /// The family's preset bridge, from the host: `pointerPresets` for a
+    /// pointer pack, else `presets`. Null when the pack has no live preview,
+    /// or when the host gave no bridge for the family. Null hides the row.
     readonly property QtObject _presetBridge: {
-        if (root._animationPreview)
-            return settingsController.animationPresets;
         if (root._pointerPreview)
-            return settingsController.pointerPresets;
-        if (root._decorationPreview)
-            return settingsController.surfacePresets;
-        if (root._zonePreview)
-            return settingsController.overlayPresets;
+            return root.pointerPresets;
+        if (root._animationPreview || root._decorationPreview || root._zonePreview)
+            return root.presets;
         return null;
     }
 

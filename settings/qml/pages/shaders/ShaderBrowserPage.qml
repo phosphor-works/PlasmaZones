@@ -50,6 +50,12 @@ SettingsFlickable {
     id: root
 
     required property var bridge
+    /// The preset bridge (ShaderPresetBridge) of the family that the detail
+    /// dialog previews. The host page gives it from its ConfigPage.
+    required property QtObject presets
+    /// The preset bridge of the pointer packs. Only the decoration browser,
+    /// which has two families, gives it.
+    property QtObject pointerPresets: null
     /// Distinct QtCore.Settings category so each host page (Animations /
     /// Overlays / Decoration shaders) remembers its own group/sort choice
     /// independently. Hosts should set this to a unique, stable string.
@@ -778,6 +784,8 @@ SettingsFlickable {
         id: detailDialog
 
         bridge: root.bridge
+        presets: root.presets
+        pointerPresets: root.pointerPresets
         usagesRev: root._usagesRev
         usageHeaderTextFn: root.usageHeaderTextFn
         usageCountFn: root.usageCountFn

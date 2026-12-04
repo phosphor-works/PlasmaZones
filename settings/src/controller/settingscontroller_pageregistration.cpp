@@ -707,7 +707,11 @@ void SettingsController::buildApplicationController()
             QStringLiteral("pages/overlays/OverlaySetsPage.qml"), QStringLiteral("color-palette"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
-    regPage(m_overlaysPage.get(), QStringLiteral("overlays-library"),
+    // The overlays controller stages nothing (its edits are Settings
+    // writes), but it stays a headless staging domain, as it was when it was
+    // the page itself, so Apply still walks it.
+    m_app->registerDomain(m_overlaysPage.get());
+    regPage(m_overlaysShadersPage, QStringLiteral("overlays-library"),
             PhosphorI18n::tr("Shaders", "@title settings sidebar page"),
             QStringLiteral("pages/overlays/OverlaysLibraryPage.qml"), QStringLiteral("preferences-desktop-display"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),

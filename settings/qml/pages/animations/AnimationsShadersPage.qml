@@ -22,12 +22,13 @@ ShaderBrowserPage {
 
     // PageHost sets both before the page's bindings run, because this page's registry entry passes
     // context. `controller` is this page's ConfigPage, with the animations controller as the
-    // `shaders` part. settingsApp is declared even though this page does not read it: PageHost
+    // `shaders` part and the animation presets as the `presets` part. settingsApp is declared even though this page does not read it: PageHost
     // passes it to every such page.
     required property QtObject controller
     required property ApplicationController settingsApp
 
     bridge: page.controller.parts.shaders
+    presets: page.controller.parts.presets
     settingsCategory: "AnimationsShadersFilterBar"
     infoBannerText: i18n("Browse installed animation shaders. Assign shaders to specific events using the shader picker on any per-event sub-page (Window, Zone, OSD, etc.).")
     // Closures (not pre-evaluated strings) so `i18ncp` runs with the
