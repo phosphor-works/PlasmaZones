@@ -324,15 +324,18 @@ void SettingsSession::resetPage(const QString& page)
     }
 
     // Animation pages: reset to defaults, scoped like the decoration domain
-    // below. A SURFACE leaf clears only its own event subtree — its per-event
-    // timing-tree entries and its shader-tree overrides — leaving the other surfaces,
-    // General's config keys, and the library untouched. General resets only its
-    // config keys (enable / motion Profile / filtering). A library leaf resets
-    // the whole tree (both per-event trees plus every animation key). All staged
-    // like ordinary edits: the clears are config writes the committed baseline
-    // still holds, so Discard restores them and Save commits. Suppress onSettingsPropertyChanged during the reset;
-    // reconcile the whole animation leaf set below (a scoped reset can flip a sibling's badge, and any stale
-    // m_dirtyPages entry must clear too).
+    // below. A SURFACE leaf clears its own event subtree, which is its
+    // per-event timing-tree entries and its shader-tree overrides. It also
+    // resets the config keys the page owns (animationPageConfigKeys), for
+    // example the simple page's General keys or the Focused animation key of
+    // Windows. The other surfaces and the library stay untouched. General
+    // resets only its config keys (enable, motion Profile and filtering). A
+    // library leaf resets the whole tree (both per-event trees plus every
+    // animation key). All staged like ordinary edits: the clears are config
+    // writes the committed baseline still holds, so Discard restores them and
+    // Save commits. Suppress onSettingsPropertyChanged during the reset;
+    // reconcile the whole animation leaf set below (a scoped reset can flip a
+    // sibling's badge, and any stale m_dirtyPages entry must clear too).
     if (isAnimationPage(page)) {
         const AnimationPageScope scope = animationPageScope(page);
         // Set when a file clear does not complete. The reconcile and the
@@ -344,11 +347,11 @@ void SettingsSession::resetPage(const QString& page)
         {
             const ScopedFlag loadingScope(m_loading);
             if (scope.kind == AnimationPageScope::ConfigOnly) {
-                m_s.settings->resetKeys(animationGeneralConfigKeys());
+                m_s.settings->resetKeys(animationPageConfigKeys(page));
             } else if (scope.kind == AnimationPageScope::EventSubtree) {
                 // Files first. -1 means the clear did not complete (refused
                 // mid-discard, or a file could not be removed): leave the shader
-                // tree and the General keys un-reset so the page stays visibly
+                // tree and the page's own config keys un-reset so the page stays visibly
                 // dirty for a retry rather than reporting a half-done reset as
                 // clean, and tell the user why via pageResetFailed below.
                 if (m_s.animations != nullptr
@@ -366,12 +369,15 @@ void SettingsSession::resetPage(const QString& page)
                         })) {
                         m_s.settings->setShaderProfileTree(tree);
                     }
-                    // A page hosting the global timing / filter cards resets those
-                    // keys too (the condensed simple page). Deliberately the
-                    // General key list, NOT animationConfigKeys: the shader-tree
-                    // key is per-event state already handled per scope above.
-                    if (scope.includeGeneralKeys) {
-                        m_s.settings->resetKeys(animationGeneralConfigKeys());
+                    // A page that owns config keys resets them too. The simple
+                    // page hosts the global timing and filter cards, and
+                    // Windows has the Focused animation row. This is the page's
+                    // own key list, NOT animationConfigKeys, because the
+                    // shader-tree key is per-event state that the scope above
+                    // already handled.
+                    const Settings::ConfigKeyList keys = animationPageConfigKeys(page);
+                    if (!keys.isEmpty()) {
+                        m_s.settings->resetKeys(keys);
                     }
                 }
             } else {
@@ -529,12 +535,14 @@ void SettingsSession::discardPage(const QString& page)
     }
 
     // Animation pages: discard reverts to the committed baseline, scoped like the
-    // decoration domain below. A SURFACE leaf reverts only its own event subtree —
-    // its timing-tree entries (revertPendingUnder) and its shader-tree paths
-    // (restored to baseline) — so discarding OSDs cannot drop a pending Windows
-    // edit. General reverts only its config keys. A library leaf reverts the
-    // whole tree via discardKeys(animationConfigKeys()), which carries BOTH
-    // profile trees; revertPending alongside it only drops the page's memo.
+    // decoration domain below. A SURFACE leaf reverts only its own event
+    // subtree: its timing-tree entries (revertPendingUnder) and its
+    // shader-tree paths (restored to baseline). It also reverts only the
+    // config keys it owns (animationPageConfigKeys), so a discard on OSDs
+    // cannot drop a pending Windows edit. General reverts only its config
+    // keys. A library leaf reverts the whole tree via
+    // discardKeys(animationConfigKeys()), which carries BOTH profile trees;
+    // revertPending alongside it only drops the page's memo.
     // Reverting the shader tree re-emits shaderProfileTreeChanged, which the
     // controller observes to refresh the cards.
     if (isAnimationPage(page)) {
@@ -562,7 +570,7 @@ void SettingsSession::discardPage(const QString& page)
         {
             const ScopedFlag loadingScope(m_loading);
             if (scope.kind == AnimationPageScope::ConfigOnly) {
-                m_s.settings->discardKeys(animationGeneralConfigKeys());
+                m_s.settings->discardKeys(animationPageConfigKeys(page));
             } else if (scope.kind == AnimationPageScope::EventSubtree) {
                 if (m_s.animations != nullptr
                     && !m_s.animations->revertPendingUnder(
@@ -588,10 +596,11 @@ void SettingsSession::discardPage(const QString& page)
                         })) {
                         m_s.settings->setShaderProfileTree(current);
                     }
-                    // A page hosting the global timing / filter cards discards those
-                    // keys too (the condensed simple page), mirroring its reset scope.
-                    if (scope.includeGeneralKeys)
-                        m_s.settings->discardKeys(animationGeneralConfigKeys());
+                    // A page that owns config keys discards them too (the simple
+                    // page and Windows), mirroring its reset scope.
+                    const Settings::ConfigKeyList keys = animationPageConfigKeys(page);
+                    if (!keys.isEmpty())
+                        m_s.settings->discardKeys(keys);
                 }
             } else {
                 // WholeTree library leaf. Same gate as the subtree branch and

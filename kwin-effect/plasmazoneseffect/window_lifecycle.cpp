@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "plasmazoneseffect.h"
+#include "raisedecisions.h"
 #include "shader_internal.h"
 #include "compositor/effectlogging.h"
 
@@ -16,6 +17,11 @@
 
 #include <QLoggingCategory>
 #include <QPointer>
+#include <QRectF>
+
+#include <chrono>
+#include <optional>
+#include <utility>
 
 #include "desktopvisibility.h"
 #include "tilinghandler/tilinghandler.h"
@@ -683,6 +689,13 @@ void PlasmaZonesEffect::slotWindowClosed(KWin::EffectWindow* w)
 
 void PlasmaZonesEffect::slotWindowActivated(KWin::EffectWindow* w)
 {
+    // The Focused animation's focus-then-raise pairing lasts only while its
+    // window keeps the focus, so every focus edge reaches the tracker, a null
+    // one and one notifyWindowActivated rejects included.
+    if (RaiseDecisions::playsOnRaise(m_focusedMode)) {
+        m_raiseTracker.focusMoved(RaiseDecisions::keyOf(w));
+    }
+
     // No entry null-guard here, unlike slotWindowAdded / slotWindowClosed, and
     // that asymmetry is deliberate: `w == nullptr` is KWin telling us NOTHING is
     // focused any more, which is a real focus edge. isFocused is resolved as
@@ -742,6 +755,144 @@ void PlasmaZonesEffect::slotWindowActivated(KWin::EffectWindow* w)
     // updateAllDecorations tears down and re-applies the per-window border shader
     // (reconcileDecorationShader) for each tracked window.
     updateAllDecorations();
+}
+
+void PlasmaZonesEffect::slotStackingOrderChanged()
+{
+    if (!RaiseDecisions::playsOnRaise(m_focusedMode)) {
+        return;
+    }
+    const QList<KWin::EffectWindow*> now = coveringCandidates();
+    const std::optional<RaiseDecisions::FocusRaise> raise = m_raiseTracker.restacked(raiseStackOf(now), raiseClockMs());
+    if (!raise) {
+        return;
+    }
+    // The tracker's keys come from this stack and the ones before it, and
+    // windowDeleted drops a dead window's key, so the key names a live window.
+    for (KWin::EffectWindow* w : now) {
+        if (RaiseDecisions::keyOf(w) == raise->key) {
+            playFocusRaise(w, raise->covers);
+            return;
+        }
+    }
+}
+
+void PlasmaZonesEffect::playFocusRaise(KWin::EffectWindow* raised, QList<QRectF> covers)
+{
+    // A fullscreen effect (Overview and the like) draws its own scene, and the
+    // raise it ends with is the window the user picked there. KWin's Slide
+    // Back skips the same case.
+    if (KWin::effects->hasActiveFullScreenEffect()) {
+        return;
+    }
+    // A window back from minimized whose restore left it under a cover: a
+    // raise soon after ends the restore, which its un-minimize leg already
+    // shows (see m_raiseRestored). A later raise is the user's, and plays.
+    if (const auto restored = m_raiseRestored.constFind(raised); restored != m_raiseRestored.cend()) {
+        const bool endsRestore = RaiseDecisions::endsRestore(restored.value(), raiseClockMs());
+        m_raiseRestored.erase(restored);
+        if (endsRestore) {
+            return;
+        }
+    }
+    // The same surfaces notifyWindowActivated keeps the focus leg off: our own
+    // overlays, portal dialogs, plasmashell surfaces and the structurally
+    // unmanageable types. No fullscreen exemption: that one exists for the
+    // daemon's focus tracking, not for the animation.
+    const QString windowClass = raised->windowClass();
+    if (isOwnOverlayClass(windowClass) || isXdgDesktopPortalSurface(windowClass) || isPlasmaShellSurface(windowClass)
+        || isStructurallyUnmanageableWindowType(raised, nullptr, /*exemptFullscreen=*/false)) {
+        return;
+    }
+    // A scrolling tab swap owns the window's transition slot, for the reason
+    // given in notifyWindowActivated.
+    const ShaderTransition* const live = m_shaderManager.findTransition(raised);
+    if (live && live->tabSwap) {
+        return;
+    }
+    qCDebug(lcEffect) << "focused raise:" << raised->caption();
+    // Read before the install, which replaces the transition `live` points at.
+    const std::optional<quint64> priorGeneration = live ? std::optional<quint64>(live->generation) : std::nullopt;
+    tryBeginShaderForEvent(raised, PhosphorAnimation::ProfilePaths::WindowFocus, animationDurationMs());
+    if (m_focusedMode != RaiseDecisions::FocusedMode::Revealed) {
+        return;
+    }
+
+    // Revealed: limit the leg to the part the covers hid (see
+    // ShaderTransition::coverMask). Only a FRESH time-driven leg: one the
+    // install kept running from an earlier event started its clock before this
+    // raise and keeps its whole-window look. A window on a scrolling screen
+    // plays the whole window too, because its strip draws it at a view offset
+    // that the covers' global frames do not carry.
+    if (scrollManagedOutputFor(raised)) {
+        return;
+    }
+    ShaderTransition* const installed = m_shaderManager.findTransition(raised);
+    if (!installed || installed->durationMs <= 0 || (priorGeneration && installed->generation == *priorGeneration)) {
+        return;
+    }
+    // A surface-extent pack (such as bounce, fly-in or genie) also plays
+    // the whole window. Its quad spans the output, so the mask's plain-window
+    // sample would stretch the window texture over the whole output.
+    if (installed->surfaceExtent) {
+        qCDebug(lcEffect) << "focused unmasked: surface-extent pack on" << raised->windowClass();
+        return;
+    }
+    if (covers.isEmpty()) {
+        return;
+    }
+    if (covers.size() > ShaderInternal::kMaxCoverRects) {
+        covers.resize(ShaderInternal::kMaxCoverRects);
+    }
+    installed->coverRects = std::move(covers);
+    installed->coverMask = true;
+    qCDebug(lcEffect) << "focused reveal:" << raised->windowClass() << "covers" << installed->coverRects.size();
+}
+
+QList<KWin::EffectWindow*> PlasmaZonesEffect::coveringCandidates() const
+{
+    QList<KWin::EffectWindow*> out;
+    const auto windows = KWin::effects->stackingOrder();
+    out.reserve(windows.size());
+    for (KWin::EffectWindow* w : windows) {
+        // Kept-above windows (docks, a pinned player) sit over everything by
+        // design, so passing in front of one is not something the user did.
+        // The desktop test is per output (desktopvisibility.h): under
+        // per-output desktops a window is in view when its own output shows
+        // its desktop, whatever the global current desktop is.
+        if (w && !w->isDeleted() && !w->isMinimized() && !w->keepAbove() && isOnOwnOutputCurrentDesktop(w)
+            && w->isOnCurrentActivity() && (w->isNormalWindow() || w->isDialog())) {
+            out.append(w);
+        }
+    }
+    return out;
+}
+
+QList<RaiseDecisions::StackedWindow> PlasmaZonesEffect::raiseStackOf(const QList<KWin::EffectWindow*>& windows)
+{
+    QList<RaiseDecisions::StackedWindow> stack;
+    stack.reserve(windows.size());
+    const QRectF screens(KWin::effects->virtualScreenGeometry());
+    for (KWin::EffectWindow* w : windows) {
+        stack.append({RaiseDecisions::keyOf(w), QRectF(w->frameGeometry()).intersected(screens)});
+    }
+    return stack;
+}
+
+qint64 PlasmaZonesEffect::raiseClockMs()
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
+
+void PlasmaZonesEffect::captureRaiseSnapshot()
+{
+    if (RaiseDecisions::playsOnRaise(m_focusedMode)) {
+        m_raiseTracker.reset(raiseStackOf(coveringCandidates()));
+    } else {
+        m_raiseTracker.reset({});
+        m_raiseRestored.clear();
+    }
 }
 
 void PlasmaZonesEffect::notifyWindowClosed(KWin::EffectWindow* w, const QString& preTeardownScreenId)
@@ -897,8 +1048,31 @@ bool PlasmaZonesEffect::notifyWindowActivated(KWin::EffectWindow* w)
     // records, and withholding it would leave the next activation of this same
     // window reading as a change and firing a late focus leg into the middle
     // of the swap.
-    if (m_shaderManager.m_lastFocusShaderWindow.data() != w) {
-        m_shaderManager.m_lastFocusShaderWindow = w;
+    //
+    // In the Covered and Revealed modes of Animations.FocusedMode the leg plays
+    // only when this focus change pairs with a raise of the window over one
+    // that covered it (RaiseDecisions::FocusRaiseTracker). A raise that came
+    // first plays here. Otherwise the window waits for its raise in
+    // slotStackingOrderChanged. playFocusRaise keeps the tab-swap suppression.
+    //
+    // These modes do not use the stamp to skip A → popup → A. The wait ends on
+    // every focus edge, the rejected ones included (slotWindowActivated), so a
+    // window that gets the focus back must wait again, or its raise after
+    // A → desktop → A plays nothing. Playing needs a raise over a cover, which
+    // a popup that closes does not make, and a raise plays only once.
+    const bool focusChanged = m_shaderManager.m_lastFocusShaderWindow.data() != w;
+    m_shaderManager.m_lastFocusShaderWindow = w;
+    if (RaiseDecisions::playsOnRaise(m_focusedMode)) {
+        // Only the window that has the focus waits for its raise. The bring-up
+        // fallback (notifyActiveWindowRawFirst) reports a window that does
+        // not, and it plays nothing.
+        const RaiseDecisions::WindowKey key = RaiseDecisions::keyOf(w);
+        if (w == KWin::effects->activeWindow() && !m_raiseTracker.waitsFor(key)) {
+            if (std::optional<RaiseDecisions::FocusRaise> raise = m_raiseTracker.focused(key, raiseClockMs())) {
+                playFocusRaise(w, std::move(raise->covers));
+            }
+        }
+    } else if (focusChanged) {
         const ShaderTransition* const live = m_shaderManager.findTransition(w);
         if (!live || !live->tabSwap) {
             tryBeginShaderForEvent(w, PhosphorAnimation::ProfilePaths::WindowFocus, animationDurationMs());

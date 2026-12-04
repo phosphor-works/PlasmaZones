@@ -1593,6 +1593,15 @@ target_link_libraries(test_running_windows_decisions PRIVATE Qt6::Test Qt6::Core
 target_include_directories(test_running_windows_decisions PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
 add_test(NAME test_running_windows_decisions COMMAND test_running_windows_decisions)
 
+# The gate of the covered and revealed modes of the Focused animation setting
+# (plasmazoneseffect/raisedecisions.h). It decides whether a restack brought a
+# window to the front over a window that covered it, and pairs that raise with
+# the focus change. Same header-only reach.
+add_executable(test_raise_decisions ui/effect/test_raise_decisions.cpp)
+target_link_libraries(test_raise_decisions PRIVATE Qt6::Test Qt6::Core)
+target_include_directories(test_raise_decisions PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
+add_test(NAME test_raise_decisions COMMAND test_raise_decisions)
+
 # The absolute rect of a virtual screen (plasmazoneseffect/virtualscreengeometry.h):
 # edges rounded, re-derived when its output moves (F806). Same header-only reach,
 # plus PhosphorScreens::Core for the daemon's VirtualScreenDef::absoluteGeometry,

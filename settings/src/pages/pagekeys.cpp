@@ -16,6 +16,7 @@
 #include "common/engineruntimenamespace.h"
 
 #include "pages/pagetopology.h"
+#include "pages/animationpagescope.h"
 #include "pages/pagedata.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -122,9 +123,18 @@ const Settings::ConfigKeyList& animationGeneralConfigKeys()
     return keys;
 }
 
-// The WHOLE animation "value" surface — General's keys PLUS BOTH profile trees.
-// Used only by the non-surface library leaves (presets / motion sets / shaders),
-// whose Reset/Discard act on the entire editable tree.
+// The animation config keys of Animations > Windows: the Focused animation
+// host setting, whose row is in the Focused card.
+const Settings::ConfigKeyList& animationWindowsConfigKeys()
+{
+    static const Settings::ConfigKeyList keys = PhosphorControl::configKeys(animationsWindowsPageEntries());
+    return keys;
+}
+
+// The WHOLE animation "value" surface. It holds the keys of General and
+// Windows PLUS BOTH profile trees. Only the non-surface library leaves
+// (presets, motion sets and shaders) use it, because their Reset and Discard
+// act on the entire editable tree.
 //
 // Both trees must be here. Since schema v8 per-event timing is a config key like
 // everything else, and `revertPending()` no longer restores anything on its own
@@ -137,11 +147,27 @@ const Settings::ConfigKeyList& animationConfigKeys()
     using CD = ConfigDefaults;
     static const Settings::ConfigKeyList keys = []() {
         Settings::ConfigKeyList k = animationGeneralConfigKeys();
+        k.append(animationWindowsConfigKeys());
         k.append({CD::animationsGroup(), CD::shaderProfileTreeKey()});
         k.append({CD::animationsGroup(), CD::motionProfileTreeKey()});
         return k;
     }();
     return keys;
+}
+
+// The config keys that the dirty mark, Reset and Discard of @p page act on,
+// beside its event subtree. General and the simple page, which hosts the cards
+// of General, own the General keys. Windows owns the Focused animation key.
+// The library leaves own every key. The other event leaves own none.
+Settings::ConfigKeyList animationPageConfigKeys(const QString& page)
+{
+    if (page == QLatin1String("animations-general") || page == QLatin1String("animations-simple"))
+        return animationGeneralConfigKeys();
+    if (page == QLatin1String("animations-windows"))
+        return animationWindowsConfigKeys();
+    if (animationPageScope(page).kind == AnimationPageScope::WholeTree)
+        return animationConfigKeys();
+    return {};
 }
 
 // AnimationPageScope / animationPageScope / animationPathUnderAny /

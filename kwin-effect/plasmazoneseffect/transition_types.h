@@ -19,6 +19,7 @@
 #include <opengl/glshader.h>
 #include <opengl/gltexture.h>
 
+#include <QList>
 #include <QPointF>
 #include <QRect>
 #include <QRectF>
@@ -69,6 +70,12 @@ struct CachedShader
     int iAnchorSizeLoc = -1;
     int iAnchorPosInFboLoc = -1;
     int iAnchorRectInTextureLoc = -1;
+    /// Reveal mask uniforms (ShaderInternal::kwinCoverMaskBlock). -1 on a
+    /// shader compiled without the mask, or where the linker dropped them.
+    int pzCoverCountLoc = -1;
+    int pzCoverRectLoc[4] = {-1, -1, -1, -1};
+    int pzCoverSizeLoc = -1;
+    int pzCoverFeatherLoc = -1;
     /// `iWindowOpacity` location — -1 when the shader never reads
     /// `surfaceColor()` (so the GLSL linker dropped the uniform). paintWindow
     /// pushes the rule-resolved opacity here every frame so a SetOpacity rule
@@ -413,6 +420,15 @@ struct ShaderTransition
     /// their push mirrors iWindowOpacity, preserving their historical
     /// behaviour exactly.
     float oldSnapshotOpacity = 1.0f;
+    /// The Revealed mode of Animations.FocusedMode. Set only by
+    /// playFocusRaise, on a window.focus leg for a window raised over
+    /// covers. The pack runs at full strength inside coverRects (the covers'
+    /// frames in global logical coordinates, latched at the raise). Outside
+    /// them its output is laid over the plain window and fades out over
+    /// RaiseDecisions::RevealFeatherPx, so the part that was already visible
+    /// never thins. See ShaderInternal::kwinCoverMaskBlock.
+    bool coverMask = false;
+    QList<QRectF> coverRects;
     /// This leg IS the scrolling tab swap (`scrolling.tabSwitch`).
     ///
     /// Load-bearing against the focus leg, which contends for the same

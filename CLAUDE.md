@@ -300,8 +300,12 @@ A change of `ConfigSchemaVersion` is the one exception.
   `PhosphorConfig::IBackend`. The default backend is `JsonBackend`, in
   `~/.config/phosphor-works/plasmazones/config.json`.
 - `ConfigDefaults` holds each default value.
-- PlasmaZones' own choices about KWin and its own process are not engine settings: the consent to per-output
-  desktops, the takeover of the stock shortcuts, and the graphics API and GPU of the Rendering group.
+- These choices of PlasmaZones about KWin and its own process are not engine settings:
+  - the consent to per-output desktops
+  - the takeover of the stock shortcuts
+  - the graphics API and GPU of the Rendering group
+  - the Focused animation mode of the KWin effect, in the engine's Animations group
+
   `libs/plasmazones-core/src/common/hostsettings.{h,cpp}` declares them through the host settings extension
   (`HostSettingsExtension`), which `initPlasmaZonesHost()` installs at the start of each `main`. `HostSettings`
   serves them. `HostSettings::registerWith` adds the ones that the D-Bus settings registry serves, through

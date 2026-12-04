@@ -45,15 +45,20 @@ PLASMAZONES_EXPORT void initPlasmaZonesHost();
  *
  * They live in the engine's config file beside the keys the engine reads,
  * declared through the host settings extension:
- *  - in the engine's Workspaces.Behavior group, the consent for PlasmaZones to
+ *  - In the engine's Workspaces.Behavior group, the consent for PlasmaZones to
  *    turn KWin's per-output virtual desktops on (the PerOutputVirtualDesktops
- *    kwinrc key), a one-shot latch the daemon clears once it has used it, and
- *    machine-scoped; and the takeover of KWin's stock desktop-switch shortcuts
- *    while dynamic workspaces run;
- *  - in PlasmaZones' own Rendering group, the graphics API plasmazonesd draws
+ *    kwinrc key). It is a one-shot latch that the daemon clears once it has
+ *    used it, and it is machine-scoped. The group also holds the takeover of
+ *    KWin's stock desktop-switch shortcuts while dynamic workspaces run.
+ *  - In PlasmaZones' own Rendering group, the graphics API plasmazonesd draws
  *    its overlays with and the GPU it draws them on (machine-scoped). Both are
  *    read before QGuiApplication exists (readRenderingConfigFromDisk), so a
  *    change takes effect on the daemon's next start.
+ *  - In the engine's Animations group, when the KWin effect plays the
+ *    Focused animation and on which part of the window. It plays on every
+ *    focus change, only when a window comes to the front over one that
+ *    covered it, or only on the part that was covered. The effect reads it
+ *    through the daemon's settings registry and follows a change live.
  *
  * Each is a Q_PROPERTY for the settings app's QML, and announces a change
  * however it came about: a setter, a reload, a discard or a reset.
@@ -67,6 +72,8 @@ class PLASMAZONES_EXPORT HostSettings : public QObject
                    setWorkspacesRebindKWinShortcuts NOTIFY workspacesRebindKWinShortcutsChanged)
     Q_PROPERTY(QString renderingBackend READ renderingBackend WRITE setRenderingBackend NOTIFY renderingBackendChanged)
     Q_PROPERTY(QString gpuDevice READ gpuDevice WRITE setGpuDevice NOTIFY gpuDeviceChanged)
+    Q_PROPERTY(QString animationFocusedMode READ animationFocusedMode WRITE setAnimationFocusedMode NOTIFY
+                   animationFocusedModeChanged)
 
 public:
     /// @param settings The engine settings that store these keys. Not owned;
@@ -92,6 +99,11 @@ public:
     /// else to "auto".
     QString gpuDevice() const;
     void setGpuDevice(const QString& gpu);
+    /// When the KWin effect plays the Focused animation, and on which part of
+    /// the window. One of focusedModeOptions(). The schema coerces anything
+    /// else to the default.
+    QString animationFocusedMode() const;
+    void setAnimationFocusedMode(const QString& mode);
 
     /// The keys, in ConfigDefaults::workspacesBehaviorGroup().
     static QString manageKWinPerOutputKey();
@@ -100,6 +112,8 @@ public:
     static QString renderingGroup();
     static QString backendKey();
     static QString gpuKey();
+    /// The key, in ConfigDefaults::animationsGroup().
+    static QString focusedModeKey();
 
     /// "auto": Qt picks the graphics API.
     static QString defaultRenderingBackend();
@@ -107,6 +121,18 @@ public:
     /// for them are SettingsValueLabels'.
     static const QStringList& renderingBackendOptions();
     static QString normalizeRenderingBackend(const QString& raw);
+    /// "covered": the Focused animation plays only when the window that gets
+    /// the focus comes to the front over a window that covered part of it.
+    static QString defaultFocusedMode();
+    /// The legal Focused modes, in the order pickers offer them:
+    ///  - "always": every focus change, the whole window.
+    ///  - "covered": only a raise over a window that covered part of this
+    ///    one, the whole window.
+    ///  - "revealed": only such a raise, and only on the part that was covered,
+    ///    fading out past the edges of the windows that covered it.
+    /// The words for them are SettingsValueLabels'.
+    static const QStringList& focusedModeOptions();
+    static QString normalizeFocusedMode(const QString& raw);
     /// "auto": the driver picks the GPU.
     static QString defaultGpuDevice();
     /// "auto" or a well-formed lowercase "vendor:device" hex pair; anything
@@ -134,6 +160,7 @@ Q_SIGNALS:
     void workspacesRebindKWinShortcutsChanged();
     void renderingBackendChanged();
     void gpuDeviceChanged();
+    void animationFocusedModeChanged();
 
 private:
     Settings* m_settings;

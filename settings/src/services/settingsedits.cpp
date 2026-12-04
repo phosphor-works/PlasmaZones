@@ -19,8 +19,9 @@ void connectSettingsEdits(Settings& settings, QObject* receiver, const QMetaMeth
             QObject::connect(&settings, prop.notifySignal(), receiver, sink);
         }
     }
-    // A HostSettings key (the rendering backend and GPU, the two Workspaces
-    // keys) is a key of the same store, but it has no Q_PROPERTY on Settings.
+    // Every key that HostSettings declares (for example the rendering backend
+    // and GPU, or the Focused animation mode) is a key of the same store, but
+    // it has no Q_PROPERTY on Settings.
     // Settings::setHostValue announces a write of one with hostValueChanged
     // only, so without this connection an edit of one marks no page dirty.
     QObject::connect(&settings, QMetaMethod::fromSignal(&Settings::hostValueChanged), receiver, sink);

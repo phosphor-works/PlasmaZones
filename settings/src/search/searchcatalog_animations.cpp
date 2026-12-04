@@ -20,6 +20,13 @@ void seedAnimationEventAnchors(PhosphorControl::SearchController* search)
                PhosphorI18n::tr("Minimized"));
     addSetting(search, QStringLiteral("animations-windows"), QStringLiteral("window.appearance.focus"),
                PhosphorI18n::tr("Focused"));
+    // The row in the Focused card. AnimationEventCardList.qml also registers
+    // the anchor on the card's placeholder, from the entry's extraAnchors, so a
+    // search reaches it before the card is built.
+    addSetting(search, QStringLiteral("animations-windows"), QStringLiteral("animationFocusedMode"),
+               PhosphorI18n::tr("Focused animation"),
+               {PhosphorI18n::tr("focus"), PhosphorI18n::tr("raise"), PhosphorI18n::tr("covered"),
+                PhosphorI18n::tr("overlap"), PhosphorI18n::tr("front")});
     // Window Dragging page under Motion — the held-drag leaf lives on its
     // own page (see AnimationsWindowDraggingPage.qml).
     addSetting(search, QStringLiteral("animations-window-dragging"), QStringLiteral("window.movement.move"),

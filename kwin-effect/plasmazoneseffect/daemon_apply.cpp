@@ -1263,6 +1263,44 @@ void PlasmaZonesEffect::slotWindowMinimizedChanged(KWin::EffectWindow* w)
     }
     const bool minimized = w->isMinimized();
 
+    // The focus animation's covered-raise gate. A minimize or restore
+    // changes which windows can cover another without always restacking, so
+    // the tracker takes the stack again here: a restored window has to count
+    // as a cover for the next raise. A window back from minimized has its own
+    // leg (the un-minimize below), so the raise that ends its restore is not a
+    // covered raise. The taskbar's restore raises it while it is still
+    // minimized, so it is already uncovered here and nothing more is needed. A
+    // restore that leaves it under a cover marks it, and a covered raise of it
+    // within RaiseThenFocusMs is skipped (playFocusRaise). A spurious minimize
+    // pair (see below) can mark a tiled window that way too, and then a raise
+    // of it over a cover in that time plays nothing, which is the cheaper
+    // miss.
+    if (RaiseDecisions::playsOnRaise(m_focusedMode)) {
+        const QList<RaiseDecisions::StackedWindow> stack = raiseStackOf(coveringCandidates());
+        m_raiseTracker.resync(stack);
+        // Mark only a window that counts as a cover. One that does not (kept
+        // above, a utility window) never takes part in a raise, so a mark on
+        // it would never clear.
+        bool underCover = false;
+        if (!minimized) {
+            const RaiseDecisions::WindowKey key = RaiseDecisions::keyOf(w);
+            for (qsizetype i = 0; i < stack.size(); ++i) {
+                if (stack.at(i).key != key) {
+                    continue;
+                }
+                for (qsizetype j = i + 1; j < stack.size() && !underCover; ++j) {
+                    underCover = RaiseDecisions::covers(stack.at(i).frame, stack.at(j).frame);
+                }
+                break;
+            }
+        }
+        if (underCover) {
+            m_raiseRestored.insert(w, raiseClockMs());
+        } else {
+            m_raiseRestored.remove(w);
+        }
+    }
+
     // window.minimize shader transition fires for EVERY window the
     // animation filter admits — like the open / close / focus events, it
     // gates only on `shouldAnimateWindow` (enforced inside

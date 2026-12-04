@@ -20,8 +20,16 @@
 #include <QSet>
 #include <QTest>
 
+#include <algorithm>
+
 #include "app/compositionroot.h"
 #include "pages/pagekeys.h"
+#include "common/hostsettings.h"
+#include "pages/pagedata.h"
+
+#include <PhosphorConfig/Schema.h>
+#include <PhosphorEngineRuntime/ConfigDefaults.h>
+#include <PhosphorEngineRuntime/SettingsSchema.h>
 
 using namespace PlasmaZones;
 
@@ -61,8 +69,9 @@ class TestAnimationControllerPages : public QObject
 
 private Q_SLOTS:
     /// Each id is a leaf of the Animations tree, so the tree keeps its dirty
-    /// mark, Reset and Discard. The pages with page data or a part of their
-    /// own are not in the list.
+    /// mark, Reset and Discard. The leaves that the constructor makes in
+    /// another way, such as Animations > General and the condensed page, are
+    /// not in the list.
     void ids_areAnimationLeaves()
     {
         const QStringList& ids = animationControllerPageIds();
@@ -121,6 +130,64 @@ private Q_SLOTS:
         const QString timing = readSource(QStringLiteral("qml/components/GlobalTimingDefaultsCard.qml"));
         QVERIFY(timing.contains(QLatin1String("animations: card.controller.parts.shaders")));
         QVERIFY(!timing.contains(QLatin1String("settingsController")));
+    }
+
+    /// The config keys that the dirty mark, Reset and Discard of each page act
+    /// on. Windows owns the Focused animation key, and only Windows and the
+    /// library leaves act on it. General and the simple page own the General
+    /// keys, and the other event pages own none.
+    void pageConfigKeys_windowsOwnsTheFocusedMode()
+    {
+        const std::pair<QString, QString> focused{ConfigDefaults::animationsGroup(), HostSettings::focusedModeKey()};
+        QCOMPARE(animationPageConfigKeys(QStringLiteral("animations-windows")), Settings::ConfigKeyList{focused});
+        QCOMPARE(animationWindowsConfigKeys(), PhosphorControl::configKeys(animationsWindowsPageEntries()));
+        for (const char* page : {"animations-general", "animations-simple"}) {
+            const Settings::ConfigKeyList keys = animationPageConfigKeys(QLatin1String(page));
+            QCOMPARE(keys, animationGeneralConfigKeys());
+            QVERIFY2(!keys.contains(focused), page);
+        }
+        for (const char* page : {"animations-presets", "animations-motionsets", "animations-shaders"}) {
+            QCOMPARE(animationPageConfigKeys(QLatin1String(page)), animationConfigKeys());
+        }
+        QVERIFY(animationConfigKeys().contains(focused));
+        for (const QString& id : animationControllerPageIds()) {
+            if (id == QLatin1String("animations-windows") || id == QLatin1String("animations-presets")) {
+                continue;
+            }
+            QVERIFY2(animationPageConfigKeys(id).isEmpty(), qPrintable(id));
+        }
+    }
+
+    /// Every key of the two Animations schema groups, the host keys included,
+    /// is an animation config key. The animation pages are not in
+    /// pageOwnedConfigKeys, so test_page_owned_config_keys does not sweep these
+    /// groups. A key left out of animationConfigKeys() gets no dirty mark, no
+    /// Reset and no Discard on any page, and nothing else fails.
+    void everyAnimationsSchemaKeyIsOwned()
+    {
+        const PhosphorConfig::Schema schema = buildSettingsSchema();
+        const Settings::ConfigKeyList& owned = animationConfigKeys();
+        QStringList unowned;
+        int checked = 0;
+        for (const QString& group :
+             {ConfigDefaults::animationsGroup(), ConfigDefaults::animationsWindowFilteringGroup()}) {
+            const auto it = schema.groups.constFind(group);
+            QVERIFY2(it != schema.groups.constEnd(), qPrintable(group));
+            for (const PhosphorConfig::KeyDef& def : *it) {
+                ++checked;
+                if (!owned.contains({group, def.key})) {
+                    unowned.append(group + QLatin1Char('/') + def.key);
+                }
+            }
+        }
+        QVERIFY2(unowned.isEmpty(), qPrintable(unowned.join(QLatin1String("; "))));
+        // The host key must be in the schema, or the sweep would pass without
+        // the extension that adds it.
+        const auto animations = schema.groups.constFind(ConfigDefaults::animationsGroup());
+        QVERIFY(std::any_of(animations->cbegin(), animations->cend(), [](const PhosphorConfig::KeyDef& def) {
+            return def.key == HostSettings::focusedModeKey();
+        }));
+        QVERIFY(checked > 0);
     }
 };
 

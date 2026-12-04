@@ -90,6 +90,60 @@ const QString& ShaderInternal::kwinFinalizeColorBlock()
     return block;
 }
 
+const QString& ShaderInternal::kwinCoverMaskBlock()
+{
+    // The reveal mask (see ShaderTransition::coverMask). Spliced after
+    // kwinFinalizeColorBlock on the window-animation path only: it redefines
+    // PZ_FINALIZE_COLOR to composite the pack's output against the plain
+    // surface before the colorspace conversion. Inside the covered rects the
+    // pack's output stands as it is. Outside them the pack's output is laid
+    // OVER the plain surface, so the window never thins where it was already
+    // visible, and that overlay fades to the plain surface over pzCoverFeather
+    // pixels. Both colors already carry the window's opacity, so the overlay
+    // is scaled back to the larger of their two alphas: a translucent window
+    // does not get more opaque in the band. The pack's distortion therefore
+    // runs on past the edge of the covering window and dies out, instead of
+    // stopping on a hard line there.
+    //
+    // Rects are x0, y0, x1, y1 in pixels of the rect vTexCoord spans (Y-down).
+    // With pzCoverCount 0, which every other leg pushes, the macro is the
+    // pack's color unchanged and samples nothing extra.
+    //
+    // vTexCoord and surfaceColor() are named only inside the macro body, which
+    // expands in the generated main() (or bmw_compat's setOutputColor), after
+    // the prologue and animation_uniforms.glsl declared both.
+    static const QString block = QStringLiteral(
+        "uniform int pzCoverCount;\n"
+        "uniform vec4 pzCoverRect0;\n"
+        "uniform vec4 pzCoverRect1;\n"
+        "uniform vec4 pzCoverRect2;\n"
+        "uniform vec4 pzCoverRect3;\n"
+        "uniform vec2 pzCoverSize;\n"
+        "uniform float pzCoverFeather;\n"
+        "float pzCoverRectDist(vec2 p, vec4 r) {\n"
+        "    vec2 d = max(r.xy - p, p - r.zw);\n"
+        "    return -(length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0));\n"
+        "}\n"
+        "vec4 pzCoverComposite(vec4 c, vec4 s, vec2 uv) {\n"
+        "    if (pzCoverCount <= 0) return c;\n"
+        "    vec2 p = uv * pzCoverSize;\n"
+        "    float sd = pzCoverRectDist(p, pzCoverRect0);\n"
+        "    if (pzCoverCount > 1) sd = max(sd, pzCoverRectDist(p, pzCoverRect1));\n"
+        "    if (pzCoverCount > 2) sd = max(sd, pzCoverRectDist(p, pzCoverRect2));\n"
+        "    if (pzCoverCount > 3) sd = max(sd, pzCoverRectDist(p, pzCoverRect3));\n"
+        "    if (sd >= 0.0) return c;\n"
+        "    float w = 1.0 - smoothstep(0.0, max(pzCoverFeather, 1.0), -sd);\n"
+        "    vec4 o = c + s * (1.0 - c.a);\n"
+        "    float a = max(c.a, s.a);\n"
+        "    if (o.a > a) o *= a / o.a;\n"
+        "    return mix(s, o, w);\n"
+        "}\n"
+        "#undef PZ_FINALIZE_COLOR\n"
+        "#define PZ_FINALIZE_COLOR(c) pzFinalizeColor(pzCoverComposite((c), "
+        "pzCoverCount > 0 ? surfaceColor(vTexCoord) : vec4(0.0), vTexCoord))\n");
+    return block;
+}
+
 /// The compositor branch of a stage: PhosphorShaders::kwinCompositorSource,
 /// which splices `#define PHOSPHOR_KWIN` (and the desktop-only extension
 /// guard) after the shader's `#version` and strips the stage's varying

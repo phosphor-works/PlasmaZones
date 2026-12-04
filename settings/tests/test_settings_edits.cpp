@@ -57,6 +57,7 @@ private Q_SLOTS:
         QTest::newRow("rebind KWin shortcuts") << QStringLiteral("rebind");
         QTest::newRow("KWin consent") << QStringLiteral("consent");
         QTest::newRow("rendering backend") << QStringLiteral("backend");
+        QTest::newRow("Focused animation mode") << QStringLiteral("focused");
     }
     void hostEdit_reachesTheSink()
     {
@@ -72,6 +73,10 @@ private Q_SLOTS:
             host.setWorkspacesRebindKWinShortcuts(!host.workspacesRebindKWinShortcuts());
         } else if (which == QLatin1String("consent")) {
             host.setWorkspacesManageKWinPerOutput(!host.workspacesManageKWinPerOutput());
+        } else if (which == QLatin1String("focused")) {
+            host.setAnimationFocusedMode(host.animationFocusedMode() == QLatin1String("always")
+                                             ? QStringLiteral("revealed")
+                                             : QStringLiteral("always"));
         } else {
             host.setRenderingBackend(host.renderingBackend() == QLatin1String("opengl") ? QStringLiteral("vulkan")
                                                                                         : QStringLiteral("opengl"));
