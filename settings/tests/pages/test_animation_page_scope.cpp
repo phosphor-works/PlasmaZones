@@ -75,7 +75,6 @@ private Q_SLOTS:
         // (osd / popup / panel / widget / editor), which is silent data loss.
         const AnimationPageScope simple = animationPageScope(QStringLiteral("animations-simple"));
         QCOMPARE(simple.kind, AnimationPageScope::EventSubtree);
-        QVERIFY(simple.includeGeneralKeys);
         QVERIFY(simple.exclude.isEmpty());
 
         // Every card the page binds is in scope, including the movement parent

@@ -155,6 +155,21 @@ private Q_SLOTS:
                                 .arg(missing.join(QStringLiteral(", ")))));
     }
 
+    /// The bus setter of the Focused animation mode takes a known token,
+    /// after it lower-cases and trims it, and refuses any other value without
+    /// a write. A setter that coerced instead would report success for a
+    /// write that stored "covered", the default.
+    void testFocusedModeSetterRefusesAnUnknownMode()
+    {
+        const QString key = QStringLiteral("animationFocusedMode");
+        QVERIFY(m_adaptor->setSetting(key, QDBusVariant(QStringLiteral(" Revealed "))));
+        QCOMPARE(m_adaptor->getSetting(key).variant().toString(), QStringLiteral("revealed"));
+        QVERIFY(m_adaptor->setSetting(key, QDBusVariant(QStringLiteral("always"))));
+        QCOMPARE(m_adaptor->getSetting(key).variant().toString(), QStringLiteral("always"));
+        QVERIFY(!m_adaptor->setSetting(key, QDBusVariant(QStringLiteral("sometimes"))));
+        QCOMPARE(m_adaptor->getSetting(key).variant().toString(), QStringLiteral("always"));
+    }
+
     /// The editor is a SECOND process reading the SAME registry over the same bus, and it
     /// fails the same way: an unregistered key answers with an error and the editor keeps
     /// its built-in default, silently. The effect had a tripwire and the editor did not, so

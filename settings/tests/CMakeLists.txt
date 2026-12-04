@@ -15,6 +15,16 @@ include_directories(
     ${PROJECT_BINARY_DIR}/settings
 )
 
+# The page-keys TU and what it links with: the page topology, the page data
+# and the animation page scope. Every test that compiles the page keys takes
+# this list, so a new dependency of the page keys reaches each of them.
+set(PZ_TEST_PAGE_KEYS_SOURCES
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationpagescope.cpp
+)
+
 # Ownership invariants for the per-page config manifest.
 # Source lives under settings/ rather than config/, because it compiles the
 # settings app's page-topology TU. It is grouped under this banner because
@@ -22,17 +32,15 @@ include_directories(
 # Compiles the page-topology and page-keys TUs directly (the composition root
 # lives in the settings executable, not a library) and only ever calls their
 # static accessors, so no moc/vtable for the class itself is needed. The
-# page-keys TU reads the workspace types, and the test walks the PhosphorConfig
-# schema, so both libraries are named rather than reached through
-# plasmazones_core's PUBLIC link.
+# page-keys TU reads the workspace types and the animation page scope, and the
+# test walks the PhosphorConfig schema, so those libraries are named rather
+# than reached through plasmazones_core's PUBLIC link.
 add_executable(test_page_owned_config_keys
     test_page_owned_config_keys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PZ_TEST_PAGE_KEYS_SOURCES}
 )
 target_link_libraries(test_page_owned_config_keys PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
-    PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
+    PhosphorAnimation::PhosphorAnimation PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
     PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
 add_test(NAME test_page_owned_config_keys COMMAND test_page_owned_config_keys)
 
@@ -43,9 +51,7 @@ add_executable(test_page_registry
     ${PROJECT_SOURCE_DIR}/settings/src/pageadapter.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PZ_TEST_PAGE_KEYS_SOURCES}
 )
 target_link_libraries(test_page_registry PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
     PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
@@ -56,12 +62,10 @@ add_test(NAME test_page_registry COMMAND test_page_registry)
 # the registration and the QML agree. Compiled like the test above.
 add_executable(test_animation_controller_pages
     pages/test_animation_controller_pages.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PZ_TEST_PAGE_KEYS_SOURCES}
 )
 target_link_libraries(test_animation_controller_pages PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
-    PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
+    PhosphorAnimation::PhosphorAnimation PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
     PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
 target_compile_definitions(test_animation_controller_pages PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_animation_controller_pages COMMAND test_animation_controller_pages)
@@ -70,9 +74,7 @@ add_test(NAME test_animation_controller_pages COMMAND test_animation_controller_
 # registration and the QML agree. Compiled like the test above.
 add_executable(test_decoration_surface_pages
     pages/test_decoration_surface_pages.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PZ_TEST_PAGE_KEYS_SOURCES}
 )
 target_link_libraries(test_decoration_surface_pages PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
     PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
@@ -146,7 +148,8 @@ foreach(_pz_page_test test_editor_config_page test_scrolling_tabs_config_page te
                      test_overlays_appearance_config_page test_shader_domain_config_pages
                      test_workspaces_config_pages test_animations_general_config_page
                      test_virtual_screens_config_page test_overview_config_page
-                     test_general_config_page)
+                     test_general_config_page
+                     test_animations_windows_config_page)
     add_executable(${_pz_page_test} pages/${_pz_page_test}.cpp ${_pz_config_page_srcs})
     target_link_libraries(${_pz_page_test} PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
         PhosphorControl::PhosphorControl)
@@ -920,9 +923,7 @@ add_executable(test_page_slices
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/whatsnewhistory.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PZ_TEST_PAGE_KEYS_SOURCES}
 )
 target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::DBus plasmazones_core
     PhosphorFsLoader::PhosphorFsLoader PhosphorShortcuts::PhosphorShortcuts PhosphorRules::PhosphorRules
@@ -969,9 +970,7 @@ add_executable(test_layout_library_parts
     ${PROJECT_SOURCE_DIR}/settings/src/pages/placementorder.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/algorithmservice.cpp
     # isLibraryPage, and what the page keys link with.
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PZ_TEST_PAGE_KEYS_SOURCES}
     ${PZ_TEST_LAYOUT_STORE_SOURCES}
 )
 target_link_libraries(test_layout_library_parts PRIVATE ${PZ_TEST_LAYOUT_STORE_LIBS} pz_test_algorithm_scaffold
@@ -999,11 +998,10 @@ add_executable(test_settings_session
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_pagereset.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_prune.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingsedits.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
+    ${PZ_TEST_PAGE_KEYS_SOURCES}
     ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/stagingservice.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/settingscatalog.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/namedworkspaces.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/placementorder.cpp
@@ -1011,7 +1009,6 @@ add_executable(test_settings_session
     ${PROJECT_SOURCE_DIR}/settings/src/utils/virtualscreenutils.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/utils/screenhelper.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/utils/screenprovider.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationpagescope.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/decorationpagescope.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/profilepagecontroller.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore.cpp
@@ -1055,9 +1052,7 @@ add_executable(test_app_state
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/windowgeometry.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PZ_TEST_PAGE_KEYS_SOURCES}
 )
 target_link_libraries(test_app_state PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml Qt6::DBus plasmazones_core
     PhosphorFsLoader::PhosphorFsLoader PhosphorRules::PhosphorRules PhosphorControl::PhosphorControl

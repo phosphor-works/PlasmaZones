@@ -122,4 +122,10 @@ const QList<PhosphorControl::ConfigEntry>& windowAppearancePageEntries();
 /// pageOwnedConfigKeys.
 const QList<PhosphorControl::ConfigEntry>& animationsGeneralPageEntries();
 
+/// Animations > Windows (AnimationsWindowsPage.qml): the Focused animation
+/// host setting, whose row is in the Focused event card. The Animations tree
+/// keeps the dirty mark, Reset and Discard of this key
+/// (animationPageConfigKeys()), not pageOwnedConfigKeys.
+const QList<PhosphorControl::ConfigEntry>& animationsWindowsPageEntries();
+
 } // namespace PlasmaZones

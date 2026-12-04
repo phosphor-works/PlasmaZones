@@ -29,6 +29,7 @@ import "../../js/SearchAnchorHelpers.js" as SearchAnchors
  *       Accessible.name: i18n("Window animation events")
  *       headerText: i18n("…optional orientation banner…")
  *       eventModel: [ { eventPath, eventLabel, isParentNode }, ... ]
+ *       // an entry can add extraComponent and extraAnchors, see below
  *       simpleTiming: true                       // optional, see below
  *       headerComponent: Component { ... }       // optional, rendered BELOW headerText
  *   }
@@ -46,10 +47,16 @@ SettingsFlickable {
     required property ApplicationController settingsApp
 
     /// Ordered list of `{ eventPath: string, eventLabel: string,
-    /// isParentNode: bool, mirrorPaths?: [string] }` — one
+    /// isParentNode: bool, mirrorPaths?: [string],
+    /// extraComponent?: Component, extraAnchors?: [string] }` — one
     /// AnimationEventCard per entry, in order. `mirrorPaths` is optional
     /// and makes the card write its edits to those extra paths as well
-    /// (see AnimationEventCard.mirrorPaths).
+    /// (see AnimationEventCard.mirrorPaths). `extraComponent` is optional:
+    /// rows of the page that belong to this one event, shown in its card
+    /// (see AnimationEventCard.extraComponent). `extraAnchors` names the
+    /// search anchors of those rows. The rows register them when the card is
+    /// built, and until then this list registers them on the card's
+    /// placeholder, so a search reaches a row whose card is not built yet.
     property var eventModel: []
     /// `eventLabel` by `eventPath`, so a card can name an ancestor card of this page.
     readonly property var _eventLabels: {
@@ -137,6 +144,8 @@ SettingsFlickable {
                 // Events") carry isParentNode: true and are page-level group
                 // headers, not a single animation event.
                 readonly property bool searchable: cardLoader.modelData.isParentNode !== true && cardLoader.searchAnchor.length > 0
+                // The anchors of the rows in the card's extraComponent.
+                readonly property var extraAnchors: cardLoader.modelData.extraAnchors || []
 
                 Layout.fillWidth: true
                 // Reserve the real card height once built (a Loader's
@@ -220,14 +229,42 @@ SettingsFlickable {
                             pg.registerSearchAnchor(cardLoader.searchAnchor, cardLoader);
                         }
                     });
+                    // The rows of the card's extraComponent register their
+                    // own anchors when the card is built. Until then the
+                    // Loader stands in for them, as it does for the event
+                    // anchor above. A row registers through its own
+                    // Qt.callLater once it is built, which replaces the
+                    // Loader. If the card is already built when this call
+                    // runs, the rows have their own anchors, so the Loader
+                    // does not register over them.
+                    Qt.callLater(function () {
+                        if (!cardLoader || cardLoader.extraAnchors.length === 0)
+                            return;
+                        if (cardLoader.status === Loader.Ready)
+                            return;
+
+                        var pg = SearchAnchors.pageFor(cardLoader);
+                        if (!pg)
+                            return;
+
+                        for (var i = 0; i < cardLoader.extraAnchors.length; ++i)
+                            pg.registerSearchAnchor(cardLoader.extraAnchors[i], cardLoader);
+                    });
                 }
                 Component.onDestruction: {
-                    if (!cardLoader.searchable)
+                    if (!cardLoader.searchable && cardLoader.extraAnchors.length === 0)
                         return;
 
                     var pg = SearchAnchors.pageFor(cardLoader);
-                    if (pg)
+                    if (!pg)
+                        return;
+
+                    if (cardLoader.searchable)
                         pg.unregisterSearchAnchor(cardLoader.searchAnchor, cardLoader._registeredAnchorItem);
+                    // Removes only an entry that is still this Loader's: a
+                    // row that registered over it unregisters itself.
+                    for (var i = 0; i < cardLoader.extraAnchors.length; ++i)
+                        pg.unregisterSearchAnchor(cardLoader.extraAnchors[i], cardLoader);
                 }
                 // Once the card is built, re-register the anchor against the
                 // card ITSELF rather than this Loader. revealAnchor expands a
@@ -279,6 +316,7 @@ SettingsFlickable {
                     // drive a group of analogous events.
                     mirrorPaths: cardLoader.modelData.mirrorPaths || []
                     pageEventLabels: page._eventLabels
+                    extraComponent: cardLoader.modelData.extraComponent || null
                 }
             }
         }

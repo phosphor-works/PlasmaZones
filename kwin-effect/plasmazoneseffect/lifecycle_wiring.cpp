@@ -1005,6 +1005,11 @@ void PlasmaZonesEffect::connectWindowAndScreenSignals()
         // address from inheriting a dead window's desktop set (which would make
         // the handler misread the new window's first desktop edit).
         m_contextStampPerWindow.remove(w);
+        // The covered-raise tracker, for the same address-reuse reason: a new
+        // window at a dead one's address would read as already stacked, so its
+        // opening could count as a raise.
+        m_raiseTracker.forget(RaiseDecisions::keyOf(w));
+        m_raiseRestored.remove(w);
         // A window that dies mid-resize has nothing left to settle.
         if (m_resizeHold.window == w) {
             disconnect(m_resizeHold.ackWatch);
@@ -1085,6 +1090,21 @@ void PlasmaZonesEffect::connectWindowAndScreenSignals()
     });
 
     connect(KWin::effects, &KWin::EffectsHandler::windowActivated, this, &PlasmaZonesEffect::slotWindowActivated);
+
+    // The focus animation's only-when-covered gate (slotStackingOrderChanged,
+    // with the activation above). Its stack holds only the windows on the
+    // desktop their own output shows and on the current activity, so a switch
+    // takes it again. Otherwise the first restack on the new desktop would
+    // compare against the old stack.
+    // desktopChanged also fires for a switch on one output.
+    connect(KWin::effects, &KWin::EffectsHandler::stackingOrderChanged, this,
+            &PlasmaZonesEffect::slotStackingOrderChanged);
+    connect(KWin::effects, &KWin::EffectsHandler::desktopChanged, this, &PlasmaZonesEffect::captureRaiseSnapshot);
+    connect(KWin::effects, &KWin::EffectsHandler::currentActivityChanged, this,
+            &PlasmaZonesEffect::captureRaiseSnapshot);
+    // The default mode plays on a raise, so take the first stack now. The
+    // daemon's answer takes it again only when the mode changes.
+    captureRaiseSnapshot();
 
     // Update the daemon's primary screen override when KDE Display Settings change
     if (auto* ws = KWin::Workspace::self()) {

@@ -36,6 +36,7 @@
 #include "pixelsizedecisions.h"
 #include "placementlockdecisions.h"
 #include "placementstatement.h"
+#include "raisedecisions.h"
 #include "kwincompat.h" // KWinCompat::PaintResult — the paint hooks' return type per KWin version
 #include "shader_resolve.h"
 #include "types.h"
@@ -312,6 +313,12 @@ private Q_SLOTS:
     void slotWindowAdded(KWin::EffectWindow* w);
     void slotWindowClosed(KWin::EffectWindow* w);
     void slotWindowActivated(KWin::EffectWindow* w);
+    /// Feeds the restack to m_raiseTracker while m_focusedMode plays on a
+    /// raise (raisedecisions.h has the rule), and plays the window focus
+    /// animation when the restack brings the window that has waited since its
+    /// focus change up over a cover. A raise that comes before the focus
+    /// change plays from notifyWindowActivated.
+    void slotStackingOrderChanged();
     void slotMouseChanged(const QPointF& pos, const QPointF& oldpos, Qt::MouseButtons buttons,
                           Qt::MouseButtons oldbuttons, Qt::KeyboardModifiers modifiers,
                           Qt::KeyboardModifiers oldmodifiers);
@@ -887,6 +894,29 @@ private:
     /// re-seed uses this to fall back to the stacking walk when the raw
     /// active window is internally rejected; ordinary callers may ignore it.
     bool notifyWindowActivated(KWin::EffectWindow* w);
+    /// The windows that can cover another one, bottom to top, in the current
+    /// stacking order: normal windows and dialogs on the desktop their own
+    /// output shows and on the current activity that are not minimized,
+    /// deleted or kept above.
+    QList<KWin::EffectWindow*> coveringCandidates() const;
+    /// @p windows as a stack for RaiseDecisions, with the part of each
+    /// window's frame inside the bounding rectangle of the outputs
+    /// (virtualScreenGeometry). A scrolling strip parks its off-screen tiles
+    /// below every output, flush with the same edge, so their whole frames
+    /// overlap. Clipped, a parked tile neither covers a window nor is covered
+    /// by one.
+    static QList<RaiseDecisions::StackedWindow> raiseStackOf(const QList<KWin::EffectWindow*>& windows);
+    /// Milliseconds from a steady clock, for m_raiseTracker.
+    static qint64 raiseClockMs();
+    /// Start m_raiseTracker again from the current coveringCandidates(), or
+    /// empty it while the setting is off.
+    void captureRaiseSnapshot();
+    /// Play the window focus animation for @p raised, which got the focus and
+    /// came up over the windows with the frames @p covers. Skips a raise that
+    /// ends a restore (m_raiseRestored) and the surfaces notifyWindowActivated
+    /// keeps the focus leg off. In the Revealed mode it gives the leg the
+    /// covers for the reveal mask.
+    void playFocusRaise(KWin::EffectWindow* raised, QList<QRectF> covers);
     /// The exact id, else the same instance under another app prefix, else
     /// the one live window of the id's app when exactly one exists.
     KWin::EffectWindow* findWindowById(const QString& windowId) const;
@@ -3627,6 +3657,25 @@ private:
     // the startup race window.
     int m_cachedMinWindowWidth = 200;
     int m_cachedMinWindowHeight = 150;
+
+    // Animations.FocusedMode, a PlasmaZones host setting. In the Covered and
+    // Revealed modes the window focus animation plays only for a window that
+    // gets the focus and comes to the front over one that covered it, which
+    // m_raiseTracker decides from the activations and the restacks. Covered
+    // until the daemon answers, which is the setting's default.
+    RaiseDecisions::FocusedMode m_focusedMode = RaiseDecisions::FocusedMode::Covered;
+    // Pairs each focus change with its raise. Its keys are EffectWindow
+    // addresses, only compared, never dereferenced, and forgotten on
+    // windowDeleted so a recycled address cannot read as a window that was
+    // there before. Empty in the Always mode.
+    RaiseDecisions::FocusRaiseTracker m_raiseTracker;
+    // Windows back from minimized whose restore left them under a cover, with
+    // the raiseClockMs() of the restore. playFocusRaise skips a covered raise
+    // of one within RaiseThenFocusMs, because that raise ends the restore
+    // (RaiseDecisions::endsRestore), and drops the mark at the first covered
+    // raise. They still count as covers for other windows. Keys only
+    // compared, pruned on windowDeleted, and empty in the Always mode.
+    QHash<KWin::EffectWindow*, qint64> m_raiseRestored;
 
     // Animation window filtering — separate cache from the snapping/tiling
     // exclusions because the user can opt for divergent filter sets. The

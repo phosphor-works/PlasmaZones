@@ -48,6 +48,8 @@ import org.kde.kirigami as Kirigami
  *     pinning the inherited curve; simple mode just trims the chrome)
  *   - mirrorPaths: list<string> — extra event paths every write is echoed to,
  *     so one card can front several events (open mirrored onto close)
+ *   - extraComponent: Component — rows shown in the body, below the banners
+ *     and above the editor
  *
  * The `current*` and `locked*` aliases, and `overrideEnabled`, are public only
  * because the aliases have to resolve and the toggle state is derived. Do not
@@ -97,6 +99,13 @@ Item {
     /// an ancestor by the label the user sees on its card ("All Windows"), and
     /// falls back to the controller's label for an ancestor with no card here.
     property var pageEventLabels: ({})
+    /// Optional rows that belong to this one event and are not part of its
+    /// profile, such as the Focused animation choice on the Windows page.
+    /// The card shows them below the banners and above the shared editor.
+    /// The host page owns their values, and the card only places them. The
+    /// rows must not hide themselves (advancedOnly, a visible binding), because
+    /// the card keeps their height and the separator above them.
+    property Component extraComponent: null
 
     /// True while _setOverrideMerged is writing, so the overrideChanged each
     /// write emits does not re-enter refreshFromTree mid-loop.
@@ -863,6 +872,20 @@ Item {
                 // toast. Reading the -1 here would only duplicate that.
                 onClearShadowingRequested: root._clearShaderOverrideDescendantsOnAll()
                 onClearStaleParamsRequested: root._clearStaleParamDescendantsOnAll()
+            }
+
+            // ── Rows of the host page for this event ──────────────────
+            Loader {
+                id: extraLoader
+
+                Layout.fillWidth: true
+                active: root.extraComponent !== null
+                visible: extraLoader.status === Loader.Ready
+                sourceComponent: root.extraComponent
+            }
+
+            SettingsSeparator {
+                visible: extraLoader.status === Loader.Ready
             }
 
             // Section visibility splits the per-axis behaviour the

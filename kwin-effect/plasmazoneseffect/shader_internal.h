@@ -121,6 +121,19 @@ QByteArray injectKwinDefineAfterVersion(const QString& source, PhosphorShaders::
 /// own preprocess. Defined beside injectKwinDefineAfterVersion.
 const QString& kwinFinalizeColorBlock();
 
+/// The reveal mask's GLSL, for the Revealed mode of Animations.FocusedMode:
+/// the pzCover* uniforms and a PZ_FINALIZE_COLOR redefinition that lays the
+/// pack's output over the plain surface outside the covered rects and fades
+/// it out there. Spliced right after kwinFinalizeColorBlock, on the
+/// window-animation path only (it names vTexCoord and surfaceColor, which the
+/// pointer shaders do not have). See ShaderTransition::coverMask.
+const QString& kwinCoverMaskBlock();
+
+/// How many cover rects the mask takes. A raise uncovers more than this only
+/// rarely, and RaiseDecisions::coverFramesOfRaise puts the largest first, so
+/// the dropped ones hid the least.
+inline constexpr int kMaxCoverRects = 4;
+
 /// Load a user-texture file into a QImage in `Format_RGBA8888` for GL upload:
 /// PNG/JPG/etc. decode via `QImageReader`, `.svg` / `.svgz` rasterise via
 /// `QSvgRenderer` at @p svgMaxDim max-axis. Both branches are held to a 16 MiB

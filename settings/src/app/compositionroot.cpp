@@ -988,9 +988,11 @@ CompositionRoot::CompositionRoot()
 
     // The pages that edit or browse the shader domains through their domain
     // controller: a ConfigPage each, with the controller (or its set store)
-    // as a part. Only Overlays > Layouts owns a key. Its writes go through
-    // the overlays part, and the key is Q_PROPERTY on Settings, so no
-    // changed() of these pages is connected.
+    // as a part. No changed() of these pages is connected. Overlays > Layouts,
+    // Animations > Windows and the simple Animations page own config keys,
+    // and the comments below say why for the last two. Overlays > Layouts
+    // writes its key through the overlays part, and the key is Q_PROPERTY on
+    // Settings.
     const auto domainPage = [this](const QString& id, const QList<PhosphorControl::ConfigEntry>& entries,
                                    const QVariantMap& parts) {
         return new ConfigPage(id, *m_settingsValues, entries, parts, &m_owner);
@@ -1007,13 +1009,19 @@ CompositionRoot::CompositionRoot()
                                          {{QStringLiteral("shaders"), part(m_animationsPage)},
                                           {QStringLiteral("presets"), part(m_animationPresets.get())}});
     // The animation event pages and Animations > Presets edit the per-event
-    // trees through the animations controller. Their state is not a config
+    // trees through the animations controller. That state is not a config
     // entry: the Animations tree keeps their dirty mark, Reset and Discard
-    // (animationPageScope()).
+    // (animationPageScope()). Windows also has the Focused animation row, a
+    // HostSettings key that reaches dirty tracking through
+    // Settings::hostValueChanged, so its changed() is not connected.
     const QVariantMap animationParts{{QStringLiteral("shaders"), part(m_animationsPage)},
                                      {QStringLiteral("presets"), part(m_animationPresets.get())}};
     for (const QString& id : animationControllerPageIds()) {
-        m_animationControllerPages.insert(id, domainPage(id, {}, animationParts));
+        const bool windows = id == QLatin1String("animations-windows");
+        m_animationControllerPages.insert(
+            id,
+            domainPage(id, windows ? animationsWindowsPageEntries() : QList<PhosphorControl::ConfigEntry>{},
+                       animationParts));
     }
     // The simple Animations page lists event cards too, and hosts the two
     // cards of Animations > General, so it has their data. Its settings are

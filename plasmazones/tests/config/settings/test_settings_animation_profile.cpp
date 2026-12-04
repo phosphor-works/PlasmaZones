@@ -27,6 +27,7 @@
 #include <PhosphorEngineRuntime/ConfigBackends.h>
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Settings.h>
+#include "common/hostsettings.h"
 #include "helpers/IsolatedConfigGuard.h"
 
 using namespace PlasmaZones;
@@ -561,6 +562,76 @@ private Q_SLOTS:
         QCOMPARE(readObj.value(QLatin1String("curve")).toString(), QStringLiteral("nonexistent-plugin-curve"));
         QCOMPARE(readObj.value(QLatin1String("duration")).toInt(), 275);
         QCOMPARE(readObj.value(QLatin1String("minDistance")).toInt(), 7);
+    }
+
+    // =========================================================================
+    // Host key: Animations.FocusedMode (HostSettings)
+    // =========================================================================
+
+    /// "covered" by default, so the Focused animation plays only for a window
+    /// that comes to the front over a cover. The mode is stored in the
+    /// Animations group beside the engine's keys and announced only on a real
+    /// change. A fresh Settings reads it back after a save, and resetKeys
+    /// returns it to the default.
+    void hostFocusedMode_defaultsToCoveredAndRoundTrips()
+    {
+        IsolatedConfigGuard guard;
+        Settings settings;
+        HostSettings host(&settings);
+        QSignalSpy spy(&host, &HostSettings::animationFocusedModeChanged);
+        QCOMPARE(host.animationFocusedMode(), QStringLiteral("covered"));
+
+        host.setAnimationFocusedMode(QStringLiteral("revealed"));
+        QCOMPARE(host.animationFocusedMode(), QStringLiteral("revealed"));
+        QCOMPARE(spy.count(), 1);
+        host.setAnimationFocusedMode(QStringLiteral("revealed"));
+        QCOMPARE(spy.count(), 1);
+        QVERIFY(settings.save());
+
+        auto backend = PlasmaZones::createDefaultConfigBackend();
+        QCOMPARE(backend->group(ConfigDefaults::animationsGroup())->readString(HostSettings::focusedModeKey()),
+                 QStringLiteral("revealed"));
+        {
+            Settings reloaded;
+            HostSettings reloadedHost(&reloaded);
+            QCOMPARE(reloadedHost.animationFocusedMode(), QStringLiteral("revealed"));
+        }
+
+        settings.resetKeys({{ConfigDefaults::animationsGroup(), HostSettings::focusedModeKey()}});
+        QCOMPARE(host.animationFocusedMode(), QStringLiteral("covered"));
+        QCOMPARE(spy.count(), 2);
+    }
+
+    /// Every offered mode stores as itself. A value outside the list, such as
+    /// a hand-edited word, reads as the default instead of a mode the effect
+    /// does not know. Each row starts from a stored mode that is not the
+    /// expected one, so a write that stores nothing fails the row.
+    void hostFocusedMode_coercesUnknownValuesToDefault_data()
+    {
+        QTest::addColumn<QString>("written");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("always") << QStringLiteral("always") << QStringLiteral("always");
+        QTest::newRow("covered") << QStringLiteral("covered") << QStringLiteral("covered");
+        QTest::newRow("revealed") << QStringLiteral("revealed") << QStringLiteral("revealed");
+        QTest::newRow("case and space") << QStringLiteral(" Revealed ") << QStringLiteral("revealed");
+        QTest::newRow("unknown") << QStringLiteral("sometimes") << QStringLiteral("covered");
+        QTest::newRow("word true") << QStringLiteral("true") << QStringLiteral("covered");
+        QTest::newRow("empty") << QString() << QStringLiteral("covered");
+    }
+
+    void hostFocusedMode_coercesUnknownValuesToDefault()
+    {
+        QFETCH(QString, written);
+        QFETCH(QString, expected);
+        IsolatedConfigGuard guard;
+        Settings settings;
+        HostSettings host(&settings);
+        const QString start =
+            expected == QLatin1String("always") ? QStringLiteral("revealed") : QStringLiteral("always");
+        host.setAnimationFocusedMode(start);
+        QCOMPARE(host.animationFocusedMode(), start);
+        host.setAnimationFocusedMode(written);
+        QCOMPARE(host.animationFocusedMode(), expected);
     }
 };
 

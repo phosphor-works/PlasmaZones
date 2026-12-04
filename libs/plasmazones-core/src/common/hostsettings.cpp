@@ -47,6 +47,17 @@ void appendHostSchema(PhosphorConfig::Schema& schema)
                         "feature is on, since they walk the whole shared desktop pool rather than one monitor's "
                         "list. Restored on disable.")},
     };
+    schema.groups[ConfigDefaults::animationsGroup()] += QList<PhosphorConfig::KeyDef>{
+        {HostSettings::focusedModeKey(), HostSettings::defaultFocusedMode(), QMetaType::QString,
+         QStringLiteral("When the Focused animation plays, and on which part of the window. It can play on every "
+                        "focus change, or only when a window comes to the front over a window that covered it. In "
+                        "the last case it can play on the whole window or only on the part that was covered. Any other "
+                        "value means the default, which plays on the whole window only when it was covered."),
+         [](const QVariant& v) {
+             return QVariant(HostSettings::normalizeFocusedMode(v.toString()));
+         },
+         tokenChoices(HostSettings::focusedModeOptions())},
+    };
     // Each key coerces on read and write, so a hand-edited config cannot
     // persist a value startup would act on.
     schema.groups[HostSettings::renderingGroup()] = {
@@ -90,6 +101,13 @@ QList<HostEnumLabels> hostEnumLabels()
              {QStringLiteral("vulkan"), PhosphorI18n::tr("Vulkan")},
              {QStringLiteral("opengl"), PhosphorI18n::tr("OpenGL")},
          }},
+        {ConfigDefaults::animationsGroup(),
+         HostSettings::focusedModeKey(),
+         {
+             {QStringLiteral("always"), PhosphorI18n::tr("On every focus change")},
+             {QStringLiteral("covered"), PhosphorI18n::tr("When the window was covered")},
+             {QStringLiteral("revealed"), PhosphorI18n::tr("On the part that was covered")},
+         }},
     };
 }
 
@@ -126,6 +144,8 @@ HostSettings::HostSettings(Settings* settings, QObject* parent)
             } else if (key == rebindKWinDesktopShortcutsKey()) {
                 Q_EMIT workspacesRebindKWinShortcutsChanged();
             }
+        } else if (group == ConfigDefaults::animationsGroup() && key == focusedModeKey()) {
+            Q_EMIT animationFocusedModeChanged();
         }
     });
 }
@@ -164,6 +184,23 @@ void HostSettings::registerWith(SettingsService* service)
             setGpuDevice(normalized);
             return true;
         });
+    // The KWin effect reads this to choose when and where the Focused
+    // animation plays. An unknown token is refused like the backend token
+    // above.
+    service->registerHostSetting(
+        QStringLiteral("animationFocusedMode"), QStringLiteral("string"), ConfigDefaults::animationsGroup(),
+        focusedModeKey(),
+        [this]() {
+            return QVariant(animationFocusedMode());
+        },
+        [this](const QVariant& value) {
+            const QString requested = value.toString().toLower().trimmed();
+            if (!focusedModeOptions().contains(requested)) {
+                return false;
+            }
+            setAnimationFocusedMode(requested);
+            return true;
+        });
 }
 
 QString HostSettings::manageKWinPerOutputKey()
@@ -194,6 +231,16 @@ bool HostSettings::workspacesRebindKWinShortcuts() const
 void HostSettings::setWorkspacesRebindKWinShortcuts(bool takeOver)
 {
     m_settings->setHostValue(ConfigDefaults::workspacesBehaviorGroup(), rebindKWinDesktopShortcutsKey(), takeOver);
+}
+
+QString HostSettings::animationFocusedMode() const
+{
+    return m_settings->hostValue(ConfigDefaults::animationsGroup(), focusedModeKey()).toString();
+}
+
+void HostSettings::setAnimationFocusedMode(const QString& mode)
+{
+    m_settings->setHostValue(ConfigDefaults::animationsGroup(), focusedModeKey(), mode);
 }
 
 QString HostSettings::renderingBackend() const
@@ -231,6 +278,11 @@ QString HostSettings::gpuKey()
     return QStringLiteral("Gpu");
 }
 
+QString HostSettings::focusedModeKey()
+{
+    return QStringLiteral("FocusedMode");
+}
+
 QString HostSettings::defaultRenderingBackend()
 {
     return QStringLiteral("auto");
@@ -250,6 +302,27 @@ QString HostSettings::normalizeRenderingBackend(const QString& raw)
 {
     const QString normalized = raw.toLower().trimmed();
     return renderingBackendOptions().contains(normalized) ? normalized : defaultRenderingBackend();
+}
+
+QString HostSettings::defaultFocusedMode()
+{
+    return QStringLiteral("covered");
+}
+
+const QStringList& HostSettings::focusedModeOptions()
+{
+    static const QStringList options = {
+        QStringLiteral("always"),
+        QStringLiteral("covered"),
+        QStringLiteral("revealed"),
+    };
+    return options;
+}
+
+QString HostSettings::normalizeFocusedMode(const QString& raw)
+{
+    const QString normalized = raw.toLower().trimmed();
+    return focusedModeOptions().contains(normalized) ? normalized : defaultFocusedMode();
 }
 
 QString HostSettings::defaultGpuDevice()

@@ -771,4 +771,17 @@ const QList<PhosphorControl::ConfigEntry>& animationsGeneralPageEntries()
     return entries;
 }
 
+const QList<PhosphorControl::ConfigEntry>& animationsWindowsPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries{
+        // A PlasmaZones host setting, because only the KWin effect reads it.
+        // The row is in the Focused card, so the section is the anchor of
+        // that card.
+        {QStringLiteral("animationFocusedMode"), CD::animationsGroup(), HostSettings::focusedModeKey(),
+         QStringLiteral("window.appearance.focus")},
+    };
+    return entries;
+}
+
 } // namespace PlasmaZones

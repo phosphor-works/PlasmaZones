@@ -46,10 +46,11 @@ AnimationPageScope animationPageScope(const QString& page)
     };
     const auto it = kEventRoots.constFind(page);
     if (it != kEventRoots.cend())
-        return {AnimationPageScope::EventSubtree, it->first, it->second, false};
+        return {AnimationPageScope::EventSubtree, it->first, it->second};
     // The condensed simple page spans several roots AND hosts the global
     // timing / window-filter cards, so it scopes to the union of the event
-    // roots its cards bind plus the General keys. It must NOT fall through to
+    // roots its cards bind (animationPageConfigKeys() gives it the General
+    // keys as well). It must NOT fall through to
     // WholeTree: that would make a Reset here clear every override across
     // osd/popup/panel/widget/editor as well, none of which this page shows.
     // These roots are held in lockstep with AnimationsSimplePage.qml's
@@ -65,12 +66,11 @@ AnimationPageScope animationPageScope(const QString& page)
                 {QStringLiteral("window.appearance.open"), QStringLiteral("window.appearance.close"),
                  QStringLiteral("window.appearance.minimize"), QStringLiteral("window.movement"),
                  QStringLiteral("desktop.switch")},
-                {},
-                /*includeGeneralKeys=*/true};
+                {}};
     }
     // animations-presets / animations-motionsets / animations-shaders: library
     // leaves that genuinely act on the whole editable tree.
-    return {AnimationPageScope::WholeTree, {}, {}, false};
+    return {AnimationPageScope::WholeTree, {}, {}};
 }
 
 bool animationPathUnderAny(const QString& path, const QStringList& roots)

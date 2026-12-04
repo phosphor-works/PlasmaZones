@@ -32,6 +32,7 @@
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <type_traits>
 #include <unordered_set>
 #include <utility>
 
@@ -360,7 +361,10 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
         // colorDescription, so both blend inputs already live in the blending
         // space and converting again would double-transform. It keeps the
         // identity default.
-        expanded = PhosphorShaders::spliceAfterVersion(expanded, ShaderInternal::kwinFinalizeColorBlock());
+        // The reveal mask rides on the same splice, after the finalize block
+        // it wraps (see kwinCoverMaskBlock).
+        expanded = PhosphorShaders::spliceAfterVersion(
+            expanded, ShaderInternal::kwinFinalizeColorBlock() + ShaderInternal::kwinCoverMaskBlock());
 
         // Selects the default-block branch in `animation_uniforms.glsl`.
         // KWin's `KWin::GLShader` API addresses default-block uniforms only
@@ -478,6 +482,18 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
             shader->uniformLocation(PhosphorAnimationShaders::AnimationShaderContract::kIAnchorPosInFbo);
         cached.iAnchorRectInTextureLoc =
             shader->uniformLocation(PhosphorAnimationShaders::AnimationShaderContract::kIAnchorRectInTexture);
+        cached.pzCoverCountLoc = shader->uniformLocation("pzCoverCount");
+        // The upload loop indexes pzCoverRectLoc up to kMaxCoverRects. The
+        // GLSL block (kwinCoverMaskBlock in shader_transitions.cpp) declares
+        // pzCoverRect0 to pzCoverRect3 by hand, so change it with the constant.
+        static_assert(std::extent_v<decltype(CachedShader::pzCoverRectLoc)> == ShaderInternal::kMaxCoverRects,
+                      "pzCoverRectLoc must hold kMaxCoverRects locations");
+        for (int i = 0; i < ShaderInternal::kMaxCoverRects; ++i) {
+            const QByteArray name = QByteArrayLiteral("pzCoverRect") + QByteArray::number(i);
+            cached.pzCoverRectLoc[i] = shader->uniformLocation(name.constData());
+        }
+        cached.pzCoverSizeLoc = shader->uniformLocation("pzCoverSize");
+        cached.pzCoverFeatherLoc = shader->uniformLocation("pzCoverFeather");
         // Geometry-morph uniforms (snap / maximize / layout-switch
         // cross-fade). -1 when the shader is not a morph shader (doesn't
         // read them) — paintWindow guards on >= 0 so non-morph transitions

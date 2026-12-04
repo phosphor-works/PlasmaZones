@@ -148,8 +148,20 @@ const QStringList& animationControllerPageIds();
 /// Animation config keys owned by the General leaf alone.
 const Settings::ConfigKeyList& animationGeneralConfigKeys();
 
-/// Every animation config key, General's included.
+/// Animation config keys owned by the Windows leaf alone (the Focused
+/// animation host setting).
+const Settings::ConfigKeyList& animationWindowsConfigKeys();
+
+/// Every animation config key, those of General and Windows included.
 const Settings::ConfigKeyList& animationConfigKeys();
+
+/// The animation config keys that the dirty mark, Reset and Discard of
+/// @p page act on, beside the event subtree of its scope
+/// (animationPageScope). Empty for an event leaf that owns no key. Call it
+/// only for a page that isAnimationPage() accepts. An id that
+/// animationPageScope() does not know reads as a library leaf and gets
+/// every animation key.
+Settings::ConfigKeyList animationPageConfigKeys(const QString& page);
 
 /// Decoration surface + library leaves, which share one DecorationProfileTree
 /// key and scope per surface root — see decorationPageScope.

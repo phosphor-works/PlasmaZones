@@ -576,6 +576,40 @@ PlasmaZonesEffect::ShaderBranchOutcome PlasmaZonesEffect::paintShaderTransitionW
                 // and surfaceColor() is an identity passthrough.
                 shader->setUniform(cached->iAnchorRectInTextureLoc, anchorRectInTexture);
             }
+            if (cached->pzCoverCountLoc >= 0) {
+                // Reveal mask. Pushed on EVERY draw, 0 included: the program
+                // is shared by every window on this pack, so a count left over
+                // from a Revealed leg would mask the next window too. The
+                // rects go into the pixel space of the rect vTexCoord spans
+                // (textureGeo, Y-down, logical px).
+                int coverCount = 0;
+                if (transition.coverMask && !textureGeo.isEmpty()) {
+                    const QPointF origin = textureGeo.topLeft();
+                    for (const QRectF& rect : std::as_const(transition.coverRects)) {
+                        if (coverCount >= ShaderInternal::kMaxCoverRects) {
+                            break;
+                        }
+                        const QRectF local = rect.translated(-origin);
+                        if (cached->pzCoverRectLoc[coverCount] >= 0) {
+                            shader->setUniform(
+                                cached->pzCoverRectLoc[coverCount],
+                                QVector4D(static_cast<float>(local.left()), static_cast<float>(local.top()),
+                                          static_cast<float>(local.right()), static_cast<float>(local.bottom())));
+                        }
+                        ++coverCount;
+                    }
+                    if (cached->pzCoverSizeLoc >= 0) {
+                        shader->setUniform(
+                            cached->pzCoverSizeLoc,
+                            QVector2D(static_cast<float>(textureGeo.width()), static_cast<float>(textureGeo.height())));
+                    }
+                    if (cached->pzCoverFeatherLoc >= 0) {
+                        shader->setUniform(cached->pzCoverFeatherLoc,
+                                           static_cast<float>(RaiseDecisions::RevealFeatherPx));
+                    }
+                }
+                shader->setUniform(cached->pzCoverCountLoc, coverCount);
+            }
             for (int slot = 0; slot < PhosphorAnimationShaders::AnimationShaderContract::kMaxCustomParams; ++slot) {
                 const int loc = cached->customParamsLoc[slot];
                 if (loc < 0)

@@ -693,6 +693,22 @@ void PlasmaZonesEffect::loadCachedSettings()
         m_cachedAnimationStaggerInterval = qBound(PhosphorAnimation::Limits::MinAnimationStaggerIntervalMs, raw,
                                                   PhosphorAnimation::Limits::MaxAnimationStaggerIntervalMs);
     });
+    // PlasmaZones' own Animations.FocusedMode (HostSettings), which can move
+    // the window focus leg from activation to a covered raise, and in the
+    // Revealed mode limit it to the part that was covered. Type-guard like the
+    // string loaders above. A change takes the snapshot again, so the first
+    // restack after a switch to a raise mode already has a "before" to compare
+    // against.
+    loadSettingAsync(QStringLiteral("animationFocusedMode"), [this](const QVariant& v) {
+        if (v.typeId() != QMetaType::QString) {
+            return;
+        }
+        const RaiseDecisions::FocusedMode mode = RaiseDecisions::parseFocusedMode(v.toString());
+        if (m_focusedMode != mode) {
+            m_focusedMode = mode;
+            captureRaiseSnapshot();
+        }
+    });
 
     // Animation window filtering — independent of the snapping/tiling
     // exclusions cached above. Used by `shouldAnimateWindow()` to gate

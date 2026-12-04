@@ -320,14 +320,16 @@ bool SettingsSession::isPageDirty(const QString& page) const
     // Animation pages share one staging domain and one ShaderProfileTree key, but
     // dirty is value-based PER SCOPE so a revert on one surface never lights
     // another's badge (mirrors the decoration domain below). A surface leaf is
-    // dirty iff its own event subtree carries a staged timing override or its
-    // shader tree diverges from baseline within scope; General is dirty iff its
-    // config keys diverge; the library leaves fall back to whole-tree (any edit to
-    // either tree or any animation key shows there).
+    // dirty iff its own event subtree carries a staged timing override, a config
+    // key the page owns diverges (animationPageConfigKeys), or its shader tree
+    // diverges from baseline within scope. General is dirty iff its config keys
+    // diverge. The library leaves fall back to whole-tree, so any edit to
+    // either tree or any animation key shows there.
     if (isAnimationPage(page)) {
         const AnimationPageScope scope = animationPageScope(page);
         if (scope.kind == AnimationPageScope::ConfigOnly) {
-            for (const auto& gk : animationGeneralConfigKeys()) {
+            const Settings::ConfigKeyList keys = animationPageConfigKeys(page);
+            for (const auto& gk : keys) {
                 if (m_s.settings->isKeyModified(gk.first, gk.second))
                     return true;
             }
@@ -338,13 +340,13 @@ bool SettingsSession::isPageDirty(const QString& page) const
                 && m_s.animations->hasScopedPendingOverrides(
                     animationScopedTimingPaths(scope, m_s.animations->storedTimingPaths())))
                 return true;
-            // A page hosting the global timing / filter cards is also dirty
-            // when those keys diverge (the condensed simple page).
-            if (scope.includeGeneralKeys) {
-                for (const auto& gk : animationGeneralConfigKeys()) {
-                    if (m_s.settings->isKeyModified(gk.first, gk.second))
-                        return true;
-                }
+            // A page that owns config keys is also dirty when one of them
+            // diverges: the simple page hosts the global timing / filter
+            // cards, and Windows has the Focused animation row.
+            const Settings::ConfigKeyList keys = animationPageConfigKeys(page);
+            for (const auto& gk : keys) {
+                if (m_s.settings->isKeyModified(gk.first, gk.second))
+                    return true;
             }
             return shaderTreeScopeDiffers(m_s.settings->shaderProfileTree(), m_s.settings->committedShaderProfileTree(),
                                           scope);
