@@ -28,8 +28,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
 
 # NAME SCRIPT OUTPUTS FLAGS [after=NAME] [kenv=KEY=VALUE ...] [KEY=VALUE ...]
-# FLAGS: X Xwayland, N KWin's permission checks off, F the fakeinput tool (implies N), S every
-# output 1600x900, W every output 5120x1440 (32:9), K keep the previous probe's state home (with after=NAME, which run.sh runs
+# FLAGS: X Xwayland, N KWin's permission checks off, F the fakeinput tool (implies N), U the
+# untiledclient test client, S every output 1600x900, W every output 5120x1440 (32:9), K keep the previous probe's state home (with after=NAME, which run.sh runs
 # immediately before), - none. kenv=KEY=VALUE goes into the nested compositor's environment
 # (the effect reads it there), a plain KEY=VALUE into the probe's.
 TABLE='
@@ -175,6 +175,17 @@ f1170-cheatsheet-focus-fsp f1170-cheatsheet-focus-fsp.sh 1 -
 f1182-user-maximize-borderless f1182-user-maximize-borderless.sh 1 -
 f1196-split-schemes f1196-split-schemes.sh 1 W
 f1333-tile-self-resize f1333-tile-self-resize.sh 1 S
+fkeep-placement-snap fkeep-placement.sh 1 UFS PZ_FKEEP_MODE=snap
+fkeep-placement-tile fkeep-placement.sh 1 US PZ_FKEEP_MODE=tile
+fkeep-placement-scroll fkeep-placement.sh 1 US PZ_FKEEP_MODE=scroll
+fkeep-placement-restart fkeep-placement.sh 1 US PZ_FKEEP_MODE=restart
+fkeep-placement-resnap fkeep-placement.sh 1 US PZ_FKEEP_MODE=resnap
+funtiled-nudge-snap funtiled-nudge.sh 1 US PZ_FNUDGE_MODE=snap
+funtiled-nudge-supersede funtiled-nudge.sh 1 US PZ_FNUDGE_MODE=supersede
+funtiled-nudge-minimized funtiled-nudge.sh 1 US PZ_FNUDGE_MODE=minimized
+funtiled-nudge-tile funtiled-nudge.sh 1 US PZ_FNUDGE_MODE=tile
+funtiled-nudge-scroll funtiled-nudge.sh 1 US PZ_FNUDGE_MODE=scroll
+funtiled-nudge-fixed funtiled-nudge.sh 1 US PZ_FNUDGE_MODE=fixed
 fmaximize-tile fmaximize-tile.sh 1 -
 fmaximize-snap fmaximize-snap.sh 1 -
 fchord-button-held fchord-button-held.sh 1 F
@@ -357,6 +368,25 @@ for n in "${RUN[@]}"; do
     esac
 done
 
+# The untiledclient test client, built once into the build tree when a probe in the run needs it.
+UC=""
+UC_LOG="$OUT/untiledclient-build.log"
+for n in "${RUN[@]}"; do
+    case "$(row "$n" | awk '{ print $4 }')" in
+    *U*)
+        UCB="${PZR_UNTILEDCLIENT_BUILD:-$REPO/$BUILD/regression-untiledclient}"
+        echo "building untiledclient into $UCB"
+        if { [ -f "$UCB/CMakeCache.txt" ] || cmake -S "$HERE/untiledclient" -B "$UCB" > "$UC_LOG" 2>&1; } \
+            && cmake --build "$UCB" >> "$UC_LOG" 2>&1 && [ -x "$UCB/untiledclient" ]; then
+            UC="$UCB/untiledclient"
+        else
+            echo "untiledclient did not build (see $UC_LOG); probes with flag U will not stage" >&2
+        fi
+        break
+        ;;
+    esac
+done
+
 # launch NAME OUTPUTS FLAGS [KEY=VALUE...]: start the session and its daemon, compositor output
 # into NAME.kwin.log; the KEY=VALUE pairs go into the compositor's environment
 launch() {
@@ -464,13 +494,18 @@ for name in "${RUN[@]}"; do
     result=""
     reason=""
     nofi=0
+    nouc=0
     case "$flags" in *F*) [ -n "$FI" ] || nofi=1 ;; esac
+    case "$flags" in *U*) [ -n "$UC" ] || nouc=1 ;; esac
     if [ -n "$after" ] && { [ "$LAST_NAME" != "$after" ] || [ "$LAST_RESULT" != PASS ]; }; then
         result=STAGING-FAILED
         reason="needs $after to pass immediately before it"
     elif [ "$nofi" = 1 ]; then
         result=STAGING-FAILED
         reason="fakeinput did not build"
+    elif [ "$nouc" = 1 ]; then
+        result=STAGING-FAILED
+        reason="untiledclient did not build"
     else
         [ "$first" = 1 ] || sleep "${PZR_SETTLE:-15}"
         first=0
@@ -482,7 +517,7 @@ for name in "${RUN[@]}"; do
             # The last probe's pre-restart daemon log must not be filed under this one, which may
             # end before it sources lib.sh, the other place that clears it.
             rm -f "$NEST/daemon.log.earlier"
-            env "${penv[@]}" PZR_FAKEINPUT="$FI" PZR_X11_BEFORE="$X11_BEFORE" PZR_HOST_DISPLAY="$HOST_DISPLAY" \
+            env "${penv[@]}" PZR_FAKEINPUT="$FI" PZR_UNTILED="$UC" PZR_X11_BEFORE="$X11_BEFORE" PZR_HOST_DISPLAY="$HOST_DISPLAY" \
                 bash "$HERE/probes/$script" "$NEST" "$OUT/$name.kwin.log" > "$OUT/$name.out" 2>&1 < /dev/null
             rc=$?
             cp "$NEST/daemon.log" "$OUT/$name.daemon.log" 2>/dev/null

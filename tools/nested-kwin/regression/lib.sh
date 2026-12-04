@@ -398,6 +398,25 @@ ckill() {
     kill "$p"
 }
 
+# uclient CAPTION MODE: the untiledclient test client (flag U; see untiledclient/main.c), with app
+# id and title CAPTION. MODE ignore takes the size of a configure only with a tiled, maximized or
+# fullscreen state, as winewayland.drv does. MODE obey takes every configure. Its configures are
+# logged in $NEST/uclient-CAPTION.log. usig CAPTION USR1 makes it resize itself to 640x480 with no
+# configure, and usig CAPTION USR2 makes it ask for a maximize.
+uclient() {
+    [ -x "${PZR_UNTILED:-}" ] || stage_fail "no untiledclient binary (the probe needs flag U; run.sh builds it)"
+    setsid env WAYLAND_DISPLAY="$WAYLAND_DISPLAY" "$PZR_UNTILED" "$1" "$2" > "$NEST/uclient-$1.log" 2>&1 \
+        < /dev/null &
+    sleep 3
+}
+usig() {
+    local p
+    p=$(wprop "$1" 'w.pid')
+    [ -n "$p" ] && [ "$p" != 0 ] && [ "$(readlink "/proc/$p/exe")" = "$(readlink -f "$PZR_UNTILED")" ] \
+        || stage_fail "no untiledclient pid for $1"
+    kill -"$2" "$p"
+}
+
 # fake CMD...: drive pointer and keyboard through the fakeinput tool (org_kde_kwin_fake_input; the
 # probe needs flag F, which also turns KWin's permission checks off). See fakeinput/main.cpp.
 fake() {
