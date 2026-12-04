@@ -33,6 +33,11 @@ const QList<PhosphorControl::ConfigEntry>& overlaysAppearancePageEntries();
 /// Reset and Discard.
 const QList<PhosphorControl::ConfigEntry>& overlaysAssignmentsPageEntries();
 
+/// General (GeneralPage.qml and its OSD card): rendering, shader effects,
+/// the audio spectrum, the layout assignment switch, the on-screen displays
+/// and the minimum window size. Two keys are HostSettings keys.
+const QList<PhosphorControl::ConfigEntry>& generalPageEntries();
+
 /// Workspaces > Behavior (WorkspacesBehaviorPage.qml): the switch of the
 /// feature, the consent to turn on KWin's per-output desktops, and the
 /// Behavior card. Two keys are HostSettings keys of the same group.

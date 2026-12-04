@@ -7,7 +7,6 @@
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 
-#include <PhosphorControl/PageController.h>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -21,11 +20,10 @@ class HostSettings;
 ///
 /// Owns the startup-time rendering-backend and GPU-device snapshots that keep
 /// the "restart required" InlineMessage visible across page navigation (the
-/// backend picker's options come from SettingsController::valueOptions and
-/// the schema), the enumerated GPU list for the rendering-device picker, the
-/// CONSTANT bounds of the Shader Effects and Audio Spectrum sliders with a
-/// one-shot `cavaAvailable` probe, plus the animation-duration slider bounds
-/// that the animation curve editors consume, plus the snap-side
+/// backend picker's options come from the page data and the schema, through
+/// ConfigPage::options), the enumerated GPU list for the rendering-device
+/// picker, the CONSTANT bounds of the Shader Effects and Audio Spectrum
+/// sliders with a one-shot `cavaAvailable` probe, plus the snap-side
 /// window-filtering bounds that the shared WindowFilterCard reads. The
 /// decoration-side and animation-side filtering bounds come from the page
 /// data of the pages that host them (windowAppearancePageEntries,
@@ -35,11 +33,12 @@ class HostSettings;
 /// Import/export of the full config stays on SettingsController — those are
 /// top-level app actions that touch every page, not a "General" concern.
 ///
-/// No per-page staged state; isDirty/apply/discard are no-ops. Value-based
+/// It is the `general` part of the General page, which is a ConfigPage with
+/// the page data generalPageEntries(). It holds no staged state. Value-based
 /// dirty tracking for General flows through the pageOwnedConfigKeys manifest
 /// (settingscontroller_pagetopology.cpp), with SettingsController's
 /// meta-object NOTIFY loop attributing edits to the active page.
-class GeneralPageController : public PhosphorControl::PageController
+class GeneralPageController : public QObject
 {
     Q_OBJECT
 
@@ -97,17 +96,6 @@ public:
     /// compile-time guarantee. ISettings (not the concrete Settings) per
     /// CLAUDE.md so unit tests can stub.
     explicit GeneralPageController(HostSettings& settings, QObject* parent = nullptr);
-
-    bool isDirty() const override
-    {
-        return false;
-    }
-    void apply() override
-    {
-    }
-    void discard() override
-    {
-    }
 
     /// Re-snapshot the startup backend/GPU values from the live settings.
     /// SettingsController calls this on the daemon's running rising edge:
