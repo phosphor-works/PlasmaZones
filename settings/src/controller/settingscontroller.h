@@ -1162,6 +1162,11 @@ private:
     /// (animationControllerPageIds()): ConfigPages with no settings and the parts
     /// `shaders` (m_animationsPage) and `presets` (m_animationPresets).
     QHash<QString, ConfigPage*> m_animationControllerPages;
+    /// The decoration surface pages, by page id (the children of
+    /// "decorations-surfaces" in pageGroupChildren()): ConfigPages with no
+    /// settings and the parts `shaders` (m_decorationPage), `presets`
+    /// (m_surfacePresets) and `pointerPresets` (m_pointerPresets).
+    QHash<QString, ConfigPage*> m_decorationSurfacePages;
     ConfigPage* m_decorationSetsPage = nullptr;
     ConfigPage* m_decorationShadersPage = nullptr;
     ConfigPage* m_overlaysSetsPage = nullptr;

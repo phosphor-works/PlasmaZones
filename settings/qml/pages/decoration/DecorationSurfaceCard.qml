@@ -42,6 +42,8 @@ import org.kde.kirigami as Kirigami
  *   - surfacePath: full path (e.g. "window.tiled" leaf, or "window" category)
  *   - cardLabel: i18n() display label from the page model (like
  *     AnimationEventCard.eventLabel) — labels are translated in QML, not C++.
+ *   - bridge, presets, pointerPresets: the parts `shaders`, `presets` and
+ *     `pointerPresets` of the host page's ConfigPage.
  * Optional:
  *   - alwaysEnabled: bool — root surface (no override toggle, always editing).
  *   - isParentNode: bool — category node; shows the cascade banner.
@@ -54,7 +56,11 @@ Item {
     property bool alwaysEnabled: false
     property bool isParentNode: false
 
-    readonly property var bridge: settingsController.decorationPage
+    // The decoration controller and the preset stores of the two pack
+    // families, from the parts of the host page's ConfigPage.
+    required property QtObject bridge
+    required property QtObject presets
+    required property QtObject pointerPresets
 
     // Routed through the C++ SSOT (decorationPathIsBaselineIsolated in
     // DecorationSupportedPaths.h) so a future isolated subtree cannot leave
@@ -329,7 +335,7 @@ Item {
                     // every other surface from the surface family. Presets are
                     // keyed by family, so handing over the wrong bridge would
                     // offer tunings that cannot resolve.
-                    presetBridge: root._isPointer ? settingsController.pointerPresets : settingsController.surfacePresets
+                    presetBridge: root._isPointer ? root.pointerPresets : root.presets
                     disabledPacks: root._disabledPacks
                     // Live preview inside each expanded layer row: the same
                     // stand-in card the pack browser shows, on this page's
