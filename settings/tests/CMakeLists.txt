@@ -875,9 +875,12 @@ target_link_libraries(test_rule_controller
 add_test(NAME test_rule_controller COMMAND test_rule_controller)
 
 # The Profiles page: the dirty mark and Apply and Discard of the staged
-# active profile, with the page controller registered as the app registers it.
+# active profile, with the page and its staging controller registered as the
+# app registers them, and the shared catalog part.
 add_executable(test_profiles_page_staging
     pages/test_profiles_page_staging.cpp
+    ${_pz_config_page_srcs}
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/settingscatalog.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/profilepagecontroller.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore_diff.cpp
@@ -889,6 +892,7 @@ target_link_libraries(test_profiles_page_staging
         Qt6::Test
         Qt6::Core
         Qt6::Gui
+        Qt6::Qml
         Qt6::DBus
         PhosphorRules::PhosphorRules
         PhosphorControl::PhosphorControl

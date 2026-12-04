@@ -15,7 +15,7 @@
 namespace PlasmaZones {
 
 ProfilePageController::ProfilePageController(Settings& settings, RuleController& rules, QObject* parent)
-    : PhosphorControl::PageController(QStringLiteral("profiles"), parent)
+    : PhosphorControl::PageController(QStringLiteral("profiles-staging"), parent)
     , m_settings(settings)
     , m_rules(rules)
 {

@@ -27,6 +27,10 @@ ExpandableRowDelegate {
     /// One row map from ProfileStore::availableProfiles().
     required property var modelData
 
+    /// The ConfigPage of the Profiles page. The diff reads the names of
+    /// layouts, screens, desktops and shader packs from its parts.
+    required property QtObject controller
+
     /// The ProfileStore, for the on-demand diff the expansion shows. Null
     /// disables expansion entirely (the shell keeps the row collapsed).
     property var bridge: null
@@ -299,7 +303,7 @@ ExpandableRowDelegate {
                     // translation the rule list already does for the word.
                     if (value === "none" && (kind === "layoutId" || kind === "tilingAlgorithm"))
                         return i18nc("the explicit no-layout choice", "None");
-                    const layouts = settingsController.layouts ? settingsController.layouts : [];
+                    const layouts = row.controller.parts.catalog.layouts;
                     if (kind === "layoutId")
                         return diffColumn.resolveById(layouts, value, "id", "displayName");
                     // Algorithms live in the layout list under an "autotile:"
@@ -307,23 +311,21 @@ ExpandableRowDelegate {
                     if (kind === "tilingAlgorithm")
                         return diffColumn.resolveById(layouts, "autotile:" + value, "id", "displayName", value);
                     if (kind === "screenId")
-                        return diffColumn.resolveById(settingsController.screens ? settingsController.screens : [], value, "name", "displayLabel");
-                    // The catalogues hang off settingsController, not appSettings
-                    // — the rule preview reaches them through a local alias bag
-                    // (RulesPage._editorAppSettings), which is why its code reads
-                    // as appSettings.*. They are separate registries: an
-                    // animation pack and an overlay pack sharing an id are
-                    // different things, so the kind picks the source.
+                        return diffColumn.resolveById(row.controller.parts.scope.screens, value, "name", "displayLabel");
+                    // The pack catalogues are parts of the page. They are
+                    // separate registries: an animation pack and an overlay
+                    // pack sharing an id are different things, so the kind
+                    // picks the source.
                     if (kind === "shaderPack")
-                        return diffColumn.resolvePack(settingsController.animationsPage, value);
+                        return diffColumn.resolvePack(row.controller.parts.animations, value);
                     if (kind === "decorationPack")
-                        return diffColumn.resolvePack(settingsController.decorationPage, value);
+                        return diffColumn.resolvePack(row.controller.parts.decorations, value);
                     // Overlays/OverlayShaderTree is described as overlayShader
                     // in the value-labels table, so a profile diff touching a
                     // zone overlay assignment reaches this branch and resolves
                     // the pack id to its name.
                     if (kind === "overlayShader")
-                        return diffColumn.resolvePack(settingsController.overlaysPage, value);
+                        return diffColumn.resolvePack(row.controller.parts.overlays, value);
                 }
                 // A desktop is a number, so it sits outside the string guard.
                 // Like overlayShader, no described config key emits this kind
@@ -368,7 +370,7 @@ ExpandableRowDelegate {
             /// runtime, so an out-of-range number keeps its digits.
             function resolveDesktop(value) {
                 const index = Number(value);
-                const names = settingsController.virtualDesktopNames;
+                const names = row.controller.parts.catalog.virtualDesktopNames;
                 if (!names || !isFinite(index) || index < 1 || index > names.length)
                     return String(value);
 
