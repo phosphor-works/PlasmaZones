@@ -140,7 +140,9 @@ target_sources(test_tiling_window_config_pages PRIVATE
 )
 target_sources(test_virtual_screens_config_page PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/virtualscreenstaging.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/utils/virtualscreenutils.cpp
 )
+target_link_libraries(test_virtual_screens_config_page PRIVATE Qt6::DBus)
 target_sources(test_overview_config_page PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/screenassignments.cpp
 )

@@ -6,13 +6,13 @@
  * @brief Unit tests for virtual screen staged config flow and JSON serialization
  *
  * Tests cover:
- * 1. Staging pattern: store, query, retrieval (mirrors SettingsController API)
+ * 1. Staging pattern: store, query, retrieval (mirrors VirtualScreenStaging)
  * 2. Staging empty list represents removal
  * 3. JSON round-trip for D-Bus transport (PhosphorScreens::VirtualScreenConfig <-> JSON)
  * 4. JSON deserialization of invalid/malformed input
  *
- * The SettingsController depends on D-Bus and Kirigami, so these tests
- * exercise the same data flow patterns at the data model level.
+ * VirtualScreenStaging (settings/src/pages) has its own tests in the settings
+ * app. These cases exercise the same data flow at the data model level.
  */
 
 #include <QTest>
@@ -34,25 +34,25 @@ class TestVirtualScreenStaged : public QObject
     Q_OBJECT
 
 private:
-    /// Simulate SettingsController::stageVirtualScreenConfig
+    /// Simulate VirtualScreenStaging::stage
     static void stageConfig(QHash<QString, QVariantList>& staged, const QString& physId, const QVariantList& screens)
     {
         staged.insert(physId, screens);
     }
 
-    /// Simulate SettingsController::stageVirtualScreenRemoval
+    /// Simulate VirtualScreenStaging::stageRemoval
     static void stageRemoval(QHash<QString, QVariantList>& staged, const QString& physId)
     {
         staged.insert(physId, QVariantList()); // empty = remove
     }
 
-    /// Simulate SettingsController::hasUnsavedVirtualScreenConfig
+    /// Simulate VirtualScreenStaging::hasStagedConfig
     static bool hasStaged(const QHash<QString, QVariantList>& staged, const QString& physId)
     {
         return staged.contains(physId);
     }
 
-    /// Simulate SettingsController::getStagedVirtualScreenConfig
+    /// Simulate VirtualScreenStaging::stagedConfig
     static QVariantList getStaged(const QHash<QString, QVariantList>& staged, const QString& physId)
     {
         return staged.value(physId);

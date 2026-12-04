@@ -565,7 +565,6 @@ SettingsController::SettingsController(QObject* parent)
             return m_screenHelper.screens();
         },
         this);
-    connect(m_monitorScope, &MonitorScope::scopeScreenNameChanged, this, &SettingsController::scopeScreenNameChanged);
     // The layouts, virtual desktops and activities that several pages show
     // names from. It reads this controller and follows its change signals.
     m_catalog = new SettingsCatalog({[this] {
@@ -718,7 +717,7 @@ SettingsController::SettingsController(QObject* parent)
         return getScrollingBlueprintProgress(screenId);
     };
     assignments.stripVertical = [this](const QString& screenName) {
-        return scrollingStripVerticalForScreen(screenName);
+        return stripVerticalForScreen(m_settings, screenName);
     };
     assignments.stagedAssignment = [this](const QString& screenName, int desktop, const QString& activity) {
         return getStagedAssignment(screenName, desktop, activity);
@@ -752,27 +751,15 @@ SettingsController::SettingsController(QObject* parent)
                         {QStringLiteral("catalog"), QVariant::fromValue<QObject*>(m_catalog)},
                         {QStringLiteral("assignments"), QVariant::fromValue<QObject*>(m_screenAssignments)}},
                        this);
-    // The Virtual Screens page. Its state is staged, not config: the
-    // controller keeps its dirty mark, Reset and Discard (the "virtualscreens"
-    // branches of isPageDirty, resetPage and discardPage). A change of the
-    // dirty set covers an edit, an Apply, a Discard and a Reset, so the page
-    // reads its configuration again on it.
-    m_virtualScreenStaging = new VirtualScreenStaging({[this](const QString& id) {
-                                                           return getVirtualScreenConfig(id);
-                                                       },
-                                                       [this](const QString& id) {
-                                                           return getStagedVirtualScreenConfig(id);
-                                                       },
-                                                       [this](const QString& id) {
-                                                           return hasUnsavedVirtualScreenConfig(id);
-                                                       },
-                                                       [this](const QString& id, const QVariantList& screens) {
-                                                           stageVirtualScreenConfig(id, screens);
-                                                       },
-                                                       [this](const QString& id) {
-                                                           stageVirtualScreenRemoval(id);
-                                                       }},
-                                                      this);
+    // The Virtual Screens page. Its state is staged, not config: the part
+    // owns the staged splits, and the controller keeps the dirty mark, Reset
+    // and Discard (the "virtualscreens" branches of isPageDirty, resetPage and
+    // discardPage). A change of the dirty set covers an edit, an Apply, a
+    // Discard and a Reset, so the page reads its configuration again on it.
+    m_virtualScreenStaging = new VirtualScreenStaging(this);
+    connect(m_virtualScreenStaging, &VirtualScreenStaging::edited, this, [this] {
+        setNeedsSave(true);
+    });
     connect(this, &SettingsController::dirtyPagesChanged, m_virtualScreenStaging,
             &VirtualScreenStaging::stagingChanged);
     m_virtualScreensPage =

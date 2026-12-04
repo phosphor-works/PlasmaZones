@@ -3,42 +3,42 @@
 
 #pragma once
 
+#include <QHash>
 #include <QObject>
 #include <QString>
 #include <QVariantList>
 
-#include <functional>
+#include "common/engineruntimenamespace.h"
+
+namespace PhosphorEngineRuntime {
+class Settings;
+}
+
+namespace PhosphorScreens {
+struct VirtualScreenConfig;
+}
 
 namespace PlasmaZones {
 
-/// The virtual screens of each physical monitor, for the Virtual Screens
-/// page: the configuration that the daemon has, and the edit that is staged
-/// until Apply. It is the `virtualScreens` part of the page.
+/// The virtual screen splits of the Virtual Screens page: the configuration
+/// that the daemon has, and the edits that are staged until Apply. It owns the
+/// staged edits, one list of screen maps for each physical screen id, where an
+/// empty list is a staged removal. It is the `virtualScreens` part of the page.
 ///
-/// It takes its reads and writes as functions, so it does not depend on
-/// SettingsController and a test can give fakes.
+/// Save writes the staged edits into Settings (flushToSettings) before the
+/// config file is written, and sends them to the daemon (flushToDaemon) after.
+/// The page registry reads hasStaged() for the dirty mark, and Reset and
+/// Discard call stageUnsplitAll() and clear().
 class VirtualScreenStaging : public QObject
 {
     Q_OBJECT
 
 public:
-    struct Access
-    {
-        /// The configuration of the daemon for a physical screen id.
-        std::function<QVariantList(const QString&)> saved;
-        /// The staged configuration for a physical screen id.
-        std::function<QVariantList(const QString&)> staged;
-        /// True when an edit or a removal is staged for a physical screen id.
-        std::function<bool(const QString&)> hasStaged;
-        /// Stages a configuration for a physical screen id.
-        std::function<void(const QString&, const QVariantList&)> stage;
-        /// Stages the removal of the virtual screens of a physical screen id.
-        std::function<void(const QString&)> stageRemoval;
-    };
+    explicit VirtualScreenStaging(QObject* parent = nullptr);
 
-    explicit VirtualScreenStaging(Access access, QObject* parent = nullptr);
-
-    /// The configuration of the daemon for @p physicalScreenId.
+    /// The configuration of the daemon for @p physicalScreenId, read over
+    /// D-Bus. Empty when the screen is not split or the daemon does not
+    /// answer.
     Q_INVOKABLE QVariantList savedConfig(const QString& physicalScreenId) const;
     /// The staged configuration for @p physicalScreenId.
     Q_INVOKABLE QVariantList stagedConfig(const QString& physicalScreenId) const;
@@ -49,13 +49,38 @@ public:
     /// Stages the removal of the virtual screens of @p physicalScreenId.
     Q_INVOKABLE void stageRemoval(const QString& physicalScreenId);
 
+    /// True when an edit is staged for any physical screen.
+    bool hasStaged() const;
+    /// Drops every staged edit.
+    void clear();
+    /// Drops every staged edit, then stages a removal for each screen of
+    /// @p saved that is split. Reset to defaults uses it.
+    void stageUnsplitAll(const QHash<QString, PhosphorScreens::VirtualScreenConfig>& saved);
+
+    /// Writes the staged edits into @p settings. A def that is not valid is
+    /// skipped. False when a staged split has no valid def: that split is not
+    /// written, because an empty list on disk means "no split". The staged
+    /// edits stay either way.
+    [[nodiscard]] bool flushToSettings(Settings& settings) const;
+    /// Sends the staged edits to the daemon. False when a call fails or a
+    /// staged split has no valid def. The staged edits are dropped only when
+    /// every call succeeds, so the next Save sends them again.
+    [[nodiscard]] bool flushToDaemon();
+
 Q_SIGNALS:
-    /// The staged state can have changed: an edit, an Apply, a Discard or a
-    /// Reset. The page reads its configuration again.
+    /// The page reads its configuration again: an edit, an Apply, a Discard
+    /// or a Reset changed what it shows.
     void stagingChanged();
+    /// The user staged an edit. The page registry marks the page dirty.
+    void edited();
 
 private:
-    Access m_access;
+    QHash<QString, QVariantList> m_staged;
 };
+
+/// The screen maps (displayName, x, y, width, height, index) of the
+/// getVirtualScreenConfig answer @p json of the daemon. Empty for a JSON
+/// document that is not an object.
+QVariantList virtualScreenConfigFromJson(const QString& json);
 
 } // namespace PlasmaZones

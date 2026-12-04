@@ -585,7 +585,7 @@ bool SettingsController::isPageDirty(const QString& page) const
     // Virtual Screens page: dirty iff any physical screen has a staged
     // virtual-screen edit (a split or a removal).
     if (page == QLatin1String("virtualscreens")) {
-        return m_staging.hasStagedVirtualScreenConfigs();
+        return m_virtualScreenStaging->hasStaged();
     }
 
     // Animation pages share one staging domain and one ShaderProfileTree key, but

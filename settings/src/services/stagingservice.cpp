@@ -7,21 +7,15 @@
 
 #include "controller/settingscontroller_pagekeys.h"
 #include "utils/dbusutils.h"
-#include "utils/virtualscreenutils.h"
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/Logging.h>
 
 #include <PhosphorLayoutApi/LayoutId.h>
 #include <PhosphorScreens/ScreenIdentity.h>
-#include <PhosphorScreens/VirtualScreen.h>
 #include <PhosphorZones/AssignmentEntry.h>
-#include <PhosphorZones/ZoneJsonKeys.h>
 
 #include <QChar>
 #include <QDBusMessage>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QLatin1String>
 #include <QLoggingCategory>
 #include <QStringLiteral>
@@ -29,63 +23,6 @@
 #include <utility>
 
 namespace PlasmaZones {
-
-namespace {
-
-/// Emit a D-Bus setVirtualScreenConfig for @p physicalScreenId carrying @p screens.
-/// An empty @p screens list ≡ remove the config. Returns false when the daemon
-/// answered with an error, or when the caller asked for screens and not one of
-/// them survived validation, so the caller can retain the staged config for the
-/// next Save.
-bool pushVirtualScreenConfigToDaemon(const QString& physicalScreenId, const QVariantList& screens)
-{
-    QJsonObject root;
-    root[QLatin1String("physicalScreenId")] = physicalScreenId;
-
-    QJsonArray screensArr;
-    for (int i = 0; i < screens.size(); ++i) {
-        PhosphorScreens::VirtualScreenDef def =
-            VirtualScreenUtils::variantMapToVirtualScreenDef(screens[i].toMap(), physicalScreenId, i);
-        if (!def.isValid()) {
-            qCWarning(lcConfig) << "Skipping invalid virtual screen def for" << physicalScreenId << "index" << i
-                                << "region:" << def.region;
-            continue;
-        }
-        QJsonObject screenObj;
-        screenObj[QLatin1String("index")] = def.index;
-        screenObj[QLatin1String("displayName")] = def.displayName;
-        screenObj[QLatin1String("region")] = QJsonObject{{::PhosphorZones::ZoneJsonKeys::X, def.region.x()},
-                                                         {::PhosphorZones::ZoneJsonKeys::Y, def.region.y()},
-                                                         {::PhosphorZones::ZoneJsonKeys::Width, def.region.width()},
-                                                         {::PhosphorZones::ZoneJsonKeys::Height, def.region.height()}};
-        screensArr.append(screenObj);
-    }
-    // An empty array is the daemon's REMOVAL sentinel, which is the right
-    // message only when the caller staged an empty list. Reaching empty
-    // because every def failed validation means the opposite — the user asked
-    // for a split and authored a bad one — and sending it anyway would delete
-    // the split they already had. Refuse instead, so the verdict is false, the
-    // staged config is retained and the badge stays lit.
-    if (!screens.isEmpty() && screensArr.isEmpty()) {
-        qCWarning(lcConfig) << "flushVirtualScreensToDaemon: every virtual screen def for" << physicalScreenId
-                            << "failed validation, refusing the push rather than sending a removal";
-        return false;
-    }
-    root[QLatin1String("screens")] = screensArr;
-
-    const QString json = QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Compact));
-    const QDBusMessage reply =
-        DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::Screen),
-                               QStringLiteral("setVirtualScreenConfig"), {physicalScreenId, json});
-    if (reply.type() == QDBusMessage::ErrorMessage) {
-        qCWarning(lcConfig) << "flushVirtualScreensToDaemon: setVirtualScreenConfig failed for" << physicalScreenId
-                            << ":" << reply.errorMessage();
-        return false;
-    }
-    return true;
-}
-
-} // namespace
 
 // ─── Assignment staging ──────────────────────────────────────────────
 
@@ -123,7 +60,6 @@ const StagingService::StagedAssignment* StagingService::assignmentEntryConst(con
 void StagingService::clearAll()
 {
     m_assignments.clear();
-    m_virtualScreenConfigs.clear();
     m_snappingQuickSlots.clear();
     m_tilingQuickSlots.clear();
     m_scrollingQuickSlots.clear();
@@ -281,84 +217,6 @@ bool StagingService::flushAssignmentsToDaemon(const std::function<bool(const QSt
         m_assignments.clear();
     }
     return ok;
-}
-
-// ─── Virtual screen staging ──────────────────────────────────────────
-
-void StagingService::stageVirtualScreenConfig(const QString& physicalScreenId, const QVariantList& screens)
-{
-    m_virtualScreenConfigs.insert(physicalScreenId, screens);
-}
-
-void StagingService::stageVirtualScreenRemoval(const QString& physicalScreenId)
-{
-    m_virtualScreenConfigs.insert(physicalScreenId, QVariantList()); // empty = remove
-}
-
-bool StagingService::hasUnsavedVirtualScreenConfig(const QString& physicalScreenId) const
-{
-    return m_virtualScreenConfigs.contains(physicalScreenId);
-}
-
-QVariantList StagingService::stagedVirtualScreenConfig(const QString& physicalScreenId) const
-{
-    return m_virtualScreenConfigs.value(physicalScreenId);
-}
-
-bool StagingService::flushVirtualScreensToSettings(Settings& settings)
-{
-    bool ok = true;
-    for (auto it = m_virtualScreenConfigs.constBegin(); it != m_virtualScreenConfigs.constEnd(); ++it) {
-        PhosphorScreens::VirtualScreenConfig vsConfig;
-        vsConfig.physicalScreenId = it.key();
-        if (!it.value().isEmpty()) {
-            for (int i = 0; i < it.value().size(); ++i) {
-                const PhosphorScreens::VirtualScreenDef def =
-                    VirtualScreenUtils::variantMapToVirtualScreenDef(it.value()[i].toMap(), it.key(), i);
-                if (!def.isValid()) {
-                    qCWarning(lcConfig) << "Skipping invalid virtual screen def for" << it.key() << "index" << i
-                                        << "region:" << def.region;
-                    continue;
-                }
-                vsConfig.screens.append(def);
-            }
-            // The persistence twin of the guard in pushVirtualScreenConfigToDaemon:
-            // an empty screen list means "no split" on disk too, so writing one
-            // built from a non-empty input whose defs all failed validation
-            // would persist the deletion of a split the user still has. Skip
-            // the write and report, leaving the previous config on disk.
-            if (vsConfig.screens.isEmpty()) {
-                qCWarning(lcConfig) << "flushVirtualScreensToSettings: every virtual screen def for" << it.key()
-                                    << "failed validation, leaving the saved config untouched";
-                ok = false;
-                continue;
-            }
-        }
-        settings.setVirtualScreenConfig(it.key(), vsConfig);
-    }
-    return ok;
-}
-
-bool StagingService::flushVirtualScreensToDaemon()
-{
-    bool ok = true;
-    for (auto it = m_virtualScreenConfigs.constBegin(); it != m_virtualScreenConfigs.constEnd(); ++it) {
-        if (!pushVirtualScreenConfigToDaemon(it.key(), it.value())) {
-            ok = false;
-        }
-    }
-    // Retained on failure for the same reason the assignment flush retains:
-    // clearing here would leave the retry Save with nothing to send while the
-    // daemon still holds the old split.
-    if (ok) {
-        m_virtualScreenConfigs.clear();
-    }
-    return ok;
-}
-
-void StagingService::clearVirtualScreenConfigs()
-{
-    m_virtualScreenConfigs.clear();
 }
 
 // ─── Quick layout slots ──────────────────────────────────────────────
