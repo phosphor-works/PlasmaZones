@@ -7,7 +7,9 @@
  *        of stateless helpers, and the shell that reads them.
  *
  * Each slice forwards its reads and its actions to the functions that
- * SettingsController gives it. These cases drive the slices with fakes, and
+ * SettingsController gives it, except WhatsNew, which owns the release
+ * history. These cases drive the slices with fakes and plain data, test the
+ * functions that make the history, and
  * check that the shell (Main.qml) and the dialogs that it hosts read the
  * slices, that the names of the initial properties in main.cpp match the
  * required properties of Main.qml, and that each signal handler in that QML
@@ -16,6 +18,8 @@
 
 #include <QFile>
 #include <QGuiApplication>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QMetaMethod>
 #include <QRect>
 #include <QRegularExpression>
@@ -25,6 +29,10 @@
 #include <QTest>
 
 #include "appstate/appstate.h"
+#include "appstate/whatsnewhistory.h"
+#include "common/engineruntimenamespace.h"
+
+#include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include "appstate/fileurl.h"
 #include "appstate/windowgeometry.h"
 
@@ -50,6 +58,20 @@ bool hasSignal(const QMetaObject& meta, const QByteArray& name)
         }
     }
     return false;
+}
+
+QJsonObject release(const QString& version)
+{
+    return QJsonObject{{QStringLiteral("version"), version}};
+}
+
+QStringList versions(const QVariantList& entries)
+{
+    QStringList out;
+    for (const QVariant& entry : entries) {
+        out << entry.toMap().value(QStringLiteral("version")).toString();
+    }
+    return out;
 }
 
 /// The data and the log of a fake owner.
@@ -153,28 +175,8 @@ struct FakeOwner
                     return true;
                 },
         };
-        s.whatsNew = {
-            .entries =
-                [] {
-                    return QVariantList{QVariantMap{{QStringLiteral("version"), QStringLiteral("4.0.0")}}};
-                },
-            .baselineVersion =
-                [] {
-                    return QStringLiteral("3.9.0");
-                },
-            .unseenReleaseCount =
-                [] {
-                    return 2;
-                },
-            .hasUnseen =
-                [] {
-                    return true;
-                },
-            .markSeen =
-                [this] {
-                    calls << QStringLiteral("markSeen");
-                },
-        };
+        s.whatsNew = {QVariantList{QVariantMap{{QStringLiteral("version"), QStringLiteral("4.0.0")}}},
+                      QStringLiteral("3.9.0"), 2, QStringLiteral("4.0.0")};
         return s;
     }
 };
@@ -261,8 +263,124 @@ private Q_SLOTS:
         QCOMPARE(state.whatsNew()->baselineVersion(), QStringLiteral("3.9.0"));
         QCOMPARE(state.whatsNew()->unseenReleaseCount(), 2);
         QVERIFY(state.whatsNew()->hasUnseen());
-        state.whatsNew()->markSeen();
-        QVERIFY(owner.calls.contains(QStringLiteral("markSeen")));
+    }
+
+    /// markSeen stores the newest version once, and then nothing is unseen.
+    /// The baseline and the marks stay as they were at the start.
+    void whatsNew_markSeen_storesTheNewestOnce()
+    {
+        WhatsNew whatsNew({QVariantList{QVariantMap{{QStringLiteral("version"), QStringLiteral("4.0.0")}},
+                                        QVariantMap{{QStringLiteral("version"), QStringLiteral("3.10.0")}}},
+                           QStringLiteral("3.9.0"), 2, QStringLiteral("4.0.0")});
+        QSignalSpy spy(&whatsNew, &WhatsNew::hasUnseenChanged);
+        QVERIFY(whatsNew.hasUnseen());
+        whatsNew.markSeen();
+        QCOMPARE(spy.count(), 1);
+        QVERIFY(!whatsNew.hasUnseen());
+        QCOMPARE(whatsNew.lastSeenVersion(), QStringLiteral("4.0.0"));
+        QCOMPARE(QSettings().value(ConfigDefaults::settingsAppLastSeenWhatsNewVersionKey()).toString(),
+                 QStringLiteral("4.0.0"));
+        QCOMPARE(whatsNew.baselineVersion(), QStringLiteral("3.9.0"));
+        QCOMPARE(whatsNew.unseenReleaseCount(), 2);
+        whatsNew.markSeen();
+        QCOMPARE(spy.count(), 1);
+        // A history with no entry has nothing to mark.
+        WhatsNew empty({{}, QString(), 0, QStringLiteral("4.0.0")});
+        QSignalSpy emptySpy(&empty, &WhatsNew::hasUnseenChanged);
+        QVERIFY(!empty.hasUnseen());
+        empty.markSeen();
+        QCOMPARE(emptySpy.count(), 0);
+    }
+
+    /// An entry newer than the app is left out, and an app version that does
+    /// not parse keeps every entry.
+    void whatsNewHistory_leavesOutNewerReleases()
+    {
+        const QJsonArray releases{release(QStringLiteral("4.1.0")), release(QStringLiteral("4.0.0")),
+                                  release(QStringLiteral("3.9.0"))};
+        QCOMPARE(versions(whatsNewHistory(releases, QString(), QStringLiteral("4.0.0")).entries),
+                 (QStringList{QStringLiteral("4.0.0"), QStringLiteral("3.9.0")}));
+        QCOMPARE(whatsNewHistory(releases, QString(), QString()).entries.size(), 3);
+    }
+
+    /// Newest first, by version number, with the versions that do not parse
+    /// last in their order.
+    void whatsNewHistory_sortsNewestFirst()
+    {
+        const QJsonArray releases{release(QStringLiteral("3.9.0")), release(QStringLiteral("x")),
+                                  release(QStringLiteral("4.0.0")), release(QStringLiteral("y")),
+                                  release(QStringLiteral("3.10.0"))};
+        QCOMPARE(versions(whatsNewHistory(releases, QString(), QStringLiteral("5.0.0")).entries),
+                 (QStringList{QStringLiteral("4.0.0"), QStringLiteral("3.10.0"), QStringLiteral("3.9.0"),
+                              QStringLiteral("x"), QStringLiteral("y")}));
+    }
+
+    /// The entries after the baseline are new to the user. With no baseline,
+    /// none is.
+    void whatsNewHistory_marksTheEntriesAfterTheBaseline()
+    {
+        const QJsonArray releases{release(QStringLiteral("4.0.0")), release(QStringLiteral("3.10.0")),
+                                  release(QStringLiteral("3.9.0"))};
+        const WhatsNewHistory history = whatsNewHistory(releases, QStringLiteral("3.9.0"), QStringLiteral("4.0.0"));
+        QCOMPARE(history.unseenReleaseCount, 2);
+        QCOMPARE(history.baselineVersion, QStringLiteral("3.9.0"));
+        QCOMPARE(history.appVersion, QStringLiteral("4.0.0"));
+        QVERIFY(history.entries.at(0).toMap().value(QStringLiteral("unseen")).toBool());
+        QVERIFY(history.entries.at(1).toMap().value(QStringLiteral("unseen")).toBool());
+        QVERIFY(!history.entries.at(2).toMap().value(QStringLiteral("unseen")).toBool());
+        const WhatsNewHistory first = whatsNewHistory(releases, QString(), QStringLiteral("4.0.0"));
+        QCOMPARE(first.unseenReleaseCount, 0);
+        const WhatsNewHistory broken = whatsNewHistory(releases, QStringLiteral("abc"), QStringLiteral("4.0.0"));
+        QCOMPARE(broken.unseenReleaseCount, 0);
+    }
+
+    /// The series, the date and the kind of each highlight.
+    void whatsNewHistory_splitsTheHighlights()
+    {
+        QJsonObject obj = release(QStringLiteral("3.4.13"));
+        obj.insert(QStringLiteral("date"), QStringLiteral("2026-01-02"));
+        obj.insert(QStringLiteral("highlights"),
+                   QJsonArray{QStringLiteral("New: a"), QStringLiteral("Fixed: b: c"), QStringLiteral("Changed: d"),
+                              QStringLiteral("Other text"), QStringLiteral(": e")});
+        const QVariantMap entry =
+            whatsNewHistory(QJsonArray{obj, release(QStringLiteral("7"))}, QString(), QStringLiteral("9.0.0"))
+                .entries.at(1)
+                .toMap();
+        QCOMPARE(entry.value(QStringLiteral("series")).toString(), QStringLiteral("3.4"));
+        QCOMPARE(entry.value(QStringLiteral("date")).toString(), QStringLiteral("2026-01-02"));
+        const QVariantList highlights = entry.value(QStringLiteral("highlights")).toList();
+        QCOMPARE(highlights.size(), 5);
+        const auto kindText = [&highlights](int i) {
+            const QVariantMap h = highlights.at(i).toMap();
+            return h.value(QStringLiteral("kind")).toString() + QLatin1Char('|')
+                + h.value(QStringLiteral("text")).toString();
+        };
+        QCOMPARE(kindText(0), QStringLiteral("new|a"));
+        QCOMPARE(kindText(1), QStringLiteral("fixed|b: c"));
+        QCOMPARE(kindText(2), QStringLiteral("changed|d"));
+        QCOMPARE(kindText(3), QStringLiteral("|Other text"));
+        QCOMPARE(kindText(4), QStringLiteral("|: e"));
+        const QVariantMap single =
+            whatsNewHistory(QJsonArray{release(QStringLiteral("7"))}, QString(), QString()).entries.at(0).toMap();
+        QCOMPARE(single.value(QStringLiteral("series")).toString(), QStringLiteral("7"));
+    }
+
+    /// The page opens when the newest release is newer than the last seen
+    /// one, and on a first launch. A newest release above the app does not
+    /// count.
+    void whatsNewHasUnseen_comparesTheNewest()
+    {
+        const QVariantList entries{QVariantMap{{QStringLiteral("version"), QStringLiteral("bad")}},
+                                   QVariantMap{{QStringLiteral("version"), QStringLiteral("3.10.0")}},
+                                   QVariantMap{{QStringLiteral("version"), QStringLiteral("3.9.0")}}};
+        QCOMPARE(latestWhatsNewVersion(entries), QStringLiteral("3.10.0"));
+        QVERIFY(whatsNewHasUnseen(entries, QString(), QStringLiteral("3.10.0")));
+        QVERIFY(whatsNewHasUnseen(entries, QStringLiteral("3.9.0"), QStringLiteral("3.10.0")));
+        QVERIFY(!whatsNewHasUnseen(entries, QStringLiteral("3.10.0"), QStringLiteral("3.10.0")));
+        QVERIFY(!whatsNewHasUnseen(entries, QString(), QStringLiteral("3.9.5")));
+        QVERIFY(whatsNewHasUnseen(entries, QString(), QString()));
+        QVERIFY(!whatsNewHasUnseen({}, QString(), QString()));
+        QCOMPARE(latestWhatsNewVersion({}), QString());
     }
 
     /// A slice with no function for a read gives the default value, not a
@@ -404,7 +522,7 @@ private Q_SLOTS:
              {"&SettingsController::dirtyPagesChanged, m_appState->dirty(), &DirtyState::dirtyPagesChanged",
               "&DirtyState::activeScopeChanged", "&EditActions::resetFailed", "&EditActions::discardFailed",
               "&ViewState::advancedModeChanged", "&SettingsTransfer::failed", "&ConfigFileState::unreadableChanged",
-              "&ConfigFileState::writeFailed", "&ConfigFileState::quarantined", "&WhatsNew::hasUnseenChanged",
+              "&ConfigFileState::writeFailed", "&ConfigFileState::quarantined",
               "&AnimationsPageController::toastRequested, m_appState, &AppState::toastRequested",
               "&DecorationPageController::toastRequested, m_appState, &AppState::toastRequested",
               "&OverlaysPageController::toastRequested, m_appState, &AppState::toastRequested"}) {

@@ -884,8 +884,10 @@ add_executable(test_page_slices
     pages/test_page_slices.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/shortcutrecorder.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/appstate.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/appstate/whatsnewhistory.cpp
 )
-target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core plasmazones_core)
+target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core plasmazones_core
+    PhosphorFsLoader::PhosphorFsLoader)
 target_compile_definitions(test_page_slices PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_page_slices COMMAND test_page_slices)
 
@@ -916,10 +918,12 @@ add_test(NAME test_rules_page_parts COMMAND test_rules_page_parts)
 add_executable(test_app_state
     test_app_state.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/appstate.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/appstate/whatsnewhistory.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/fileurl.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/windowgeometry.cpp
 )
-target_link_libraries(test_app_state PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core)
+target_link_libraries(test_app_state PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
+    PhosphorFsLoader::PhosphorFsLoader)
 target_compile_definitions(test_app_state PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_app_state COMMAND test_app_state)
 

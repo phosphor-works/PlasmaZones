@@ -341,13 +341,6 @@ public:
     {
         return &m_hostSettings;
     }
-    // What's New
-    bool hasUnseenWhatsNew() const;
-    QVariantList whatsNewEntries() const;
-    QString whatsNewBaselineVersion() const;
-    int unseenWhatsNewReleaseCount() const;
-    void markWhatsNewSeen();
-
     // PhosphorZones::Layout accessors
     QVariantList layouts() const
     {
@@ -727,7 +720,6 @@ Q_SIGNALS:
     /// any domain). MonitorStatePage re-reads the strip direction of the
     /// screen on it.
     void perScreenOverridesChanged();
-    void lastSeenWhatsNewVersionChanged();
 
     // Virtual desktop / activity / assignment signals
     void virtualDesktopsChanged();
@@ -846,10 +838,6 @@ private Q_SLOTS:
     void reloadLocalRuleStore(bool persisted);
 
 private:
-    /// Highest parseable entry version in m_whatsNewEntries, or empty.
-    QString latestWhatsNewVersion() const;
-    /// Reads the bundled release history into m_whatsNewEntries. Ctor-only.
-    void loadWhatsNew();
     /// Install the RuleController's label resolvers and its two zone
     /// enumerators (settingscontroller_rulelookups.cpp). Called once from the
     /// ctor after m_rulesPage and the layout registry exist. The overlay shader
@@ -1230,10 +1218,6 @@ private:
     std::unique_ptr<ShaderPreviewController> m_shaderPreviewController;
 
     DaemonController m_daemonController;
-    QString m_lastSeenWhatsNewVersion;
-    QString m_whatsNewBaselineVersion;
-    int m_unseenWhatsNewReleaseCount = 0;
-    QVariantList m_whatsNewEntries;
     ScreenHelper m_screenHelper;
     /// Simple/advanced UI mode. THE single source of the default: false
     /// (simple) so a brand-new user lands in the pared-down rail. The QML

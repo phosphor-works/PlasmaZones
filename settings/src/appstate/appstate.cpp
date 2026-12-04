@@ -157,35 +157,47 @@ bool ConfigFileState::unreadable() const
 
 // ── WhatsNew ───────────────────────────────────────────────────────────────
 
-WhatsNew::WhatsNew(Access access, QObject* parent)
+WhatsNew::WhatsNew(WhatsNewHistory history, QObject* parent)
     : QObject(parent)
-    , m_access(std::move(access))
+    , m_history(std::move(history))
+    , m_lastSeenVersion(m_history.baselineVersion)
 {
 }
 
 QVariantList WhatsNew::entries() const
 {
-    return call(m_access.entries);
+    return m_history.entries;
 }
 
 QString WhatsNew::baselineVersion() const
 {
-    return call(m_access.baselineVersion);
+    return m_history.baselineVersion;
 }
 
 int WhatsNew::unseenReleaseCount() const
 {
-    return call(m_access.unseenReleaseCount);
+    return m_history.unseenReleaseCount;
 }
 
 bool WhatsNew::hasUnseen() const
 {
-    return call(m_access.hasUnseen);
+    return whatsNewHasUnseen(m_history.entries, m_lastSeenVersion, m_history.appVersion);
+}
+
+QString WhatsNew::lastSeenVersion() const
+{
+    return m_lastSeenVersion;
 }
 
 void WhatsNew::markSeen()
 {
-    call(m_access.markSeen);
+    const QString latest = latestWhatsNewVersion(m_history.entries);
+    if (latest.isEmpty() || m_lastSeenVersion == latest) {
+        return;
+    }
+    m_lastSeenVersion = latest;
+    storeLastSeenWhatsNewVersion(latest);
+    Q_EMIT hasUnseenChanged();
 }
 
 // ── AppState ───────────────────────────────────────────────────────────────

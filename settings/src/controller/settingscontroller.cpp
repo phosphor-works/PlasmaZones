@@ -684,28 +684,7 @@ SettingsController::SettingsController(QObject* parent)
                 return configUnreadable();
             },
     };
-    slices.whatsNew = {
-        .entries =
-            [this] {
-                return whatsNewEntries();
-            },
-        .baselineVersion =
-            [this] {
-                return whatsNewBaselineVersion();
-            },
-        .unseenReleaseCount =
-            [this] {
-                return unseenWhatsNewReleaseCount();
-            },
-        .hasUnseen =
-            [this] {
-                return hasUnseenWhatsNew();
-            },
-        .markSeen =
-            [this] {
-                markWhatsNewSeen();
-            },
-    };
+    slices.whatsNew = loadWhatsNewHistory();
     m_appState = new AppState(std::move(slices), &m_daemonController, this);
     connect(this, &SettingsController::dirtyPagesChanged, m_appState->dirty(), &DirtyState::dirtyPagesChanged);
     connect(this, &SettingsController::activeDirtyScopeChanged, m_appState->dirty(), &DirtyState::activeScopeChanged);
@@ -717,8 +696,6 @@ SettingsController::SettingsController(QObject* parent)
             &ConfigFileState::unreadableChanged);
     connect(this, &SettingsController::configWriteFailed, m_appState->configFile(), &ConfigFileState::writeFailed);
     connect(this, &SettingsController::configQuarantined, m_appState->configFile(), &ConfigFileState::quarantined);
-    connect(this, &SettingsController::lastSeenWhatsNewVersionChanged, m_appState->whatsNew(),
-            &WhatsNew::hasUnseenChanged);
     // The Overview page. Its edits are staged assignments, not config: the
     // controller keeps their dirty mark (the external-edit envelope of
     // "overview"), Apply and Discard. A change of the dirty set covers an
@@ -1560,16 +1537,6 @@ SettingsController::SettingsController(QObject* parent)
 
     // (The Editor page reads its values through its ConfigPage, so no
     // SettingsController-side plumbing is needed here.)
-
-    // Load the last-seen What's New version from app-local settings
-    {
-        QSettings appSettings;
-        m_lastSeenWhatsNewVersion =
-            appSettings.value(ConfigDefaults::settingsAppLastSeenWhatsNewVersionKey()).toString();
-        m_whatsNewBaselineVersion = m_lastSeenWhatsNewVersion;
-    }
-
-    loadWhatsNew();
 
     // PhosphorControl integration — must run AFTER every page controller
     // has been constructed (the registry holds stable pointers to them).

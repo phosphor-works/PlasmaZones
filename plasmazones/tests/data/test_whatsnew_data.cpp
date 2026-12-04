@@ -6,7 +6,7 @@
 // pattern, the ISO date); what it cannot express is the ORDERING invariant the
 // settings dialog depends on. WhatsNewPage reads entry 0 as the newest
 // release, seeds its version rail from that entry's series, and lists series
-// in array order, while SettingsController::loadWhatsNew() sorts on load. A
+// in array order, while whatsNewHistory() (settings/src/appstate) sorts on load. A
 // release appended to the end of the file is therefore correct at runtime but
 // wrong in the file, and the difference is invisible until someone reads the
 // raw JSON. These cases pin both halves: the file is newest-first as written,

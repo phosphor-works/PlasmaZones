@@ -8,6 +8,8 @@
 #include <QStringList>
 #include <QVariantList>
 
+#include "whatsnewhistory.h"
+
 #include <functional>
 
 namespace PlasmaZones {
@@ -17,10 +19,10 @@ namespace PlasmaZones {
 // only the slices that it reads, as parts of its ConfigPage. The shell
 // (Main.qml) gets the whole AppState.
 //
-// No slice owns state. Each one takes its reads and its actions as functions
-// from the owner (SettingsController), and the owner emits the change signals.
-// So a test can give fakes, and the data has one owner. A property is data and
-// has no side effect. An action is a Q_INVOKABLE function.
+// A slice either owns its data (WhatsNew) or takes its reads and its actions
+// as functions from the owner, which emits the change signals. Either way the
+// data has one owner, and a test can give fakes or plain data. A property is
+// data and has no side effect. An action is a Q_INVOKABLE function.
 
 /// The unsaved changes: whether a Save has anything to write, which pages are
 /// dirty, and the scope that the Reset and Discard of the active page act on.
@@ -205,7 +207,9 @@ private:
     Access m_access;
 };
 
-/// The release history and what the user has not seen of it yet.
+/// The release history and what the user has not seen of it yet. It owns the
+/// history (WhatsNewHistory) and the last seen version, which markSeen()
+/// stores in the app settings.
 class WhatsNew : public QObject
 {
     Q_OBJECT
@@ -218,34 +222,29 @@ class WhatsNew : public QObject
     Q_PROPERTY(bool hasUnseen READ hasUnseen NOTIFY hasUnseenChanged)
 
 public:
-    struct Access
-    {
-        std::function<QVariantList()> entries;
-        std::function<QString()> baselineVersion;
-        std::function<int()> unseenReleaseCount;
-        std::function<bool()> hasUnseen;
-        std::function<void()> markSeen;
-    };
-
-    explicit WhatsNew(Access access, QObject* parent = nullptr);
+    /// The last seen version starts at the baseline of @p history.
+    explicit WhatsNew(WhatsNewHistory history, QObject* parent = nullptr);
 
     QVariantList entries() const;
     QString baselineVersion() const;
     int unseenReleaseCount() const;
     bool hasUnseen() const;
+    QString lastSeenVersion() const;
 
-    /// Records that the user saw the newest release.
+    /// Records that the user saw the newest release, and stores it.
     Q_INVOKABLE void markSeen();
 
 Q_SIGNALS:
     void hasUnseenChanged();
 
 private:
-    Access m_access;
+    WhatsNewHistory m_history;
+    QString m_lastSeenVersion;
 };
 
 /// The one app-wide state object: the slices above, and the daemon. It holds
-/// no data of its own. The owner makes the slices and gives them here.
+/// no data of its own. The owner gives the functions of each slice, and the
+/// release history that the WhatsNew slice owns.
 class AppState : public QObject
 {
     Q_OBJECT
@@ -268,7 +267,7 @@ public:
         ViewState::Access view;
         SettingsTransfer::Access transfer;
         ConfigFileState::Access configFile;
-        WhatsNew::Access whatsNew;
+        WhatsNewHistory whatsNew;
     };
 
     /// Makes the slices from @p slices. @p daemon is not owned.
