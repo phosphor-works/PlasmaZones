@@ -475,11 +475,6 @@ public:
     /// not a hot path) and change-notified by layoutsChanged.
     QVariantList activeLayoutMatchOptions() const;
 
-    /// The options of the picker of an enum-valued setting, for a page that
-    /// has no ConfigPage yet. See choiceOptions() (pages/choiceoptions.h). A
-    /// ConfigPage gives the same through options(anchor).
-    Q_INVOKABLE QVariantList valueOptions(const QString& group, const QString& key) const;
-
     /// The scrolling kind vocabularies and value bounds, for a page that has
     /// no ConfigPage yet. See scrollingConstants() (pages/scrollingconstants.h).
     Q_INVOKABLE QVariantMap scrollingConstants() const;

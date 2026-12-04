@@ -655,7 +655,6 @@ add_test(NAME test_settings_perscreen_scrolling COMMAND test_settings_perscreen_
 add_executable(test_settingsvaluelabels config/settings/test_settingsvaluelabels.cpp)
 target_link_libraries(test_settingsvaluelabels
     PRIVATE Qt6::Test Qt6::Core plasmazones_core)
-target_compile_definitions(test_settingsvaluelabels PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_settingsvaluelabels COMMAND test_settingsvaluelabels)
 
 # v3 → v4 window-rule consolidation migration.
