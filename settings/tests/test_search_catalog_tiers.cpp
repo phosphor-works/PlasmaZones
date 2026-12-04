@@ -462,6 +462,7 @@ const QHash<QString, QString>& regPageMemberToPageId()
 {
     static const QHash<QString, QString> kMap{
         {QStringLiteral("m_profilesConfigPage"), QStringLiteral("profiles")},
+        {QStringLiteral("m_overviewPage"), QStringLiteral("overview")},
         {QStringLiteral("m_generalPage"), QStringLiteral("general")},
         {QStringLiteral("m_rulesPage"), QStringLiteral("rules")},
         {QStringLiteral("m_editorPage"), QStringLiteral("editor")},

@@ -21,7 +21,7 @@ import org.phosphor.animation
 Rectangle {
     id: tile
 
-    /// Full screen map from `settingsController.screens` (displayLabel,
+    /// Full screen map from the screen list of the host page (displayLabel,
     /// connectorName, isPrimary, width/height, etc.).
     required property var screenData
     /// Rule-related data: `{ screenId, layoutName, engineEnabled, ruleCount,

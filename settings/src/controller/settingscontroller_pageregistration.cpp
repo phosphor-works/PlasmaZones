@@ -112,8 +112,9 @@ void SettingsController::buildApplicationController()
     // placement categories apart from Appearance/Rules).
 
     // ── Block 1: top / global ──
-    regVirtual(QStringLiteral("overview"), QString(), PhosphorI18n::tr("Overview", "@title settings sidebar page"),
-               QStringLiteral("pages/screens/MonitorStatePage.qml"), QStringLiteral("monitor"));
+    regPage(m_overviewPage, QString(), PhosphorI18n::tr("Overview", "@title settings sidebar page"),
+            QStringLiteral("pages/screens/MonitorStatePage.qml"), QStringLiteral("monitor"), /*collapsible=*/false,
+            /*divider=*/false, PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
     // Profiles sits in the top/global block, directly under the switcher in the
     // sidebar header: the active profile frames every page below it, so it
     // belongs here rather than among the tools. The page object is a

@@ -208,6 +208,8 @@ set(plasmazones_settings_SRCS
     src/pages/virtualscreenstaging.cpp
     src/pages/settingscatalog.h
     src/pages/settingscatalog.cpp
+    src/pages/screenassignments.h
+    src/pages/screenassignments.cpp
     src/pages/perscreenoverrides.h
     src/pages/perscreenoverrides.cpp
     src/pages/namedworkspaces.h
