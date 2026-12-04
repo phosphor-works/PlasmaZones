@@ -143,9 +143,6 @@ target_sources(test_virtual_screens_config_page PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/utils/virtualscreenutils.cpp
 )
 target_link_libraries(test_virtual_screens_config_page PRIVATE Qt6::DBus)
-target_sources(test_overview_config_page PRIVATE
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/screenassignments.cpp
-)
 target_sources(test_workspaces_config_pages PRIVATE
     ${PROJECT_SOURCE_DIR}/settings/src/pages/namedworkspaces.cpp
 )
@@ -920,6 +917,18 @@ set(PZ_TEST_LAYOUT_STORE_SOURCES
 set(PZ_TEST_LAYOUT_STORE_LIBS Qt6::Test Qt6::Core Qt6::Gui Qt6::DBus plasmazones_core PhosphorZones::PhosphorZones
     PhosphorTiles::PhosphorTiles PhosphorRules::PhosphorRules pz_test_rule_model)
 
+# ScreenAssignments owns the screen states and stages assignments. It reads
+# the desktops from SettingsCatalog, which reads LayoutStore.
+set(PZ_TEST_SCREEN_ASSIGNMENTS_SOURCES
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/screenassignments.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/settingscatalog.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/screenstatescache.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/stagingservice.cpp
+    ${PZ_TEST_LAYOUT_STORE_SOURCES}
+)
+target_sources(test_overview_config_page PRIVATE ${PZ_TEST_SCREEN_ASSIGNMENTS_SOURCES})
+target_link_libraries(test_overview_config_page PRIVATE ${PZ_TEST_LAYOUT_STORE_LIBS})
+
 # The library pages and the layout context menu read the layout library as
 # parts: LayoutLibrary, AlgorithmCatalog and the order of their mode. The
 # parts read LayoutStore and AlgorithmService.
@@ -963,7 +972,6 @@ add_test(NAME test_layout_store COMMAND test_layout_store)
 add_executable(test_rules_page_parts
     pages/test_rules_page_parts.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/runningwindows.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/screenassignments.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/rules/rulepickeroptions.cpp
 )
 target_link_libraries(test_rules_page_parts PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core)

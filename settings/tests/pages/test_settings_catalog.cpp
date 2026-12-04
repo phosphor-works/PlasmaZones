@@ -167,6 +167,7 @@ private Q_SLOTS:
         QCOMPARE(catalog.virtualDesktopCount(), 1);
         QVERIFY(!catalog.virtualDesktopCountFromDaemon());
         QVERIFY(catalog.virtualDesktopNames().isEmpty());
+        QCOMPARE(catalog.desktops(), DesktopState());
         QVERIFY(!catalog.activitiesAvailable());
         QCOMPARE(catalog.layouts(), s.store.layouts());
         QCOMPARE(catalog.activeLayoutMatchOptions(), s.store.activeLayoutMatchOptions());

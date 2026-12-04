@@ -77,6 +77,8 @@ public:
 
     QVariantList layouts() const;
     QVariantList activeLayoutMatchOptions() const;
+    /// The desktops as the daemon last reported them.
+    DesktopState desktops() const;
     int virtualDesktopCount() const;
     /// Whether virtualDesktopCount came from the daemon. See DesktopState.
     bool virtualDesktopCountFromDaemon() const;
