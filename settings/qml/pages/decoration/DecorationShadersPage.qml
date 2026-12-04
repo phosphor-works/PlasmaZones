@@ -24,12 +24,15 @@ ShaderBrowserPage {
 
     // PageHost sets both before the page's bindings run, because this page's registry entry passes
     // context. `controller` is this page's ConfigPage, with the decoration controller as the
-    // `shaders` part. settingsApp is declared even though this page does not read it: PageHost
+    // `shaders` part, and the surface and pointer presets as the `presets` and `pointerPresets`
+    // parts. settingsApp is declared even though this page does not read it: PageHost
     // passes it to every such page.
     required property QtObject controller
     required property ApplicationController settingsApp
 
     bridge: page.controller.parts.shaders
+    presets: page.controller.parts.presets
+    pointerPresets: page.controller.parts.pointerPresets
     settingsCategory: "DecorationShadersFilterBar"
     infoBannerText: i18n("Browse installed decoration packs. Stack packs onto a surface's chain from the Windows, OSDs, Popups, Shell, and Pointer pages.")
     // Two pack families share this browser. Every row the decoration bridge

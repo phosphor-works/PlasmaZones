@@ -51,7 +51,10 @@ QVariantMap profileToMap(const OverlayShaderProfile& profile)
 OverlaysPageController::OverlaysPageController(PlasmaZones::ShaderRegistry* shaderRegistry,
                                                PhosphorZones::IZoneLayoutRegistry* layoutRegistry, ISettings* settings,
                                                ShaderPreviewController* previewController, QObject* parent)
-    : PhosphorControl::PageController(QStringLiteral("overlays-shaders"), parent)
+    // "overlays-staging", not "overlays-shaders": the Shaders page is a
+    // ConfigPage of its own, with this controller as its `shaders` part.
+    // Same split as AnimationsPageController's "animations-staging".
+    : PhosphorControl::PageController(QStringLiteral("overlays-staging"), parent)
     , m_shaderRegistry(shaderRegistry)
     , m_layoutRegistry(layoutRegistry)
     , m_settings(settings)

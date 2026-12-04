@@ -11,7 +11,7 @@ import org.phosphor.control
  * Thin wrapper around the pack-agnostic `ShaderBrowserPage`. The actual
  * UI (drop zone, filter bar, grouped card grid, detail dialog) lives in
  * the shared component; this file only provides the bridge (the
- * OverlaysPageController surface) and overlay-domain copy.
+ * OverlaysPageController surface), the presets and overlay-domain copy.
  *
  * Shader assignment lives on Overlays → Layouts
  * (OverlaysAssignmentsPage — global default + per-layout
@@ -24,13 +24,16 @@ ShaderBrowserPage {
 
     // PageHost sets both before the page's bindings run, because this page's
     // registry entry passes context (PageRegistry::Entry::passesContext).
+    // `controller` is this page's ConfigPage, with the overlays controller as
+    // the `shaders` part and the overlay presets as the `presets` part.
     // settingsApp is declared even though this page does not read it: PageHost
     // passes it to every such page, and assigning it to a page that lacks the
     // property logs an error on every build.
     required property QtObject controller
     required property ApplicationController settingsApp
 
-    bridge: page.controller
+    bridge: page.controller.parts.shaders
+    presets: page.controller.parts.presets
     settingsCategory: "OverlaysLibraryFilterBar"
     // Named by its place in the sidebar: Snapping has a Layouts page too, and
     // that one is not where overlays are assigned.
@@ -51,6 +54,6 @@ ShaderBrowserPage {
     // default counts 0, so its chip shows that row's label and the dialog
     // lists the row with no count line.
     usageCountFn: function (effectId, usages) {
-        return page.controller.shaderEffectLayoutUsageCount(effectId);
+        return page.controller.parts.shaders.shaderEffectLayoutUsageCount(effectId);
     }
 }

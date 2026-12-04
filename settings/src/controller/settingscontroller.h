@@ -1155,7 +1155,8 @@ private:
     ConfigPage* m_workspacesShortcutsPage = nullptr;
     /// The pages of the shader domains, ConfigPages with their domain
     /// controller (part `shaders` or `overlays`), its set store (part
-    /// `sets`) or the overlay presets (part `presets`) as parts. Only
+    /// `sets`) or the presets of the domain (parts `presets` and, for the
+    /// decoration pages, `pointerPresets`) as parts. Only
     /// m_overlaysAssignmentsPage has an entry (overlaysAssignmentsPageEntries()).
     ConfigPage* m_animationsSetsPage = nullptr;
     ConfigPage* m_animationsShadersPage = nullptr;
@@ -1172,6 +1173,7 @@ private:
     ConfigPage* m_decorationShadersPage = nullptr;
     ConfigPage* m_overlaysSetsPage = nullptr;
     ConfigPage* m_overlaysAssignmentsPage = nullptr;
+    ConfigPage* m_overlaysShadersPage = nullptr;
     /// The Quick Shortcuts pages of snapping, tiling and scrolling: each a
     /// ConfigPage with no settings and a QuickLayoutSlots part of its mode.
     ConfigPage* m_snappingShortcutsPage = nullptr;
