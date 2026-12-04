@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.plasmazones.settings
 
 /**
  * @brief Import / open-folder card for the per-mode library pages.
@@ -15,7 +16,7 @@ import org.kde.kirigami as Kirigami
  * the KZones import sources, Tiling view imports Luau algorithms, and
  * Scrolling Templates view imports template JSON.
  *
- * The drop-zone imports the dropped file directly via settingsController; the
+ * The drop-zone imports the dropped file directly via the library part; the
  * dialog-backed sources (file pickers) are surfaced as signals the page wires to
  * its FileDialogs.
  */
@@ -33,6 +34,8 @@ SettingsCard {
     // Required, matching LayoutBrowserPage: a silent default would hand a
     // forgetful future host the snapping strings and the KZones import menu.
     required property int viewMode
+    /// The LayoutLibrary part of the page: the imports and the KZones check.
+    required property QtObject library
 
     signal requestImportLayout
     signal requestImportFromKZones
@@ -70,22 +73,22 @@ SettingsCard {
             idleText: root._templates ? i18n("Drop a template file here") : (root._snapping ? i18n("Drop a layout file here") : i18n("Drop an algorithm file here"))
             hoverText: root._templates ? i18n("Release to import template") : (root._snapping ? i18n("Release to import layout") : i18n("Release to import algorithm"))
             onFileDropped: function (url) {
-                var path = settingsController.urlToLocalFile(url);
+                var path = FileUrl.toLocalFile(url);
                 if (root._templates) {
                     // Fire-and-forget like importLayout: failures toast
                     // through layoutOperationFailed, success rebuilds via
                     // the scrollingTemplatesChanged refresh.
-                    settingsController.importScrollingTemplate(path);
+                    root.library.importTemplate(path);
                 } else if (root._snapping) {
                     // importLayout is fire-and-forget: success → layoutsChanged
                     // rebuild, failure → layoutOperationFailed toast (both
                     // handled by the page, matching the import-dialog path).
-                    settingsController.importLayout(path);
+                    root.library.importLayout(path);
                 } else {
                     // Success only, matching the import dialog: a failure
                     // toasts through algorithmOperationFailed, which carries
                     // the reason a dropped file was refused.
-                    if (settingsController.importAlgorithm(path) && typeof window !== "undefined" && window && window.showToast)
+                    if (root.library.importAlgorithm(path) && typeof window !== "undefined" && window && window.showToast)
                         window.showToast(i18n("Algorithm imported"));
                 }
             }
@@ -114,7 +117,7 @@ SettingsCard {
                     // mirroring LayoutFilterBar's _refreshHasPriorityOrder.
                     property bool _hasKZonesConfig: false
 
-                    onAboutToShow: importMenu._hasKZonesConfig = settingsController.hasKZonesConfig()
+                    onAboutToShow: importMenu._hasKZonesConfig = root.library.hasKZonesConfig()
 
                     MenuItem {
                         text: i18n("Import Layout File…")

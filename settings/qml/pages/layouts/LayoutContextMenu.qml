@@ -21,9 +21,14 @@ Menu {
     id: layoutContextMenu
 
     // ── Wiring from Main.qml ────────────────────────────────────────
-    /// The SettingsController context object — layout / algorithm
-    /// actions (edit, duplicate, export, aspect ratio…) route through it.
-    required property var settingsController
+    /// The LayoutLibrary: the layout / algorithm / template actions
+    /// (edit, duplicate, aspect ratio…).
+    required property QtObject library
+    /// The per-monitor scope: its `screens` fill the "Edit on screen" items.
+    required property QtObject scope
+    /// The EditActions slice: an external edit of a page's settings (the
+    /// layout and algorithm defaults) is attributed to that page.
+    required property QtObject edits
     /// The app-settings facade — default layout / algorithm and the
     /// auto-assign flags live here.
     required property var appSettings
@@ -68,7 +73,7 @@ Menu {
     // each popup() round was tearing down and rebuilding every
     // delegate, which is precisely the Qt6 SIGSEGV class the
     // header comment warns about. The bindings still react to
-    // `settingsController.screensChanged` so multi-monitor
+    // `scope.screensChanged` so multi-monitor
     // hotplug is handled.
     // Named-key object form so the Instantiator delegate below can refer
     // to `modelData.key` / `modelData.label` / `modelData.index`
@@ -115,18 +120,18 @@ Menu {
     }
     // Memoised screens snapshot, held only when there is more than one screen
     // (the multi-screen menu items appear in that case alone). The binding
-    // tracks settingsController.screens directly, so a screensChanged emit
+    // tracks scope.screens directly, so a screensChanged emit
     // (daemon-driven hot-plug, a late-arriving D-Bus reply) refreshes it with
     // no Connections + imperative seed, and it does not re-run on each popup()
     // or on every `.length` read. Previously Component.onCompleted seeded once
-    // and missed any value that arrived between settingsController construction
+    // and missed any value that arrived between the controller construction
     // and Main.qml mount.
-    // The `settingsController` deref is guarded for the same
+    // The `scope` deref is guarded for the same
     // creation-time reason as `_aspectRatioOptions` above: the binding
     // can run before Main.qml assigns the required property (precedent:
     // KeyboardShortcutOverlay.qml).
     readonly property var _cachedScreens: {
-        const s = layoutContextMenu.settingsController ? (layoutContextMenu.settingsController.screens || []) : [];
+        const s = layoutContextMenu.scope ? (layoutContextMenu.scope.screens || []) : [];
         return s.length > 1 ? s : [];
     }
 
@@ -180,7 +185,7 @@ Menu {
                     Qt.callLater(function () {
                         aspectRatioSubMenu.visible = false;
                         layoutContextMenu.visible = false;
-                        layoutContextMenu.settingsController.setLayoutAspectRatio(layoutId, idx);
+                        layoutContextMenu.library.setAspectRatio(layoutId, idx);
                     });
                 }
             }
@@ -239,9 +244,9 @@ Menu {
         // signal hop the old in-process dialog needed is gone.
         onTriggered: {
             if (layoutContextMenu.isTemplate)
-                layoutContextMenu.settingsController.editScrollingTemplate(layoutContextMenu.layoutId);
+                layoutContextMenu.library.editTemplate(layoutContextMenu.layoutId);
             else
-                layoutContextMenu.settingsController.editLayout(layoutContextMenu.layoutId);
+                layoutContextMenu.library.editLayout(layoutContextMenu.layoutId);
         }
     }
 
@@ -300,7 +305,7 @@ Menu {
                 Qt.callLater(function () {
                     layoutContextMenu.visible = false;
                     if (screenName.length > 0)
-                        layoutContextMenu.settingsController.editLayoutOnScreen(layoutId, screenName);
+                        layoutContextMenu.library.editLayoutOnScreen(layoutId, screenName);
                 });
             }
         }
@@ -317,11 +322,11 @@ Menu {
         icon.name: "document-open"
         onTriggered: {
             if (layoutContextMenu.isTemplate)
-                layoutContextMenu.settingsController.openScrollingTemplateFile(layoutContextMenu.layoutId);
+                layoutContextMenu.library.openTemplateFile(layoutContextMenu.layoutId);
             else if (layoutContextMenu.isAutotile)
-                layoutContextMenu.settingsController.openAlgorithm(layoutContextMenu.settingsController.algorithmIdFromLayoutId(layoutContextMenu.layoutId));
+                layoutContextMenu.library.openAlgorithm(layoutContextMenu.library.algorithmIdFromLayoutId(layoutContextMenu.layoutId));
             else
-                layoutContextMenu.settingsController.openLayoutFile(layoutContextMenu.layoutId);
+                layoutContextMenu.library.openLayoutFile(layoutContextMenu.layoutId);
         }
     }
 
@@ -369,26 +374,26 @@ Menu {
             if (!layoutContextMenu.appSettings)
                 return;
             if (layoutContextMenu.isTemplate) {
-                layoutContextMenu.settingsController.beginExternalEdit("scrolling-columns");
+                layoutContextMenu.edits.beginExternal("scrolling-columns");
                 layoutContextMenu.appSettings.defaultScrollingTemplate = defaultItem.isFamilyDefault ? "" : layoutContextMenu.layoutId;
-                layoutContextMenu.settingsController.endExternalEdit();
+                layoutContextMenu.edits.endExternal();
             } else if (layoutContextMenu.isAutotile) {
                 // Clearing writes the reserved word (PhosphorZones::
                 // NoTilingAlgorithm), not an empty string: the setting
                 // defaults to a concrete algorithm, so only the sentinel
                 // expresses "no default algorithm" (unassigned screens stay
                 // in tiling mode but nothing tiles).
-                layoutContextMenu.settingsController.beginExternalEdit("tiling-algorithm");
+                layoutContextMenu.edits.beginExternal("tiling-algorithm");
                 layoutContextMenu.appSettings.defaultAutotileAlgorithm = defaultItem.isFamilyDefault ? layoutContextMenu.noLayoutToken : layoutContextMenu.layoutId.replace("autotile:", "");
-                layoutContextMenu.settingsController.endExternalEdit();
+                layoutContextMenu.edits.endExternal();
             } else {
                 // Same shape for snapping (PhosphorZones::NoSnappingLayout):
                 // an EMPTY defaultLayoutId falls back to the first registered
                 // layout, so only the sentinel gives unassigned screens no
                 // zones at all.
-                layoutContextMenu.settingsController.beginExternalEdit("snapping-window-behavior");
+                layoutContextMenu.edits.beginExternal("snapping-window-behavior");
                 layoutContextMenu.appSettings.defaultLayoutId = defaultItem.isFamilyDefault ? layoutContextMenu.noLayoutToken : layoutContextMenu.layoutId;
-                layoutContextMenu.settingsController.endExternalEdit();
+                layoutContextMenu.edits.endExternal();
             }
         }
     }
@@ -397,7 +402,7 @@ Menu {
         text: layoutContextMenu.layout && layoutContextMenu.layout.hiddenFromSelector ? i18n("Show in Zone Selector") : i18n("Hide from Zone Selector")
         icon.name: layoutContextMenu.layout && layoutContextMenu.layout.hiddenFromSelector ? "view-visible" : "view-hidden"
         visible: !layoutContextMenu.isTemplate
-        onTriggered: layoutContextMenu.settingsController.setLayoutHidden(layoutContextMenu.layoutId, !(layoutContextMenu.layout && layoutContextMenu.layout.hiddenFromSelector))
+        onTriggered: layoutContextMenu.library.setHidden(layoutContextMenu.layoutId, !(layoutContextMenu.layout && layoutContextMenu.layout.hiddenFromSelector))
     }
 
     MenuItem {
@@ -408,7 +413,7 @@ Menu {
         icon.name: (perLayoutAuto || globalAuto) ? "window-duplicate" : "window-new"
         visible: !layoutContextMenu.isAutotile && !layoutContextMenu.isTemplate
         enabled: !globalAuto
-        onTriggered: layoutContextMenu.settingsController.setLayoutAutoAssign(layoutContextMenu.layoutId, !perLayoutAuto)
+        onTriggered: layoutContextMenu.library.setAutoAssign(layoutContextMenu.layoutId, !perLayoutAuto)
     }
 
     // Sentinel separators that flank the aspect-ratio submenu's
@@ -437,9 +442,9 @@ Menu {
         visible: !layoutContextMenu.isAutotile
         onTriggered: {
             if (layoutContextMenu.isTemplate)
-                layoutContextMenu.settingsController.duplicateScrollingTemplate(layoutContextMenu.layoutId);
+                layoutContextMenu.library.duplicateTemplate(layoutContextMenu.layoutId);
             else
-                layoutContextMenu.settingsController.duplicateLayout(layoutContextMenu.layoutId);
+                layoutContextMenu.library.duplicateLayout(layoutContextMenu.layoutId);
         }
     }
 
@@ -469,7 +474,7 @@ Menu {
         text: i18n("Duplicate")
         icon.name: "edit-copy"
         visible: layoutContextMenu.isAutotile
-        onTriggered: layoutContextMenu.settingsController.duplicateAlgorithm(layoutContextMenu.settingsController.algorithmIdFromLayoutId(layoutContextMenu.layoutId))
+        onTriggered: layoutContextMenu.library.duplicateAlgorithm(layoutContextMenu.library.algorithmIdFromLayoutId(layoutContextMenu.layoutId))
     }
 
     MenuItem {

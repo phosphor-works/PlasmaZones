@@ -19,7 +19,11 @@ import org.phosphor.animation
 Kirigami.Dialog {
     id: root
 
-    required property var controller // SettingsController — provides generateAlgorithmPreview + CRUD methods
+    /// The LayoutLibrary part of the page: createAlgorithm, openAlgorithm and
+    /// the failure signal.
+    required property QtObject library
+    /// The AlgorithmCatalog part: the algorithm list and the previews.
+    required property QtObject algorithms
     property int currentStep: 0
     property string baseTemplate: "blank"
     property bool supportsMasterCount: false
@@ -201,7 +205,7 @@ Kirigami.Dialog {
                             /// Resolved per delegate so a catalog reload
                             /// re-evaluates one binding rather than rebuilding
                             /// the whole grid.
-                            readonly property string _catalogDesc: AlgoCaps.description(AlgoCaps.capabilitiesFor(root.controller ? root.controller.availableAlgorithms : [], templateDelegate.modelData.id))
+                            readonly property string _catalogDesc: AlgoCaps.description(AlgoCaps.capabilitiesFor(root.algorithms ? root.algorithms.availableAlgorithms : [], templateDelegate.modelData.id))
 
                             templateName: templateDelegate.modelData.name
                             templateDesc: templateDelegate._catalogDesc !== "" ? templateDelegate._catalogDesc : templateDelegate.modelData.desc
@@ -226,7 +230,7 @@ Kirigami.Dialog {
                                 // may never open.
                                 algorithmId: (root.opened && templateDelegate.modelData.id !== "blank") ? templateDelegate.modelData.id : ""
                                 windowCount: 4
-                                appSettings: root.controller
+                                appSettings: root.algorithms
                             }
 
                             Kirigami.Icon {
@@ -277,7 +281,7 @@ Kirigami.Dialog {
                         // and re-runs its Luau tile pass on every
                         // availableAlgorithmsChanged.
                         algorithmId: (root.opened && root.baseTemplate !== "blank") ? root.baseTemplate : ""
-                        appSettings: root.controller
+                        appSettings: root.algorithms
                         windowCount: 6
                     }
 
@@ -509,7 +513,7 @@ Kirigami.Dialog {
                 wizardFooter.errorText = reason;
         }
 
-        target: root.controller
+        target: root.library
     }
 
     footer: WizardFooter {
@@ -529,7 +533,7 @@ Kirigami.Dialog {
 
             root._creating = true;
             wizardFooter.errorText = "";
-            let result = root.controller.createNewAlgorithm(nameField.text.trim(), root.baseTemplate, {
+            let result = root.library.createAlgorithm(nameField.text.trim(), root.baseTemplate, {
                 "supportsMasterCount": root.supportsMasterCount,
                 "supportsSplitRatio": root.supportsSplitRatio,
                 "producesOverlappingZones": root.producesOverlappingZones,
@@ -540,7 +544,7 @@ Kirigami.Dialog {
             });
             if (result && result.length > 0) {
                 if (root.openInEditor)
-                    root.controller.openAlgorithm(result);
+                    root.library.openAlgorithm(result);
 
                 root.close();
             } else {

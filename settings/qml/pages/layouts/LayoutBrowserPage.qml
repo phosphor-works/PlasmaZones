@@ -9,6 +9,8 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
+import org.plasmazones.settings
 
 /**
  * @brief Shared layout/algorithm/template library browser.
@@ -29,10 +31,15 @@ SettingsFlickable {
 
     // Capture the context property so child components can access it via root.settingsBridge
     readonly property var settingsBridge: appSettings
-    // Capture the settingsController context property so it can be passed
-    // explicitly to LayoutGridDelegate (whose own `settingsController` property
-    // would otherwise shadow the context name inside the delegate's bindings).
-    readonly property var controllerBridge: settingsController
+    // The page object (a ConfigPage with no settings) and its parts: the
+    // layout list, the actions on the stores, the algorithm list and the
+    // order of this page's mode.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+    readonly property QtObject catalog: controller.parts.catalog
+    readonly property QtObject library: controller.parts.library
+    readonly property QtObject algorithms: controller.parts.algorithms
+    readonly property QtObject order: controller.parts.order
     // Minimum card size. The grid fits as many columns as minCardWidth allows
     // and stretches the cards to fill the row; each card's height then scales
     // with its stretched width at the cardHeight:minCardWidth ratio, so these
@@ -130,19 +137,19 @@ SettingsFlickable {
 
     // Qt's FileDialog returns selectedFile as a percent-encoded QUrl —
     // a folder named "My Layouts" comes back as
-    // file:///home/user/My%20Layouts. Delegate to the controller's
-    // urlToLocalFile() (which calls QUrl::toLocalFile()) so percent-
+    // file:///home/user/My%20Layouts. Delegate to FileUrl.toLocalFile()
+    // (which calls QUrl::toLocalFile()) so percent-
     // decoding, embedded query/fragment, and non-trivial schemes are
     // all handled by Qt's canonical path.
     function filePathFromUrl(url) {
-        return settingsController.urlToLocalFile(url);
+        return FileUrl.toLocalFile(url);
     }
 
     // Seed "<display name>.<suffix>" into a save dialog so an export does
     // not open with an empty filename the user has to type from scratch.
     // The sanitising is shared with the Profiles page (ExportFileName.js).
     function exportFileName(layoutId, suffix) {
-        const all = settingsController.layouts || [];
+        const all = root.catalog.layouts || [];
         let name = "";
         for (let i = 0; i < all.length; i++) {
             if (String(all[i].id) === String(layoutId)) {
@@ -158,7 +165,7 @@ SettingsFlickable {
         // below causes, or the page snaps to the top whenever a layout is
         // edited while scrolled down.
         root.holdContentHeight();
-        let allLayouts = settingsController.layouts;
+        let allLayouts = root.catalog.layouts;
         let filtered = [];
         for (let i = 0; i < allLayouts.length; i++) {
             let isAutotile = allLayouts[i].isAutotile === true;
@@ -188,7 +195,7 @@ SettingsFlickable {
         // the tiling view.
         // Template sort indexes deliberately alias the shared comparators:
         // 0 = Name, 1 = zoneCount (a template's width count), 2 = Priority.
-        let customOrder = root.viewMode === 2 ? settingsController.effectiveScrollingOrder() : (root.viewMode === 0 ? settingsController.effectiveSnappingOrder() : settingsController.effectiveTilingOrder().map(id => "autotile:" + id));
+        let customOrder = root.viewMode === 1 ? root.order.effectiveOrder().map(id => "autotile:" + id) : root.order.effectiveOrder();
         Logic.sortItems(groups, filterBar.sortByIndex, filterBar.sortAscending, customOrder);
         // "None" is the one grouping that should still show its (single) card
         // header — the user wants the title + count even with no grouping. Every
@@ -340,6 +347,10 @@ SettingsFlickable {
             root.rebuildModel();
         }
 
+        target: root.catalog
+    }
+
+    Connections {
         function onLayoutAdded(layoutId) {
             Qt.callLater(() => {
                 // Only the instance whose view actually shows the new card may
@@ -357,7 +368,7 @@ SettingsFlickable {
             });
         }
 
-        target: settingsController
+        target: root.library
     }
 
     ColumnLayout {
@@ -372,14 +383,15 @@ SettingsFlickable {
         // ─── Import / Open Folder card (shader-style, drop-zone) ───
         LayoutManageCard {
             viewMode: root.viewMode
+            library: root.library
             onRequestImportTemplate: templateImportDialog.open()
-            onRequestOpenTemplatesFolder: settingsController.openScrollingTemplatesFolder()
+            onRequestOpenTemplatesFolder: root.library.openTemplatesFolder()
             onRequestImportLayout: importDialog.open()
-            onRequestImportFromKZones: settingsController.importFromKZones()
+            onRequestImportFromKZones: root.library.importFromKZones()
             onRequestImportKZonesFile: kzonesFileDialog.open()
-            onRequestOpenLayoutsFolder: settingsController.openLayoutsFolder()
+            onRequestOpenLayoutsFolder: root.library.openLayoutsFolder()
             onRequestImportAlgorithm: algorithmImportDialog.open()
-            onRequestOpenAlgorithmsFolder: settingsController.openAlgorithmsFolder()
+            onRequestOpenAlgorithmsFolder: root.library.openAlgorithmsFolder()
         }
 
         // ─── Search row (search + filter + New) ────────────
@@ -420,7 +432,7 @@ SettingsFlickable {
                 icon.name: "list-add"
                 onClicked: {
                     if (root.viewMode === 2)
-                        settingsController.editScrollingTemplate("");
+                        root.library.editTemplate("");
                     else if (root.viewMode === 0)
                         newLayoutDialog.open();
                     else
@@ -435,6 +447,7 @@ SettingsFlickable {
 
             Layout.fillWidth: true
             viewMode: root.viewMode
+            order: root.order
             onFilterSettingsChanged: root.rebuildModel()
         }
 
@@ -534,7 +547,7 @@ SettingsFlickable {
 
                             LayoutGridDelegate {
                                 appSettings: root.settingsBridge
-                                settingsController: root.controllerBridge
+                                library: root.library
                                 cellWidth: cardFlow._cardWidth
                                 // Height tracks the stretched width so cards keep
                                 // the same proportions at every window size and
@@ -554,9 +567,9 @@ SettingsFlickable {
                                 }
                                 onActivated: layoutId => {
                                     if (root.viewMode === 2)
-                                        settingsController.editScrollingTemplate(layoutId);
+                                        root.library.editTemplate(layoutId);
                                     else
-                                        settingsController.editLayout(layoutId);
+                                        root.library.editLayout(layoutId);
                                 }
                                 onDeleteRequested: layout => {
                                     deleteConfirmDialog.layoutToDelete = layout;
@@ -582,7 +595,7 @@ SettingsFlickable {
         nameFilters: [i18n("JSON files (*.json)"), i18n("All files (*)")]
         fileMode: FileDialog.OpenFile
         onAccepted: {
-            settingsController.importLayout(root.filePathFromUrl(selectedFile));
+            root.library.importLayout(root.filePathFromUrl(selectedFile));
         }
     }
 
@@ -597,7 +610,7 @@ SettingsFlickable {
         defaultSuffix: "json"
         fileMode: FileDialog.SaveFile
         onAccepted: {
-            settingsController.exportLayout(exportDialog.layoutId, root.filePathFromUrl(selectedFile));
+            root.library.exportLayout(exportDialog.layoutId, root.filePathFromUrl(selectedFile));
         }
     }
 
@@ -612,7 +625,7 @@ SettingsFlickable {
             // Success only. A failure already toasts through
             // algorithmOperationFailed below, with the reason this could not
             // know, and reporting it here too gave the user two messages.
-            if (settingsController.importAlgorithm(root.filePathFromUrl(selectedFile)) && typeof window !== "undefined" && window && window.showToast)
+            if (root.library.importAlgorithm(root.filePathFromUrl(selectedFile)) && typeof window !== "undefined" && window && window.showToast)
                 window.showToast(i18n("Algorithm imported"));
         }
     }
@@ -625,7 +638,7 @@ SettingsFlickable {
         nameFilters: [i18n("JSON files (*.json)"), i18n("All files (*)")]
         fileMode: FileDialog.OpenFile
         onAccepted: {
-            settingsController.importScrollingTemplate(root.filePathFromUrl(selectedFile));
+            root.library.importTemplate(root.filePathFromUrl(selectedFile));
         }
     }
 
@@ -639,7 +652,7 @@ SettingsFlickable {
         defaultSuffix: "json"
         fileMode: FileDialog.SaveFile
         onAccepted: {
-            settingsController.exportScrollingTemplate(templateExportDialog.templateId, root.filePathFromUrl(selectedFile));
+            root.library.exportTemplate(templateExportDialog.templateId, root.filePathFromUrl(selectedFile));
         }
     }
 
@@ -651,7 +664,7 @@ SettingsFlickable {
         nameFilters: [i18n("JSON files (*.json)"), i18n("All files (*)")]
         fileMode: FileDialog.OpenFile
         onAccepted: {
-            settingsController.importFromKZonesFile(root.filePathFromUrl(selectedFile));
+            root.library.importFromKZonesFile(root.filePathFromUrl(selectedFile));
         }
     }
 
@@ -671,7 +684,7 @@ SettingsFlickable {
                 window.showToast(message);
         }
 
-        target: settingsController
+        target: root.library
     }
 
     // Connect context menu signals from Main.qml to local dialogs. The menu is
@@ -693,7 +706,7 @@ SettingsFlickable {
                 return;
             const seededName = root.exportFileName(layoutId, root.viewMode === 1 ? "luau" : "json");
             if (layoutId.startsWith("autotile:")) {
-                algorithmExportDialog.algorithmId = settingsController.algorithmIdFromLayoutId(layoutId);
+                algorithmExportDialog.algorithmId = root.library.algorithmIdFromLayoutId(layoutId);
                 algorithmExportDialog.selectedFile = algorithmExportDialog.currentFolder + "/" + seededName;
                 algorithmExportDialog.open();
             } else if (isTemplateExport) {
@@ -720,14 +733,15 @@ SettingsFlickable {
     NewLayoutDialog {
         id: newLayoutDialog
 
-        controller: settingsController
+        library: root.library
     }
 
     // New Algorithm wizard dialog
     NewAlgorithmDialog {
         id: newAlgorithmDialog
 
-        controller: settingsController
+        library: root.library
+        algorithms: root.algorithms
     }
 
     // Algorithm created/failed signals from C++ (fires after AlgorithmRegistry picks up the new file)
@@ -791,7 +805,7 @@ SettingsFlickable {
             });
         }
 
-        target: settingsController
+        target: root.library
     }
 
     // Algorithm export file dialog
@@ -805,7 +819,7 @@ SettingsFlickable {
         defaultSuffix: "luau"
         fileMode: FileDialog.SaveFile
         onAccepted: {
-            settingsController.exportAlgorithm(algorithmExportDialog.algorithmId, root.filePathFromUrl(selectedFile));
+            root.library.exportAlgorithm(algorithmExportDialog.algorithmId, root.filePathFromUrl(selectedFile));
         }
     }
 
@@ -829,12 +843,12 @@ SettingsFlickable {
                 onTriggered: {
                     if (deleteConfirmDialog.layoutToDelete) {
                         if (deleteConfirmDialog.isTemplate) {
-                            settingsController.deleteScrollingTemplate(deleteConfirmDialog.layoutToDelete.id);
+                            root.library.deleteTemplate(deleteConfirmDialog.layoutToDelete.id);
                         } else if (deleteConfirmDialog.isAlgorithm) {
-                            let algoId = settingsController.algorithmIdFromLayoutId(deleteConfirmDialog.layoutToDelete.id);
-                            settingsController.deleteAlgorithm(algoId);
+                            let algoId = root.library.algorithmIdFromLayoutId(deleteConfirmDialog.layoutToDelete.id);
+                            root.library.deleteAlgorithm(algoId);
                         } else {
-                            settingsController.deleteLayout(deleteConfirmDialog.layoutToDelete.id);
+                            root.library.deleteLayout(deleteConfirmDialog.layoutToDelete.id);
                         }
                         deleteConfirmDialog.layoutToDelete = null;
                     }

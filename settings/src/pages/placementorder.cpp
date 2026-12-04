@@ -33,4 +33,9 @@ bool PlacementOrder::hasCustomOrder() const
     return m_access.hasCustomOrder();
 }
 
+QStringList PlacementOrder::effectiveOrder() const
+{
+    return m_access.effectiveOrder ? m_access.effectiveOrder() : QStringList();
+}
+
 } // namespace PlasmaZones

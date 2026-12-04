@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QObject>
+#include <QStringList>
 #include <QVariantList>
 
 #include <functional>
@@ -33,6 +34,9 @@ public:
         std::function<void()> reset;
         /// Whether the effective order is a custom order.
         std::function<bool()> hasCustomOrder;
+        /// The ids in the order that placement uses: the staged order, or
+        /// the default order when there is none.
+        std::function<QStringList()> effectiveOrder;
     };
 
     explicit PlacementOrder(Access access, QObject* parent = nullptr);
@@ -41,6 +45,7 @@ public:
     Q_INVOKABLE void move(int fromIndex, int toIndex);
     Q_INVOKABLE void reset();
     Q_INVOKABLE bool hasCustomOrder() const;
+    Q_INVOKABLE QStringList effectiveOrder() const;
 
 Q_SIGNALS:
     /// The set of items changed: a layout, algorithm or template was added,

@@ -878,6 +878,18 @@ target_link_libraries(test_rule_controller
 )
 add_test(NAME test_rule_controller COMMAND test_rule_controller)
 
+# The library pages and the layout context menu read the layout library as
+# parts: LayoutLibrary, AlgorithmCatalog and the order of their mode.
+add_executable(test_layout_library_parts
+    pages/test_layout_library_parts.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/layoutlibrary.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/algorithmcatalog.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/placementorder.cpp
+)
+target_link_libraries(test_layout_library_parts PRIVATE Qt6::Test Qt6::Core plasmazones_core)
+target_compile_definitions(test_layout_library_parts PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_layout_library_parts COMMAND test_layout_library_parts)
+
 # The Rules page reads its catalogs and helpers as the parts of RuleController.
 add_executable(test_rules_page_parts
     pages/test_rules_page_parts.cpp

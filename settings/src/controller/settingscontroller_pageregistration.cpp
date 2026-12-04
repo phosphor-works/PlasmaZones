@@ -285,10 +285,11 @@ void SettingsController::buildApplicationController()
     // BOTH modes: it is the only surface where layouts are created, imported
     // and deleted, and that is everyday activity, not power depth. Divider
     // closes the content block before the Overlay leaf.
-    regVirtual(QStringLiteral("snapping-layouts"), QStringLiteral("snapping"),
-               PhosphorI18n::tr("Layouts", "@title settings sidebar page"),
-               QStringLiteral("pages/snapping/SnappingLayoutsPage.qml"), QStringLiteral("view-grid"),
-               /*collapsible=*/false, /*divider=*/true);
+    regPage(m_snappingLayoutsPage, QStringLiteral("snapping"),
+            PhosphorI18n::tr("Layouts", "@title settings sidebar page"),
+            QStringLiteral("pages/snapping/SnappingLayoutsPage.qml"), QStringLiteral("view-grid"),
+            /*collapsible=*/false, /*divider=*/true, PV::Always, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     // The overlay's BEHAVIOR — when it appears while you drag. A standalone top
     // leaf rather than a category: its Appearance sibling became the Overlays
     // entry under Appearance, so a category here would have one child.
@@ -362,10 +363,10 @@ void SettingsController::buildApplicationController()
     // the Animations/Decorations Library rows use. Leads the advanced section
     // (in simple mode it follows the condensed General page) and stays
     // visible in both modes, mirroring Snapping → Layouts.
-    regVirtual(QStringLiteral("tiling-library"), QStringLiteral("tiling"),
-               PhosphorI18n::tr("Library", "@title settings sidebar page"),
-               QStringLiteral("pages/tiling/TilingLibraryPage.qml"), QStringLiteral("folder-open"),
-               /*collapsible=*/false, /*divider=*/true);
+    regPage(m_tilingLibraryPage, QStringLiteral("tiling"), PhosphorI18n::tr("Library", "@title settings sidebar page"),
+            QStringLiteral("pages/tiling/TilingLibraryPage.qml"), QStringLiteral("folder-open"),
+            /*collapsible=*/false, /*divider=*/true, PV::Always, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     // Tiling → Window holds just the per-mode Behavior page now. The window
     // border / title-bar appearance moved to the shared Appearance →
     // Decorations → General page (config-backed, mode-neutral). Advanced-only:
@@ -412,10 +413,11 @@ void SettingsController::buildApplicationController()
     // Display → Layouts, now this mode's own leaf. Leads the advanced section
     // (in simple mode it follows the condensed General page) and stays
     // visible in both modes, mirroring Snapping → Layouts and Tiling → Library.
-    regVirtual(QStringLiteral("scrolling-templates"), QStringLiteral("scrolling"),
-               PhosphorI18n::tr("Templates", "@title settings sidebar page"),
-               QStringLiteral("pages/scrolling/ScrollingTemplatesPage.qml"), QStringLiteral("view-grid"),
-               /*collapsible=*/false, /*divider=*/true);
+    regPage(m_scrollingTemplatesPage, QStringLiteral("scrolling"),
+            PhosphorI18n::tr("Templates", "@title settings sidebar page"),
+            QStringLiteral("pages/scrolling/ScrollingTemplatesPage.qml"), QStringLiteral("view-grid"),
+            /*collapsible=*/false, /*divider=*/true, PV::Always, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
     // The advanced tree mirrors Tiling's per-concern split: Columns
     // (fresh-column/tile defaults + presets), Tabs (the tab indicator's own
     // settings family), Window (window handling plus the Focus and view

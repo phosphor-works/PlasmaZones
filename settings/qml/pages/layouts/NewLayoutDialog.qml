@@ -18,7 +18,8 @@ import Phosphor.Components as Components
 Kirigami.Dialog {
     id: root
 
-    required property var controller // SettingsController — CRUD + signals
+    /// The LayoutLibrary part of the page: createLayout and the failure signal.
+    required property QtObject library
     property int currentStep: 0
     property string selectedType: "custom"
     property int selectedAspectRatio: -1
@@ -474,7 +475,7 @@ Kirigami.Dialog {
                 wizardFooter.errorText = reason;
         }
 
-        target: root.controller
+        target: root.library
     }
 
     footer: WizardFooter {
@@ -494,7 +495,7 @@ Kirigami.Dialog {
 
             root._creating = true;
             wizardFooter.errorText = "";
-            if (root.controller.createNewLayout(nameField.text.trim(), root.selectedType, root.selectedAspectRatio, root.openInEditor)) {
+            if (root.library.createLayout(nameField.text.trim(), root.selectedType, root.selectedAspectRatio, root.openInEditor)) {
                 root.close();
             } else {
                 // Creation failed and the dialog stays open showing why, so

@@ -220,6 +220,10 @@ set(plasmazones_settings_SRCS
     src/pages/screenassignments.cpp
     src/pages/runningwindows.h
     src/pages/runningwindows.cpp
+    src/pages/layoutlibrary.h
+    src/pages/layoutlibrary.cpp
+    src/pages/algorithmcatalog.h
+    src/pages/algorithmcatalog.cpp
     src/pages/perscreenoverrides.h
     src/pages/perscreenoverrides.cpp
     src/pages/namedworkspaces.h
