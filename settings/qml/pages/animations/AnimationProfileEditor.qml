@@ -33,6 +33,11 @@ import Phosphor.Components as Components
 ColumnLayout {
     id: root
 
+    /// The animations controller (AnimationsPageController): the duration
+    /// bounds, and the curve dialog's spring bounds and preset save. The host
+    /// gives it from the `shaders` part of its ConfigPage.
+    required property QtObject animations
+
     // Collapse outright when every child is hidden (shader-unsupported leaf
     // with the timing editor closed) — an all-hidden ColumnLayout still
     // occupies a spacing slot in the hosting card's column. Same guard the
@@ -624,16 +629,12 @@ ColumnLayout {
             description: root.showOverrideStatus ? (root.durationOverridden ? i18n("Overridden for this event") : i18n("Following the inherited value")) : ""
 
             SettingsSlider {
-                // Bound to the single source of truth (ConfigDefaults, exposed
-                // as CONSTANT props) rather than the literal 50 / 2000 — those
-                // are PhosphorAnimation::Limits::Min/MaxAnimationDurationMs and
-                // must not be re-typed here where they can silently drift.
-                // These are GLOBAL app limits, not per-profile or per-scope
-                // state, so the app-wide settingsController.generalPage is the
-                // correct source — there is no context-local controller to
-                // prefer, unlike the per-scope appSettings cards elsewhere.
-                from: settingsController.generalPage.animationDurationMin
-                to: settingsController.generalPage.animationDurationMax
+                // Bound to ConfigDefaults through the animations controller,
+                // not to the literals 50 and 2000. Those are
+                // PhosphorAnimation::Limits::Min/MaxAnimationDurationMs, and a
+                // copy here could drift from them.
+                from: root.animations.durationMin
+                to: root.animations.durationMax
                 stepSize: 10
                 // The separating space is deliberately OUTSIDE the translatable
                 // string: a leading space is invisible in every CAT tool, so a
@@ -1143,6 +1144,7 @@ ColumnLayout {
         id: curveDialog
 
         parent: root.Window.window ? root.Window.window.contentItem : root
+        animations: root.animations
         eventLabel: root.eventLabel
         timingMode: root.timingMode
         easingCurve: root.easingCurve

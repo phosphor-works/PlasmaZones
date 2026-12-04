@@ -470,6 +470,8 @@ SettingsFlickable {
     CurveEditorDialog {
         id: curveParamDialog
 
+        animations: settingsController.animationsPage
+
         function openFor(cfg) {
             curveParamDialog.eventLabel = cfg.eventLabel;
             curveParamDialog.timingMode = cfg.timingMode;

@@ -78,9 +78,6 @@ class GeneralPageController : public PhosphorControl::PageController
     // Probed once: installing cava mid-session shows up after a restart.
     Q_PROPERTY(bool cavaAvailable READ cavaAvailable CONSTANT)
 
-    Q_PROPERTY(int animationDurationMin READ animationDurationMin CONSTANT)
-    Q_PROPERTY(int animationDurationMax READ animationDurationMax CONSTANT)
-
     // Window-filtering SpinBox bounds — bound from the schema, NOT from
     // QML literals, so the SpinBox visible range always tracks the
     // schema-allowed range. A user value persisted at the high end of
@@ -191,15 +188,6 @@ public:
     bool cavaAvailable() const
     {
         return m_cavaAvailable;
-    }
-
-    int animationDurationMin() const
-    {
-        return ConfigDefaults::animationDurationMin();
-    }
-    int animationDurationMax() const
-    {
-        return ConfigDefaults::animationDurationMax();
     }
 
     int minimumWindowWidthMin() const

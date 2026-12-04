@@ -87,6 +87,10 @@ class AnimationsPageController : public PhosphorControl::PageController
     Q_PROPERTY(qreal springOmegaMax READ springOmegaMax CONSTANT)
     Q_PROPERTY(qreal springZetaMin READ springZetaMin CONSTANT)
     Q_PROPERTY(qreal springZetaMax READ springZetaMax CONSTANT)
+    /// The bounds of an animation duration in milliseconds, from
+    /// ConfigDefaults. The Settings setters clamp to the same bounds.
+    Q_PROPERTY(int durationMin READ durationMin CONSTANT)
+    Q_PROPERTY(int durationMax READ durationMax CONSTANT)
 
     /// The motion-set store, bound by AnimationsMotionSetsPage as its `bridge`.
     Q_PROPERTY(PlasmaZones::ShaderSetStore* setsBridge READ setsBridge CONSTANT)
@@ -137,6 +141,8 @@ public:
     qreal springOmegaMax() const;
     qreal springZetaMin() const;
     qreal springZetaMax() const;
+    int durationMin() const;
+    int durationMax() const;
 
     QObject* previewController() const;
     QString previewKind() const;

@@ -46,6 +46,7 @@
 #include <QJsonObject>
 
 #include <PhosphorAnimation/Easing.h>
+#include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorAnimation/PhosphorProfileRegistry.h>
 #include <PhosphorAnimation/Profile.h>
 #include <PhosphorAnimation/ProfilePaths.h>
@@ -78,6 +79,16 @@ private Q_SLOTS:
     }
 
     // ─── Slider bounds ────────────────────────────────────────────────────
+
+    /// The duration slider of the profile editor reads the bounds that the
+    /// Settings setters clamp to.
+    void durationBounds_areTheConfigDefaults()
+    {
+        TestHelpers::TimingControllerFixture fx;
+        QCOMPARE(fx.c.durationMin(), ConfigDefaults::animationDurationMin());
+        QCOMPARE(fx.c.durationMax(), ConfigDefaults::animationDurationMax());
+        QVERIFY(fx.c.durationMin() < fx.c.durationMax());
+    }
 
     void springBounds_areUsableSubsetOfEngineClamp()
     {

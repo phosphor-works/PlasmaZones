@@ -14,9 +14,13 @@ import org.kde.kirigami as Kirigami
  * `Save as preset…` footer saves the working curve through
  * `AnimationsPageController::addUserPreset`, plus the duration the host passes
  * in — easing mode only, since a spring has no duration the user can see.
+ * The host gives that controller as `animations`. It also gives the bounds
+ * of the spring sliders.
  */
 Kirigami.Dialog {
     id: root
+
+    required property QtObject animations
 
     property string eventLabel: ""
     property int timingMode: CurvePresets.timingModeEasing
@@ -341,8 +345,8 @@ Kirigami.Dialog {
 
             SettingsSlider {
                 accessibleName: i18n("Speed")
-                from: settingsController.animationsPage.springOmegaMin
-                to: settingsController.animationsPage.springOmegaMax
+                from: root.animations.springOmegaMin
+                to: root.animations.springOmegaMax
                 stepSize: 0.5
                 value: root._workingOmega
                 formatValue: function (v) {
@@ -366,8 +370,8 @@ Kirigami.Dialog {
 
             SettingsSlider {
                 accessibleName: i18n("Damping ratio")
-                from: settingsController.animationsPage.springZetaMin
-                to: settingsController.animationsPage.springZetaMax
+                from: root.animations.springZetaMin
+                to: root.animations.springZetaMax
                 stepSize: 0.05
                 value: root._workingZeta
                 formatValue: function (v) {
@@ -436,7 +440,7 @@ Kirigami.Dialog {
                     // silently dismissing — the input text stays in
                     // place because we only flip _savingPreset on
                     // success.
-                    if (settingsController.animationsPage.addUserPreset(trimmed, profile))
+                    if (root.animations.addUserPreset(trimmed, profile))
                         root._savingPreset = false;
                 }
                 Keys.onEscapePressed: function (event) {
