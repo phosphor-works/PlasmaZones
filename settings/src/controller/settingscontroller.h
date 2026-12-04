@@ -38,10 +38,6 @@ namespace PhosphorAnimationShaders {
 class AnimationShaderRegistry;
 }
 
-namespace PlasmaZones::KZonesImporter {
-struct ImportResult;
-}
-
 namespace PhosphorSurfaceShaders {
 class SurfaceShaderRegistry;
 }
@@ -86,11 +82,11 @@ class NamedWorkspaces;
 #include <QVariantList>
 #include <QTimer>
 #include <memory>
-#include <optional>
 
 #include <PhosphorControl/ApplicationController.h>
 
 #include "services/algorithmservice.h"
+#include "services/layoutstore.h"
 #include "pages/animationspagecontroller.h"
 #include "stores/shaderpresetbridge.h"
 #include "pages/configpage.h"
@@ -305,27 +301,18 @@ public:
     {
         return &m_hostSettings;
     }
-    // PhosphorZones::Layout accessors
-    QVariantList layouts() const
+    /// The merged layout list. LayoutStore owns it, and layoutsChanged
+    /// forwards its change signal.
+    QVariantList layouts() const;
+    /// The layouts of this app and the actions on them.
+    LayoutStore* layoutStore() const
     {
-        return m_layouts;
+        return m_layoutStore.get();
     }
-
-    /// The rules-editor ActiveLayout picker model. Impl in
-    /// settingscontroller_layouts.cpp; recomputed per read (rule editing is
-    /// not a hot path) and change-notified by layoutsChanged.
-    QVariantList activeLayoutMatchOptions() const;
 
     /// The scrolling kind vocabularies and value bounds, for a page that has
     /// no ConfigPage yet. See scrollingConstants() (pages/scrollingconstants.h).
     QVariantMap scrollingConstants() const;
-
-    // ─── Daemon-independent layout previews (PhosphorZones::ILayoutSource) ───
-    // On-disk layouts read through an in-process registry so QML preview paths
-    // render with the daemon down. What the projection carries, what the D-Bus
-    // path adds on top, and the autotile parameter drift: see the definition in
-    // settingscontroller_layouts.cpp.
-    QVariantList localLayoutPreviews() const;
 
     /// The daemon's getScreenStates answer (each screen's current desktop,
     /// activity, resolved assignment and, while it tiles, its tiled-window
@@ -364,49 +351,6 @@ public:
     {
         return m_currentActivity;
     }
-
-    // PhosphorZones::Layout CRUD (D-Bus to daemon)
-    void createNewLayout();
-    bool createNewLayout(const QString& name, const QString& type, int aspectRatioClass, bool openInEditor);
-    void deleteLayout(const QString& layoutId);
-    void duplicateLayout(const QString& layoutId);
-
-    // Native scrolling-template CRUD (daemon-first; the local store is a
-    // read view refreshed on scrollingTemplatesChanged). The layouts model
-    // already carries the template entries (isScrollingTemplate flag);
-    // editing detail lives in the editor process, which reads its own store.
-    /// D-Bus subscription slot: reload the local template store, then run
-    /// the debounced layout refresh.
-    Q_SLOT void onScrollingTemplatesChanged();
-    /// Daemon-first template save. Returns the saved id (empty on refusal)
-    /// so a caller that mints a NEW template can select it once the refresh
-    /// lands. Sole caller: importScrollingTemplate — QML no longer saves
-    /// templates, the editor process does.
-    QString saveScrollingTemplate(const QVariantMap& templateData);
-    void deleteScrollingTemplate(const QString& templateId);
-    void duplicateScrollingTemplate(const QString& templateId);
-    /// Import mints a fresh id and routes through the daemon-first save;
-    /// export writes the persisted schema from the local read view.
-    void importScrollingTemplate(const QString& filePath);
-    void exportScrollingTemplate(const QString& templateId, const QString& filePath);
-    void openScrollingTemplatesFolder();
-    void openScrollingTemplateFile(const QString& templateId);
-    void editLayout(const QString& layoutId);
-    void editLayoutOnScreen(const QString& layoutId, const QString& screenId);
-    /// Open the editor in scrolling-template mode for the stored template
-    /// with @p templateId; an empty id opens the editor on a new template.
-    void editScrollingTemplate(const QString& templateId);
-    void openLayoutsFolder();
-    void importLayout(const QString& filePath);
-    void exportLayout(const QString& layoutId, const QString& filePath);
-
-    // KZones import
-    bool hasKZonesConfig();
-    int importFromKZones();
-    int importFromKZonesFile(const QString& filePath);
-    void setLayoutHidden(const QString& layoutId, bool hidden);
-    void setLayoutAutoAssign(const QString& layoutId, bool enabled);
-    void setLayoutAspectRatio(const QString& layoutId, int aspectRatioClass);
 
     // Quick layout slots (D-Bus to daemon). @p wireMode is a QuickSlotMode*
     // (settingscontroller_pagekeys.h), and a slot is 1..QUICK_LAYOUT_SLOT_COUNT.
@@ -513,21 +457,6 @@ public:
     void stageAssignmentEntry(const QString& screenName, int virtualDesktop, const QString& activityId, int mode,
                               const QString& snappingLayoutId, const QString& tilingAlgorithmId);
 
-    // ── Algorithm helpers ────────────────────────────────────────────────────
-    // AlgorithmCatalog forwards these, with availableAlgorithmsChanged.
-    QVariantList availableAlgorithms() const;
-    QVariantList generateAlgorithmPreview(const QString& algorithmId, int windowCount, double splitRatio,
-                                          int masterCount, const QVariantMap& customParams) const;
-    QVariantList generateAlgorithmDefaultPreview(const QString& algorithmId) const;
-    void openAlgorithmsFolder();
-    QString createNewAlgorithm(const QString& name, const QString& baseTemplate, const QVariantMap& capabilities);
-    bool importAlgorithm(const QString& filePath);
-    void openAlgorithm(const QString& algorithmId);
-    void openLayoutFile(const QString& layoutId);
-    bool deleteAlgorithm(const QString& algorithmId);
-    bool duplicateAlgorithm(const QString& algorithmId);
-    bool exportAlgorithm(const QString& algorithmId, const QString& destPath);
-
     // NOTE: customParamsForAlgorithm / setCustomParam / customParamChanged
     // have moved to AlgorithmTuning.
 
@@ -580,10 +509,9 @@ Q_SIGNALS:
     /// whether the active one is still the sole representative of its group.
     void activeDirtyScopeChanged();
     void layoutsChanged();
-    void layoutAdded(const QString& layoutId);
     void availableAlgorithmsChanged();
-    void algorithmCreated(const QString& algorithmId);
-    void algorithmOperationFailed(const QString& reason);
+    /// Save could not apply the staged assignments. The `library` part
+    /// forwards it with the failures of the layout actions.
     void layoutOperationFailed(const QString& reason);
     /// Emitted when `resetPage` refuses, and (with an empty page id) when the
     /// factory reset `defaults()` does, for `ReasonResetNotWritten` or
@@ -661,9 +589,6 @@ Q_SIGNALS:
      */
     void runningWindowsTimedOut();
 
-    // KZones import signals
-    void kzonesImportFinished(int count, const QString& message);
-
     // Internal forwarder for the Settings-NOTIFY meta-object loop —
     // see ctor for rationale (QMetaMethod::fromSignal vs indexOfSlot).
     void _settingsPropertyNotifyForwarder();
@@ -695,24 +620,6 @@ private Q_SLOTS:
     /// no page manifest can see (the per-screen overrides): latches the
     /// value-based dirty reconcile off until the next clean transition.
     void onValueBlindSettingsChanged();
-    /// Shared body of the three edit* launchers: calls a launch verb, reads
-    /// its spawned verdict, and toasts the failure the user can act on.
-    void launchEditorViaDaemon(const QString& method, const QVariantList& args);
-    void loadLayoutsAsync();
-    // Debounce slot: all layout-mutation D-Bus signals (layoutCreated,
-    // layoutDeleted, layoutChanged, layoutPropertyChanged, layoutListChanged)
-    // route here so bursts coalesce into one loadLayoutsAsync() on the
-    // 50 ms m_layoutLoadTimer. Reachable by SLOT() because it is a slot at
-    // all: the string-based connect resolves through the meta-object, which
-    // carries private slots and public ones alike.
-    void scheduleLayoutLoad();
-    /// Ask the daemon, asynchronously, for the primary screen's logical scale
-    /// and cache it for recalcLocalLayouts. Runs at construction, when the
-    /// daemon comes up, when Qt's primary screen changes, and on the daemon's
-    /// Screen.screenGeometryChanged (which also fires when a scale settles).
-    /// A reply that changes the scale reloads the layouts, but only when some
-    /// local layout counts device pixels, since no other layout reads it.
-    void refreshPrimaryScreenScale();
     /// Ask the daemon, asynchronously, for getScreenStates and hand the reply
     /// to m_screenStatesCache, which publishes it as `screenStates` when it
     /// differs and keeps the last answer when the call fails. Does nothing
@@ -736,9 +643,6 @@ private Q_SLOTS:
     void reloadLocalRuleStore(bool persisted);
 
 private:
-    /// The actions of the `library` part, each one a call of this controller
-    /// (settingscontroller_layouts.cpp). Ctor-only.
-    LayoutLibrary::Access layoutLibraryAccess();
     void setNeedsSave(bool needs);
     /// Reload the config store from disk keeping every unsaved edit
     /// (Settings::reloadPreservingLocalEdits) with dirty tracking suppressed,
@@ -855,12 +759,6 @@ private:
     /// m_loading, and the caller owns the trailing setNeedsSave(false).
     ///
     void adoptOnDiskState();
-
-    /// Shared tail of the two KZones import entry points: stash the layout to
-    /// auto-select, schedule the layout refresh, report count and message
-    /// through kzonesImportFinished, and return the count both entry points
-    /// hand back.
-    int finishKZonesImport(const KZonesImporter::ImportResult& result);
 
     /// Single Rule store shared by m_settings (disable lists) and the
     /// LayoutRegistry. Declared FIRST so it outlives all borrowers.
@@ -1160,35 +1058,13 @@ private:
     /// otherwise corrupt the m_loading toggle window.
     bool m_settingActivePage = false;
 
-    // PhosphorZones::Layout state
-    QVariantList m_layouts;
-    QTimer m_layoutLoadTimer;
-    QString m_pendingSelectLayoutId;
-
-    // Number of getLayoutList round-trips in flight; non-zero withholds the
-    // unenriched local-path layout view into m_withheldLocalLayouts. Why it is
-    // a count and when each is written: see loadLayoutsAsync in
-    // settingscontroller_layouts.cpp.
-    int m_pendingDaemonLayoutCalls = 0;
-    std::optional<QVariantList> m_withheldLocalLayouts;
-
-    // The primary screen's logical scale as the daemon last reported it, and
-    // the screen it was reported for. recalcLocalLayouts uses the scale only
-    // while that screen is still the primary one, and zero otherwise (zero
-    // keeps each layout's last scale). Written only by the reply to the newest
-    // refreshPrimaryScreenScale request, which m_primaryScreenScaleRequest
-    // numbers so a slower, older reply cannot overwrite a newer one.
-    qreal m_primaryScreenScale = 0.0;
-    QString m_primaryScreenScaleId;
-    quint64 m_primaryScreenScaleRequest = 0;
-
     // The same wait the layout reload and ScreenHelper's refresh coalesce
     // over: long enough to fold one burst of daemon signals into one call.
     static constexpr int ScreenStatesCoalesceMs = 50;
     // The last getScreenStates answer and its refresh bookkeeping.
     ScreenStatesCache m_screenStatesCache{ScreenStatesCoalesceMs};
 
-    // Daemon-independent layout source — see localLayoutPreviews() doc.
+    // Daemon-independent layout source, which LayoutStore reads.
     // PhosphorZones::LayoutRegistry opens its own assignments backend + scans the standard
     // layouts directory; the bundle's composite aggregates manual + autotile
     // entries so consumers query a single ILayoutSource and never branch on
@@ -1198,7 +1074,7 @@ private:
     // m_localAlgorithmRegistry + m_localLayoutManager are borrowed by the
     // bundle's sources and by m_scriptLoader. Reverse-order member destruction
     // runs, in order: the borrowers declared after them (~m_overlaysPage,
-    // ~m_algorithmTuning, ~m_algorithmService, which disconnects its
+    // ~m_algorithmTuning, ~m_layoutStore, ~m_algorithmService, which disconnects its
     // registry watchers); ~m_scriptLoader, which unregisters scripted algorithms
     // while the registry is still alive (a UAF the QObject-child pattern had,
     // where ~QObject ran after the unique_ptr reset); ~m_localSources, dropping
@@ -1231,6 +1107,10 @@ private:
     /// disconnects its watchers on the registry) BEFORE m_scriptLoader
     /// and m_localAlgorithmRegistry reset.
     std::unique_ptr<AlgorithmService> m_algorithmService;
+    /// The layout list and the actions on the layout and template stores.
+    /// Borrows m_localLayoutManager, m_localSources and m_localTemplateStore,
+    /// so it is declared after them and destroyed first.
+    std::unique_ptr<LayoutStore> m_layoutStore;
 
     /// The `tuning` part of the Tiling pages. Held by unique_ptr and placed
     /// AFTER m_localAlgorithmRegistry so reverse-order member destruction runs
@@ -1249,15 +1129,6 @@ private:
     /// Borrows `m_overlayShaderRegistry` too, but that registry is a QObject
     /// child of `this` and survives until ~QObject — fine.
     std::unique_ptr<OverlaysPageController> m_overlaysPage;
-
-    /// Recompute zone geometry for every manual layout in
-    /// @c m_localLayoutManager against the primary screen so
-    /// @c ZonesLayoutSource::previewFromLayout gets a populated
-    /// @c lastRecalcGeometry() — without this, fixed-geometry layouts
-    /// report @c referenceAspectRatio == 0 and zones render as zero-size
-    /// rects. Reads the scale cached by refreshPrimaryScreenScale and makes
-    /// no D-Bus call of its own, because it runs on every local reload.
-    void recalcLocalLayouts();
 
     // Virtual desktop / activity state
     int m_virtualDesktopCount = 1;
@@ -1337,16 +1208,6 @@ private:
     /// appended to @p failedSubscriptions for one batched ctor warning.
     /// Defined in settingscontroller_dbuswire.cpp.
     void wireDaemonSubscriptions(QStringList& failedSubscriptions);
-
-    // File-scope sort helper exposed as a private static member so both
-    // settingscontroller.cpp (the ctor-wired LayoutRegistry::layoutsChanged
-    // lambda) and settingscontroller_layouts.cpp (D-Bus refresh path) link to the
-    // same external-linkage symbol regardless of unity-build batching.
-    // The only sort key is isAutotile: tiling algorithms sort last, everything
-    // else first, then alphabetical by displayName (case-insensitive). Manual
-    // layouts and scrolling templates therefore interleave in that first
-    // block — they are distinguished by their row flags, not by position.
-    static void sortMergedLayoutList(QVariantList& list);
 };
 
 } // namespace PlasmaZones

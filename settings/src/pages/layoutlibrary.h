@@ -7,63 +7,29 @@
 #include <QString>
 #include <QVariantMap>
 
-#include <functional>
-
 namespace PlasmaZones {
+
+class AlgorithmService;
+class LayoutStore;
 
 /// The actions on the stores of the layout library pages: snapping layouts,
 /// tiling algorithms and scrolling templates. Create, edit, duplicate,
 /// import, export, delete, and the per-layout flags. It is the `library` part
 /// of the three library pages, and Main gives it to the layout context menu.
 ///
-/// It holds no data. The layout list is the `catalog` part, the order of each
-/// mode is its `order` part, and the algorithm list is the `algorithms` part.
-/// It takes its actions as functions, so it does not depend on
-/// SettingsController and a test can give fakes. The owner emits the signals.
+/// It holds no data. It forwards to LayoutStore, which owns the layout list
+/// and the actions on the layout and template stores, and to
+/// AlgorithmService, which owns the scripted algorithms. The layout list is
+/// the `catalog` part, the order of each mode is its `order` part, and the
+/// algorithm list is the `algorithms` part.
 class LayoutLibrary : public QObject
 {
     Q_OBJECT
 
 public:
-    struct Access
-    {
-        // Snapping layouts.
-        std::function<bool(const QString&, const QString&, int, bool)> createLayout;
-        std::function<void(const QString&)> editLayout;
-        std::function<void(const QString&, const QString&)> editLayoutOnScreen;
-        std::function<void(const QString&)> openLayoutFile;
-        std::function<void(const QString&)> duplicateLayout;
-        std::function<void(const QString&)> deleteLayout;
-        std::function<void(const QString&)> importLayout;
-        std::function<void(const QString&, const QString&)> exportLayout;
-        std::function<void()> openLayoutsFolder;
-        std::function<bool()> hasKZonesConfig;
-        std::function<int()> importFromKZones;
-        std::function<int(const QString&)> importFromKZonesFile;
-        std::function<void(const QString&, bool)> setHidden;
-        std::function<void(const QString&, bool)> setAutoAssign;
-        std::function<void(const QString&, int)> setAspectRatio;
-        // Tiling algorithms.
-        std::function<QString(const QString&, const QString&, const QVariantMap&)> createAlgorithm;
-        std::function<void(const QString&)> openAlgorithm;
-        std::function<bool(const QString&)> duplicateAlgorithm;
-        std::function<bool(const QString&)> deleteAlgorithm;
-        std::function<bool(const QString&)> importAlgorithm;
-        std::function<bool(const QString&, const QString&)> exportAlgorithm;
-        std::function<void()> openAlgorithmsFolder;
-        // Scrolling templates.
-        std::function<void(const QString&)> editTemplate;
-        std::function<void(const QString&)> openTemplateFile;
-        std::function<void(const QString&)> duplicateTemplate;
-        std::function<void(const QString&)> deleteTemplate;
-        std::function<void(const QString&)> importTemplate;
-        std::function<void(const QString&, const QString&)> exportTemplate;
-        std::function<void()> openTemplatesFolder;
-        /// The predicate that names the three library pages.
-        std::function<bool(const QString&)> isLibraryPage;
-    };
-
-    explicit LayoutLibrary(Access access, QObject* parent = nullptr);
+    /// The signals of @p layouts and @p algorithms reach the pages through
+    /// this part.
+    LayoutLibrary(LayoutStore& layouts, AlgorithmService& algorithms, QObject* parent = nullptr);
 
     Q_INVOKABLE bool createLayout(const QString& name, const QString& type, int aspectRatioClass, bool openInEditor);
     Q_INVOKABLE void editLayout(const QString& layoutId);
@@ -114,7 +80,8 @@ Q_SIGNALS:
     void layoutOperationFailed(const QString& reason);
 
 private:
-    Access m_access;
+    LayoutStore& m_layouts;
+    AlgorithmService& m_algorithms;
 };
 
 } // namespace PlasmaZones

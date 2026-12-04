@@ -79,7 +79,7 @@ void SettingsController::adoptOnDiskState()
     if (m_rulesPage)
         m_rulesPage->revert();
     m_screenHelper.refreshScreens();
-    scheduleLayoutLoad();
+    m_layoutStore->scheduleLoad();
     m_staging.clearAll();
     m_virtualScreenStaging->clear();
     // Each order announces only a transition (CLAUDE.md's "only emit
@@ -262,10 +262,7 @@ void SettingsController::save()
             // pre-check is needed at all: the daemon's setter refuses an
             // unknown template with a successful-looking reply.
             const auto templateStillExists = [this](const QString& templateId) {
-                if (!m_localTemplateStore) {
-                    return true;
-                }
-                return m_localTemplateStore->contains(QUuid::fromString(templateId));
+                return m_layoutStore->hasTemplate(templateId);
             };
             // StagingService is not a QObject, so a refusal cannot raise its
             // own signal — it hands the ids back and this owns telling the

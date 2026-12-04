@@ -7,30 +7,24 @@
 #include <QVariantList>
 #include <QVariantMap>
 
-#include <functional>
-
 namespace PlasmaZones {
+
+class AlgorithmService;
 
 /// The tiling algorithms that the registry knows, and the zone preview of
 /// each. It is the `algorithms` part of the library pages. AlgorithmPreview
 /// reads it under the names `availableAlgorithms` and
 /// `generateAlgorithmPreview`.
 ///
-/// It takes its reads as functions, so it does not depend on
-/// SettingsController and a test can give fakes. The owner emits the signal.
+/// It reads AlgorithmService, which owns the list, and forwards its change
+/// signal.
 class AlgorithmCatalog : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantList availableAlgorithms READ availableAlgorithms NOTIFY availableAlgorithmsChanged)
 
 public:
-    struct Access
-    {
-        std::function<QVariantList()> available;
-        std::function<QVariantList(const QString&, int, double, int, const QVariantMap&)> preview;
-    };
-
-    explicit AlgorithmCatalog(Access access, QObject* parent = nullptr);
+    explicit AlgorithmCatalog(AlgorithmService& service, QObject* parent = nullptr);
 
     QVariantList availableAlgorithms() const;
     /// The zones of @p algorithmId for @p windowCount windows, as maps.
@@ -41,7 +35,7 @@ Q_SIGNALS:
     void availableAlgorithmsChanged();
 
 private:
-    Access m_access;
+    AlgorithmService& m_service;
 };
 
 } // namespace PlasmaZones

@@ -6,10 +6,9 @@
  * @brief The three library pages and the layout context menu read the layout
  *        library as parts, not from settingsController.
  *
- * LayoutLibrary and AlgorithmCatalog forward to the functions that
- * SettingsController gives them (test_placement_order covers the order part).
- * These cases
- * drive them with fakes. They also check that each QML call on a part names
+ * LayoutLibrary forwards to LayoutStore and AlgorithmService, and
+ * AlgorithmCatalog reads AlgorithmService (test_placement_order covers the
+ * order part). These cases drive them over the real services. They also check that each QML call on a part names
  * a real invokable or signal of that part, that the controller wires the
  * parts and registers the pages with passesContext, and that the layout QML
  * no longer reads settingsController.
@@ -18,15 +17,33 @@
 #include <QDir>
 #include <QFile>
 #include <QMetaMethod>
+#include <QGuiApplication>
 #include <QRegularExpression>
 #include <QSet>
+#include <QSignalSpy>
 #include <QTest>
 
+#include "common/engineruntimenamespace.h"
+#include "helpers/IsolatedConfigGuard.h"
 #include "pages/algorithmcatalog.h"
 #include "pages/layoutlibrary.h"
 #include "pages/placementorder.h"
+#include "services/algorithmservice.h"
+#include "services/layoutstore.h"
+
+#include <PhosphorEngineRuntime/ConfigDefaults.h>
+#include <PhosphorEngineRuntime/Constants.h>
+#include <PhosphorEngineRuntime/LayoutBundleBuilder.h>
+#include <PhosphorEngineRuntime/Settings.h>
+#include <PhosphorLayoutApi/LayoutSourceBundle.h>
+#include <PhosphorTiles/AlgorithmRegistry.h>
+#include <PhosphorTiles/ScriptedAlgorithmLoader.h>
+#include <PhosphorRules/RuleStore.h>
+#include <PhosphorZones/LayoutRegistry.h>
+#include <PhosphorZones/ScrollingTemplateStore.h>
 
 using namespace PlasmaZones;
+using PlasmaZones::TestHelpers::IsolatedConfigGuard;
 
 namespace {
 
@@ -96,6 +113,28 @@ QSet<QString> handlersFor(const QString& text, const QString& target)
     return signalNames;
 }
 
+/// The two services that the library forwards to, over the in-process
+/// registries as SettingsController builds them. Construct inside an
+/// IsolatedConfigGuard.
+struct Services
+{
+    Settings settings;
+    PhosphorTiles::AlgorithmRegistry algorithmRegistry{nullptr};
+    PhosphorTiles::ScriptedAlgorithmLoader loader{scriptedAlgorithmSubdir(), &algorithmRegistry};
+    PhosphorZones::ScrollingTemplateStore templates{ConfigDefaults::scrollingTemplatesSubdir()};
+    PhosphorRules::RuleStore rules{ConfigDefaults::rulesFilePath()};
+    PhosphorZones::LayoutRegistry layouts{&rules, ConfigDefaults::layoutsSubdir()};
+    PhosphorLayout::LayoutSourceBundle sources;
+    AlgorithmService algorithms{settings, algorithmRegistry, loader};
+    LayoutStore store{layouts, sources, templates};
+
+    Services()
+    {
+        PhosphorEngineRuntime::buildStandardLayoutSourceBundle(sources, &layouts, &algorithmRegistry, &templates);
+        layouts.setScrollingTemplateStore(&templates);
+    }
+};
+
 const QStringList& layoutQmlFiles()
 {
     static const QStringList kFiles{
@@ -118,56 +157,45 @@ class TestLayoutLibraryParts : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
-    void library_forwardsEachAction()
+    /// The library forwards the signals of the two services, and an action
+    /// reaches the service that owns it.
+    void library_forwardsTheServices()
     {
-        QStringList calls;
-        LayoutLibrary::Access access;
-        access.createLayout = [&calls](const QString& name, const QString& type, int aspect, bool open) {
-            calls << QStringLiteral("create %1 %2 %3 %4").arg(name, type).arg(aspect).arg(open);
-            return true;
-        };
-        access.setHidden = [&calls](const QString& id, bool hidden) {
-            calls << QStringLiteral("hidden %1 %2").arg(id).arg(hidden);
-        };
-        access.importFromKZonesFile = [&calls](const QString& path) {
-            calls << QStringLiteral("kzones %1").arg(path);
-            return 3;
-        };
-        access.createAlgorithm = [](const QString& name, const QString&, const QVariantMap&) {
-            return name + QStringLiteral("-id");
-        };
-        access.exportTemplate = [&calls](const QString& id, const QString& path) {
-            calls << QStringLiteral("export %1 %2").arg(id, path);
-        };
-        access.isLibraryPage = [](const QString& page) {
-            return page == QLatin1String("tiling-library");
-        };
-        LayoutLibrary library(std::move(access));
+        IsolatedConfigGuard guard;
+        Services s;
+        LayoutLibrary library(s.store, s.algorithms);
+        QSignalSpy kzones(&library, &LayoutLibrary::kzonesImportFinished);
+        QSignalSpy added(&library, &LayoutLibrary::layoutAdded);
+        QSignalSpy layoutFailed(&library, &LayoutLibrary::layoutOperationFailed);
+        QSignalSpy algorithmFailed(&library, &LayoutLibrary::algorithmOperationFailed);
+        QSignalSpy created(&library, &LayoutLibrary::algorithmCreated);
 
-        QVERIFY(library.createLayout(QStringLiteral("Grid"), QStringLiteral("grid"), 2, true));
-        library.setHidden(QStringLiteral("a"), true);
-        QCOMPARE(library.importFromKZonesFile(QStringLiteral("/k.json")), 3);
-        QCOMPARE(library.createAlgorithm(QStringLiteral("spiral"), QString(), {}), QStringLiteral("spiral-id"));
-        library.exportTemplate(QStringLiteral("t"), QStringLiteral("/t.json"));
-        QCOMPARE(calls,
-                 (QStringList{QStringLiteral("create Grid grid 2 1"), QStringLiteral("hidden a 1"),
-                              QStringLiteral("kzones /k.json"), QStringLiteral("export t /t.json")}));
-        QVERIFY(library.isLibraryPage(QStringLiteral("tiling-library")));
-        QVERIFY(!library.isLibraryPage(QStringLiteral("general")));
+        // The KZones import refuses the path and reports through the store.
+        QCOMPARE(library.importFromKZonesFile(QStringLiteral("../k.json")), 0);
+        QCOMPARE(kzones.count(), 1);
+        // The algorithm import refuses the path and reports through the
+        // service, once.
+        QVERIFY(!library.importAlgorithm(QStringLiteral("../a.luau")));
+        QVERIFY(!library.exportAlgorithm(QStringLiteral("bsp"), QStringLiteral("~/a.luau")));
+        QCOMPARE(algorithmFailed.count(), 2);
+
+        Q_EMIT s.store.layoutAdded(QStringLiteral("x"));
+        Q_EMIT s.store.operationFailed(QStringLiteral("no"));
+        Q_EMIT s.algorithms.algorithmCreated(QStringLiteral("spiral"));
+        QCOMPARE(added.count(), 1);
+        QCOMPARE(layoutFailed.count(), 1);
+        QCOMPARE(created.count(), 1);
     }
 
-    /// A missing action is a no-op that returns the default value.
-    void library_missingActionsGiveDefaults()
+    void library_namesTheLibraryPages()
     {
-        LayoutLibrary library({});
-        QVERIFY(!library.createLayout(QStringLiteral("x"), QString(), 0, false));
-        QVERIFY(!library.hasKZonesConfig());
-        QCOMPARE(library.importFromKZones(), 0);
-        QCOMPARE(library.createAlgorithm(QStringLiteral("x"), QString(), {}), QString());
-        QVERIFY(!library.importAlgorithm(QStringLiteral("/a.luau")));
-        QVERIFY(!library.isLibraryPage(QStringLiteral("snapping-layouts")));
-        library.editLayout(QStringLiteral("a"));
-        library.openTemplatesFolder();
+        IsolatedConfigGuard guard;
+        Services s;
+        LayoutLibrary library(s.store, s.algorithms);
+        for (const char* page : {"snapping-layouts", "tiling-library", "scrolling-templates"}) {
+            QVERIFY2(library.isLibraryPage(QLatin1String(page)), page);
+        }
+        QVERIFY(!library.isLibraryPage(QStringLiteral("general")));
     }
 
     void library_algorithmIdFromLayoutId()
@@ -176,23 +204,16 @@ private Q_SLOTS:
         QCOMPARE(LayoutLibrary::algorithmIdFromLayoutId(QStringLiteral("1234-uuid")), QStringLiteral("1234-uuid"));
     }
 
-    void algorithms_forwardTheListAndThePreview()
+    /// The catalog reads the service's list and forwards its change signal.
+    void algorithms_readTheService()
     {
-        const QVariantList list{QVariantMap{{QStringLiteral("id"), QStringLiteral("bsp")}}};
-        AlgorithmCatalog catalog({.available =
-                                      [list] {
-                                          return list;
-                                      },
-                                  .preview =
-                                      [](const QString& id, int windows, double, int, const QVariantMap&) {
-                                          return QVariantList{id, windows};
-                                      }});
-        QCOMPARE(catalog.availableAlgorithms(), list);
-        QCOMPARE(catalog.generateAlgorithmPreview(QStringLiteral("bsp"), 4, 0.5, 1, {}),
-                 (QVariantList{QStringLiteral("bsp"), 4}));
-        AlgorithmCatalog empty({});
-        QCOMPARE(empty.availableAlgorithms(), QVariantList());
-        QCOMPARE(empty.generateAlgorithmPreview(QStringLiteral("bsp"), 4, 0.5, 1, {}), QVariantList());
+        IsolatedConfigGuard guard;
+        Services s;
+        AlgorithmCatalog catalog(s.algorithms);
+        QCOMPARE(catalog.availableAlgorithms(), s.algorithms.availableAlgorithms());
+        QSignalSpy changed(&catalog, &AlgorithmCatalog::availableAlgorithmsChanged);
+        Q_EMIT s.algorithms.availableAlgorithmsChanged();
+        QCOMPARE(changed.count(), 1);
     }
 
     /// The layout QML reads no settingsController, and every name that it
@@ -235,19 +256,16 @@ private Q_SLOTS:
         QVERIFY2(checked >= 30, qPrintable(QString::number(checked)));
     }
 
-    /// SettingsController builds the parts, forwards their signals, gives the
+    /// SettingsController builds the parts over the services, gives the
     /// shell the library and the scope, and registers the three pages with
     /// passesContext.
     void controller_wiresThePages()
     {
         const QString ctor = readSource(QStringLiteral("settings/src/controller/settingscontroller.cpp"));
-        for (const char* signalName : {"layoutAdded", "kzonesImportFinished", "algorithmCreated",
-                                       "algorithmOperationFailed", "layoutOperationFailed"}) {
-            const QString needle =
-                QStringLiteral("&SettingsController::%1, m_layoutLibrary").arg(QLatin1String(signalName));
-            QVERIFY2(ctor.contains(needle), signalName);
-        }
-        QVERIFY(ctor.contains(QStringLiteral("&SettingsController::availableAlgorithmsChanged, m_algorithmCatalog")));
+        QVERIFY(ctor.contains(QStringLiteral("new LayoutLibrary(*m_layoutStore, *m_algorithmService, this)")));
+        QVERIFY(ctor.contains(QStringLiteral("new AlgorithmCatalog(*m_algorithmService, this)")));
+        // Save reports a failed assignment apply through the library too.
+        QVERIFY(ctor.contains(QStringLiteral("&SettingsController::layoutOperationFailed, m_layoutLibrary")));
         for (const char* name : {"catalog", "library", "algorithms", "order"}) {
             QVERIFY2(ctor.contains(QStringLiteral("{QStringLiteral(\"%1\"), part(").arg(QLatin1String(name))), name);
         }

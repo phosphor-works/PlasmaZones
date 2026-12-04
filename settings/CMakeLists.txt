@@ -93,10 +93,8 @@ set(plasmazones_settings_SRCS
     src/controller/settingscontroller_lifecycle.cpp
     src/controller/settingscontroller_pageregistration.cpp
     src/controller/settingscontroller_pagetopology.cpp
-    src/controller/settingscontroller_layouts.cpp
     src/controller/settingscontroller_session.cpp
     # Whole-config export/import + KZones import (split from _session).
-    src/controller/settingscontroller_transfer.cpp
     # Per-screen autotile/scrolling/zone-selector/strip-selector/gap
     # override wrappers.
     # Virtual-screen lifecycle methods (getVirtualScreenConfig +
@@ -340,6 +338,8 @@ set(plasmazones_settings_SRCS
     src/services/algorithmscaffold.cpp
     src/services/algorithmservice.h
     src/services/algorithmservice.cpp
+    src/services/layoutstore.h
+    src/services/layoutstore.cpp
     src/settingslaunchcontroller.h
     src/settingslaunchcontroller.cpp
     src/settingsappadaptor.h

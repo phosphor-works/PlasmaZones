@@ -138,22 +138,9 @@ void registerXdgPackDirs(Registry* registry, const QString& subdir)
 
 } // namespace
 
-// Member-function definition for the static sort helper declared in the
-// header. Both settingscontroller.cpp and settingscontroller_layouts.cpp
-// call it via the qualified `SettingsController::sortMergedLayoutList(...)`
-// name, so the build is unity-batch-independent.
-void SettingsController::sortMergedLayoutList(QVariantList& list)
+QVariantList SettingsController::layouts() const
 {
-    std::sort(list.begin(), list.end(), [](const QVariant& a, const QVariant& b) {
-        const QVariantMap mapA = a.toMap();
-        const QVariantMap mapB = b.toMap();
-        const bool aIsAutotile = mapA.value(QStringLiteral("isAutotile")).toBool();
-        const bool bIsAutotile = mapB.value(QStringLiteral("isAutotile")).toBool();
-        if (aIsAutotile != bIsAutotile)
-            return !aIsAutotile;
-        return mapA.value(QStringLiteral("displayName")).toString().toLower()
-            < mapB.value(QStringLiteral("displayName")).toString().toLower();
-    });
+    return m_layoutStore->layouts();
 }
 
 SettingsController::~SettingsController()
@@ -250,76 +237,24 @@ SettingsController::SettingsController(QObject* parent)
     // daemon running; the store's idempotent load() makes the overlap a no-op.
     m_localRuleStoreWatcher->start();
 
-    // Wire the layoutsChanged handler BEFORE the initial loadLayouts() so the
-    // load below is routed through it. ZonesLayoutSource self-wires to the
-    // registry's unified ILayoutSourceRegistry::contentsChanged; future reads
-    // through the local source reflect current geometry once recalcLocalLayouts
-    // has run. On every registry reload, refresh m_layouts from the local
-    // composite (manual + autotile) so QML rebinds even if the daemon isn't
-    // broadcasting D-Bus signals (or is down). The
-    // async refresh through scheduleLayoutLoad() / loadLayoutsAsync() also
-    // fires from daemon-side D-Bus signals and replaces m_layouts with the
-    // D-Bus-enriched view when the daemon is up — these two paths converge
-    // at m_layouts.
-    connect(m_localLayoutManager.get(), &PhosphorZones::LayoutRegistry::layoutsChanged, this, [this]() {
-        recalcLocalLayouts();
-        // The SnapToZone picker's zone-name list and the Zone condition's
-        // zone options come from the registry's Zone objects, not from the
-        // LayoutPreview projection below (which carries geometry and numbers
-        // only), so a rename that changes no preview still has to reach them.
-        // Refresh BEFORE the withhold / equality gates below: both key off the
-        // preview list, and the controller compares each list itself so this
-        // is a no-op emit-wise when nothing changed.
+    // The layout list. The store wires its registry handler in its
+    // constructor, so the first load below is routed through it.
+    // ZonesLayoutSource self-wires to the registry's unified
+    // ILayoutSourceRegistry::contentsChanged, so later reads through the local
+    // source reflect current geometry once the store has recalculated it.
+    m_layoutStore = std::make_unique<LayoutStore>(*m_localLayoutManager, m_localSources, *m_localTemplateStore, this);
+    connect(m_layoutStore.get(), &LayoutStore::layoutsChanged, this, &SettingsController::layoutsChanged);
+    // The SnapToZone picker's zone-name list and the Zone condition's zone
+    // options come from the registry's Zone objects, so every registry reload
+    // refreshes them, before the store publishes the list.
+    connect(m_layoutStore.get(), &LayoutStore::registryReloaded, this, [this]() {
         if (m_rulesPage) {
             m_rulesPage->refreshZoneLists();
         }
-        QVariantList localLayouts = localLayoutPreviews();
-        // An empty disk view is published like any other: when the user deletes
-        // every layout we want m_layouts to reflect the empty state. This path
-        // once guarded on `!localLayouts.isEmpty()`, which left stale entries in
-        // m_layouts after a wipe when the daemon was down.
-        SettingsController::sortMergedLayoutList(localLayouts);
-        // Withhold the local view while a D-Bus getLayoutList call is in
-        // flight. It carries no daemon-side enrichment (hasSystemOrigin /
-        // hiddenFromSelector / defaultOrder / allow-lists), so publishing it
-        // now would drop that off every entry for the length of the round trip
-        // and force a second full model rebuild when the reply lands. The last
-        // reply adopts what is held here only if the daemon turns out to be
-        // unreachable.
-        if (m_pendingDaemonLayoutCalls > 0) {
-            m_withheldLocalLayouts = std::move(localLayouts);
-            return;
-        }
-        // Skip when the disk view matches what we already have — a daemon save
-        // batch fires a reload per layout write, and identical payloads would
-        // re-emit the model on each one.
-        if (m_layouts != localLayouts) {
-            m_layouts = std::move(localLayouts);
-            Q_EMIT layoutsChanged();
-        }
     });
-
-    // Load the user's layouts immediately so localLayoutPreviews() returns
-    // a populated list on first call (before any QML query has had a
-    // chance to trigger the legacy D-Bus loadLayoutsAsync path).
-    // PhosphorZones::LayoutRegistry scans ~/.local/share/phosphor-works/layouts/
-    // only when loadLayouts() is called — it watches nothing, so an explicit
-    // call is the sole reload trigger. This one covers startup;
-    // loadLayoutsAsync() re-calls it off the daemon's D-Bus layout signals.
-    // That is enough because every PlasmaZones layout write goes through the
-    // daemon (the editor saves over D-Bus, DBusLayoutService), so a change it
-    // makes is always followed by one of those signals. A file copied or
-    // edited by hand in the layouts directory is the one change that arrives
-    // without one, and it is picked up at the next reload.
-    m_localLayoutManager->loadLayouts();
-    // `loadLayouts()` emits `layoutsChanged` synchronously, which the
-    // handler wired above already routes through `recalcLocalLayouts()`
-    // — so manual layouts with fixed-geometry zones have a non-empty
-    // `lastRecalcGeometry()` and ZonesLayoutSource populates
-    // LayoutPreview::zones / referenceAspectRatio without needing a
-    // second explicit call here. Daemon runs the same recalc in
-    // EngineRuntime::init(); settings owns an in-process LayoutRegistry
-    // independent of the daemon and gets there via the signal path.
+    // Load the user's layouts now, so the list is populated before any page
+    // reads it and before the first daemon read.
+    m_layoutStore->loadLocal();
 
     // Load scripted algorithms so they appear in the algorithm dropdown.
     // The daemon owns its own AlgorithmRegistry + loader; the settings app
@@ -349,16 +284,13 @@ SettingsController::SettingsController(QObject* parent)
     // querying availableAlgorithms() directly) silently misses initial
     // population.
     m_algorithmService = std::make_unique<AlgorithmService>(m_settings, *m_localAlgorithmRegistry, *m_scriptLoader);
-    connect(m_algorithmService.get(), &AlgorithmService::algorithmCreated, this, &SettingsController::algorithmCreated);
-    connect(m_algorithmService.get(), &AlgorithmService::algorithmOperationFailed, this,
-            &SettingsController::algorithmOperationFailed);
     connect(m_algorithmService.get(), &AlgorithmService::availableAlgorithmsChanged, this,
             &SettingsController::availableAlgorithmsChanged);
 
     // Also refresh the layout list when scripted algorithms change (hot-reload):
     // LayoutComboBox's model includes autotile entries from the registry.
-    connect(m_scriptLoader.get(), &PhosphorTiles::ScriptedAlgorithmLoader::algorithmsChanged, this,
-            &SettingsController::layoutsChanged);
+    connect(m_scriptLoader.get(), &PhosphorTiles::ScriptedAlgorithmLoader::algorithmsChanged, m_layoutStore.get(),
+            &LayoutStore::layoutsChanged);
 
     m_scriptLoader->scanAndRegister();
 
@@ -369,13 +301,11 @@ SettingsController::SettingsController(QObject* parent)
     // summary below can surface them in one batched warning.
     QStringList failedSubscriptions;
     wireDaemonSubscriptions(failedSubscriptions);
+    m_layoutStore->subscribeToDaemon(failedSubscriptions);
 
-    // Seed the primary scale recalcLocalLayouts reads. The initial local load
-    // above ran before any answer could arrive, so a device-pixel layout's
-    // first preview keeps its last scale until this reply reloads it. A new
-    // primary screen invalidates the cache, which keys on the screen.
-    connect(qGuiApp, &QGuiApplication::primaryScreenChanged, this, &SettingsController::refreshPrimaryScreenScale);
-    refreshPrimaryScreenScale();
+    // Seed the primary scale that the local previews read. The store
+    // refreshes it again when the primary screen changes.
+    m_layoutStore->refreshPrimaryScreenScale();
 
     // Client-side timeout for the async window picker. If the daemon
     // never fans out a runningWindowsAvailable signal (KWin effect
@@ -404,7 +334,7 @@ SettingsController::SettingsController(QObject* parent)
                 m_generalController->rebaselineStartupSnapshots();
             }
             // Daemon just came online — reload all D-Bus-dependent data.
-            // scheduleLayoutLoad() and ScreenHelper::refreshScreens() emit their
+            // LayoutStore::scheduleLoad() and ScreenHelper::refreshScreens() emit their
             // own NOTIFY (layoutsChanged / screensChanged). refreshVirtualDesktops
             // and refreshActivities do NOT: they are plain fetch helpers and the
             // emit lives in their callers (onVirtualDesktopsChanged /
@@ -418,8 +348,8 @@ SettingsController::SettingsController(QObject* parent)
             // Snapshot and compare rather than emitting flat: this fires on every
             // daemon start, and the common case (a daemon restart that enumerates
             // the same desktops and activities) must not churn every bound view.
-            scheduleLayoutLoad();
-            refreshPrimaryScreenScale();
+            m_layoutStore->scheduleLoad();
+            m_layoutStore->refreshPrimaryScreenScale();
             const int desktopCountBefore = m_virtualDesktopCount;
             const QStringList desktopNamesBefore = m_virtualDesktopNames;
             refreshVirtualDesktops();
@@ -522,7 +452,7 @@ SettingsController::SettingsController(QObject* parent)
                                          return layouts();
                                      },
                                      [this] {
-                                         return activeLayoutMatchOptions();
+                                         return m_layoutStore->activeLayoutMatchOptions();
                                      },
                                      [this] {
                                          return virtualDesktopCount();
@@ -791,7 +721,7 @@ SettingsController::SettingsController(QObject* parent)
     m_algorithmTuning = std::make_unique<AlgorithmTuning>(
         m_settings, *m_localAlgorithmRegistry,
         [this] {
-            return availableAlgorithms();
+            return m_algorithmService->availableAlgorithms();
         },
         this);
     connect(this, &SettingsController::availableAlgorithmsChanged, m_algorithmTuning.get(),
@@ -799,18 +729,7 @@ SettingsController::SettingsController(QObject* parent)
     connect(m_algorithmTuning.get(), &AlgorithmTuning::changed, this, &SettingsController::onSettingsPropertyChanged);
     // The algorithm list and the zone previews: the `algorithms` part of the
     // tiling pages and the library pages.
-    m_algorithmCatalog = new AlgorithmCatalog(
-        {.available =
-             [this] {
-                 return availableAlgorithms();
-             },
-         .preview =
-             [this](const QString& id, int windows, double split, int master, const QVariantMap& params) {
-                 return generateAlgorithmPreview(id, windows, split, master, params);
-             }},
-        this);
-    connect(this, &SettingsController::availableAlgorithmsChanged, m_algorithmCatalog,
-            &AlgorithmCatalog::availableAlgorithmsChanged);
+    m_algorithmCatalog = new AlgorithmCatalog(*m_algorithmService, this);
     // Tiling > Algorithm and the simple Tiling page. The Algorithm card is
     // per-monitor, and the simple page shows a notice while a monitor has an
     // override of the "algorithm" section, so both have the `scope` and
@@ -882,7 +801,7 @@ SettingsController::SettingsController(QObject* parent)
     m_tilingOrderingPage = orderingPage(
         QStringLiteral("tiling-ordering"), PlacementOrder::Mode::Tiling,
         [this](bool withPreviews) {
-            QVariantList rows = availableAlgorithms();
+            QVariantList rows = m_algorithmService->availableAlgorithms();
             if (withPreviews) {
                 // Stamp the preview here rather than in a QML loop over the
                 // rows, which would cost the page one invokable round-trip per
@@ -892,7 +811,8 @@ SettingsController::SettingsController(QObject* parent)
                     QVariantMap map = row.toMap();
                     const QString id = map.value(QStringLiteral("id")).toString();
                     if (!id.isEmpty()) {
-                        map.insert(QStringLiteral("previewZones"), generateAlgorithmDefaultPreview(id));
+                        map.insert(QStringLiteral("previewZones"),
+                                   m_algorithmService->generateAlgorithmDefaultPreview(id));
                         row = map;
                     }
                 }
@@ -1346,12 +1266,7 @@ SettingsController::SettingsController(QObject* parent)
     // The three library pages: the layout list, the actions on the stores,
     // the algorithm list and the order of their mode. The stores write at
     // once, so the pages have no settings and are never dirty.
-    m_layoutLibrary = new LayoutLibrary(layoutLibraryAccess(), this);
-    connect(this, &SettingsController::layoutAdded, m_layoutLibrary, &LayoutLibrary::layoutAdded);
-    connect(this, &SettingsController::kzonesImportFinished, m_layoutLibrary, &LayoutLibrary::kzonesImportFinished);
-    connect(this, &SettingsController::algorithmCreated, m_layoutLibrary, &LayoutLibrary::algorithmCreated);
-    connect(this, &SettingsController::algorithmOperationFailed, m_layoutLibrary,
-            &LayoutLibrary::algorithmOperationFailed);
+    m_layoutLibrary = new LayoutLibrary(*m_layoutStore, *m_algorithmService, this);
     connect(this, &SettingsController::layoutOperationFailed, m_layoutLibrary, &LayoutLibrary::layoutOperationFailed);
     const auto libraryPage = [this, &part](const QString& id, PlacementOrder* order) {
         return new ConfigPage(id, *m_settingsValues, {},
@@ -1420,20 +1335,6 @@ SettingsController::SettingsController(QObject* parent)
     // re-read, whose reply republishes only on a difference.
     m_screenStatesCache.seed(getScreenStates());
 
-    // PhosphorZones::Layout load timer (debounce). The five layout-mutation
-    // subscriptions (layoutCreated / layoutDeleted / layoutChanged /
-    // layoutPropertyChanged / layoutListChanged) start it directly, so a burst
-    // of them coalesces into a single loadLayoutsAsync(). They are wired in
-    // settingscontroller_dbuswire.cpp::wireDaemonSubscriptions along with every
-    // other daemon broadcast this class listens to. Of those, settingsChanged
-    // reaches this timer as well, by way of onExternalSettingsChanged() ->
-    // load(). quickLayoutSlotsChanged and the Scrolling interface's
-    // stripChanged relay straight back out as signals for QML. The rest run
-    // their own slots and never touch it.
-    m_layoutLoadTimer.setSingleShot(true);
-    m_layoutLoadTimer.setInterval(50);
-    connect(&m_layoutLoadTimer, &QTimer::timeout, this, &SettingsController::loadLayoutsAsync);
-
     // (The Editor page reads its values through its ConfigPage, so no
     // SettingsController-side plumbing is needed here.)
 
@@ -1455,7 +1356,7 @@ SettingsController::SettingsController(QObject* parent)
     }
 
     // Initial loads
-    scheduleLayoutLoad();
+    m_layoutStore->scheduleLoad();
     refreshVirtualDesktops();
     refreshActivities();
 }

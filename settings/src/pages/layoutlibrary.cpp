@@ -3,202 +3,181 @@
 
 #include "layoutlibrary.h"
 
+#include "controller/settingscontroller_pagekeys.h"
+#include "services/algorithmservice.h"
+#include "services/layoutstore.h"
+
 #include <PhosphorLayoutApi/LayoutId.h>
 
-#include <utility>
+#include <QDesktopServices>
+#include <QUrl>
 
 namespace PlasmaZones {
 
-LayoutLibrary::LayoutLibrary(Access access, QObject* parent)
+LayoutLibrary::LayoutLibrary(LayoutStore& layouts, AlgorithmService& algorithms, QObject* parent)
     : QObject(parent)
-    , m_access(std::move(access))
+    , m_layouts(layouts)
+    , m_algorithms(algorithms)
 {
+    connect(&m_layouts, &LayoutStore::layoutAdded, this, &LayoutLibrary::layoutAdded);
+    connect(&m_layouts, &LayoutStore::kzonesImportFinished, this, &LayoutLibrary::kzonesImportFinished);
+    connect(&m_layouts, &LayoutStore::operationFailed, this, &LayoutLibrary::layoutOperationFailed);
+    connect(&m_algorithms, &AlgorithmService::algorithmCreated, this, &LayoutLibrary::algorithmCreated);
+    connect(&m_algorithms, &AlgorithmService::algorithmOperationFailed, this, &LayoutLibrary::algorithmOperationFailed);
 }
 
 bool LayoutLibrary::createLayout(const QString& name, const QString& type, int aspectRatioClass, bool openInEditor)
 {
-    return m_access.createLayout ? m_access.createLayout(name, type, aspectRatioClass, openInEditor) : false;
+    return m_layouts.createLayout(name, type, aspectRatioClass, openInEditor);
 }
 
 void LayoutLibrary::editLayout(const QString& layoutId)
 {
-    if (m_access.editLayout) {
-        m_access.editLayout(layoutId);
-    }
+    m_layouts.editLayout(layoutId);
 }
 
 void LayoutLibrary::editLayoutOnScreen(const QString& layoutId, const QString& screenId)
 {
-    if (m_access.editLayoutOnScreen) {
-        m_access.editLayoutOnScreen(layoutId, screenId);
-    }
+    m_layouts.editLayoutOnScreen(layoutId, screenId);
 }
 
 void LayoutLibrary::openLayoutFile(const QString& layoutId)
 {
-    if (m_access.openLayoutFile) {
-        m_access.openLayoutFile(layoutId);
+    // The registry knows where it loaded each layout from, bundled ones
+    // included. The fallback is the UUID-named lookup, for a freshly created
+    // user layout that the in-process registry has not loaded yet.
+    const QString path = m_layouts.layoutFilePath(layoutId);
+    if (!path.isEmpty()) {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+        return;
     }
+    m_algorithms.openLayoutFile(layoutId);
 }
 
 void LayoutLibrary::duplicateLayout(const QString& layoutId)
 {
-    if (m_access.duplicateLayout) {
-        m_access.duplicateLayout(layoutId);
-    }
+    m_layouts.duplicateLayout(layoutId);
 }
 
 void LayoutLibrary::deleteLayout(const QString& layoutId)
 {
-    if (m_access.deleteLayout) {
-        m_access.deleteLayout(layoutId);
-    }
+    m_layouts.deleteLayout(layoutId);
 }
 
 void LayoutLibrary::importLayout(const QString& filePath)
 {
-    if (m_access.importLayout) {
-        m_access.importLayout(filePath);
-    }
+    m_layouts.importLayout(filePath);
 }
 
 void LayoutLibrary::exportLayout(const QString& layoutId, const QString& filePath)
 {
-    if (m_access.exportLayout) {
-        m_access.exportLayout(layoutId, filePath);
-    }
+    m_layouts.exportLayout(layoutId, filePath);
 }
 
 void LayoutLibrary::openLayoutsFolder()
 {
-    if (m_access.openLayoutsFolder) {
-        m_access.openLayoutsFolder();
-    }
+    m_layouts.openLayoutsFolder();
 }
 
 bool LayoutLibrary::hasKZonesConfig() const
 {
-    return m_access.hasKZonesConfig ? m_access.hasKZonesConfig() : false;
+    return m_layouts.hasKZonesConfig();
 }
 
 int LayoutLibrary::importFromKZones()
 {
-    return m_access.importFromKZones ? m_access.importFromKZones() : 0;
+    return m_layouts.importFromKZones();
 }
 
 int LayoutLibrary::importFromKZonesFile(const QString& filePath)
 {
-    return m_access.importFromKZonesFile ? m_access.importFromKZonesFile(filePath) : 0;
+    return m_layouts.importFromKZonesFile(filePath);
 }
 
 void LayoutLibrary::setHidden(const QString& layoutId, bool hidden)
 {
-    if (m_access.setHidden) {
-        m_access.setHidden(layoutId, hidden);
-    }
+    m_layouts.setLayoutHidden(layoutId, hidden);
 }
 
 void LayoutLibrary::setAutoAssign(const QString& layoutId, bool enabled)
 {
-    if (m_access.setAutoAssign) {
-        m_access.setAutoAssign(layoutId, enabled);
-    }
+    m_layouts.setLayoutAutoAssign(layoutId, enabled);
 }
 
 void LayoutLibrary::setAspectRatio(const QString& layoutId, int aspectRatioClass)
 {
-    if (m_access.setAspectRatio) {
-        m_access.setAspectRatio(layoutId, aspectRatioClass);
-    }
+    m_layouts.setLayoutAspectRatio(layoutId, aspectRatioClass);
 }
 
 QString LayoutLibrary::createAlgorithm(const QString& name, const QString& baseTemplate,
                                        const QVariantMap& capabilities)
 {
-    return m_access.createAlgorithm ? m_access.createAlgorithm(name, baseTemplate, capabilities) : QString();
+    return m_algorithms.createNewAlgorithm(name, baseTemplate, capabilities);
 }
 
 void LayoutLibrary::openAlgorithm(const QString& algorithmId)
 {
-    if (m_access.openAlgorithm) {
-        m_access.openAlgorithm(algorithmId);
-    }
+    m_algorithms.openAlgorithm(algorithmId);
 }
 
 bool LayoutLibrary::duplicateAlgorithm(const QString& algorithmId)
 {
-    return m_access.duplicateAlgorithm ? m_access.duplicateAlgorithm(algorithmId) : false;
+    return m_algorithms.duplicateAlgorithm(algorithmId);
 }
 
 bool LayoutLibrary::deleteAlgorithm(const QString& algorithmId)
 {
-    return m_access.deleteAlgorithm ? m_access.deleteAlgorithm(algorithmId) : false;
+    return m_algorithms.deleteAlgorithm(algorithmId);
 }
 
 bool LayoutLibrary::importAlgorithm(const QString& filePath)
 {
-    return m_access.importAlgorithm ? m_access.importAlgorithm(filePath) : false;
+    return m_algorithms.importAlgorithm(filePath);
 }
 
 bool LayoutLibrary::exportAlgorithm(const QString& algorithmId, const QString& filePath)
 {
-    return m_access.exportAlgorithm ? m_access.exportAlgorithm(algorithmId, filePath) : false;
+    return m_algorithms.exportAlgorithm(algorithmId, filePath);
 }
 
 void LayoutLibrary::openAlgorithmsFolder()
 {
-    if (m_access.openAlgorithmsFolder) {
-        m_access.openAlgorithmsFolder();
-    }
+    m_algorithms.openAlgorithmsFolder();
 }
 
 void LayoutLibrary::editTemplate(const QString& templateId)
 {
-    if (m_access.editTemplate) {
-        m_access.editTemplate(templateId);
-    }
+    m_layouts.editTemplate(templateId);
 }
 
 void LayoutLibrary::openTemplateFile(const QString& templateId)
 {
-    if (m_access.openTemplateFile) {
-        m_access.openTemplateFile(templateId);
-    }
+    m_layouts.openTemplateFile(templateId);
 }
 
 void LayoutLibrary::duplicateTemplate(const QString& templateId)
 {
-    if (m_access.duplicateTemplate) {
-        m_access.duplicateTemplate(templateId);
-    }
+    m_layouts.duplicateTemplate(templateId);
 }
 
 void LayoutLibrary::deleteTemplate(const QString& templateId)
 {
-    if (m_access.deleteTemplate) {
-        m_access.deleteTemplate(templateId);
-    }
+    m_layouts.deleteTemplate(templateId);
 }
 
 void LayoutLibrary::importTemplate(const QString& filePath)
 {
-    if (m_access.importTemplate) {
-        m_access.importTemplate(filePath);
-    }
+    m_layouts.importTemplate(filePath);
 }
 
 void LayoutLibrary::exportTemplate(const QString& templateId, const QString& filePath)
 {
-    if (m_access.exportTemplate) {
-        m_access.exportTemplate(templateId, filePath);
-    }
+    m_layouts.exportTemplate(templateId, filePath);
 }
 
 void LayoutLibrary::openTemplatesFolder()
 {
-    if (m_access.openTemplatesFolder) {
-        m_access.openTemplatesFolder();
-    }
+    m_layouts.openTemplatesFolder();
 }
 
 QString LayoutLibrary::algorithmIdFromLayoutId(const QString& layoutId)
@@ -209,7 +188,7 @@ QString LayoutLibrary::algorithmIdFromLayoutId(const QString& layoutId)
 
 bool LayoutLibrary::isLibraryPage(const QString& pageId) const
 {
-    return m_access.isLibraryPage ? m_access.isLibraryPage(pageId) : false;
+    return PlasmaZones::isLibraryPage(pageId);
 }
 
 } // namespace PlasmaZones

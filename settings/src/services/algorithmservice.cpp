@@ -11,6 +11,7 @@
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/Constants.h>
 #include <PhosphorEngineRuntime/Logging.h>
+#include <PhosphorEngineRuntime/Utils.h>
 #include "phosphor_i18n.h"
 
 #include <PhosphorTiles/AlgorithmRegistry.h>
@@ -320,8 +321,16 @@ void AlgorithmService::openAlgorithmsFolder()
     QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }
 
-bool AlgorithmService::importAlgorithm(const QString& filePath)
+bool AlgorithmService::importAlgorithm(const QString& path)
 {
+    // Defence-in-depth: the sanitiser every file entry point of the app uses
+    // refuses `..` traversal, an embedded NUL and a leading `~`.
+    const QString filePath = Utils::sanitizeIOPath(path);
+    if (filePath.isEmpty()) {
+        qCWarning(lcCore) << "importAlgorithm: refusing unsafe path" << path;
+        Q_EMIT algorithmOperationFailed(PhosphorI18n::tr("That file path is not allowed."));
+        return false;
+    }
     // Every failure below reports through algorithmOperationFailed, which is
     // the channel the pages toast from. The bool is for a caller that wants to
     // sequence on success, not a second report: toasting on both gave the user
@@ -711,10 +720,14 @@ bool AlgorithmService::duplicateAlgorithm(const QString& algorithmId)
     return true;
 }
 
-bool AlgorithmService::exportAlgorithm(const QString& algorithmId, const QString& destPath)
+bool AlgorithmService::exportAlgorithm(const QString& algorithmId, const QString& path)
 {
+    // The same sanitiser as importAlgorithm. An empty path is refused here
+    // too, as it was when the controller checked it.
+    const QString destPath = Utils::sanitizeIOPath(path);
     if (destPath.isEmpty()) {
-        Q_EMIT algorithmOperationFailed(PhosphorI18n::tr("No export destination specified."));
+        qCWarning(lcCore) << "exportAlgorithm: refusing unsafe path" << path;
+        Q_EMIT algorithmOperationFailed(PhosphorI18n::tr("That export path is not allowed."));
         return false;
     }
 

@@ -10,11 +10,14 @@
 #include <PhosphorProtocol/ClientHelpers.h>
 #include <PhosphorProtocol/ServiceConstants.h>
 
+#include <QDBusConnection>
 #include <QDBusMessage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
+#include <QObject>
+#include <QStringList>
 
 namespace PlasmaZones::DaemonDBus {
 
@@ -170,5 +173,23 @@ inline QJsonObject replyJsonObject(const QDBusMessage& reply, QLatin1String cont
 // tripwire: a key registered with a getter but no setter makes setSetting return false and
 // setSettings drop it with a debug line, silently. Keeping an unused write path around is
 // keeping a loaded gun for whoever wires the first page to it.
+
+/// Connect the daemon's D-Bus signal @p signalName on @p interfaceName to
+/// @p slot of @p receiver. QDBusConnection::connect takes the slot as a
+/// SLOT() string, because D-Bus signals are named at run time. A failed
+/// connect is logged and appended to @p failed as "<interface>.<signal>", so
+/// the caller can report every missing route in one warning.
+inline void subscribe(const QString& interfaceName, const QString& signalName, QObject* receiver, const char* slot,
+                      QStringList& failed)
+{
+    const bool ok = QDBusConnection::sessionBus().connect(QString(PhosphorProtocol::Service::Name),
+                                                          QString(PhosphorProtocol::Service::ObjectPath), interfaceName,
+                                                          signalName, receiver, slot);
+    if (!ok) {
+        qCWarning(PlasmaZones::lcCore) << receiver->metaObject()->className() << ": failed to connect D-Bus signal"
+                                       << signalName << "on" << interfaceName;
+        failed.append(interfaceName + QStringLiteral(".") + signalName);
+    }
+}
 
 } // namespace PlasmaZones::DaemonDBus
