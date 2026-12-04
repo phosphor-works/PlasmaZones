@@ -126,22 +126,6 @@ bool SettingsController::workspacesAvailable() const
 #endif
 }
 
-bool SettingsController::kwinPerOutputDesktopsEnabled() const
-{
-#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
-    // One shared reader with the daemon's gate. The decoding rationale, and
-    // why the two must not drift apart again, lives on the helper.
-    return kwinPerOutputVirtualDesktopsEnabled();
-#else
-    return false;
-#endif
-}
-
-QObject* SettingsController::workspaces() const
-{
-    return m_workspaces;
-}
-
 void SettingsController::refreshWorkspacesActive()
 {
 #ifdef PLASMAZONES_USE_KDE_FRAMEWORKS

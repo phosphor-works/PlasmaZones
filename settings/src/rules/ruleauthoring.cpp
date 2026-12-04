@@ -622,7 +622,7 @@ QVariantList matchFields()
         } else if (f == Field::VirtualDesktop) {
             // Numeric on the wire (a 1-based desktop number), but the QML editor
             // swaps the bare SpinBox for a desktop-picker ComboBox driven by
-            // `settingsController.virtualDesktopNames`, so the user picks "2: Work"
+            // the desktop names of the `catalog` part, so the user picks "2: Work"
             // rather than typing a number. Must precede the generic numeric branch.
             kind = QStringLiteral("virtualDesktop");
         } else if (PhosphorRules::fieldIsNumeric(f)) {
@@ -631,12 +631,12 @@ QVariantList matchFields()
             kind = QStringLiteral("bool");
         } else if (f == Field::ScreenId) {
             // QML editor swaps this for a screen-picker ComboBox driven by
-            // `settingsController.screens`, so the user sees "LG Ultra HD" not
+            // the screens of the `catalog` part, so the user sees "LG Ultra HD" not
             // "LG Electronics:LG Ultra HD:115107/vs:0".
             kind = QStringLiteral("screen");
         } else if (f == Field::Activity) {
             // QML editor swaps this for an activity-picker ComboBox driven by
-            // `settingsController.activities`, so the user sees the activity
+            // the activities of the `catalog` part, so the user sees the activity
             // name not its UUID.
             kind = QStringLiteral("activity");
         } else if (f == Field::Mode) {
@@ -707,7 +707,7 @@ QVariantList matchFields()
             // bare "scrolling:" sentinel of a template-less Scrolling
             // context, or the prefixed "scrolling:<uuid>" template stamp).
             // The QML editor swaps this for a layout-picker ComboBox driven
-            // by `settingsController.activeLayoutMatchOptions` (like the
+            // by `activeLayoutMatchOptions` of the `catalog` part (like the
             // screen / activity pickers), so the user picks a friendly name
             // while the wire value stays the id.
             kind = QStringLiteral("layout");

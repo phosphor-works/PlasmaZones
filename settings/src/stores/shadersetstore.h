@@ -173,7 +173,7 @@ public:
     Q_INVOKABLE bool updateSet(const QString& oldName, const QString& newName, const QString& description);
 
     /// Copy the named set to @p destLocalPath (a local filesystem path, not
-    /// a URL — QML passes it through `settingsController.urlToLocalFile`).
+    /// a URL: QML passes it through `FileUrl.toLocalFile`).
     Q_INVOKABLE bool exportSet(const QString& name, const QString& destLocalPath);
 
     /// Validate and copy an external set file into the sets directory. The

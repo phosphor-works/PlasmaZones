@@ -26,7 +26,7 @@ class RuleController;
 ///
 /// Owns the ProfileStore (handed to QML as the `bridge` property: the Profiles
 /// page reads it as the `profiles` part of its ConfigPage, and the window
-/// chrome reads `settingsController.profilesPage.bridge` for the toasts and the
+/// chrome reads the `bridge` of its `profiles` property for the toasts and the
 /// footer message) and bridges the profile feature into the Save-footer
 /// lifecycle.
 ///

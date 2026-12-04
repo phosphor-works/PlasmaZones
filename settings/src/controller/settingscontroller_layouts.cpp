@@ -634,11 +634,6 @@ void SettingsController::duplicateScrollingTemplate(const QString& templateId)
     scheduleLayoutLoad();
 }
 
-QVariantMap SettingsController::physicalScreenResolution(const QString& screenId) const
-{
-    return m_monitorScope->physicalScreenResolution(screenId);
-}
-
 // The three editor launchers used to be one-way calls, which made every
 // failure invisible: a stopped daemon silently discards the message, and a
 // missing or broken editor binary died inside the daemon with only a journal
@@ -845,12 +840,6 @@ bool SettingsController::importAlgorithm(const QString& filePath)
         return false;
     }
     return m_algorithmService->importAlgorithm(safe);
-}
-
-QString SettingsController::algorithmIdFromLayoutId(const QString& layoutId)
-{
-    return PhosphorLayout::LayoutId::isAutotile(layoutId) ? PhosphorLayout::LayoutId::extractAlgorithmId(layoutId)
-                                                          : layoutId;
 }
 
 void SettingsController::openAlgorithm(const QString& algorithmId)

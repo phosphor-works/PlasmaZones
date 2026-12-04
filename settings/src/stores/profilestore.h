@@ -199,8 +199,8 @@ public:
     /// and set the staged active id to @p id. The user's Save commits both.
     Q_INVOKABLE bool activateProfile(const QString& id);
 
-    /// Copy the profile file to @p destLocalPath (a local path, not a URL —
-    /// QML converts via settingsController.urlToLocalFile).
+    /// Copy the profile file to @p destLocalPath (a local path, not a URL:
+    /// QML converts it with FileUrl.toLocalFile).
     Q_INVOKABLE bool exportProfile(const QString& id, const QString& destLocalPath);
 
     /// Validate and copy an external profile file into the profiles directory,
