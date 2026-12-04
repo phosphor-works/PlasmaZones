@@ -7,6 +7,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.phosphor.animation
+import org.phosphor.control
 import org.plasmazones.settings
 import "../../js/MatchWireValue.js" as MatchWireValue
 
@@ -36,7 +37,14 @@ import "../../js/MatchWireValue.js" as MatchWireValue
 SettingsFlickable {
     id: page
 
-    readonly property var controller: settingsController.rulesPage
+    /// The RuleController: the staged rules and their model. Its `parts` are
+    /// the catalogs and helpers that the rule editor reads.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+    readonly property QtObject catalog: controller.parts.catalog
+    readonly property QtObject scope: controller.parts.scope
+    readonly property QtObject assignments: controller.parts.assignments
+    readonly property QtObject workspaces: controller.parts.workspaces
     readonly property var ruleModel: controller.model
     /// True while any rule-authoring modal owned by this page is open
     /// — read by Main.qml's `_navShortcutsEnabled` guard so Ctrl+PgUp /
@@ -72,10 +80,10 @@ SettingsFlickable {
     // SettingsController itself).
     onVisibleChanged: {
         if (visible)
-            settingsController.scheduleScreenStatesRefresh();
+            page.assignments.scheduleRefresh();
     }
     Component.onCompleted: {
-        settingsController.scheduleScreenStatesRefresh();
+        page.assignments.scheduleRefresh();
         // Hand the controller the canonical curve-naming function so the
         // rule-list action summary renders "Curve: Standard (Cubic)" /
         // "Curve: Spring (12.00, 1.00)" like the editor's curve button,
@@ -94,7 +102,7 @@ SettingsFlickable {
         if (typeof window !== "undefined" && window && window._pageOwnedModalOpen !== undefined)
             window._pageOwnedModalOpen = false;
         // Symmetric teardown for onCompleted's resolver install: the
-        // controller outlives this page (it hangs off settingsController),
+        // controller outlives this page (SettingsController owns it),
         // and a closure whose QML context is gone degrades every later
         // refreshLabels() to raw wire strings while pinning the destroyed
         // context alive. An invalid QJSValue is the documented clear.
@@ -106,15 +114,15 @@ SettingsFlickable {
     // LayoutComboBox reads `layouts` + the `default*` ids from this; the leaf
     // pickers read `screens` and `activities`.
     readonly property QtObject _editorAppSettings: QtObject {
-        readonly property var layouts: settingsController.layouts
+        readonly property var layouts: page.catalog.layouts
         // Backs the ActiveLayout match leaf's picker and the read-only tree's
         // id-to-name resolution. Without it both degrade to raw wire ids.
-        readonly property var activeLayoutMatchOptions: settingsController.activeLayoutMatchOptions
-        readonly property var screens: settingsController.screens
-        readonly property var activities: settingsController.activities
+        readonly property var activeLayoutMatchOptions: page.catalog.activeLayoutMatchOptions
+        readonly property var screens: page.scope.screens
+        readonly property var activities: page.catalog.activities
         // Backs the RouteToDesktop action's virtual-desktop picker.
-        readonly property int virtualDesktopCount: settingsController.virtualDesktopCount
-        readonly property var virtualDesktopNames: settingsController.virtualDesktopNames
+        readonly property int virtualDesktopCount: page.catalog.virtualDesktopCount
+        readonly property var virtualDesktopNames: page.catalog.virtualDesktopNames
         // The dynamic-workspaces state the RouteToWorkspace picker, its
         // read-only summary and the RouteToDesktop picker's hint read.
         // `workspacesAvailable` is false in a build without the feature;
@@ -122,42 +130,42 @@ SettingsFlickable {
         // KWin's per-output setting (or a pending consent to turn it on),
         // without which the daemon sits dormant and installs no route
         // resolver, so a workspace rule is inert whatever it names.
-        readonly property bool workspacesAvailable: settingsController.workspacesAvailable
-        readonly property bool workspacesEnabled: settingsController.settings.workspacesEnabled
-        readonly property bool workspacesActive: settingsController.workspaces.active
+        readonly property bool workspacesAvailable: page.workspaces.available
+        readonly property bool workspacesEnabled: appSettings.workspacesEnabled
+        readonly property bool workspacesActive: page.workspaces.active
         // The declared named workspaces, `{id, name}` per entry keyed by
         // `namedEntryFields`, in list order: one controller property shared
         // with the Quick Shortcuts page rather than a derivation per page.
-        readonly property var namedWorkspaces: settingsController.workspaces.named
-        readonly property var namedEntryFields: settingsController.workspaces.fields
+        readonly property var namedWorkspaces: page.workspaces.named
+        readonly property var namedEntryFields: page.workspaces.fields
         // The preset bridges the shader-override editors and the read-only
         // summary resolve a preset through. Without them a rule's preset
         // picker reads "Missing preset" and its rows stay hidden.
-        readonly property var animationPresets: settingsController.animationPresets
-        readonly property var overlayPresets: settingsController.overlayPresets
-        readonly property var surfacePresets: settingsController.surfacePresets
+        readonly property var animationPresets: page.controller.parts.animationPresets
+        readonly property var overlayPresets: page.controller.parts.overlayPresets
+        readonly property var surfacePresets: page.controller.parts.surfacePresets
         // `AnimationsPageController` — exposes `eventSections()` and
         // `availableShaderEffects()` for the animationEvent / shaderEffect
         // picker editors in ActionParamEditors.
-        readonly property var animationsController: settingsController.animationsPage
+        readonly property var animationsController: page.controller.parts.animations
         // The global default animation duration, read by the curve-editor
         // dialog in ActionParamEditors to set its preview tempo. Threaded
         // through here rather than read off the context directly so every
         // editor body keeps to the injected surface.
-        readonly property int animationDuration: settingsController.settings.animationDuration
+        readonly property int animationDuration: appSettings.animationDuration
         // `OverlaysPageController` — exposes `availableShaderEffects()`
         // (the overlay/snapping shader catalog) for the overlayShader picker
         // editor (OverrideOverlayShader) and its read-only name resolution.
-        readonly property var overlaysPage: settingsController.overlaysPage
+        readonly property var overlaysPage: page.controller.parts.overlays
         // `DecorationPageController` — exposes `availableShaderEffects()` (the
         // surface-pack catalog) for the decorationChain editor in
         // ActionParamEditors (OverrideDecorationChain) and its read-only name
         // resolution.
-        readonly property var decorationPage: settingsController.decorationPage
+        readonly property var decorationPage: page.controller.parts.decorations
         // `AlgorithmTuning` — exposes `customParamsForAlgorithm(id)` (the
         // Luau-declared custom-param schema) for the SetAlgorithmParam inline
         // params editor in ActionParamEditors.
-        readonly property var algorithmTuning: settingsController.algorithmTuning
+        readonly property var algorithmTuning: page.controller.parts.tuning
         // Reference to the page-level WindowPickerDialog — exposed via the
         // bridge so MatchLeafEditor can open the picker without having to
         // own its own instance. Hosting the picker inside the OverlaySheet
@@ -357,6 +365,10 @@ SettingsFlickable {
             page.tilesRevision++;
         }
 
+        target: page.catalog
+    }
+
+    Connections {
         function onScreensChanged() {
             page.tilesRevision++;
             // Drop a monitor filter whose screen was unplugged — otherwise the
@@ -364,7 +376,7 @@ SettingsFlickable {
             // tile that toggles the filter is gone with the screen). Mirrors
             // VirtualScreensPage's _selectedScreen re-validation.
             if (page.monitorFilter.length > 0) {
-                var stillPresent = settingsController.screens.some(function (s) {
+                var stillPresent = page.scope.screens.some(function (s) {
                     return s.name === page.monitorFilter || s.screenId === page.monitorFilter;
                 });
                 if (!stillPresent)
@@ -372,7 +384,7 @@ SettingsFlickable {
             }
         }
 
-        target: settingsController
+        target: page.scope
     }
 
     // The tiles also read two inputs that are not rules, through providers
@@ -446,7 +458,7 @@ SettingsFlickable {
     WindowPickerDialog {
         id: windowPickerDialog
 
-        controller: settingsController
+        runningWindows: page.controller.parts.runningWindows
     }
 
     // Page-level colour picker for ActionRow's colour-param swatches, exposed
@@ -470,7 +482,7 @@ SettingsFlickable {
     CurveEditorDialog {
         id: curveParamDialog
 
-        animations: settingsController.animationsPage
+        animations: page.controller.parts.animations
 
         function openFor(cfg) {
             curveParamDialog.eventLabel = cfg.eventLabel;
@@ -570,13 +582,13 @@ SettingsFlickable {
         // own monitor pickers (no enclosing card or header strip).
         MonitorOverview {
             Layout.fillWidth: true
-            screens: settingsController.screens
+            screens: page.scope.screens
             // `tilesRevision` invalidates this binding whenever the upstream
             // lists (layouts/activities/screens) change — including content-
             // only changes like a layout rename that wouldn't move a length
             // counter, and when the global default assignment or the colour
             // scheme changes. See the `Connections` blocks on
-            // settingsController and appSettings above for the bump points.
+            // the catalog, the scope and appSettings above for the bump points.
             // `modelRevision` re-runs it on every
             // staged rule edit, since the tiles show what the staged rules do,
             // and `screenStates` when a screen's desktop, activity or
@@ -584,7 +596,7 @@ SettingsFlickable {
             tiles: {
                 void (page.tilesRevision); // touch to re-run when the monitor lists change
                 void (page.modelRevision); // touch to re-run when a staged rule changes
-                return page.controller.monitorOverview(settingsController.screens, settingsController.screenStates);
+                return page.controller.monitorOverview(page.scope.screens, page.assignments.screenStates);
             }
             selectedScreenId: page.monitorFilter
             onMonitorSelected: function (screenId) {

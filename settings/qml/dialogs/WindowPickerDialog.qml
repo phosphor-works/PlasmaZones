@@ -19,10 +19,8 @@ import org.kde.kirigami as Kirigami
 Kirigami.Dialog {
     id: dialog
 
-    // The SettingsController — supplies cachedRunningWindows() /
-    // requestRunningWindows(). Named `controller` (not `appSettings`) because
-    // it is the controller, not a Settings object.
-    required property var controller
+    // The RunningWindows part of the Rules page: cached() and request().
+    required property QtObject runningWindows
     /// Picker mode. `"apps"` returns the short name of the window's app id,
     /// `"classes"` the window class exactly as the WindowClass rule field
     /// compares it ("resourceName resourceClass"), `"desktopFiles"` the full
@@ -36,7 +34,7 @@ Kirigami.Dialog {
     /// `picked`.
     property string mode: "apps"
     property var windowList: []
-    // Set by the Connections block below when the controller signals a
+    // Set by the Connections block below when the part signals a
     // timeout (KWin effect unloaded / unresponsive). Cleared on every
     // successful reply. Drives the placeholder-message error state.
     property bool requestTimedOut: false
@@ -165,8 +163,8 @@ Kirigami.Dialog {
     function refresh() {
         searchField.text = "";
         requestTimedOut = false;
-        windowList = controller.cachedRunningWindows();
-        controller.requestRunningWindows();
+        windowList = dialog.runningWindows.cached();
+        dialog.runningWindows.request();
     }
 
     title: titleForMode()
@@ -181,12 +179,12 @@ Kirigami.Dialog {
     ]
 
     Connections {
-        function onRunningWindowsAvailable(windows) {
+        function onAvailable(windows) {
             dialog.requestTimedOut = false;
             dialog.windowList = windows;
         }
 
-        function onRunningWindowsTimedOut() {
+        function onTimedOut() {
             dialog.requestTimedOut = true;
             // Drop the stale snapshot the dialog took at refresh()-time
             // so the PlaceholderMessage's `windowListView.count === 0`
@@ -203,7 +201,7 @@ Kirigami.Dialog {
         // `Connections` with a `var` target resolves signal names at bind
         // time so the ordering is not load-bearing the way it is when the
         // target type is statically known.
-        target: dialog.controller
+        target: dialog.runningWindows
     }
 
     ColumnLayout {

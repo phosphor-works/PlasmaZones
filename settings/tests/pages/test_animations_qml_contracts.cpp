@@ -102,7 +102,8 @@ private Q_SLOTS:
         // list's `length` as a missing controller member.
         static const QRegularExpression aliasRe(
             QStringLiteral("property\\s+var\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*:"
-                           "\\s*settingsController\\.animationsPage\\s*(?![.A-Za-z0-9_])"));
+                           "\\s*(?:settingsController\\.animationsPage|page\\.controller\\.parts\\.animations)"
+                           "\\s*(?![.A-Za-z0-9_])"));
 
         QSet<QString> used;
         QSet<QString> aliasNames;

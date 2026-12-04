@@ -218,6 +218,8 @@ set(plasmazones_settings_SRCS
     src/appstate/windowgeometry.cpp
     src/pages/screenassignments.h
     src/pages/screenassignments.cpp
+    src/pages/runningwindows.h
+    src/pages/runningwindows.cpp
     src/pages/perscreenoverrides.h
     src/pages/perscreenoverrides.cpp
     src/pages/namedworkspaces.h

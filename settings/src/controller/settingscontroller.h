@@ -102,6 +102,7 @@ class NamedWorkspaces;
 #include "pages/perscreenoverrides.h"
 #include "pages/placementorder.h"
 #include "pages/quicklayoutslots.h"
+#include "pages/runningwindows.h"
 #include "pages/screenassignments.h"
 #include "appstate/appstate.h"
 #include "pages/settingscatalog.h"
@@ -1149,6 +1150,8 @@ private:
     /// the parts `scope`, `catalog` and `assignments` (m_screenAssignments:
     /// the state of each screen and the staged assignments).
     ScreenAssignments* m_screenAssignments = nullptr;
+    /// The window picker of the rule editor: a part of the Rules page.
+    RunningWindows* m_runningWindows = nullptr;
     ConfigPage* m_overviewPage = nullptr;
     /// The Profiles page: a ConfigPage with no settings and the parts
     /// `profiles` (the ProfileStore of m_profilesPage), `catalog`, `scope`,

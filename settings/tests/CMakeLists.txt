@@ -878,6 +878,16 @@ target_link_libraries(test_rule_controller
 )
 add_test(NAME test_rule_controller COMMAND test_rule_controller)
 
+# The Rules page reads its catalogs and helpers as the parts of RuleController.
+add_executable(test_rules_page_parts
+    pages/test_rules_page_parts.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/runningwindows.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/screenassignments.cpp
+)
+target_link_libraries(test_rules_page_parts PRIVATE Qt6::Test Qt6::Core)
+target_compile_definitions(test_rules_page_parts PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_rules_page_parts COMMAND test_rules_page_parts)
+
 # The app-wide state (AppState and its slices), the FileUrl and WindowGeometry
 # singletons, and the shell QML that reads them.
 add_executable(test_app_state
