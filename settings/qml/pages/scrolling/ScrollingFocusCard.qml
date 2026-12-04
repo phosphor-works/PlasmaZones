@@ -70,7 +70,7 @@ SettingsCard {
         SettingsRow {
             title: i18n("Crop columns at the screen edge")
             searchAnchor: "cropStraddlers"
-            description: i18n("When this is on, a column at the screen edge keeps its full size and is cut off at the edge. When it is off, the column shrinks to fit, or slides away once too little of it is left. Cropping stops fullscreen video and games from being sent straight to the screen, so they use more power while any screen uses scrolling.")
+            description: i18n("When this is on, a column at the screen edge keeps its full size and is cut off at the edge. When it is off, a column at an edge with another monitor past it shrinks to fit, or slides away once too little of it is left. At an edge with no monitor past it, the column keeps its full size. Cropping stops fullscreen video and games from being sent straight to the screen, so they use more power while any screen uses scrolling.")
 
             ConfigSwitch {
                 accessibleName: i18n("Crop columns at the screen edge")

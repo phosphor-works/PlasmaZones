@@ -675,7 +675,7 @@ QString boolActionStateLabel(const QString& type, bool on)
     }
     if (type == ActionType::SetScrollCropStraddlers) {
         return on ? PhosphorI18n::tr("Crop columns at the screen edge")
-                  : PhosphorI18n::tr("Keep columns whole at the screen edge");
+                  : PhosphorI18n::tr("Shrink columns to fit at the screen edge");
     }
     if (type == ActionType::SetScrollFocusNewWindows) {
         return on ? PhosphorI18n::tr("Focus new windows") : PhosphorI18n::tr("Keep focus where it is");

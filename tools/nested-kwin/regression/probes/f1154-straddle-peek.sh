@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # f1154-straddle-peek: a scrolling column that was once wider than it is now peeks past the screen
-# edge again once its window takes the park it was given (#1154). Runner: 1 output, flag S.
-# Staging: Virtual-0 scrolling, default gaps (8). a is insist_qt.py on Wayland and b a plain GTK
+# edge again once its window takes the park it was given (#1154). Runner: 2 outputs, flag S.
+# Staging: Virtual-1 is moved to the left of Virtual-0, and crop mode is off: the engine clamps and
+#   parks only at an edge with another output past it (#1375). Virtual-0 scrolling, default gaps (8). a is insist_qt.py on Wayland and b a plain GTK
 #   window opened after it, so the strip is [a | b], both at half the work area. a is told to hold
 #   a frame W, a fifth of the output wider than its column: the column widens to W (the Wayland
 #   widening that predates the fix), which leaves the engine a peek memory of W. a then follows
@@ -29,13 +30,23 @@ NEST="$1"
 LOG="$2"
 . "$(dirname "$0")/../lib.sh"
 kwjs_ok
+need_outputs 2
+gsetting_ok scrollingCropStraddlers "<false>"
+read -r _ _ V1W _ <<< "$(scr Virtual-1)"
+ksd output.Virtual-1.position.0,0 output.Virtual-0.position.$V1W,0
+sleep 4
+SCR=$(screens)
 read -r OX OY OW OH <<< "$(scr Virtual-0)"
+[ "$OX" = "$V1W" ] || stage_fail "Virtual-1 is not left of Virtual-0 ($SCR)"
 assign Virtual-0 "scrolling:"
 sleep 2
 CTL="$NEST/f1154-a.ctl"
 qtclient insist_qt.py a "$CTL" 0 0
 open b 400 300
 sleep 1
+for c in a b; do
+    [ "$(outof "$(geo "$c")")" = Virtual-0 ] || sendto "$c" Virtual-0 || stage_fail "$c not on Virtual-0"
+done
 ids
 AU=$(uuid a)
 BU=$(uuid b)

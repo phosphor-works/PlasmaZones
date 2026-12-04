@@ -157,7 +157,7 @@ f1149-overlapping-settle-reports f1149-overlapping-settle-reports.sh 4 -
 f1151-touch-forgets-claim f1151-touch-forgets-claim.sh 2 -
 f1151-scroll-visit-back-to-zone f1151-scroll-visit-back-to-zone.sh 1 -
 f1153-cropped-straddler-move f1153-cropped-straddler-move.sh 2 S
-f1154-straddle-peek f1154-straddle-peek.sh 1 S
+f1154-straddle-peek f1154-straddle-peek.sh 2 S
 f1155-compositor-only-gate f1155-compositor-only-gate.sh 1 -
 f1156-cross-floor f1156-cross-floor.sh 1 S
 f1157-x11-column-answer f1157-x11-column-answer.sh 1 XS
@@ -202,6 +202,8 @@ f1313-desktop-move-follows f1313-desktop-move-follows.sh 1 -
 f1381-snapped-on-second-output f1381-snapped-on-second-output.sh 2 S
 f1381-login-autostart f1381-login-autostart.sh 2 SK after=f1381-snapped-on-second-output PZR_LOGIN=1
 f1381-no-login-phase f1381-login-autostart.sh 2 SK after=f1381-snapped-on-second-output PZR_LOGIN=0
+f1375-free-edge f1375-free-edge.sh 1 S
+f1375-free-edge-clamp f1375-free-edge.sh 1 S PZR_CROP=false
 fdrag-float-keeps-size fdrag-float-keeps-size.sh 1 FS
 frestore-floated-size-gate frestore-floated-size-gate.sh 1 -
 fsplash-sibling-size-scroll fsplash-sibling-size.sh 1 S PZ_FSPLASH_MODE=scroll
