@@ -77,6 +77,14 @@ f786-desktop-removal-renumber f786-desktop-removal-renumber.sh 1 -
 f787-strips-follow-desktops f787-strips-follow-desktops.sh 1 -
 f787-stashed-strip-follows-insert f787-stashed-strip-follows-insert.sh 1 -
 f794-scroll-ffm f794-scroll-ffm.sh 1 FS
+f1387-electron-plain f1387-electron-scroll.sh 1 S PZR_EMODE=plain
+f1387-electron-deferred f1387-electron-scroll.sh 1 S PZR_EMODE=deferred
+f1387-electron-maximized f1387-electron-scroll.sh 1 S PZR_EMODE=maximized
+f1387-electron-splash f1387-electron-scroll.sh 1 S PZR_EMODE=splash
+f1387-electron-krule0 f1387-electron-scroll.sh 1 S PZR_EMODE=plain PZR_KRULE=0
+f1387-electron-krule3 f1387-electron-scroll.sh 1 S PZR_EMODE=plain PZR_KRULE=3
+f1387-race-pre f1387-login-race.sh 1 S PZR_RACE=pre
+f1387-race-post0 f1387-login-race.sh 1 S PZR_RACE=post PZR_DELAY=0
 f798-desktop-renumber-cache f798-desktop-renumber-cache.sh 1 -
 f800-removed-desktop-retile f800-removed-desktop-retile.sh 1 -
 f809-removal-while-down f809-removal-while-down.sh 1 -
