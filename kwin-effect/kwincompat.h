@@ -25,9 +25,12 @@
 //      is now per render device rather than per scene. 6.7 keeps exactly one, so
 //      the wrapper ignores the device there.
 //
-//   4. OffscreenData now renders into an imported EGL swapchain texture whose
-//      FlipY content transform makes the present quad's texcoords top-down.
-//      The 6.7 GLTexture path supplied bottom-up texcoords instead.
+//   4. On 6.8.0 to 6.8.3, OffscreenData renders into an imported EGL swapchain
+//      texture. Its FlipY content transform makes the texcoords of the present
+//      quad top-down. The 6.7 GLTexture path gives bottom-up texcoords. 6.8.4
+//      also gives bottom-up texcoords, because it sets that transform to Normal
+//      (KWin e8c050b39d). PLASMAZONES_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN gives
+//      the value for the KWin that this tree is built against.
 //
 // PLASMAZONES_KWIN_PAINT_RETURNS_BOOL is set by kwin-effect/CMakeLists.txt from
 // the KWin version it found. CI compiles both halves: the Arch jobs in
@@ -68,7 +71,13 @@ class RenderDevice;
 
 namespace PlasmaZones::KWinCompat {
 
-inline constexpr bool OFFSCREEN_TEXCOORDS_TOP_DOWN = PLASMAZONES_KWIN_PAINT_RETURNS_BOOL != 0;
+#if !defined(PLASMAZONES_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN)
+#error                                                                                                                 \
+    "PLASMAZONES_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN is not defined - "                                                \
+    "kwin-effect/CMakeLists.txt sets it from the detected KWin version"
+#endif
+
+inline constexpr bool OFFSCREEN_TEXCOORDS_TOP_DOWN = PLASMAZONES_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN != 0;
 
 /// The return type of this effect's own paint hooks: bool on 6.8, void on 6.7.
 /// The overrides are thin adapters over *Impl() methods that always return bool,
