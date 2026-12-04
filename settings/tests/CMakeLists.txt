@@ -874,6 +874,29 @@ target_link_libraries(test_rule_controller
 )
 add_test(NAME test_rule_controller COMMAND test_rule_controller)
 
+# The Profiles page: the dirty mark and Apply and Discard of the staged
+# active profile, with the page controller registered as the app registers it.
+add_executable(test_profiles_page_staging
+    pages/test_profiles_page_staging.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/profilepagecontroller.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore_diff.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore_revert.cpp
+)
+target_link_libraries(test_profiles_page_staging PRIVATE pz_test_rule_controller pz_test_rule_model)
+target_link_libraries(test_profiles_page_staging
+    PRIVATE
+        Qt6::Test
+        Qt6::Core
+        Qt6::Gui
+        Qt6::DBus
+        PhosphorRules::PhosphorRules
+        PhosphorControl::PhosphorControl
+        plasmazones_core
+)
+target_compile_definitions(test_profiles_page_staging PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_profiles_page_staging COMMAND test_profiles_page_staging)
+
 # Overview half of the controller suite (monitorOverview projections and the
 # curve-label resolver bridge). Same libraries as test_rule_controller; the
 # controller's class definition spans several TUs.
