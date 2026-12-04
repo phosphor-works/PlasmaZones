@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Phosphor.Components as Components
 import org.phosphor.animation
+import org.phosphor.control
 
 /**
  * @brief Settings page for virtual screen configuration.
@@ -14,10 +15,22 @@ import org.phosphor.animation
  * Allows splitting a physical monitor into multiple virtual screens
  * using a columns-by-rows grid model. Supports horizontal-only splits,
  * vertical-only splits, and full grids (e.g. 2x2). Changes are staged
- * via settingsController and flushed to the daemon when Apply is clicked.
+ * through the `virtualScreens` part of the page and flushed to the daemon
+ * when Apply is clicked.
  */
 SettingsFlickable {
     id: root
+
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context. `controller` is this page's ConfigPage,
+    // with the parts `scope` (MonitorScope: the screens) and `virtualScreens`
+    // (VirtualScreenStaging: the saved and staged configurations).
+    // settingsApp is declared even though this page does not read it:
+    // PageHost passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+    readonly property QtObject scope: root.controller.parts.scope
+    readonly property QtObject virtualScreens: root.controller.parts.virtualScreens
 
     // ── Internal state ───────────────────────────────────────────────────
     // UX cap — C++ maximum is ConfigDefaults::maxVirtualScreensPerPhysical() (10).
@@ -49,11 +62,11 @@ SettingsFlickable {
         if (_selectedScreen === "")
             return;
 
-        if (settingsController.hasUnsavedVirtualScreenConfig(_selectedScreen))
-            _pendingScreens = settingsController.getStagedVirtualScreenConfig(_selectedScreen);
+        if (root.virtualScreens.hasStagedConfig(_selectedScreen))
+            _pendingScreens = root.virtualScreens.stagedConfig(_selectedScreen);
         else
-            _pendingScreens = settingsController.getVirtualScreenConfig(_selectedScreen);
-        _savedScreens = settingsController.getVirtualScreenConfig(_selectedScreen);
+            _pendingScreens = root.virtualScreens.savedConfig(_selectedScreen);
+        _savedScreens = root.virtualScreens.savedConfig(_selectedScreen);
         _detectGrid();
     }
 
@@ -65,7 +78,7 @@ SettingsFlickable {
         if (_selectedScreen === "" || _pendingScreens.length === 0)
             return;
 
-        settingsController.stageVirtualScreenConfig(_selectedScreen, _pendingScreens);
+        root.virtualScreens.stage(_selectedScreen, _pendingScreens);
     }
 
     // Detect grid dimensions from a flat screens array by extracting unique
@@ -203,7 +216,7 @@ SettingsFlickable {
                 root._geometrySettled = true;
             });
 
-        var screens = settingsController.screens;
+        var screens = root.scope.screens;
         // First pass: exact name match (physical screen entry)
         for (var i = 0; i < screens.length; i++) {
             if (screens[i].name === _selectedScreen) {
@@ -300,7 +313,7 @@ SettingsFlickable {
 
         var total = cols * rows;
         if (total <= 1) {
-            settingsController.stageVirtualScreenRemoval(_selectedScreen);
+            root.virtualScreens.stageRemoval(_selectedScreen);
             root._refreshConfig();
             return;
         }
@@ -437,11 +450,11 @@ SettingsFlickable {
     function _toPhysicalId(name) {
         // Canonical "/vs:" collapse lives in C++ (PhosphorIdentity); don't
         // re-spell the separator here.
-        return settingsController.physicalScreenId(name);
+        return root.scope.physicalScreenId(name);
     }
 
     function _autoSelectScreen() {
-        var screens = settingsController.screens;
+        var screens = root.scope.screens;
         for (var i = 0; i < screens.length; i++) {
             if (screens[i].isPrimary) {
                 _selectedScreen = _toPhysicalId(screens[i].name || "");
@@ -454,7 +467,7 @@ SettingsFlickable {
 
     // True if `physId` is still a connected physical output.
     function _screenStillPresent(physId) {
-        var arr = settingsController.screens || [];
+        var arr = root.scope.screens || [];
         for (var i = 0; i < arr.length; i++) {
             if (root._toPhysicalId(arr[i].name || "") === physId)
                 return true;
@@ -465,7 +478,7 @@ SettingsFlickable {
     contentHeight: content.implicitHeight
     clip: true
     Component.onCompleted: {
-        if (!_selectedScreen && settingsController.screens.length > 0)
+        if (!_selectedScreen && root.scope.screens.length > 0)
             _autoSelectScreen();
     }
     on_SelectedScreenChanged: {
@@ -486,7 +499,7 @@ SettingsFlickable {
             var before = root._selectedScreen;
             if (before !== "" && !root._screenStillPresent(before))
                 root._selectedScreen = "";
-            if (root._selectedScreen === "" && settingsController.screens.length > 0)
+            if (root._selectedScreen === "" && root.scope.screens.length > 0)
                 root._autoSelectScreen();
             if (root._selectedScreen === before) {
                 // Config first: geometry reconstruction reads the grid
@@ -496,22 +509,23 @@ SettingsFlickable {
             }
         }
 
-        target: settingsController
+        target: root.scope
     }
 
     // Re-read the selected screen's config whenever the dirty set changes.
     // Covers a global discard (needsSave → false), a global save, AND the
     // per-page Reset/Discard of this page (which revert the staged VS configs
-    // and emit dirtyPagesChanged even when other pages keep the global flag
-    // dirty). Unconditional is safe: every editor mutation stages immediately
+    // and change the dirty set even when other pages keep the global flag
+    // dirty). The `virtualScreens` part emits stagingChanged on each change
+    // of the dirty set of SettingsController. Unconditional is safe: every editor mutation stages immediately
     // (_stageCurrentConfig), so _refreshConfig always reads back the staged
     // value that mirrors _pendingScreens — never clobbering an in-progress edit.
     Connections {
-        function onDirtyPagesChanged() {
+        function onStagingChanged() {
             root._refreshConfig();
         }
 
-        target: settingsController
+        target: root.virtualScreens
     }
 
     ColumnLayout {
@@ -530,7 +544,7 @@ SettingsFlickable {
         // Monitor picker (spatial map; physical outputs only, no "All")
         DisplayMap {
             Layout.fillWidth: true
-            appSettings: settingsController
+            appSettings: root.scope
             showAll: false
             physicalOnly: true
             selectedScreenName: root._selectedScreen
@@ -1003,12 +1017,12 @@ SettingsFlickable {
                     palette.buttonText: Kirigami.Theme.negativeTextColor
                     enabled: root._selectedScreen !== "" && (root._pendingScreens.length > 0 || root._savedScreens.length > 0)
                     onClicked: {
-                        settingsController.stageVirtualScreenRemoval(root._selectedScreen);
+                        root.virtualScreens.stageRemoval(root._selectedScreen);
                         // Read the staged removal back through the single
                         // reconciliation path (pending/saved/grid all come from
                         // _refreshConfig). Explicit call, not the
-                        // onDirtyPagesChanged connection: staging emits
-                        // dirtyPagesChanged only on the clean→dirty transition,
+                        // onStagingChanged connection: it follows the dirty
+                        // set, which changes only on the clean→dirty transition,
                         // so it stays silent when the page is already dirty.
                         root._refreshConfig();
                     }

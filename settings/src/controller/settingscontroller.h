@@ -103,6 +103,7 @@ class NamedWorkspaces;
 #include "pages/placementorder.h"
 #include "pages/quicklayoutslots.h"
 #include "pages/settingsvaluesource.h"
+#include "pages/virtualscreenstaging.h"
 #include "services/externaleditscope.h"
 #include "pages/generalpagecontroller.h"
 #include "pages/profilepagecontroller.h"
@@ -732,16 +733,18 @@ public:
     Q_INVOKABLE bool scrollingStripVerticalForScreen(const QString& screenName) const;
 
     // ── Virtual screen configuration ──────────────────────────────────────────
-    Q_INVOKABLE QVariantList getVirtualScreenConfig(const QString& physicalScreenId) const;
+    // The Virtual Screens page reaches these through its `virtualScreens`
+    // part (VirtualScreenStaging), so they are not Q_INVOKABLE.
+    QVariantList getVirtualScreenConfig(const QString& physicalScreenId) const;
     // No immediate apply/remove pair, deliberately: every writer goes through
     // the staging methods below, so a virtual-screen edit lands on the same
     // Apply / Discard footer as everything else. The two direct Q_INVOKABLEs
     // that used to sit here had no caller and bypassed the staging entirely.
     // ── Staged virtual screen configuration (flushed on Apply) ──────────────
-    Q_INVOKABLE void stageVirtualScreenConfig(const QString& physicalScreenId, const QVariantList& screens);
-    Q_INVOKABLE void stageVirtualScreenRemoval(const QString& physicalScreenId);
-    Q_INVOKABLE bool hasUnsavedVirtualScreenConfig(const QString& physicalScreenId) const;
-    Q_INVOKABLE QVariantList getStagedVirtualScreenConfig(const QString& physicalScreenId) const;
+    void stageVirtualScreenConfig(const QString& physicalScreenId, const QVariantList& screens);
+    void stageVirtualScreenRemoval(const QString& physicalScreenId);
+    bool hasUnsavedVirtualScreenConfig(const QString& physicalScreenId) const;
+    QVariantList getStagedVirtualScreenConfig(const QString& physicalScreenId) const;
 
     Q_INVOKABLE QVariantMap loadWindowGeometry() const;
     Q_INVOKABLE void saveWindowGeometry(int x, int y, int width, int height);
@@ -1122,6 +1125,10 @@ private:
     std::unique_ptr<SettingsValueSource> m_settingsValues;
     /// The per-monitor scope, the `scope` part of every per-monitor page.
     MonitorScope* m_monitorScope = nullptr;
+    /// The Virtual Screens page: a ConfigPage with no settings and the parts
+    /// `scope` (m_monitorScope) and `virtualScreens` (m_virtualScreenStaging).
+    VirtualScreenStaging* m_virtualScreenStaging = nullptr;
+    ConfigPage* m_virtualScreensPage = nullptr;
     /// Per-page sub-controllers: expose the Q_PROPERTY surface for a single
     /// settings page each. Parented to `this`, so Qt handles cleanup via
     /// ~QObject AFTER the member destructors below have run. Any

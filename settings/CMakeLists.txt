@@ -204,6 +204,8 @@ set(plasmazones_settings_SRCS
     src/pages/placementorder.cpp
     src/pages/monitorscope.h
     src/pages/monitorscope.cpp
+    src/pages/virtualscreenstaging.h
+    src/pages/virtualscreenstaging.cpp
     src/pages/perscreenoverrides.h
     src/pages/perscreenoverrides.cpp
     src/pages/namedworkspaces.h
