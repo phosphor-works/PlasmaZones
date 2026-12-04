@@ -36,9 +36,12 @@ Kirigami.Dialog {
     readonly property real countOpacity: 0.5
     readonly property real bulletOpacity: 0.4
 
-    readonly property var entries: settingsController.whatsNewEntries
-    readonly property int unseenCount: settingsController.unseenWhatsNewReleaseCount
-    readonly property string baselineVersion: settingsController.whatsNewBaselineVersion
+    /// The WhatsNew slice of the app state: the release history and what the
+    /// user has not seen of it.
+    required property QtObject whatsNew
+    readonly property var entries: root.whatsNew.entries
+    readonly property int unseenCount: root.whatsNew.unseenReleaseCount
+    readonly property string baselineVersion: root.whatsNew.baselineVersion
 
     // Live filter state. `query` matches highlight text and version strings,
     // `kindFilter` is "" (all) or one of the three highlight kinds.
@@ -103,7 +106,7 @@ Kirigami.Dialog {
 
     onOpened: {
         root.resetView();
-        settingsController.markWhatsNewSeen();
+        root.whatsNew.markSeen();
         // Somewhere to type and somewhere to tab from. Kirigami.Dialog never
         // makes its popup an active focus scope, so a plain `focus: true`
         // inside it marks an intent that is never acted on and the dialog

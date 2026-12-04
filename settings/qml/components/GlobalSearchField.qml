@@ -11,11 +11,11 @@ import org.kde.kirigami as Kirigami
  *
  * Mounted in SettingsAppWindow's `headerExtras` slot. Binds the search field to
  * `searchController.query` and the dropdown to `searchController.results`;
- * selecting a result calls `settingsController.navigateTo(address)`, which
+ * selecting a result calls `view.navigateTo(address)`, which
  * drills to the page and (for setting/section anchors) reveals the target.
  * Results span both simple and advanced mode: a mode-specific result carries a
  * Simple/Advanced badge, and activating one the live mode does not show flips
- * `settingsController.advancedMode` before navigating.
+ * `view.advancedMode` before navigating.
  *
  * `searchOpen` exposes dropdown state so the host can suppress page-step
  * shortcuts while searching.
@@ -23,6 +23,9 @@ import org.kde.kirigami as Kirigami
 Item {
     id: root
 
+    /// The ViewState slice of the app state: the simple or advanced mode, and
+    /// the navigation to a result.
+    required property QtObject view
     readonly property bool searchOpen: resultsPopup.visible
 
     /// An action-kind result was selected. The host (Main.qml) dispatches
@@ -53,11 +56,11 @@ Item {
             // cannot redirect the navigation away and an advanced-gated row
             // is actually rendered when the reveal fires. Main.qml persists
             // the flip via its advancedModeChanged connection.
-            if (entry.mode === 1 && settingsController.advancedMode)
-                settingsController.advancedMode = false;
-            else if (entry.mode === 2 && !settingsController.advancedMode)
-                settingsController.advancedMode = true;
-            settingsController.navigateTo(entry.address);
+            if (entry.mode === 1 && root.view.advancedMode)
+                root.view.setAdvancedMode(false);
+            else if (entry.mode === 2 && !root.view.advancedMode)
+                root.view.setAdvancedMode(true);
+            root.view.navigateTo(entry.address);
             root.dismiss();
         }
     }

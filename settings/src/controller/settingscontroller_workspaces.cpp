@@ -181,6 +181,10 @@ void SettingsController::wireWorkspaces()
                                                [this] {
                                                    return m_settings.workspacesNamedEntries();
                                                },
+                                           .available =
+                                               [this] {
+                                                   return workspacesAvailable();
+                                               },
                                        },
                                        PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap, this);
     // The named list feeds the Workspaces pages, the rule summaries and the

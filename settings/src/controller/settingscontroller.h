@@ -103,6 +103,7 @@ class NamedWorkspaces;
 #include "pages/placementorder.h"
 #include "pages/quicklayoutslots.h"
 #include "pages/screenassignments.h"
+#include "appstate/appstate.h"
 #include "pages/settingscatalog.h"
 #include "pages/settingsvaluesource.h"
 #include "pages/virtualscreenstaging.h"
@@ -625,6 +626,17 @@ public:
         return m_app.get();
     }
 
+    /// The app-wide state as slices (appstate/appstate.h). main.cpp gives it
+    /// to the shell, and each page gets the slices it reads as parts.
+    AppState* appState() const
+    {
+        return m_appState;
+    }
+    NamedWorkspaces* namedWorkspaces() const
+    {
+        return m_workspaces;
+    }
+
     // ── Running window picker (async flow) ──────────────────────────────────
     // The QML picker dialog calls requestRunningWindows() and binds to
     // runningWindowsAvailable(list) — no blocking D-Bus round-trip. Cache
@@ -746,9 +758,6 @@ public:
     void stageVirtualScreenRemoval(const QString& physicalScreenId);
     bool hasUnsavedVirtualScreenConfig(const QString& physicalScreenId) const;
     QVariantList getStagedVirtualScreenConfig(const QString& physicalScreenId) const;
-
-    Q_INVOKABLE QVariantMap loadWindowGeometry() const;
-    Q_INVOKABLE void saveWindowGeometry(int x, int y, int width, int height);
 
     Q_INVOKABLE void load();
     Q_INVOKABLE void save();
@@ -1133,6 +1142,9 @@ private:
     /// The layouts, virtual desktops and activities, the `catalog` part of
     /// each page that shows names from them.
     SettingsCatalog* m_catalog = nullptr;
+    /// The app-wide state (dirty pages, edit actions, view mode, daemon,
+    /// settings transfer, config file health, release history), as slices.
+    AppState* m_appState = nullptr;
     /// The Overview page (MonitorStatePage): a ConfigPage with no settings and
     /// the parts `scope`, `catalog` and `assignments` (m_screenAssignments:
     /// the state of each screen and the staged assignments).

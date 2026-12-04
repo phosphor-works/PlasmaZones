@@ -26,6 +26,8 @@ constexpr const char* SystemdServiceName = "plasmazones.service";
 class DaemonController : public QObject
 {
     Q_OBJECT
+    /// True while the daemon is registered on the session bus.
+    Q_PROPERTY(bool running READ isRunning NOTIFY runningChanged)
     Q_PROPERTY(bool busy READ isBusy NOTIFY busyChanged)
 
 public:

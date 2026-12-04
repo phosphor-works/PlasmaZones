@@ -208,6 +208,14 @@ set(plasmazones_settings_SRCS
     src/pages/virtualscreenstaging.cpp
     src/pages/settingscatalog.h
     src/pages/settingscatalog.cpp
+    # The app-wide state as slices, and the two QML singletons of stateless
+    # helpers (file URLs and the window geometry).
+    src/appstate/appstate.h
+    src/appstate/appstate.cpp
+    src/appstate/fileurl.h
+    src/appstate/fileurl.cpp
+    src/appstate/windowgeometry.h
+    src/appstate/windowgeometry.cpp
     src/pages/screenassignments.h
     src/pages/screenassignments.cpp
     src/pages/perscreenoverrides.h
@@ -371,6 +379,7 @@ target_include_directories(plasmazones-settings PRIVATE
     # headers by bare basename (__has_include(<rulemodel.h>)), so the
     # directory holding those sources must be an include dir.
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rules
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/appstate
 )
 
 # The QML of the settings is in settings/qml/, beside src/ as Afterglow
@@ -421,6 +430,12 @@ qt_add_qml_module(plasmazones-settings
         # integer values.
         src/rules/rulemodel.h
         src/rules/rulemodel.cpp
+        # FileUrl and WindowGeometry — singletons of stateless helpers, so
+        # no page needs an object for them.
+        src/appstate/fileurl.h
+        src/appstate/fileurl.cpp
+        src/appstate/windowgeometry.h
+        src/appstate/windowgeometry.cpp
     QML_FILES
         ${_pz_settings_qml}/Main.qml
         ${_pz_settings_qml}/dialogs/ConfirmDialogs.qml

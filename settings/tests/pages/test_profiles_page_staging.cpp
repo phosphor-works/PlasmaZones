@@ -295,13 +295,14 @@ private Q_SLOTS:
     }
 
     /// The footer message of the window follows the `dirty` property of the
-    /// staging controller, which SettingsController gives as `profilesPage`.
+    /// staging controller, which main.cpp gives the window as `profiles`.
     void window_readsTheStagingController()
     {
-        const QString header = readSource("settings/src/controller/settingscontroller.h");
-        QVERIFY(header.contains(QStringLiteral("Q_PROPERTY(ProfilePageController* profilesPage READ profilesPage")));
+        const QString mainCpp = readSource("settings/src/main.cpp");
+        QVERIFY(mainCpp.contains(QStringLiteral(
+            "{QStringLiteral(\"profiles\"), QVariant::fromValue<QObject*>(controller.profilesPage())}")));
         const QString main = readSource("settings/qml/Main.qml");
-        QVERIFY(main.contains(QStringLiteral("settingsController.profilesPage.dirty")));
+        QVERIFY(main.contains(QStringLiteral("unsavedChangesMessage: window.profiles.dirty")));
     }
 };
 

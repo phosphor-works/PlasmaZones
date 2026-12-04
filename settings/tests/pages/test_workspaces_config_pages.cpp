@@ -173,8 +173,13 @@ private Q_SLOTS:
                               .entries =
                                   [stored] {
                                       return stored;
+                                  },
+                              .available =
+                                  [] {
+                                      return true;
                                   }},
                              20);
+        QVERIFY(part.available());
         const QVariantList named = part.named();
         QCOMPARE(named.size(), 2);
         QCOMPARE(named.at(0).toMap(), entry(kId1, QStringLiteral("Mail")));
@@ -200,6 +205,10 @@ private Q_SLOTS:
                               .entries =
                                   [] {
                                       return QVariantList();
+                                  },
+                              .available =
+                                  [] {
+                                      return true;
                                   }},
                              20);
         const QVariantList out =
@@ -235,6 +244,10 @@ private Q_SLOTS:
                               .entries =
                                   [] {
                                       return QVariantList();
+                                  },
+                              .available =
+                                  [] {
+                                      return true;
                                   }},
                              20);
         QVERIFY(part.active());
