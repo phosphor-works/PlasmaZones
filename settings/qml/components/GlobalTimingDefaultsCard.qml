@@ -36,7 +36,8 @@ SettingsCard {
     /// Settings, which merge them into the one Profile blob.
     required property QtObject cardSettings
     /// The ConfigPage of the host page. Its data has the switch of the
-    /// animations at the anchor of this card (animationsGeneralPageEntries()).
+    /// animations at the anchor of this card (animationsGeneralPageEntries()),
+    /// and its `shaders` part is the animations controller of the editor.
     required property QtObject controller
     /// Extra rows appended below the timing editor. Aliased to `children`
     /// rather than `data` so it agrees with the empty-slot collapse below,
@@ -174,6 +175,7 @@ SettingsCard {
             id: editor
 
             Layout.fillWidth: true
+            animations: card.controller.parts.shaders
             enabled: card.toggleChecked
             // The Global default has no shader leg in this UI — shader
             // overrides live on the per-event and Rules layers.

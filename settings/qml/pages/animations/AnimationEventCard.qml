@@ -877,6 +877,7 @@ Item {
                 id: editor
 
                 Layout.fillWidth: true
+                animations: root.shaders
                 eventLabel: root.eventLabel
                 shaderLegSupported: root._shaderLegSupported
                 showTimingSection: root._timingEditorOpen

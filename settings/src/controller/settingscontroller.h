@@ -1142,8 +1142,9 @@ private:
     ConfigPage* m_overlaysAppearancePage = nullptr;
     /// Animations > General and the simple Animations page, ConfigPages over
     /// m_settingsValues and animationsGeneralPageEntries(). General has the
-    /// part `animationConstants`, and the simple page the parts of the
-    /// animation event pages (m_animationControllerPages).
+    /// parts `animationConstants` and `shaders` (m_animationsPage), and the
+    /// simple page the parts of the animation event pages
+    /// (m_animationControllerPages).
     ConfigPage* m_animationsGeneralPage = nullptr;
     ConfigPage* m_animationsSimplePage = nullptr;
     /// The Workspaces pages, ConfigPages over their page data, with the parts

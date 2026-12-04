@@ -101,7 +101,8 @@ private Q_SLOTS:
         }
         for (const char* component :
              {"AnimationEventCardList.qml", "AnimationEventCard.qml", "AnimationEventCardWriters.qml",
-              "AnimationEventCardShaderIo.qml", "AnimationEventCardBanners.qml", "AnimationsSimplePage.qml"}) {
+              "AnimationEventCardShaderIo.qml", "AnimationEventCardBanners.qml", "AnimationsSimplePage.qml",
+              "AnimationProfileEditor.qml", "CurveEditorDialog.qml"}) {
             files << QStringLiteral("qml/pages/animations/") + QLatin1String(component);
         }
         for (const QString& file : files) {
@@ -112,6 +113,14 @@ private Q_SLOTS:
         const QString list = readSource(QStringLiteral("qml/pages/animations/AnimationEventCardList.qml"));
         QVERIFY(list.contains(QLatin1String("shaders: page.controller.parts.shaders")));
         QVERIFY(list.contains(QLatin1String("presets: page.controller.parts.presets")));
+        // The profile editor and its curve dialog take the animations
+        // controller from their host, and the timing card gives it from the
+        // `shaders` part of its page.
+        const QString card = readSource(QStringLiteral("qml/pages/animations/AnimationEventCard.qml"));
+        QVERIFY(card.contains(QLatin1String("animations: root.shaders")));
+        const QString timing = readSource(QStringLiteral("qml/components/GlobalTimingDefaultsCard.qml"));
+        QVERIFY(timing.contains(QLatin1String("animations: card.controller.parts.shaders")));
+        QVERIFY(!timing.contains(QLatin1String("settingsController")));
     }
 };
 

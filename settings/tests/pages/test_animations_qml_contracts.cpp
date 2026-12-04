@@ -124,8 +124,11 @@ private Q_SLOTS:
                 // part of their ConfigPage (`card.shaders`, `root.shaders`).
                 // Only there: the decoration pages give their own controller
                 // the same part name.
+                // The profile editor and its curve dialog take the same
+                // controller as `animations` (`root.animations`).
                 if (path.contains(QLatin1String("/pages/animations/"))) {
                     used.unite(namesUsedOn(src, QStringLiteral("shaders")));
+                    used.unite(namesUsedOn(src, QStringLiteral("animations")));
                 }
                 // The alias receiver, scraped TREE-WIDE rather than only in the
                 // file that declares it. The sole alias today is RulesPage.qml's

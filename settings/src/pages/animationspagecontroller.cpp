@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "animationspagecontroller.h"
+#include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/ConfigLogging.h>
 #include "common/engineruntimenamespace.h"
 
@@ -410,6 +411,16 @@ qreal AnimationsPageController::springZetaMin() const
 qreal AnimationsPageController::springZetaMax() const
 {
     return 4.0;
+}
+
+int AnimationsPageController::durationMin() const
+{
+    return ConfigDefaults::animationDurationMin();
+}
+
+int AnimationsPageController::durationMax() const
+{
+    return ConfigDefaults::animationDurationMax();
 }
 
 QObject* AnimationsPageController::previewController() const

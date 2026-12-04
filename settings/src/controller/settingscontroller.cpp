@@ -607,12 +607,6 @@ SettingsController::SettingsController(QObject* parent)
     m_overlaysAppearancePage =
         new ConfigPage(QStringLiteral("overlays-appearance"), *m_settingsValues, overlaysAppearancePageEntries(),
                        {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)}}, this);
-    // Animations > General. Its settings are Q_PROPERTY on Settings, so its
-    // changed() is not connected. The simple Animations page, which hosts the
-    // same two cards, is made with the animation event pages below.
-    m_animationsGeneralPage =
-        new ConfigPage(QStringLiteral("animations-general"), *m_settingsValues, animationsGeneralPageEntries(),
-                       {{QStringLiteral("animationConstants"), animationConstants()}}, this);
     // The Snapping, Tiling and Scrolling pages that share the trigger lists
     // of their mode, as their `triggers` part. Their settings are Q_PROPERTY on
     // Settings, so their changed() is not connected either.
@@ -1114,6 +1108,12 @@ SettingsController::SettingsController(QObject* parent)
     // Q_PROPERTY on Settings, so its changed() is not connected.
     m_animationsSimplePage =
         domainPage(QStringLiteral("animations-simple"), animationsGeneralPageEntries(), animationParts);
+    // Animations > General hosts the same two cards. The `shaders` part gives
+    // the profile editor of the timing card its duration bounds, and its curve
+    // dialog the spring bounds and the preset save.
+    m_animationsGeneralPage = domainPage(QStringLiteral("animations-general"), animationsGeneralPageEntries(),
+                                         {{QStringLiteral("animationConstants"), animationConstants()},
+                                          {QStringLiteral("shaders"), part(m_animationsPage)}});
     // The decoration surface pages edit the decoration tree through the
     // decoration controller. Their state is not a config entry: the
     // Decorations tree keeps their dirty mark, Reset and Discard
