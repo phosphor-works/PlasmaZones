@@ -33,19 +33,23 @@ PhosphorUi.SettingsAppWindow {
     // The dynamic workspaces part: `available` (the build has the feature)
     // and `active`.
     required property QtObject workspaces
+    // The actions on the layout stores, for the layout context menu, and
+    // its failure signal for the fallback toast below.
+    required property QtObject layoutLibrary
+    // The per-monitor scope: the screen list of the layout context menu.
+    required property QtObject scope
 
     // ── Public API used by per-page QML files ───────────────────────
-    // The `settingsController` / `appSettings` context properties from
-    // main.cpp, re-exposed under distinct names. A child that declares a
+    // The `appSettings` context property from main.cpp, re-exposed under
+    // a distinct name. A child that declares a
     // required property of the SAME name cannot be wired with
     // `Foo { appSettings: appSettings }`: the right-hand side resolves
     // against Foo's own scope first, so the binding points the property at
     // itself and it stays undefined (context properties sit at the bottom
     // of the lookup order). Wire such children from these names instead.
-    // Same two names every page already uses for the same capture (see
+    // Same name every page already uses for the same capture (see
     // LayoutBrowserPage / GeneralPage / TilingAlgorithmPage…), so there is one
     // spelling for one idea across the settings tree.
-    readonly property var controllerBridge: settingsController
     readonly property var settingsBridge: appSettings
     // Pages reach the layout-context popup via window.layoutContextMenu.
     readonly property alias layoutContextMenu: layoutContextMenu
@@ -676,12 +680,12 @@ PhosphorUi.SettingsAppWindow {
         function onLayoutOperationFailed(reason) {
             // The predicate lives in C++ (isLibraryPage) so a fourth library
             // page cannot be added there and silently missed here.
-            if (settingsController.isLibraryPage(settingsController.activePage))
+            if (window.layoutLibrary.isLibraryPage(window.controller.currentPageId))
                 return;
             window.showToast(reason);
         }
 
-        target: settingsController
+        target: window.layoutLibrary
     }
 
     // Auto-drill-out when a feature is disabled while inside its sub-sidebar.
@@ -804,7 +808,9 @@ PhosphorUi.SettingsAppWindow {
     LayoutContextMenu {
         id: layoutContextMenu
 
-        settingsController: window.controllerBridge
+        library: window.layoutLibrary
+        scope: window.scope
+        edits: window.appState.edits
         appSettings: window.settingsBridge
         aspectRatioLabels: window.aspectRatioLabels
     }

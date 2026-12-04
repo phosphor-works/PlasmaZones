@@ -102,6 +102,8 @@ class NamedWorkspaces;
 #include "pages/perscreenoverrides.h"
 #include "pages/placementorder.h"
 #include "pages/quicklayoutslots.h"
+#include "pages/algorithmcatalog.h"
+#include "pages/layoutlibrary.h"
 #include "pages/runningwindows.h"
 #include "pages/screenassignments.h"
 #include "appstate/appstate.h"
@@ -637,6 +639,18 @@ public:
     {
         return m_workspaces;
     }
+    /// The actions on the layout stores. main.cpp gives it to the shell for
+    /// the layout context menu.
+    LayoutLibrary* layoutLibrary() const
+    {
+        return m_layoutLibrary;
+    }
+    /// The per-monitor scope. main.cpp gives it to the shell for the screen
+    /// list of the layout context menu.
+    MonitorScope* monitorScope() const
+    {
+        return m_monitorScope;
+    }
 
     // ── Running window picker (async flow) ──────────────────────────────────
     // The QML picker dialog calls requestRunningWindows() and binds to
@@ -993,6 +1007,9 @@ private:
     /// the named-list forward, and the enable flag, consent latch and kwinrc
     /// watch that feed workspacesActive. Ctor-only.
     void wireWorkspaces();
+    /// The actions of the `library` part, each one a call of this controller
+    /// (settingscontroller_layouts.cpp). Ctor-only.
+    LayoutLibrary::Access layoutLibraryAccess();
     /// Recompute workspacesActive from its inputs, announcing a change.
     void refreshWorkspacesActive();
     void setNeedsSave(bool needs);
@@ -1221,6 +1238,21 @@ private:
     ConfigPage* m_snappingOrderingPage = nullptr;
     ConfigPage* m_tilingOrderingPage = nullptr;
     ConfigPage* m_scrollingOrderingPage = nullptr;
+    /// The order of each mode: the `order` part of its Priority page and of
+    /// its library page.
+    PlacementOrder* m_snappingOrder = nullptr;
+    PlacementOrder* m_tilingOrder = nullptr;
+    PlacementOrder* m_scrollingOrder = nullptr;
+    /// The library pages of snapping, tiling and scrolling: each a ConfigPage
+    /// with no settings and the parts `catalog`, `library`, `algorithms` and
+    /// the `order` of its mode.
+    ConfigPage* m_snappingLayoutsPage = nullptr;
+    ConfigPage* m_tilingLibraryPage = nullptr;
+    ConfigPage* m_scrollingTemplatesPage = nullptr;
+    /// The actions on the layout stores: the `library` part.
+    LayoutLibrary* m_layoutLibrary = nullptr;
+    /// The algorithm list and previews: the `algorithms` part.
+    AlgorithmCatalog* m_algorithmCatalog = nullptr;
     /// The trigger lists of the Snapping pages, their `triggers` part.
     SnappingTriggers* m_snappingTriggers = nullptr;
     /// The simple Snapping page, Snapping > Overlay and Snapping > Window: each

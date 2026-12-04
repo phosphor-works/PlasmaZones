@@ -344,6 +344,8 @@ int main(int argc, char* argv[])
         {QStringLiteral("appState"), QVariant::fromValue<QObject*>(controller.appState())},
         {QStringLiteral("profiles"), QVariant::fromValue<QObject*>(controller.profilesPage())},
         {QStringLiteral("workspaces"), QVariant::fromValue<QObject*>(controller.namedWorkspaces())},
+        {QStringLiteral("layoutLibrary"), QVariant::fromValue<QObject*>(controller.layoutLibrary())},
+        {QStringLiteral("scope"), QVariant::fromValue<QObject*>(controller.monitorScope())},
     });
 
     engine.loadFromModule("org.plasmazones.settings", "Main");

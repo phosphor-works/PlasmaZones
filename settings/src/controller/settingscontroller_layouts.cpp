@@ -9,6 +9,7 @@
 // executable. No API changes.
 
 #include "settingscontroller.h"
+#include "settingscontroller_pagekeys.h"
 #include "common/engineruntimenamespace.h"
 
 #include "common/daemonscreenscale.h"
@@ -947,4 +948,103 @@ QVariantList SettingsController::activeLayoutMatchOptions() const
     }
     return out;
 }
+
+// The `library` part of the three library pages forwards to the actions
+// above. Each lambda is one call, so the part holds no logic of its own.
+LayoutLibrary::Access SettingsController::layoutLibraryAccess()
+{
+    LayoutLibrary::Access access;
+    access.createLayout = [this](const QString& name, const QString& type, int aspect, bool openInEditor) {
+        return createNewLayout(name, type, aspect, openInEditor);
+    };
+    access.editLayout = [this](const QString& id) {
+        editLayout(id);
+    };
+    access.editLayoutOnScreen = [this](const QString& id, const QString& screenId) {
+        editLayoutOnScreen(id, screenId);
+    };
+    access.openLayoutFile = [this](const QString& id) {
+        openLayoutFile(id);
+    };
+    access.duplicateLayout = [this](const QString& id) {
+        duplicateLayout(id);
+    };
+    access.deleteLayout = [this](const QString& id) {
+        deleteLayout(id);
+    };
+    access.importLayout = [this](const QString& path) {
+        importLayout(path);
+    };
+    access.exportLayout = [this](const QString& id, const QString& path) {
+        exportLayout(id, path);
+    };
+    access.openLayoutsFolder = [this]() {
+        openLayoutsFolder();
+    };
+    access.hasKZonesConfig = [this]() {
+        return hasKZonesConfig();
+    };
+    access.importFromKZones = [this]() {
+        return importFromKZones();
+    };
+    access.importFromKZonesFile = [this](const QString& path) {
+        return importFromKZonesFile(path);
+    };
+    access.setHidden = [this](const QString& id, bool hidden) {
+        setLayoutHidden(id, hidden);
+    };
+    access.setAutoAssign = [this](const QString& id, bool enabled) {
+        setLayoutAutoAssign(id, enabled);
+    };
+    access.setAspectRatio = [this](const QString& id, int aspect) {
+        setLayoutAspectRatio(id, aspect);
+    };
+    access.createAlgorithm = [this](const QString& name, const QString& base, const QVariantMap& caps) {
+        return createNewAlgorithm(name, base, caps);
+    };
+    access.openAlgorithm = [this](const QString& id) {
+        openAlgorithm(id);
+    };
+    access.duplicateAlgorithm = [this](const QString& id) {
+        return duplicateAlgorithm(id);
+    };
+    access.deleteAlgorithm = [this](const QString& id) {
+        return deleteAlgorithm(id);
+    };
+    access.importAlgorithm = [this](const QString& path) {
+        return importAlgorithm(path);
+    };
+    access.exportAlgorithm = [this](const QString& id, const QString& path) {
+        return exportAlgorithm(id, path);
+    };
+    access.openAlgorithmsFolder = [this]() {
+        openAlgorithmsFolder();
+    };
+    access.editTemplate = [this](const QString& id) {
+        editScrollingTemplate(id);
+    };
+    access.openTemplateFile = [this](const QString& id) {
+        openScrollingTemplateFile(id);
+    };
+    access.duplicateTemplate = [this](const QString& id) {
+        duplicateScrollingTemplate(id);
+    };
+    access.deleteTemplate = [this](const QString& id) {
+        deleteScrollingTemplate(id);
+    };
+    access.importTemplate = [this](const QString& path) {
+        importScrollingTemplate(path);
+    };
+    access.exportTemplate = [this](const QString& id, const QString& path) {
+        exportScrollingTemplate(id, path);
+    };
+    access.openTemplatesFolder = [this]() {
+        openScrollingTemplatesFolder();
+    };
+    access.isLibraryPage = [](const QString& page) {
+        return PlasmaZones::isLibraryPage(page);
+    };
+    return access;
+}
+
 } // namespace PlasmaZones

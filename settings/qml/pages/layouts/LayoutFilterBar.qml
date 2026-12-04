@@ -18,6 +18,9 @@ RowLayout {
     id: root
 
     required property int viewMode
+    /// The PlacementOrder of this mode: whether a custom order is staged,
+    /// and its orderChanged signal.
+    required property QtObject order
     // ── Exposed state: group / sort ─────────────────────────────────────────
     property int groupByIndex: 0
     property int sortByIndex: 0
@@ -97,7 +100,7 @@ RowLayout {
     property bool _hasPriorityOrder: false
 
     function _refreshHasPriorityOrder() {
-        _hasPriorityOrder = viewMode === 2 ? settingsController.hasCustomScrollingOrder() : (viewMode === 0 ? settingsController.hasCustomSnappingOrder() : settingsController.hasCustomTilingOrder());
+        _hasPriorityOrder = root.order.hasCustomOrder();
         // Greying the Priority entry only blocks NEW picks (GroupSortBar makes
         // selecting an unavailable entry a no-op) — a selection already on
         // Priority survives the order's reset, leaving the closed combo
@@ -282,40 +285,22 @@ RowLayout {
     // Priority order can be staged on the Configuration → Priority page while
     // this bar is alive — refresh the cached availability so the Priority sort
     // option ungreys without a mode switch. The order itself is read
-    // imperatively by the host's rebuildModel (effectiveSnappingOrder /
-    // effectiveTilingOrder), which only reruns on filterSettingsChanged, so
+    // imperatively by the host's rebuildModel (order.effectiveOrder()),
+    // which only reruns on filterSettingsChanged, so
     // emit that too or a staged reorder leaves the cards in the stale order
     // while Priority sort is active. Not folded into _refreshHasPriorityOrder:
     // its other caller (Component.onCompleted) already sits next to a
     // loadState() that emits, and would rebuild twice.
     //
-    // Each handler is gated on this instance's mode: all three live library
-    // pages hear every signal, and an ungated handler rebuilt every group
-    // model (and rewrote every Settings block) for a reorder that only one
-    // mode's cards can even sort by.
+    // The order is the part of this instance's mode, so the signal is for
+    // the order that this instance's cards can sort by.
     Connections {
-        function onStagedSnappingOrderChanged() {
-            if (root.viewMode !== 0)
-                return;
+        function onOrderChanged() {
             root._refreshHasPriorityOrder();
             root.filterSettingsChanged();
         }
 
-        function onStagedTilingOrderChanged() {
-            if (root.viewMode !== 1)
-                return;
-            root._refreshHasPriorityOrder();
-            root.filterSettingsChanged();
-        }
-
-        function onStagedScrollingOrderChanged() {
-            if (root.viewMode !== 2)
-                return;
-            root._refreshHasPriorityOrder();
-            root.filterSettingsChanged();
-        }
-
-        target: settingsController
+        target: root.order
     }
 
     // ── Group / Sort / direction ─────────────────────────────────────────────

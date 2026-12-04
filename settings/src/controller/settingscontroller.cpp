@@ -932,59 +932,70 @@ SettingsController::SettingsController(QObject* parent)
     // Save, and the dirty tracking of the staged order is isPageDirty's.
     // @p itemsChanged and @p orderChanged are the signals of this controller
     // that change the items and the staged order of the mode.
+    // The library page of the same mode reads the order too, as its `order`
+    // part: @p order receives the object.
     const auto orderingPage = [this](const QString& id, PlacementOrder::Access access, auto itemsChanged,
-                                     auto orderChanged) {
-        auto* order = new PlacementOrder(std::move(access), this);
+                                     auto orderChanged, PlacementOrder*& order) {
+        order = new PlacementOrder(std::move(access), this);
         connect(this, itemsChanged, order, &PlacementOrder::itemsChanged);
         connect(this, orderChanged, order, &PlacementOrder::orderChanged);
         return new ConfigPage(id, *m_settingsValues, {},
                               {{QStringLiteral("order"), QVariant::fromValue<QObject*>(order)}}, this);
     };
-    m_snappingOrderingPage =
-        orderingPage(QStringLiteral("snapping-ordering"),
-                     {[this] {
-                          return resolvedSnappingOrder();
-                      },
-                      [this](int from, int to) {
-                          moveSnappingLayout(from, to);
-                      },
-                      [this] {
-                          resetSnappingOrder();
-                      },
-                      [this] {
-                          return hasCustomSnappingOrder();
-                      }},
-                     &SettingsController::layoutsChanged, &SettingsController::stagedSnappingOrderChanged);
-    m_tilingOrderingPage =
-        orderingPage(QStringLiteral("tiling-ordering"),
-                     {[this] {
-                          return resolvedTilingOrder();
-                      },
-                      [this](int from, int to) {
-                          moveTilingAlgorithm(from, to);
-                      },
-                      [this] {
-                          resetTilingOrder();
-                      },
-                      [this] {
-                          return hasCustomTilingOrder();
-                      }},
-                     &SettingsController::availableAlgorithmsChanged, &SettingsController::stagedTilingOrderChanged);
-    m_scrollingOrderingPage =
-        orderingPage(QStringLiteral("scrolling-ordering"),
-                     {[this] {
-                          return resolvedScrollingOrder();
-                      },
-                      [this](int from, int to) {
-                          moveScrollingTemplate(from, to);
-                      },
-                      [this] {
-                          resetScrollingOrder();
-                      },
-                      [this] {
-                          return hasCustomScrollingOrder();
-                      }},
-                     &SettingsController::layoutsChanged, &SettingsController::stagedScrollingOrderChanged);
+    m_snappingOrderingPage = orderingPage(QStringLiteral("snapping-ordering"),
+                                          {[this] {
+                                               return resolvedSnappingOrder();
+                                           },
+                                           [this](int from, int to) {
+                                               moveSnappingLayout(from, to);
+                                           },
+                                           [this] {
+                                               resetSnappingOrder();
+                                           },
+                                           [this] {
+                                               return hasCustomSnappingOrder();
+                                           },
+                                           [this] {
+                                               return effectiveSnappingOrder();
+                                           }},
+                                          &SettingsController::layoutsChanged,
+                                          &SettingsController::stagedSnappingOrderChanged, m_snappingOrder);
+    m_tilingOrderingPage = orderingPage(QStringLiteral("tiling-ordering"),
+                                        {[this] {
+                                             return resolvedTilingOrder();
+                                         },
+                                         [this](int from, int to) {
+                                             moveTilingAlgorithm(from, to);
+                                         },
+                                         [this] {
+                                             resetTilingOrder();
+                                         },
+                                         [this] {
+                                             return hasCustomTilingOrder();
+                                         },
+                                         [this] {
+                                             return effectiveTilingOrder();
+                                         }},
+                                        &SettingsController::availableAlgorithmsChanged,
+                                        &SettingsController::stagedTilingOrderChanged, m_tilingOrder);
+    m_scrollingOrderingPage = orderingPage(QStringLiteral("scrolling-ordering"),
+                                           {[this] {
+                                                return resolvedScrollingOrder();
+                                            },
+                                            [this](int from, int to) {
+                                                moveScrollingTemplate(from, to);
+                                            },
+                                            [this] {
+                                                resetScrollingOrder();
+                                            },
+                                            [this] {
+                                                return hasCustomScrollingOrder();
+                                            },
+                                            [this] {
+                                                return effectiveScrollingOrder();
+                                            }},
+                                           &SettingsController::layoutsChanged,
+                                           &SettingsController::stagedScrollingOrderChanged, m_scrollingOrder);
 
     // The two drag selector pages are per-monitor: the `scope` part and the
     // `overrides` part of their selector. Their settings are Q_PROPERTY on
@@ -1414,6 +1425,39 @@ SettingsController::SettingsController(QObject* parent)
                            {QStringLiteral("decorations"), part(m_decorationPage)},
                            {QStringLiteral("tuning"), part(m_algorithmTuning.get())},
                            {QStringLiteral("runningWindows"), part(m_runningWindows)}});
+    // The three library pages: the layout list, the actions on the stores,
+    // the algorithm list and the order of their mode. The stores write at
+    // once, so the pages have no settings and are never dirty.
+    m_algorithmCatalog = new AlgorithmCatalog(
+        {.available =
+             [this] {
+                 return availableAlgorithms();
+             },
+         .preview =
+             [this](const QString& id, int windows, double split, int master, const QVariantMap& params) {
+                 return generateAlgorithmPreview(id, windows, split, master, params);
+             }},
+        this);
+    connect(this, &SettingsController::availableAlgorithmsChanged, m_algorithmCatalog,
+            &AlgorithmCatalog::availableAlgorithmsChanged);
+    m_layoutLibrary = new LayoutLibrary(layoutLibraryAccess(), this);
+    connect(this, &SettingsController::layoutAdded, m_layoutLibrary, &LayoutLibrary::layoutAdded);
+    connect(this, &SettingsController::kzonesImportFinished, m_layoutLibrary, &LayoutLibrary::kzonesImportFinished);
+    connect(this, &SettingsController::algorithmCreated, m_layoutLibrary, &LayoutLibrary::algorithmCreated);
+    connect(this, &SettingsController::algorithmOperationFailed, m_layoutLibrary,
+            &LayoutLibrary::algorithmOperationFailed);
+    connect(this, &SettingsController::layoutOperationFailed, m_layoutLibrary, &LayoutLibrary::layoutOperationFailed);
+    const auto libraryPage = [this, &part](const QString& id, PlacementOrder* order) {
+        return new ConfigPage(id, *m_settingsValues, {},
+                              {{QStringLiteral("catalog"), part(m_catalog)},
+                               {QStringLiteral("library"), part(m_layoutLibrary)},
+                               {QStringLiteral("algorithms"), part(m_algorithmCatalog)},
+                               {QStringLiteral("order"), part(order)}},
+                              this);
+    };
+    m_snappingLayoutsPage = libraryPage(QStringLiteral("snapping-layouts"), m_snappingOrder);
+    m_tilingLibraryPage = libraryPage(QStringLiteral("tiling-library"), m_tilingOrder);
+    m_scrollingTemplatesPage = libraryPage(QStringLiteral("scrolling-templates"), m_scrollingOrder);
     // The Profiles page. Its state is the profile files and the staged active
     // profile, not config: m_profilesPage stages the pointer and is attached
     // to the page at registration. The profile diff names layouts, screens,

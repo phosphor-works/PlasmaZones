@@ -336,8 +336,9 @@ private Q_SLOTS:
         QVERIFY(!mainCpp.isEmpty());
         QVERIFY(!mainQml.isEmpty());
         QCOMPARE(requiredProperties(mainQml),
-                 (QStringList{QStringLiteral("appState"), QStringLiteral("profiles"), QStringLiteral("workspaces")}));
-        for (const char* name : {"controller", "appState", "profiles", "workspaces"}) {
+                 (QStringList{QStringLiteral("appState"), QStringLiteral("profiles"), QStringLiteral("workspaces"),
+                              QStringLiteral("layoutLibrary"), QStringLiteral("scope")}));
+        for (const char* name : {"controller", "appState", "profiles", "workspaces", "layoutLibrary", "scope"}) {
             QVERIFY2(mainCpp.contains(QStringLiteral("{QStringLiteral(\"") + QLatin1String(name)
                                       + QStringLiteral("\"), QVariant::fromValue<QObject*>(")),
                      name);
