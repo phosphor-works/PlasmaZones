@@ -1655,6 +1655,12 @@ target_link_libraries(test_centring_decisions PRIVATE Qt6::Test Qt6::Core)
 target_include_directories(test_centring_decisions PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
 add_test(NAME test_centring_decisions COMMAND test_centring_decisions)
 
+# The verdict of the effect's Wayland tile-resize nudge (waylandnudgedecisions.h).
+add_executable(test_wayland_nudge_decisions ui/effect/test_wayland_nudge_decisions.cpp)
+target_link_libraries(test_wayland_nudge_decisions PRIVATE Qt6::Test Qt6::Core)
+target_include_directories(test_wayland_nudge_decisions PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
+add_test(NAME test_wayland_nudge_decisions COMMAND test_wayland_nudge_decisions)
+
 # Pure-logic test for the drag-policy transition
 # (plasmazoneseffect/dragpolicytransition.h): the bypass latch, the tile
 # suspend versus untrack, the float on reaching a float-on-drag engine, and
