@@ -116,12 +116,16 @@ void SettingsController::buildApplicationController()
                QStringLiteral("pages/screens/MonitorStatePage.qml"), QStringLiteral("monitor"));
     // Profiles sits in the top/global block, directly under the switcher in the
     // sidebar header: the active profile frames every page below it, so it
-    // belongs here rather than among the tools. regPage trackDomain()s the
-    // controller so its staged active-profile pointer joins the Save/Discard
-    // transaction; the applied config rides the Settings staging path.
-    regPage(m_profilesPage.get(), QString(), PhosphorI18n::tr("Profiles", "@title settings sidebar page"),
+    // belongs here rather than among the tools. The page object is a
+    // ConfigPage with parts. The staging controller is a headless domain,
+    // registered first so it keeps its place in the Save/Discard walk, and
+    // attached to the page, so the page is dirty while a profile activation
+    // is staged. The applied config rides the Settings staging path.
+    m_app->registerDomain(m_profilesPage.get());
+    regPage(m_profilesConfigPage, QString(), PhosphorI18n::tr("Profiles", "@title settings sidebar page"),
             QStringLiteral("pages/profiles/ProfilesPage.qml"), QStringLiteral("bookmarks"), /*collapsible=*/false,
             /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
+    m_app->attachDomainToPage(m_profilesPage.get(), QStringLiteral("profiles"));
     // General leads near the top (mirrors the Animations section leading with
     // its own "General" child). Divider after it closes the top/global block.
     regPage(m_generalPage, QString(), PhosphorI18n::tr("General", "@title settings sidebar page"),

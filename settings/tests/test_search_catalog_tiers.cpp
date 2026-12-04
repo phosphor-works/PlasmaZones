@@ -461,7 +461,7 @@ QString stringLiteralIn(const QString& expr)
 const QHash<QString, QString>& regPageMemberToPageId()
 {
     static const QHash<QString, QString> kMap{
-        {QStringLiteral("m_profilesPage"), QStringLiteral("profiles")},
+        {QStringLiteral("m_profilesConfigPage"), QStringLiteral("profiles")},
         {QStringLiteral("m_generalPage"), QStringLiteral("general")},
         {QStringLiteral("m_rulesPage"), QStringLiteral("rules")},
         {QStringLiteral("m_editorPage"), QStringLiteral("editor")},

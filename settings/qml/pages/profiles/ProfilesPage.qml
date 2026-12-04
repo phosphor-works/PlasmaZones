@@ -17,8 +17,9 @@ import "../../js/ExportFileName.js" as ExportFileName
  * defaults at the root). Activating a profile STAGES its settings into the Save
  * footer — the change takes effect when the user saves, and reverts on discard.
  *
- * Talks to `controller.bridge` (a PlasmaZones::ProfileStore, owned by the
- * ProfilePageController that PageHost passes in as `controller`):
+ * Talks to `controller.parts.profiles` (a PlasmaZones::ProfileStore, owned by
+ * the ProfilePageController that stages the active profile). PageHost passes
+ * the page's ConfigPage in as `controller`:
  *   QVariantList availableProfiles()   // rows: id, name, description,
  *                                      //   parentId, parentName, isRoot, depth,
  *                                      //   active, modified, signature
@@ -49,9 +50,9 @@ SettingsFlickable {
     required property QtObject controller
     required property ApplicationController settingsApp
 
-    // The controller's CONSTANT store, so never null once the required
-    // controller is set.
-    readonly property QtObject bridge: root.controller.bridge
+    // The CONSTANT store part, so never null once the required controller is
+    // set.
+    readonly property QtObject bridge: root.controller.parts.profiles
 
     // Q_INVOKABLE results are not reactive across the QML boundary — refresh
     // manually on profilesChanged.
@@ -326,6 +327,7 @@ SettingsFlickable {
 
                     delegate: ProfileRow {
                         Layout.fillWidth: true
+                        controller: root.controller
                         bridge: root.bridge
                         Layout.leftMargin: Kirigami.Units.smallSpacing
                         Layout.rightMargin: Kirigami.Units.smallSpacing

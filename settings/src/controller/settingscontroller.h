@@ -102,6 +102,7 @@ class NamedWorkspaces;
 #include "pages/perscreenoverrides.h"
 #include "pages/placementorder.h"
 #include "pages/quicklayoutslots.h"
+#include "pages/settingscatalog.h"
 #include "pages/settingsvaluesource.h"
 #include "pages/virtualscreenstaging.h"
 #include "services/externaleditscope.h"
@@ -207,10 +208,11 @@ class SettingsController : public QObject
     // adaptor; QML reads `settingsController.rulesPage.model`.
     Q_PROPERTY(RuleController* rulesPage READ rulesPage CONSTANT)
 
-    // Profiles page controller — settings-profile CRUD + inheritance. The
-    // Profiles page itself receives it from PageHost as `controller`; the
-    // window chrome (Main.qml's unsaved-changes footer and the sidebar's
-    // ProfileSwitcherHeader) reads it here.
+    // Profiles staging controller — settings-profile CRUD + inheritance, and
+    // the staged active profile. The Profiles page reads its store as the
+    // `profiles` part of its ConfigPage; the window chrome (Main.qml's
+    // unsaved-changes footer and the sidebar's ProfileSwitcherHeader) reads
+    // it here.
     Q_PROPERTY(ProfilePageController* profilesPage READ profilesPage CONSTANT)
 
     // PhosphorControl ApplicationController hosting the PageRegistry that
@@ -1129,6 +1131,15 @@ private:
     /// `scope` (m_monitorScope) and `virtualScreens` (m_virtualScreenStaging).
     VirtualScreenStaging* m_virtualScreenStaging = nullptr;
     ConfigPage* m_virtualScreensPage = nullptr;
+    /// The layouts, virtual desktops and activities, the `catalog` part of
+    /// each page that shows names from them.
+    SettingsCatalog* m_catalog = nullptr;
+    /// The Profiles page: a ConfigPage with no settings and the parts
+    /// `profiles` (the ProfileStore of m_profilesPage), `catalog`, `scope`,
+    /// `animations`, `decorations` and `overlays` (the shader catalogs of the
+    /// profile diff). m_profilesPage is a headless staging domain attached to
+    /// it, so the page stays dirty while a profile activation is staged.
+    ConfigPage* m_profilesConfigPage = nullptr;
     /// Per-page sub-controllers: expose the Q_PROPERTY surface for a single
     /// settings page each. Parented to `this`, so Qt handles cleanup via
     /// ~QObject AFTER the member destructors below have run. Any
@@ -1522,7 +1533,7 @@ private:
     // instead of leaving the teardown order to self-nulling handles.
     std::unique_ptr<PhosphorControl::ApplicationController> m_app;
 
-    /// Profiles page sub-controller. Owns its ProfileStore internally, and
+    /// Profiles staging controller. Owns its ProfileStore internally, and
     /// that store holds closures over `m_rulesPage` (a RuleController&).
     ///
     /// Hence the `unique_ptr`, following the `m_overlaysPage` idiom: a
@@ -1531,11 +1542,13 @@ private:
     /// As a plain child it would have gone the other way — ~QObject deletes
     /// children in construction order, m_rulesPage first, leaving the store
     /// holding a dangling reference for the rest of teardown. Still
-    /// constructed with parent `this`, because regPage adopts a parentless
-    /// page to m_app, which is destroyed first and would double-free it.
-    /// Registered via regPage so its active-pointer staging participates in
-    /// the framework's Save/Discard, which is why it is declared AFTER m_app:
-    /// reverse member order then destroys this page first, with m_app still up
+    /// constructed with parent `this`, because registerDomain adopts a parentless
+    /// domain to m_app, which is destroyed first and would double-free it.
+    /// Registered via registerDomain so its active-pointer staging
+    /// participates in the framework's Save/Discard, and attached to the
+    /// "profiles" page (m_profilesConfigPage), which is why it is declared
+    /// AFTER m_app:
+    /// reverse member order then destroys this controller first, with m_app still up
     /// to unregister it, exactly as the old explicit delete at the top of the
     /// destructor body did.
     std::unique_ptr<ProfilePageController> m_profilesPage;

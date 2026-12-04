@@ -573,6 +573,33 @@ SettingsController::SettingsController(QObject* parent)
         },
         this);
     connect(m_monitorScope, &MonitorScope::scopeScreenNameChanged, this, &SettingsController::scopeScreenNameChanged);
+    // The layouts, virtual desktops and activities that several pages show
+    // names from. It reads this controller and follows its change signals.
+    m_catalog = new SettingsCatalog({[this] {
+                                         return layouts();
+                                     },
+                                     [this] {
+                                         return activeLayoutMatchOptions();
+                                     },
+                                     [this] {
+                                         return virtualDesktopCount();
+                                     },
+                                     [this] {
+                                         return virtualDesktopNames();
+                                     },
+                                     [this] {
+                                         return activitiesAvailable();
+                                     },
+                                     [this] {
+                                         return activities();
+                                     },
+                                     [this] {
+                                         return currentActivity();
+                                     }},
+                                    this);
+    connect(this, &SettingsController::layoutsChanged, m_catalog, &SettingsCatalog::layoutsChanged);
+    connect(this, &SettingsController::virtualDesktopsChanged, m_catalog, &SettingsCatalog::virtualDesktopsChanged);
+    connect(this, &SettingsController::activitiesChanged, m_catalog, &SettingsCatalog::activitiesChanged);
     // The Virtual Screens page. Its state is staged, not config: the
     // controller keeps its dirty mark, Reset and Discard (the "virtualscreens"
     // branches of isPageDirty, resetPage and discardPage). A change of the
@@ -1038,9 +1065,10 @@ SettingsController::SettingsController(QObject* parent)
     // Profiles page — settings-profile CRUD + inheritance. Its ProfileStore is
     // owned internally. The controller stages only the active-profile pointer
     // into the Save footer; the applied config changes ride the normal Settings
-    // staging path (owning pages badge value-based). Registered via regPage in
-    // buildApplicationController(), which trackDomain()s it so its isDirty /
-    // apply / discard participate in the framework's Save/Discard.
+    // staging path (owning pages badge value-based). Registered as a headless
+    // domain in buildApplicationController() and attached to the "profiles"
+    // page (m_profilesConfigPage), so its isDirty / apply / discard
+    // participate in the framework's Save/Discard.
     m_profilesPage = std::make_unique<ProfilePageController>(m_settings, *m_rulesPage, this);
 
     // The rule-list label lookups, the two zone enumerators the rule editor's
@@ -1168,6 +1196,17 @@ SettingsController::SettingsController(QObject* parent)
     m_overlaysShadersPage = domainPage(QStringLiteral("overlays-shaders"), {},
                                        {{QStringLiteral("shaders"), part(m_overlaysPage.get())},
                                         {QStringLiteral("presets"), part(m_overlayPresets.get())}});
+    // The Profiles page. Its state is the profile files and the staged active
+    // profile, not config: m_profilesPage stages the pointer and is attached
+    // to the page at registration. The profile diff names layouts, screens,
+    // desktops and shader packs, so the page takes their catalogs.
+    m_profilesConfigPage = domainPage(QStringLiteral("profiles"), {},
+                                      {{QStringLiteral("profiles"), part(m_profilesPage->bridge())},
+                                       {QStringLiteral("catalog"), part(m_catalog)},
+                                       {QStringLiteral("scope"), part(m_monitorScope)},
+                                       {QStringLiteral("animations"), part(m_animationsPage)},
+                                       {QStringLiteral("decorations"), part(m_decorationPage)},
+                                       {QStringLiteral("overlays"), part(m_overlaysPage.get())}});
 
     // Screen helper signals — wire BEFORE the initial refreshScreens()
     // so a synchronous screensChanged emit from the refresh reaches our

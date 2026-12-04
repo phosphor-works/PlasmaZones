@@ -8,11 +8,15 @@
  *
  * Activating a profile stages it: the active profile pointer changes only on
  * Save. ProfilePageController holds the staged pointer as a staging domain.
- * These cases register it with an ApplicationController as
- * SettingsController does, and check what the window reads: the `dirty`
- * property that the footer message follows, the dirty mark of the app, the
- * "profiles" entry of dirtyPageIds() (the list that a failed Apply on close
- * shows), and what Apply and Discard do with the pointer.
+ * The page object is a ConfigPage with parts, and the staging controller is a
+ * headless domain attached to it. These cases register both with an
+ * ApplicationController as SettingsController does, and check what the window
+ * reads: the `dirty` property that the footer message follows, the dirty mark
+ * of the app, the "profiles" entry of dirtyPageIds() (the list that a failed
+ * Apply on close shows), and what Apply and Discard do with the pointer.
+ *
+ * They also check the shared catalog part (SettingsCatalog) with fakes, and
+ * that the page QML reads its parts.
  */
 
 #include "common/engineruntimenamespace.h"
@@ -26,7 +30,10 @@
 #include <PhosphorEngineRuntime/Settings.h>
 
 #include "helpers/IsolatedConfigGuard.h"
+#include "pages/configpage.h"
 #include "pages/profilepagecontroller.h"
+#include "pages/settingscatalog.h"
+#include "pages/settingsvaluesource.h"
 #include "rules/rulecontroller.h"
 #include "stores/profilestore.h"
 
@@ -51,14 +58,20 @@ struct Fixture
     IsolatedConfigGuard guard;
     Settings settings;
     RuleController rules;
+    SettingsValueSource values{settings};
     QObject owner;
     ProfilePageController* profiles = new ProfilePageController(settings, rules, &owner);
+    ConfigPage* page =
+        new ConfigPage(QStringLiteral("profiles"), values, {},
+                       {{QStringLiteral("profiles"), QVariant::fromValue<QObject*>(profiles->bridge())}}, &owner);
     PhosphorControl::ApplicationController app;
 
     Fixture()
     {
-        app.registerPage(profiles, QString(), QStringLiteral("Profiles"),
+        app.registerDomain(profiles);
+        app.registerPage(page, QString(), QStringLiteral("Profiles"),
                          QUrl(QStringLiteral("qrc:/pages/profiles/ProfilesPage.qml")));
+        app.attachDomainToPage(profiles, QStringLiteral("profiles"));
     }
 
     ProfileStore* store() const
@@ -192,6 +205,93 @@ private Q_SLOTS:
         QVERIFY(f.store()->activateProfile(work));
         QVERIFY(!f.profiles->property("dirty").toBool());
         QVERIFY(!f.app.isDirty());
+    }
+
+    /// SettingsController registers and attaches the staging controller as
+    /// the fixture does.
+    void registration_attachesTheStagingDomain()
+    {
+        const QString text = readSource("settings/src/controller/settingscontroller_pageregistration.cpp");
+        QVERIFY(text.contains(QStringLiteral("m_app->registerDomain(m_profilesPage.get());")));
+        QVERIFY(text.contains(QStringLiteral("regPage(m_profilesConfigPage, QString()")));
+        QVERIFY(text.contains(
+            QStringLiteral("m_app->attachDomainToPage(m_profilesPage.get(), QStringLiteral(\"profiles\"));")));
+        QVERIFY(!text.contains(QStringLiteral("regPage(m_profilesPage")));
+        const QString ctor = readSource("settings/src/controller/settingscontroller.cpp");
+        for (const char* part : {"profiles", "catalog", "scope", "animations", "decorations", "overlays"}) {
+            QVERIFY2(ctor.contains(QStringLiteral("{QStringLiteral(\"") + QLatin1String(part)
+                                   + QStringLiteral("\"), part(")),
+                     part);
+        }
+    }
+
+    /// The catalog reads each list through its function.
+    void catalog_readsItsFunctions()
+    {
+        const QVariantList layouts{QVariantMap{{QStringLiteral("id"), QStringLiteral("{a}")},
+                                               {QStringLiteral("displayName"), QStringLiteral("Columns")}}};
+        const QVariantList options{QVariantMap{{QStringLiteral("value"), QStringLiteral("scrolling:")}}};
+        const QVariantList activities{QVariantMap{{QStringLiteral("id"), QStringLiteral("act-1")}}};
+        SettingsCatalog catalog({[&] {
+                                     return layouts;
+                                 },
+                                 [&] {
+                                     return options;
+                                 },
+                                 [] {
+                                     return 2;
+                                 },
+                                 [] {
+                                     return QStringList{QStringLiteral("Main"), QStringLiteral("Chat")};
+                                 },
+                                 [] {
+                                     return true;
+                                 },
+                                 [&] {
+                                     return activities;
+                                 },
+                                 [] {
+                                     return QStringLiteral("act-1");
+                                 }});
+
+        QCOMPARE(catalog.property("layouts").toList(), layouts);
+        QCOMPARE(catalog.property("activeLayoutMatchOptions").toList(), options);
+        QCOMPARE(catalog.property("virtualDesktopCount").toInt(), 2);
+        QCOMPARE(catalog.property("virtualDesktopNames").toStringList(),
+                 (QStringList{QStringLiteral("Main"), QStringLiteral("Chat")}));
+        QVERIFY(catalog.property("activitiesAvailable").toBool());
+        QCOMPARE(catalog.property("activities").toList(), activities);
+        QCOMPARE(catalog.property("currentActivity").toString(), QStringLiteral("act-1"));
+    }
+
+    /// With no functions, the catalog is empty.
+    void catalog_emptyAccess_isSafe()
+    {
+        SettingsCatalog catalog({});
+        QVERIFY(catalog.layouts().isEmpty());
+        QVERIFY(catalog.activeLayoutMatchOptions().isEmpty());
+        QCOMPARE(catalog.virtualDesktopCount(), 0);
+        QVERIFY(catalog.virtualDesktopNames().isEmpty());
+        QVERIFY(!catalog.activitiesAvailable());
+        QVERIFY(catalog.activities().isEmpty());
+        QVERIFY(catalog.currentActivity().isEmpty());
+    }
+
+    /// The page reads its store and the row reads its catalogs from the
+    /// parts, and neither reads them from settingsController.
+    void page_readsItsParts()
+    {
+        const QString page = readSource("settings/qml/pages/profiles/ProfilesPage.qml");
+        QVERIFY(page.contains(QStringLiteral("root.controller.parts.profiles")));
+        QVERIFY(page.contains(QStringLiteral("controller: root.controller")));
+        QVERIFY(!page.contains(QStringLiteral("controller.bridge")));
+        const QString row = readSource("settings/qml/pages/profiles/ProfileRow.qml");
+        QVERIFY(row.contains(QStringLiteral("required property QtObject controller")));
+        for (const char* read : {"parts.catalog.layouts", "parts.catalog.virtualDesktopNames", "parts.scope.screens",
+                                 "parts.animations", "parts.decorations", "parts.overlays"}) {
+            QVERIFY2(row.contains(QStringLiteral("row.controller.") + QLatin1String(read)), read);
+        }
+        QVERIFY(!row.contains(QStringLiteral("settingsController")));
     }
 
     /// The footer message of the window follows the `dirty` property of the
