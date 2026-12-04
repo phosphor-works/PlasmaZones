@@ -119,24 +119,6 @@ void ViewState::navigateTo(const QString& address)
     call<void, const QString&>(m_access.navigateTo, address);
 }
 
-// ── SettingsTransfer ───────────────────────────────────────────────────────
-
-SettingsTransfer::SettingsTransfer(Access access, QObject* parent)
-    : QObject(parent)
-    , m_access(std::move(access))
-{
-}
-
-bool SettingsTransfer::exportAll(const QString& filePath)
-{
-    return call<bool, const QString&>(m_access.exportAll, filePath);
-}
-
-bool SettingsTransfer::importAll(const QString& filePath)
-{
-    return call<bool, const QString&>(m_access.importAll, filePath);
-}
-
 // ── ConfigFileState ────────────────────────────────────────────────────────
 
 ConfigFileState::ConfigFileState(Access access, QObject* parent)
@@ -208,7 +190,7 @@ AppState::AppState(Slices slices, QObject* daemon, QObject* parent)
     , m_edits(new EditActions(std::move(slices.edits), this))
     , m_view(new ViewState(std::move(slices.view), this))
     , m_daemon(daemon)
-    , m_transfer(new SettingsTransfer(std::move(slices.transfer), this))
+    , m_transfer(slices.transfer)
     , m_configFile(new ConfigFileState(std::move(slices.configFile), this))
     , m_whatsNew(new WhatsNew(std::move(slices.whatsNew), this))
 {

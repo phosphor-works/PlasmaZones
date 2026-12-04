@@ -614,16 +614,16 @@ SettingsController::SettingsController(QObject* parent)
                 navigateTo(address);
             },
     };
-    slices.transfer = {
-        .exportAll =
-            [this](const QString& filePath) {
-                return exportAllSettings(filePath);
-            },
-        .importAll =
-            [this](const QString& filePath) {
-                return importAllSettings(filePath);
-            },
-    };
+    m_settingsTransfer = new SettingsTransfer(m_settings, this);
+    // An import replaced the files on disk: adopt them the way Discard adopts
+    // a reverted state. A reload deferred by onExternalSettingsChanged() would
+    // have done the same, so its flag drops.
+    connect(m_settingsTransfer, &SettingsTransfer::imported, this, [this] {
+        m_pendingExternalReload = false;
+        adoptOnDiskState();
+        setNeedsSave(false);
+    });
+    slices.transfer = m_settingsTransfer;
     slices.configFile = {
         .path =
             [this] {
@@ -641,7 +641,6 @@ SettingsController::SettingsController(QObject* parent)
     connect(this, &SettingsController::pageResetFailed, m_appState->edits(), &EditActions::resetFailed);
     connect(this, &SettingsController::pageDiscardFailed, m_appState->edits(), &EditActions::discardFailed);
     connect(this, &SettingsController::advancedModeChanged, m_appState->view(), &ViewState::advancedModeChanged);
-    connect(this, &SettingsController::settingsTransferFailed, m_appState->transfer(), &SettingsTransfer::failed);
     connect(this, &SettingsController::configUnreadableChanged, m_appState->configFile(),
             &ConfigFileState::unreadableChanged);
     connect(this, &SettingsController::configWriteFailed, m_appState->configFile(), &ConfigFileState::writeFailed);

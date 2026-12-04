@@ -895,10 +895,11 @@ add_executable(test_page_slices
     ${PROJECT_SOURCE_DIR}/settings/src/pages/shortcutrecorder.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/namedworkspaces.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/appstate.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/appstate/settingstransfer.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/whatsnewhistory.cpp
 )
-target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core plasmazones_core
-    PhosphorFsLoader::PhosphorFsLoader PhosphorShortcuts::PhosphorShortcuts)
+target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core
+    PhosphorFsLoader::PhosphorFsLoader PhosphorShortcuts::PhosphorShortcuts PhosphorRules::PhosphorRules)
 target_compile_definitions(test_page_slices PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_page_slices COMMAND test_page_slices)
 
@@ -937,14 +938,25 @@ add_test(NAME test_rules_page_parts COMMAND test_rules_page_parts)
 add_executable(test_app_state
     test_app_state.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/appstate.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/appstate/settingstransfer.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/whatsnewhistory.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/fileurl.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/windowgeometry.cpp
 )
-target_link_libraries(test_app_state PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core
-    PhosphorFsLoader::PhosphorFsLoader)
+target_link_libraries(test_app_state PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml Qt6::DBus plasmazones_core
+    PhosphorFsLoader::PhosphorFsLoader PhosphorRules::PhosphorRules)
 target_compile_definitions(test_app_state PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_app_state COMMAND test_app_state)
+
+# SettingsTransfer, the whole-config export and import, against an isolated
+# config home and no daemon.
+add_executable(test_settings_transfer
+    test_settings_transfer.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/appstate/settingstransfer.cpp
+)
+target_link_libraries(test_settings_transfer PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core
+    PhosphorRules::PhosphorRules)
+add_test(NAME test_settings_transfer COMMAND test_settings_transfer)
 
 # The Profiles page: the dirty mark and Apply and Discard of the staged
 # active profile, with the page and its staging controller registered as the

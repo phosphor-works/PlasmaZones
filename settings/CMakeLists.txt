@@ -206,6 +206,8 @@ set(plasmazones_settings_SRCS
     # helpers (file URLs and the window geometry).
     src/appstate/appstate.h
     src/appstate/appstate.cpp
+    src/appstate/settingstransfer.h
+    src/appstate/settingstransfer.cpp
     src/appstate/whatsnewhistory.h
     src/appstate/whatsnewhistory.cpp
     src/appstate/fileurl.h

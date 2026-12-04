@@ -153,18 +153,6 @@ struct FakeOwner
                     calls << QStringLiteral("navigate:") + address;
                 },
         };
-        s.transfer = {
-            .exportAll =
-                [this](const QString& path) {
-                    calls << QStringLiteral("export:") + path;
-                    return !path.isEmpty();
-                },
-            .importAll =
-                [this](const QString& path) {
-                    calls << QStringLiteral("import:") + path;
-                    return false;
-                },
-        };
         s.configFile = {
             .path =
                 [] {
@@ -250,13 +238,10 @@ private Q_SLOTS:
                  (QStringList{QStringLiteral("advanced:1"), QStringLiteral("navigate:general#rendering")}));
     }
 
-    void transferConfigFileAndWhatsNew_forward()
+    void configFileAndWhatsNew_forward()
     {
         FakeOwner owner;
         AppState state(owner.slices(), nullptr);
-        QVERIFY(state.transfer()->exportAll(QStringLiteral("/tmp/out.json")));
-        QVERIFY(!state.transfer()->exportAll(QString()));
-        QVERIFY(!state.transfer()->importAll(QStringLiteral("/tmp/in.json")));
         QCOMPARE(state.configFile()->path(), QStringLiteral("/home/u/.config/plasmazones/config.json"));
         QVERIFY(state.configFile()->unreadable());
         QCOMPARE(state.whatsNew()->entries().size(), 1);
@@ -392,7 +377,7 @@ private Q_SLOTS:
         QCOMPARE(state.dirty()->activeScope(), QString());
         QCOMPARE(state.view()->advancedMode(), false);
         state.edits()->resetAll();
-        QCOMPARE(state.transfer()->exportAll(QStringLiteral("/tmp/x")), false);
+        QCOMPARE(state.transfer(), nullptr);
         QCOMPARE(state.daemon(), nullptr);
     }
 
@@ -521,7 +506,7 @@ private Q_SLOTS:
         for (const char* forward :
              {"&SettingsController::dirtyPagesChanged, m_appState->dirty(), &DirtyState::dirtyPagesChanged",
               "&DirtyState::activeScopeChanged", "&EditActions::resetFailed", "&EditActions::discardFailed",
-              "&ViewState::advancedModeChanged", "&SettingsTransfer::failed", "&ConfigFileState::unreadableChanged",
+              "&ViewState::advancedModeChanged", "&SettingsTransfer::imported", "&ConfigFileState::unreadableChanged",
               "&ConfigFileState::writeFailed", "&ConfigFileState::quarantined",
               "&AnimationsPageController::toastRequested, m_appState, &AppState::toastRequested",
               "&DecorationPageController::toastRequested, m_appState, &AppState::toastRequested",
@@ -535,11 +520,8 @@ private Q_SLOTS:
     {
         AppState state({}, nullptr);
         QSignalSpy dirtySpy(state.dirty(), &DirtyState::dirtyPagesChanged);
-        QSignalSpy failSpy(state.transfer(), &SettingsTransfer::failed);
         Q_EMIT state.dirty()->dirtyPagesChanged();
-        Q_EMIT state.transfer()->failed(QStringLiteral("no"));
         QCOMPARE(dirtySpy.count(), 1);
-        QCOMPARE(failSpy.count(), 1);
     }
 };
 
