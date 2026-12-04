@@ -306,7 +306,6 @@ void SettingsController::resetPage(const QString& page)
     // the removals to the daemon + Settings. dirtyPagesChanged (emitted below)
     // drives the page's _refreshConfig so the editor re-reads the reverted state.
     if (page == QLatin1String("virtualscreens")) {
-        m_staging.clearVirtualScreenConfigs();
         // Which screens are split comes from the persisted config, NOT from a
         // getVirtualScreenConfig() per screen. That loop was one blocking D-Bus
         // round-trip per monitor on the GUI thread, and worse, it could not
@@ -316,12 +315,8 @@ void SettingsController::resetPage(const QString& page)
         // itself clean — a failed reset indistinguishable from a successful one.
         // The Settings map is local, is the same state save() writes back, and
         // has no failure mode to confuse with an empty result.
-        const QHash<QString, PhosphorScreens::VirtualScreenConfig> configs = m_settings.virtualScreenConfigs();
-        for (auto it = configs.cbegin(); it != configs.cend(); ++it) {
-            if (!it.key().isEmpty() && it.value().hasSubdivisions())
-                m_staging.stageVirtualScreenRemoval(it.key());
-        }
-        syncDirtyMembership(page, m_staging.hasStagedVirtualScreenConfigs());
+        m_virtualScreenStaging->stageUnsplitAll(m_settings.virtualScreenConfigs());
+        syncDirtyMembership(page, m_virtualScreenStaging->hasStaged());
         // Unconditional emit, deliberately against the emit-on-change rule (as
         // setPendingAnchor is, for the same kind of reason). The dirty-set
         // membership may well be unchanged, but clearVirtualScreenConfigs() +
@@ -552,7 +547,7 @@ void SettingsController::discardPage(const QString& page)
     // falls back to the daemon's saved configs. The Discard menu item is only
     // enabled while staged edits exist, so there is always something to clear.
     if (page == QLatin1String("virtualscreens")) {
-        m_staging.clearVirtualScreenConfigs();
+        m_virtualScreenStaging->clear();
         syncDirtyMembership(page, false);
         // Always emit so the page's dirtyPagesChanged handler re-reads the
         // reverted config, even if other pages keep the global flag dirty.

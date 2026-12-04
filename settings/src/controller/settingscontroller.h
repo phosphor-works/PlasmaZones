@@ -378,20 +378,6 @@ public:
         return m_screenHelper.screens();
     }
 
-    // The per-monitor scope, held by m_monitorScope, which the per-monitor
-    // pages read as their `scope` part. Empty means "All Monitors".
-    QString scopeScreenName() const
-    {
-        return m_monitorScope->scopeScreenName();
-    }
-    void setScopeScreenName(const QString& name);
-
-    /// Physical-output id for a screen name token, collapsing a virtual-screen
-    /// id ("id/vs:N") to its physical parent. Single source of truth for QML
-    /// that needs the physical id — the canonical "/vs:" separator lives in
-    /// C++ (PhosphorIdentity::VirtualScreenId), so QML must not re-spell it.
-    QString physicalScreenId(const QString& name) const;
-
     // Virtual desktops / activities (reactive via D-Bus signals)
 
     int virtualDesktopCount() const
@@ -605,22 +591,6 @@ public:
     // NOTE: customParamsForAlgorithm / setCustomParam / customParamChanged
     // have moved to AlgorithmTuning.
 
-    // ── Per-screen strip direction (MonitorStatePage) ───────────────────────────
-    bool scrollingStripVerticalForScreen(const QString& screenName) const;
-
-    // ── Virtual screen configuration ──────────────────────────────────────────
-    // The Virtual Screens page reaches these through its `virtualScreens`
-    // part (VirtualScreenStaging).
-    QVariantList getVirtualScreenConfig(const QString& physicalScreenId) const;
-    // No immediate apply/remove pair, deliberately: every writer goes through
-    // the staging methods below, so a virtual-screen edit lands on the same
-    // Apply / Discard footer as everything else.
-    // ── Staged virtual screen configuration (flushed on Apply) ──────────────
-    void stageVirtualScreenConfig(const QString& physicalScreenId, const QVariantList& screens);
-    void stageVirtualScreenRemoval(const QString& physicalScreenId);
-    bool hasUnsavedVirtualScreenConfig(const QString& physicalScreenId) const;
-    QVariantList getStagedVirtualScreenConfig(const QString& physicalScreenId) const;
-
     void load();
     void save();
     void defaults();
@@ -715,7 +685,6 @@ Q_SIGNALS:
     void pageDiscardFailed(const QString& page, const QString& reason);
     void screensChanged();
     void screenStatesChanged();
-    void scopeScreenNameChanged();
     /// Emitted whenever any per-screen override map changes (set or clear,
     /// any domain). MonitorStatePage re-reads the strip direction of the
     /// screen on it.
@@ -1001,7 +970,8 @@ private:
     /// The per-monitor scope, the `scope` part of every per-monitor page.
     MonitorScope* m_monitorScope = nullptr;
     /// The Virtual Screens page: a ConfigPage with no settings and the parts
-    /// `scope` (m_monitorScope) and `virtualScreens` (m_virtualScreenStaging).
+    /// `scope` (m_monitorScope) and `virtualScreens` (m_virtualScreenStaging,
+    /// which owns the staged splits).
     VirtualScreenStaging* m_virtualScreenStaging = nullptr;
     ConfigPage* m_virtualScreensPage = nullptr;
     /// The layouts, virtual desktops and activities, the `catalog` part of

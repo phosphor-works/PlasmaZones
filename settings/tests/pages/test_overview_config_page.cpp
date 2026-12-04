@@ -16,7 +16,12 @@
 #include <QMetaMethod>
 #include <QTest>
 
+#include "common/engineruntimenamespace.h"
 #include "pages/screenassignments.h"
+
+#include <PhosphorEngineRuntime/ConfigDefaults.h>
+#include <PhosphorEngineRuntime/Settings.h>
+#include <PhosphorEngineRuntime/SettingsInterfaces.h>
 
 #include <utility>
 
@@ -113,6 +118,27 @@ class TestOverviewConfigPage : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    /// The strip axis of a screen: its own override, then the override of
+    /// its physical screen for a virtual screen, then the global value. A
+    /// screen that Qt does not know reads horizontal under Auto.
+    void stripVertical_followsTheSettingsLadder()
+    {
+        Settings settings;
+        const int vertical = ConfigDefaults::scrollingStripAxisVertical();
+        const int horizontal = ConfigDefaults::scrollingStripAxisHorizontal();
+        settings.setScrollingStripAxis(horizontal);
+        QVERIFY(!stripVerticalForScreen(settings, QStringLiteral("DP-1")));
+        settings.setScrollingStripAxis(vertical);
+        QVERIFY(stripVerticalForScreen(settings, QStringLiteral("DP-1")));
+        settings.setPerScreenScrollingSetting(QStringLiteral("DP-1"), QLatin1String(PerScreenScrollingKey::StripAxis),
+                                              horizontal);
+        QVERIFY(!stripVerticalForScreen(settings, QStringLiteral("DP-1")));
+        QVERIFY(!stripVerticalForScreen(settings, QStringLiteral("DP-1/vs:0")));
+        QVERIFY(stripVerticalForScreen(settings, QStringLiteral("HDMI-A-1")));
+        settings.setScrollingStripAxis(ConfigDefaults::scrollingStripAxis());
+        QVERIFY(!stripVerticalForScreen(settings, QStringLiteral("HDMI-A-1")));
+    }
+
     /// The reads give what the functions give, for the screen that they name.
     void reads_forward()
     {

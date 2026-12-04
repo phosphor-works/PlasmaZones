@@ -81,6 +81,7 @@ void SettingsController::adoptOnDiskState()
     m_screenHelper.refreshScreens();
     scheduleLayoutLoad();
     m_staging.clearAll();
+    m_virtualScreenStaging->clear();
     // Emit stagedXxxChanged only when reset() actually transitions a
     // non-empty optional to empty. Unconditional emit violates
     // CLAUDE.md's "only emit signals when value actually changes" rule
@@ -187,7 +188,7 @@ void SettingsController::save()
     // meantime (a Discard clears only the staging, and any later Save would
     // write it out).
     const auto virtualScreensBeforeFlush = m_settings.virtualScreenConfigs();
-    const bool virtualScreensPersisted = m_staging.flushVirtualScreensToSettings(m_settings);
+    const bool virtualScreensPersisted = m_virtualScreenStaging->flushToSettings(m_settings);
 
     // Save main settings (includes editor settings + VS configs persisted
     // above). The verdict feeds the same commitOk gate as the D-Bus flushes:
@@ -256,7 +257,7 @@ void SettingsController::save()
     if (configWritten) {
         // Flush staged VS configs to daemon BEFORE notifyReload so virtual
         // screen IDs exist when assignments referencing them are processed.
-        if (!m_staging.flushVirtualScreensToDaemon()) {
+        if (!m_virtualScreenStaging->flushToDaemon()) {
             commitOk = false;
         }
 
@@ -472,6 +473,7 @@ void SettingsController::defaults()
     m_pendingExternalReload = false;
 
     m_staging.clearAll();
+    m_virtualScreenStaging->clear();
     // Gate the staged-order NOTIFY emits on transition (same rationale
     // as load() / save()) — CLAUDE.md emit-on-change rule.
     const bool hadStagedSnap = m_stagedSnappingOrder.has_value();

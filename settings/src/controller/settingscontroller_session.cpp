@@ -13,9 +13,10 @@
 //     layout thumbnail.
 //
 // Config export/import and the KZones import wrappers live in
-// settingscontroller_transfer.cpp; per-screen overrides in
-// settingscontroller_perscreen.cpp and the ordering helpers in
-// settingscontroller_ordering.cpp.
+// settingscontroller_transfer.cpp, and the ordering helpers in
+// settingscontroller_ordering.cpp. The per-screen overrides are the
+// PerScreenOverrides parts, and the strip axis of a screen is
+// stripVerticalForScreen() in pages/screenassignments.cpp.
 //
 // All methods here are members of PlasmaZones::SettingsController and use its
 // private state. Same class as settingscontroller.cpp, separate translation
@@ -763,10 +764,5 @@ QVariantMap SettingsController::getStagedAssignment(const QString& screenName, i
     }
     return map;
 }
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// Per-screen autotile / snapping / zone-selector overrides live in
-// settingscontroller_perscreen.cpp.
-// ═══════════════════════════════════════════════════════════════════════════════
 
 } // namespace PlasmaZones

@@ -10,7 +10,21 @@
 
 #include <functional>
 
+#include "common/engineruntimenamespace.h"
+
+namespace PhosphorEngineRuntime {
+class Settings;
+}
+
 namespace PlasmaZones {
+
+/// Whether the scrolling strip of @p screenName runs vertically, from the
+/// settings: the per-screen override, then the global value, then the Auto
+/// rule, which compares the sides of the screen. A virtual screen with no
+/// override of its own takes the override of its physical screen. The axis
+/// rule of a window rule is not read, so a rule that flips the axis shows the
+/// answer of the settings.
+bool stripVerticalForScreen(const Settings& settings, const QString& screenName);
 
 /// The state and the staged assignment of each monitor, for the Overview
 /// page: what the daemon runs on each screen (mode, layout, the live

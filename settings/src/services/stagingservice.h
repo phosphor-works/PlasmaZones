@@ -22,14 +22,11 @@ namespace PlasmaZones {
 /// Owns the "staged-but-not-yet-saved" state that the Settings app
 /// accumulates between `load()` and `save()`.
 ///
-/// Covers three staging categories:
+/// Covers two staging categories:
 ///   1. **Assignments** — per-(screen × desktop × activity) engine mode with
 ///      its snapping / tiling layouts, staged atomically by the Overview page,
 ///      plus the scrolling template slot which stages on its own.
-///   2. **Virtual-screen configurations** — staged virtual screen layouts
-///      per physical screen, flushed to Settings (for persistence) BEFORE
-///      `Settings::save()` and to the daemon (via D-Bus) AFTER.
-///   3. **Quick-layout slots** — the snapping, tiling and scrolling slot
+///   2. **Quick-layout slots** — the snapping, tiling and scrolling slot
 ///      writes all go to the daemon's mode-keyed LayoutRegistry via D-Bus
 ///      (after `notifyReload`), flushed together by
 ///      `flushQuickSlotsToDaemon()`.
@@ -37,9 +34,10 @@ namespace PlasmaZones {
 /// Orchestrated by SettingsController's save lifecycle — callers are
 /// expected to invoke the flush methods in the right order (persistence
 /// phase → Settings::save() → D-Bus delivery phase → notifyReload →
-/// remaining D-Bus phase). Ordering-staged state (snapping / tiling
-/// layout order) stays on SettingsController because it couples to
-/// per-page signal emissions.
+/// remaining D-Bus phase). The staged virtual screen splits are owned by
+/// VirtualScreenStaging (pages/virtualscreenstaging.h). Ordering-staged state
+/// (snapping / tiling layout order) stays on SettingsController because it
+/// couples to per-page signal emissions.
 class StagingService
 {
 public:
@@ -145,48 +143,6 @@ public:
     [[nodiscard]] bool flushAssignmentsToDaemon(const std::function<bool(const QString&)>& templateExists = {},
                                                 QStringList* refusedTemplateIds = nullptr);
 
-    // ── Virtual screen staging ────────────────────────────────────────
-
-    /// Stage a virtual-screen configuration for a physical screen. Empty
-    /// list ≡ stage a removal.
-    void stageVirtualScreenConfig(const QString& physicalScreenId, const QVariantList& screens);
-    void stageVirtualScreenRemoval(const QString& physicalScreenId);
-
-    bool hasUnsavedVirtualScreenConfig(const QString& physicalScreenId) const;
-    QVariantList stagedVirtualScreenConfig(const QString& physicalScreenId) const;
-
-    /// True if any virtual-screen edit is staged (any physical screen). Backs
-    /// the per-page dirty check for the Virtual Screens page.
-    bool hasStagedVirtualScreenConfigs() const
-    {
-        return !m_virtualScreenConfigs.isEmpty();
-    }
-
-    /// Drop all staged virtual-screen edits (per-page Discard reverts to the
-    /// saved configs; the getters fall back to the daemon otherwise).
-    void clearVirtualScreenConfigs();
-
-    /// Persist staged VS configs to Settings (KConfig) for on-disk
-    /// durability. Runs BEFORE `Settings::save()` — the subsequent save
-    /// writes everything out in one go.
-    ///
-    /// Returns false when a staged config named screens but not one of them
-    /// survived validation. That config is skipped rather than written,
-    /// because an empty screen list reads as "no split" and would persist the
-    /// removal of a split the user still has. The staging map is untouched
-    /// either way (only the daemon flush clears it), so the retry has the
-    /// edit; the verdict is there for the caller's commit gate.
-    [[nodiscard]] bool flushVirtualScreensToSettings(Settings& settings);
-
-    /// Push staged VS configs to the daemon via D-Bus. Runs AFTER
-    /// `Settings::save()` but BEFORE `notifyReload` so virtual screen IDs
-    /// exist by the time assignments referencing them are processed.
-    ///
-    /// Same failure contract as `flushAssignmentsToDaemon`: false when any
-    /// per-screen call errored, and the staging map is retained so the retry
-    /// Save has something to send.
-    [[nodiscard]] bool flushVirtualScreensToDaemon();
-
     // ── Quick layout slots ────────────────────────────────────────────
 
     // Each takes the wire mode of the slot map (QuickSlotMode* in
@@ -230,7 +186,6 @@ private:
     const QHash<int, QString>* quickSlotsFor(int mode) const;
 
     QHash<QString, StagedAssignment> m_assignments;
-    QHash<QString, QVariantList> m_virtualScreenConfigs;
     QHash<int, QString> m_snappingQuickSlots;
     QHash<int, QString> m_tilingQuickSlots;
     QHash<int, QString> m_scrollingQuickSlots;
