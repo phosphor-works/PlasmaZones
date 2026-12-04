@@ -46,8 +46,6 @@ namespace PhosphorSurfaceShaders {
 class SurfaceShaderRegistry;
 }
 
-class QFileSystemWatcher;
-
 namespace PhosphorPointerShaders {
 class PointerShaderRegistry;
 }
@@ -262,40 +260,6 @@ public:
     /// so the id triple has one home. LayoutLibrary forwards it, and the
     /// window-scoped layoutOperationFailed fallback in Main.qml keys off it.
     bool isLibraryPage(const QString& page) const;
-
-    // ── Dynamic workspaces (settingscontroller_workspaces.cpp) ──────────────
-
-    /// Whether this build carries dynamic workspaces at all. A
-    /// PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build compiles the feature out (it needs KConfig
-    /// to touch kwinrc), registers none of its pages, and QML hides every
-    /// other surface that names it on this.
-    bool workspacesAvailable() const;
-
-    /// @p chord in Qt's canonical PortableText spelling (modifiers in Meta,
-    /// Ctrl, Alt, Shift order), the spelling the config stores and the daemon
-    /// registers. Empty for an empty or unparseable chord. Recorders write
-    /// this, and every chord compare goes through it.
-    QString canonicalShortcut(const QString& chord) const;
-    /// Whether @p chord is already taken by another global PlasmaZones
-    /// shortcut, pending edits included: every Settings chord property and
-    /// every named workspace's focus and move chord. @p selfKey names the
-    /// field being recorded so it does not conflict with itself: the Settings
-    /// property name (e.g. "workspaceMoveSlot3Shortcut"), or for a named
-    /// entry's chord the key namedEntryShortcutKey returns; empty when the
-    /// field is not stored yet. Answers `{conflict: false}` or
-    /// `{conflict: true, owner: <property name or entry key>, label:
-    /// <the taken action's display label>}`. The daemon dispatches a chord to
-    /// the first registration only, so a conflicting chord would never fire.
-    QVariantMap workspaceShortcutConflict(const QString& chord, const QString& selfKey) const;
-    /// Session-wide global-shortcut suspension for the chord recorders
-    /// (PhosphorShortcuts/GlobalShortcutBlock.h). Block when a recorder starts
-    /// capturing and unblock on every way the capture ends. Holds are
-    /// counted, so each true needs exactly one false, and the block lifts when
-    /// the last hold is given back. When canBlockGlobalShortcuts() is false, a
-    /// chord another program already grabs cannot be recorded, and the
-    /// recorder should say so.
-    bool canBlockGlobalShortcuts() const;
-    bool setGlobalShortcutsBlocked(bool blocked);
 
     /// The default snapping layout and default scrolling template:
     /// manifest-owned for dirty/save/discard but excluded from per-page Reset.
@@ -793,15 +757,9 @@ private:
     /// options, desktop names, named workspaces, the three shader
     /// registries).
     void refreshRuleLabels();
-    /// Connect the dynamic-workspaces inputs (settingscontroller_workspaces.cpp):
-    /// the named-list forward, and the enable flag, consent latch and kwinrc
-    /// watch that feed workspacesActive. Ctor-only.
-    void wireWorkspaces();
     /// The actions of the `library` part, each one a call of this controller
     /// (settingscontroller_layouts.cpp). Ctor-only.
     LayoutLibrary::Access layoutLibraryAccess();
-    /// Recompute workspacesActive from its inputs, announcing a change.
-    void refreshWorkspacesActive();
     void setNeedsSave(bool needs);
     /// Reload the config store from disk keeping every unsaved edit
     /// (Settings::reloadPreservingLocalEdits) with dirty tracking suppressed,
@@ -1326,14 +1284,9 @@ private:
     /// REFUSES or DESTROYS on the strength of the count must gate on this.
     bool m_virtualDesktopCountFromDaemon = false;
     QStringList m_virtualDesktopNames;
-    /// workspacesActive as last announced (refreshWorkspacesActive).
-    bool m_workspacesActive = false;
     /// The dynamic workspaces state, the `workspaces` part of the Workspaces
-    /// pages (a QObject child). Built before wireWorkspaces().
+    /// pages (a QObject child). It owns whether the feature runs.
     NamedWorkspaces* m_workspaces = nullptr;
-    /// Follows the user's kwinrc for KWin's per-output flag. Child QObject;
-    /// null in a build without dynamic workspaces.
-    QFileSystemWatcher* m_kwinConfigWatcher = nullptr;
     bool m_activitiesAvailable = false;
     QVariantList m_activities;
     QString m_currentActivity;

@@ -885,11 +885,12 @@ add_test(NAME test_rule_controller COMMAND test_rule_controller)
 add_executable(test_page_slices
     pages/test_page_slices.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/shortcutrecorder.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/namedworkspaces.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/appstate.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/whatsnewhistory.cpp
 )
 target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core plasmazones_core
-    PhosphorFsLoader::PhosphorFsLoader)
+    PhosphorFsLoader::PhosphorFsLoader PhosphorShortcuts::PhosphorShortcuts)
 target_compile_definitions(test_page_slices PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_page_slices COMMAND test_page_slices)
 

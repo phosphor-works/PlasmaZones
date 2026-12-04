@@ -15,6 +15,7 @@
 #include "stores/shaderpresetbridge.h"
 
 #include <PhosphorShaders/ShaderPresetStore.h>
+#include <PhosphorWorkspaces/WorkspaceReconciler.h>
 
 #include "pages/namedworkspaces.h"
 #include "pages/pagedata.h"
@@ -523,7 +524,19 @@ SettingsController::SettingsController(QObject* parent)
     // workspacesActive. Every workspace chord and slot target is a Settings
     // Q_PROPERTY, so the meta-object loop above already wires their dirty
     // tracking.
-    wireWorkspaces();
+    m_workspaces = new NamedWorkspaces(
+        m_settings, m_hostSettings,
+        [this] {
+            // Read off the daemon's own desktop count (getVirtualDesktopCount,
+            // kept current through virtualDesktopCountChanged), so the settings
+            // app needs no KWin listener of its own. A count that did not come
+            // from the daemon is the display fallback of 1 and says nothing
+            // about the cap.
+            return m_virtualDesktopCountFromDaemon
+                && m_virtualDesktopCount >= PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap;
+        },
+        PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap, this);
+    connect(this, &SettingsController::virtualDesktopsChanged, m_workspaces, &NamedWorkspaces::atCapChanged);
 
     // An external config reload parks while the user has unsaved edits, so it
     // drains on the same signal the dirty tracking above emits.
@@ -745,23 +758,7 @@ SettingsController::SettingsController(QObject* parent)
                        this);
     // The chord recorders of the Editor page and the workspace pages: the
     // `shortcuts` part.
-    m_shortcutRecorder = new ShortcutRecorder({.canonical =
-                                                   [this](const QString& chord) {
-                                                       return canonicalShortcut(chord);
-                                                   },
-                                               .conflict =
-                                                   [this](const QString& chord, const QString& selfKey) {
-                                                       return workspaceShortcutConflict(chord, selfKey);
-                                                   },
-                                               .canBlock =
-                                                   [this] {
-                                                       return canBlockGlobalShortcuts();
-                                                   },
-                                               .setBlocked =
-                                                   [this](bool blocked) {
-                                                       return setGlobalShortcutsBlocked(blocked);
-                                                   }},
-                                              this);
+    m_shortcutRecorder = new ShortcutRecorder(m_settings, this);
     // The Workspaces pages. Their Settings keys are Q_PROPERTY on Settings,
     // and the two HostSettings keys reach dirty tracking through
     // Settings::hostValueChanged, so no changed() of these pages is

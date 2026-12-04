@@ -7,32 +7,31 @@
 #include <QString>
 #include <QVariantMap>
 
-#include <functional>
+#include "common/engineruntimenamespace.h"
+
+namespace PhosphorEngineRuntime {
+class Settings;
+}
 
 namespace PlasmaZones {
+
+/// @p chord in Qt's canonical PortableText spelling (modifiers in Meta,
+/// Ctrl, Alt, Shift order), the spelling the config stores and the daemon
+/// registers. Empty for an empty or unparseable chord. Recorders write this,
+/// and every chord compare goes through it.
+QString canonicalChord(const QString& chord);
 
 /// What a chord recorder (ShortcutCaptureField) needs: the canonical
 /// spelling of a chord, the conflict check against the other global
 /// PlasmaZones shortcuts, and the session-wide block of global shortcuts
 /// while it records. It is the `shortcuts` part of each page that records a
-/// chord.
-///
-/// It takes its reads and actions as functions, so it does not depend on
-/// SettingsController and a test can give fakes.
+/// chord. It reads the chords from Settings, pending edits included.
 class ShortcutRecorder : public QObject
 {
     Q_OBJECT
 
 public:
-    struct Access
-    {
-        std::function<QString(const QString&)> canonical;
-        std::function<QVariantMap(const QString&, const QString&)> conflict;
-        std::function<bool()> canBlock;
-        std::function<bool(bool)> setBlocked;
-    };
-
-    explicit ShortcutRecorder(Access access, QObject* parent = nullptr);
+    explicit ShortcutRecorder(const Settings& settings, QObject* parent = nullptr);
 
     /// @p chord in the canonical PortableText spelling. Empty for an empty or
     /// unparseable chord.
@@ -47,7 +46,7 @@ public:
     Q_INVOKABLE bool setBlocked(bool blocked);
 
 private:
-    Access m_access;
+    const Settings& m_settings;
 };
 
 } // namespace PlasmaZones

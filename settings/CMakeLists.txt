@@ -115,7 +115,6 @@ set(plasmazones_settings_SRCS
     src/controller/settingscontroller_pagekeys.cpp
     # The dynamic-workspaces surface: feature gate, cap banner, named list,
     # workspace-name rule and the chord-recorder helpers.
-    src/controller/settingscontroller_workspaces.cpp
     # The connection of every edit signal of Settings to dirty tracking.
     src/controller/settingsedits.h
     src/controller/settingsedits.cpp
@@ -757,7 +756,7 @@ target_link_libraries(plasmazones-settings
                                           # controller — same case as PhosphorAudio above
         PhosphorWorkspaces::PhosphorWorkspaces  # WorkspaceReconciler::DefaultDesktopCap, which the
                                                 # workspaces cap banner and the Named page's position
-                                                # bound read (settingscontroller_workspaces.cpp). A
+                                                # bound read (pages/namedworkspaces.cpp). A
                                                 # header constant: the link is for the include path
         PhosphorShortcuts::PhosphorShortcuts  # GlobalShortcutBlock: the in-page chord recorders
                                               # suspend global shortcuts while they capture

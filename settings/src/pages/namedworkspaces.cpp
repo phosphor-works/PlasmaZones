@@ -4,17 +4,45 @@
 #include "namedworkspaces.h"
 
 #include "common/engineruntimenamespace.h"
+#include "common/hostsettings.h"
+#include "common/kwinperoutputdesktops.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
+#include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
+#include <PhosphorRules/ActionParams.h>
 
+#include <QFileInfo>
+#include <QFileSystemWatcher>
+#include <QStandardPaths>
 #include <QUuid>
 
 #include <utility>
 
 namespace PlasmaZones {
 
+// A name the Named Workspaces page accepts is one a RouteToWorkspace rule must
+// be able to carry, or the rule editor's workspace picker would offer a name
+// the rule validator then refuses. The rule bound is the wider one by design,
+// so the app pins the ordering here, where the picker and the page meet.
+static_assert(PhosphorRules::MaxWorkspaceNameLength >= ConfigDefaults::WorkspaceNameMaxLength,
+              "a declared workspace name must fit the RouteToWorkspace rule bound");
+// The rule's id field carries an entry id as canonicalWorkspaceEntryId spells
+// it: a braced QUuid string.
+static_assert(PhosphorRules::MaxWorkspaceIdLength >= 38,
+              "a braced QUuid string must fit the RouteToWorkspace id bound");
+
 namespace {
+
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
+/// The kwinrc this session's user edits. KWin's per-output toggle in System
+/// Settings writes here, which is what the watcher follows. Only the KDE
+/// Frameworks build has dynamic workspaces, so only it reads kwinrc.
+QString userKWinConfigPath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kwinrc");
+}
+#endif
 
 QString nameVerdictToken(WorkspaceNameVerdict verdict)
 {
@@ -40,26 +68,92 @@ QString namedEntryShortcutKey(const QVariantMap& entry, const QString& field)
     return QStringLiteral("entry:%1:%2").arg(key, field);
 }
 
-NamedWorkspaces::NamedWorkspaces(Access access, int desktopCap, QObject* parent)
+NamedWorkspaces::NamedWorkspaces(Settings& settings, HostSettings& hostSettings, std::function<bool()> atCap,
+                                 int desktopCap, QObject* parent)
     : QObject(parent)
-    , m_access(std::move(access))
+    , m_settings(settings)
+    , m_hostSettings(hostSettings)
+    , m_atCap(std::move(atCap))
     , m_desktopCap(desktopCap)
 {
+    // The named list feeds the Workspaces pages, the rule summaries and the
+    // slot pickers. Forwarded rather than re-derived so every consumer sees
+    // one notification per change to the list.
+    connect(&m_settings, &Settings::workspacesNamedEntriesChanged, this, &NamedWorkspaces::namedChanged);
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
+    connect(&m_settings, &Settings::workspacesEnabledChanged, this, &NamedWorkspaces::refreshActive);
+    connect(&m_hostSettings, &HostSettings::workspacesManageKWinPerOutputChanged, this,
+            &NamedWorkspaces::refreshActive);
+    // The other input is KWin's own per-output flag, which the user can flip
+    // in System Settings while this app is open, and which the daemon writes
+    // once consent is recorded. KConfig replaces kwinrc by renaming a new file
+    // over it, which drops an inotify watch on the old file, so every change
+    // re-arms the watch. The directory is watched only while kwinrc does not
+    // exist, to see it appear.
+    m_kwinConfigWatcher = new QFileSystemWatcher(this);
+    const auto onTouched = [this] {
+        armKWinConfigWatch();
+        refreshActive();
+    };
+    connect(m_kwinConfigWatcher, &QFileSystemWatcher::fileChanged, this, onTouched);
+    connect(m_kwinConfigWatcher, &QFileSystemWatcher::directoryChanged, this, onTouched);
+    armKWinConfigWatch();
+#endif
+    refreshActive();
+}
+
+void NamedWorkspaces::armKWinConfigWatch()
+{
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
+    const QString file = userKWinConfigPath();
+    const QString dir = QFileInfo(file).absolutePath();
+    if (QFileInfo::exists(file)) {
+        if (!m_kwinConfigWatcher->files().contains(file)) {
+            m_kwinConfigWatcher->addPath(file);
+        }
+        if (m_kwinConfigWatcher->directories().contains(dir)) {
+            m_kwinConfigWatcher->removePath(dir);
+        }
+    } else if (!m_kwinConfigWatcher->directories().contains(dir)) {
+        m_kwinConfigWatcher->addPath(dir);
+    }
+#endif
+}
+
+void NamedWorkspaces::refreshActive()
+{
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
+    // Ordered so the kwinrc read is the last resort: off, or consent already
+    // recorded, needs no file read.
+    const bool active = m_settings.workspacesEnabled()
+        && (m_hostSettings.workspacesManageKWinPerOutput() || kwinPerOutputVirtualDesktopsEnabled());
+#else
+    const bool active = false;
+#endif
+    if (active == m_active) {
+        return;
+    }
+    m_active = active;
+    Q_EMIT activeChanged();
 }
 
 bool NamedWorkspaces::active() const
 {
-    return m_access.active();
+    return m_active;
 }
 
 bool NamedWorkspaces::atCap() const
 {
-    return m_access.atCap();
+    return m_atCap && m_atCap();
 }
 
 bool NamedWorkspaces::available() const
 {
-    return m_access.available && m_access.available();
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
+    return true;
+#else
+    return false;
+#endif
 }
 
 int NamedWorkspaces::desktopCap() const
@@ -100,7 +194,7 @@ QVariantList NamedWorkspaces::named() const
     // name here is already canonical and unique, and each id is canonical or
     // empty.
     QVariantList out;
-    const QVariantList entries = m_access.entries();
+    const QVariantList entries = m_settings.workspacesNamedEntries();
     out.reserve(entries.size());
     for (const QVariant& value : entries) {
         const QVariantMap entry = value.toMap();
@@ -122,7 +216,7 @@ QString NamedWorkspaces::name(const QString& entryId) const
     if (wanted.isEmpty()) {
         return {};
     }
-    const QVariantList entries = m_access.entries();
+    const QVariantList entries = m_settings.workspacesNamedEntries();
     for (const QVariant& value : entries) {
         const QVariantMap entry = value.toMap();
         if (canonicalWorkspaceEntryId(entry.value(ConfigDefaults::namedEntryIdField())) == wanted) {

@@ -8,8 +8,8 @@
  *
  * The cases pin that each page owns the same keys as the hand-written
  * manifest that its data replaced, that the Behavior rows write through the
- * page, that NamedWorkspaces gives the same answers as the SettingsController
- * functions it replaced, and that the page QML reads its parts and not
+ * page, that NamedWorkspaces owns whether the feature runs and gives the
+ * named list and the name rule, and that the page QML reads its parts and not
  * settingsController. SettingsController keeps the dirty mark, Reset and
  * Discard of these pages (ConfigPage::isDirty is always false).
  */
@@ -19,6 +19,7 @@
 #include <QFile>
 #include <QJSEngine>
 #include <QSet>
+#include <QSignalSpy>
 #include <QTest>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -162,24 +163,11 @@ private Q_SLOTS:
     {
         const QVariantList stored{entry(kId1, QStringLiteral("Mail")), entry(QString(), QString()),
                                   entry(QString(), QStringLiteral("Chat"))};
-        NamedWorkspaces part({.active =
-                                  [] {
-                                      return false;
-                                  },
-                              .atCap =
-                                  [] {
-                                      return false;
-                                  },
-                              .entries =
-                                  [stored] {
-                                      return stored;
-                                  },
-                              .available =
-                                  [] {
-                                      return true;
-                                  }},
-                             20);
-        QVERIFY(part.available());
+        IsolatedConfigGuard guard;
+        Settings settings;
+        HostSettings host(&settings);
+        settings.setWorkspacesNamedEntries(stored);
+        NamedWorkspaces part(settings, host, {}, 20);
         const QVariantList named = part.named();
         QCOMPARE(named.size(), 2);
         QCOMPARE(named.at(0).toMap(), entry(kId1, QStringLiteral("Mail")));
@@ -194,23 +182,10 @@ private Q_SLOTS:
     /// one.
     void part_withEntryIdsKeepsIds()
     {
-        NamedWorkspaces part({.active =
-                                  [] {
-                                      return false;
-                                  },
-                              .atCap =
-                                  [] {
-                                      return false;
-                                  },
-                              .entries =
-                                  [] {
-                                      return QVariantList();
-                                  },
-                              .available =
-                                  [] {
-                                      return true;
-                                  }},
-                             20);
+        IsolatedConfigGuard guard;
+        Settings settings;
+        HostSettings host(&settings);
+        NamedWorkspaces part(settings, host, {}, 20);
         const QVariantList out =
             part.withEntryIds({entry(kId1, QStringLiteral("Mail")), entry(QString(), QStringLiteral("Chat"))});
         QCOMPARE(out.size(), 2);
@@ -233,24 +208,15 @@ private Q_SLOTS:
     /// The name rule, the constants and the field names.
     void part_rulesAndConstants()
     {
-        NamedWorkspaces part({.active =
-                                  [] {
-                                      return true;
-                                  },
-                              .atCap =
-                                  [] {
-                                      return true;
-                                  },
-                              .entries =
-                                  [] {
-                                      return QVariantList();
-                                  },
-                              .available =
-                                  [] {
-                                      return true;
-                                  }},
-                             20);
-        QVERIFY(part.active());
+        IsolatedConfigGuard guard;
+        Settings settings;
+        HostSettings host(&settings);
+        NamedWorkspaces part(
+            settings, host,
+            [] {
+                return true;
+            },
+            20);
         QVERIFY(part.atCap());
         QCOMPARE(part.desktopCap(), 20);
         QCOMPARE(part.slotCount(), ConfigDefaults::WorkspaceSlotCount);
@@ -269,6 +235,41 @@ private Q_SLOTS:
                      .value(QStringLiteral("verdict"))
                      .toString(),
                  QStringLiteral("tooLong"));
+    }
+
+    /// The feature runs when it is enabled and the user consented to the
+    /// per-output desktops, and each change is announced once. A build
+    /// without KDE Frameworks has no feature. A change to the named list is
+    /// announced as namedChanged.
+    void part_ownsWhetherTheFeatureRuns()
+    {
+        IsolatedConfigGuard guard;
+        Settings settings;
+        HostSettings host(&settings);
+        settings.setWorkspacesEnabled(false);
+        host.setWorkspacesManageKWinPerOutput(true);
+        NamedWorkspaces part(settings, host, {}, 20);
+        QVERIFY(!part.active());
+        QVERIFY(!part.atCap());
+        QSignalSpy active(&part, &NamedWorkspaces::activeChanged);
+        QSignalSpy named(&part, &NamedWorkspaces::namedChanged);
+        settings.setWorkspacesEnabled(true);
+#ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
+        QVERIFY(part.available());
+        QVERIFY(part.active());
+        QCOMPARE(active.count(), 1);
+        host.setWorkspacesManageKWinPerOutput(true);
+        QCOMPARE(active.count(), 1);
+        settings.setWorkspacesEnabled(false);
+        QVERIFY(!part.active());
+        QCOMPARE(active.count(), 2);
+#else
+        QVERIFY(!part.available());
+        QVERIFY(!part.active());
+        QCOMPARE(active.count(), 0);
+#endif
+        settings.setWorkspacesNamedEntries({entry(kId1, QStringLiteral("Mail"))});
+        QCOMPARE(named.count(), 1);
     }
 
     /// Each page QML takes its ConfigPage as `controller`, reads the
