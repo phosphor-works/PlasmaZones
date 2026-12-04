@@ -216,6 +216,7 @@ QtObject {
         // shader-tree change this function already runs on.
         card._staleParamChildrenCount = card.shaders.staleParamDescendantCountForPaths(card._writePaths);
         card._shaderParamsStale = card.shaders.shaderParamsAreStale(card.eventPath);
+        card._inheritedShaderParams = card.shaders.inheritedShaderParameters(card.eventPath);
         // Divergence is deliberately NOT recomputed here. refreshFromTree owns
         // it, and every call site of this function calls refreshFromTree
         // alongside it (the three shader group writers' finally blocks and

@@ -98,6 +98,13 @@ GridLayout {
     /// Required rather than defaulted for the reason `presetBridge` is: a default
     /// would let the next host inherit the same bug silently.
     required property var ownValues
+    /// The parameter map that the assignment plays because an ancestor stores it,
+    /// or empty. Only a host with an inheriting tree behind it (the animation
+    /// event card) has one. Forwarded to PresetRow, and the rows it changes are
+    /// marked with the ancestor's name rather than "Changed here".
+    property var inheritedValues: ({})
+    /// The label of the ancestor that stores `inheritedValues`.
+    property string inheritedFrom: ""
     /// The assignment's current preset id, or empty for none.
     property string presetId: ""
 
@@ -155,23 +162,37 @@ GridLayout {
             return "";
         return Object.keys(root.ownValues || {}).sort().join(",");
     }
+    /// The same for the inherited key set, which moves only when the ancestor's
+    /// map gains or loses a key.
+    readonly property string _inheritedKeySignature: {
+        if (!root.presetId || root.presetId.length === 0 || root.inheritedFrom.length === 0)
+            return "";
+        return Object.keys(root.inheritedValues || {}).sort().join(",");
+    }
 
     /// `{ paramId: true }` for every key this assignment stores of its own, and
-    /// empty with no preset engaged.
+    /// `{ paramId: "<hint>" }` for every key that an ancestor stores, which the rows
+    /// say instead of "Changed here". Empty with no preset engaged.
     readonly property var _overriddenParams: {
         // `ownValues`, never `currentValues`: the latter is the DISPLAY map, which
         // at the animation host is a resolved walk-up. Marking from it claimed
         // every inherited value was this assignment's own.
         //
-        // Bound on the SIGNATURE, not the map, so this re-runs only when a key
+        // Bound on the SIGNATURES, not the maps, so this re-runs only when a key
         // appears or disappears. Empty with no preset engaged: nothing is "on top
         // of" anything, so marking every row would say nothing.
         const signature = root._deltaKeySignature;
-        if (signature.length === 0)
-            return ({});
+        const inheritedSignature = root._inheritedKeySignature;
         const marks = {};
-        for (const key of signature.split(","))
-            marks[key] = true;
+        if (inheritedSignature.length > 0) {
+            const hint = i18nc("@info:whatsthis %1 is the name of an animation event", "Changed on %1, on top of the selected preset.", root.inheritedFrom);
+            for (const key of inheritedSignature.split(","))
+                marks[key] = hint;
+        }
+        if (signature.length > 0) {
+            for (const key of signature.split(","))
+                marks[key] = true;
+        }
         return marks;
     }
 
@@ -200,6 +221,8 @@ GridLayout {
     /// The assignment's own parameter edits should be dropped, so every value
     /// goes back to following the preset.
     signal presetRevertRequested
+    /// The ancestor's edits (`inheritedValues`) should be dropped on that ancestor.
+    signal inheritedRevertRequested
     /// The selected preset was deleted. The host should clear its stored reference
     /// and leave the parameter values alone.
     signal presetDeleted(string presetId)
@@ -310,6 +333,8 @@ GridLayout {
         // pinned at the preset's own value, nor one on a parameter the preset
         // does not mention.
         deltas: root.ownValues
+        inheritedDeltas: root.inheritedValues
+        inheritedFrom: root.inheritedFrom
         onPresetSelected: function (id) {
             root.presetSelected(id);
         }
@@ -317,5 +342,6 @@ GridLayout {
             root.presetDeleted(id);
         }
         onRevertRequested: root.presetRevertRequested()
+        onInheritedRevertRequested: root.inheritedRevertRequested()
     }
 }

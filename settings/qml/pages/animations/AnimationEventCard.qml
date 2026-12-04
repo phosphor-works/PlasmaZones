@@ -93,6 +93,10 @@ Item {
     /// only true JS arrays. A QML list proxy would be appended as one element,
     /// silently turning every mirror write into a write to a bogus path.
     property var mirrorPaths: []
+    /// The label of each card on the host page, by event path. The card names
+    /// an ancestor by the label the user sees on its card ("All Windows"), and
+    /// falls back to the controller's label for an ancestor with no card here.
+    property var pageEventLabels: ({})
 
     /// True while _setOverrideMerged is writing, so the overrideChanged each
     /// write emits does not re-enter refreshFromTree mid-loop.
@@ -341,6 +345,11 @@ Item {
     /// is what the row's ownership caption needs to say so rather than calling
     /// them "settings of its own".
     property bool _shaderParamsStale: false
+    /// The parameter map this event plays because an ancestor stores it, as
+    /// `{ path, label, parameters }`, or empty. Assigned by refreshShaderFromTree
+    /// from `inheritedShaderParameters`, so the preset row can say that the event
+    /// does not play its preset as saved (workspace#132).
+    property var _inheritedShaderParams: ({})
     // Bumped on every `shaderEffectsChanged` so any binding that reads
     // a shader-registry Q_INVOKABLE (`availableShaderEffects()`,
     // `shaderParameters()`, etc.) can become reactive to registry
@@ -888,6 +897,8 @@ Item {
                 // resolved walk-up this card displays, and the preset axis has
                 // to know what this event stores of its own.
                 shaderOwnParams: (root._primaryRawShader && root._primaryRawShader.parameters) || ({})
+                shaderInheritedParams: root._inheritedShaderParams.parameters || ({})
+                shaderInheritedFrom: root.pageEventLabels[root._inheritedShaderParams.path || ""] || root._inheritedShaderParams.label || ""
                 shaderOverrideStored: root._storesShaderOverride
                 shaderBlocksInherited: root._shaderBlocksInherited
                 shaderPackRemovable: root._anyWritePathOwnsShaderPack
@@ -1026,6 +1037,14 @@ Item {
                     // Dropping the deltas is the whole revert: every value then
                     // resolves from the preset again.
                     root._setShaderParamsOnAll({});
+                }
+                // The same revert, on the ancestor that stores the edits this event
+                // plays. Only that path is written, not this card's group: the
+                // edits are the ancestor's, and its other descendants follow too.
+                onShaderInheritedRevertRequested: {
+                    const source = root._inheritedShaderParams.path || "";
+                    if (source.length > 0)
+                        root.shaders.setShaderParametersOnPaths([source], ({}));
                 }
                 // Lock-toggle handlers are no-ops here —
                 // AnimationProfileEditor self-updates its own

@@ -232,6 +232,17 @@ ColumnLayout {
     /// and offered an Update-preset that would have written the ancestor's values
     /// into the shared preset.
     required property var shaderOwnParams
+    /// The parameter map the event plays because an ancestor stores it, or empty.
+    ///
+    /// An event that stores no map of its own plays its nearest ancestor's map on
+    /// top of the preset. Those edits are not the event's own, so they stay out of
+    /// `shaderOwnParams`, but the preset row and the parameter rows still have to
+    /// say that the event does not play the preset as saved. The host asks the
+    /// controller (`inheritedShaderParameters`), which walks the tree the way the
+    /// resolver does.
+    property var shaderInheritedParams: ({})
+    /// The label of the ancestor that stores `shaderInheritedParams`.
+    property string shaderInheritedFrom: ""
     // ── Computed ────────────────────────────────────────────────────
     /// Whether the shader section has anything to reveal (full
     /// description or a parameter editor). Mirrors the decoration
@@ -389,6 +400,10 @@ ColumnLayout {
     /// The event's own parameter edits should be dropped so every value goes
     /// back to following its preset.
     signal shaderPresetRevertRequested
+    /// The ancestor's parameter edits (`shaderInheritedParams`) should be dropped
+    /// on that ancestor, so the ancestor and every event that inherits from it
+    /// follow the preset again.
+    signal shaderInheritedRevertRequested
     /// Randomize all params. The editor rolls a new map (honouring the lock set)
     /// and assigns it to `shaderParams` BEFORE emitting. The signal
     /// payload carries the rolled map so a consumer that wants to
@@ -1004,6 +1019,9 @@ ColumnLayout {
                 supportsPresets: root.shaderSupportsPresets
                 presetId: root.shaderPresetId
                 ownValues: root.shaderOwnParams
+                inheritedValues: root.shaderInheritedParams
+                inheritedFrom: root.shaderInheritedFrom
+                onInheritedRevertRequested: root.shaderInheritedRevertRequested()
                 onPresetSelected: function (id) {
                     root.shaderPresetWriteRequested(id);
                 }
