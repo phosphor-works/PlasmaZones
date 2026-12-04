@@ -49,8 +49,8 @@ QVariantMap scrollingConstants()
         {QStringLiteral("heightFixedStep"), ConfigDefaults::scrollingDefaultWindowHeightStep()},
         // Tab indicator (Scrolling.TabIndicator). Bounds and steps only — the
         // style and position VOCABULARIES are deliberately absent: both combos
-        // build their model from valueOptions("Scrolling.TabIndicator", ...)
-        // with valueRole "value", so they never read a wire value from here.
+        // build their model from the options of their ConfigPage, with
+        // valueRole "value", so they never read a wire value from here.
         // Exporting them would be the unread entry this function's own policy
         // note above forbids.
         //

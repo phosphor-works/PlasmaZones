@@ -16,7 +16,6 @@
 
 #include <PhosphorShaders/ShaderPresetStore.h>
 
-#include "pages/choiceoptions.h"
 #include "pages/namedworkspaces.h"
 #include "pages/pagedata.h"
 #include "settingscontroller_pagekeys.h"
@@ -31,7 +30,6 @@
 #include "utils/virtualscreenutils.h"
 #include <PhosphorEngineRuntime/ConfigBackends.h>
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/SettingsSchema.h>
 #include "config/settingsvaluelabels.h"
 #include <PhosphorEngineRuntime/ConfigMigration.h>
 #include <PhosphorEngineRuntime/LayoutPreviewSerialize.h>
@@ -110,11 +108,6 @@ namespace PlasmaZones {
 QVariantMap SettingsController::scrollingConstants() const
 {
     return PlasmaZones::scrollingConstants();
-}
-
-QVariantList SettingsController::valueOptions(const QString& group, const QString& key) const
-{
-    return choiceOptions(group, key, cachedSettingsSchema().choicesFor(group, key));
 }
 
 namespace {

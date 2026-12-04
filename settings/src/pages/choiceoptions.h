@@ -18,7 +18,7 @@ namespace PlasmaZones {
 /// come from the label table, so a picker cannot drift from its key. An empty
 /// list, with a warning, for a key with no choices or with no offered choice.
 ///
-/// SettingsController::valueOptions and ConfigPage::options both call it.
+/// ConfigPage::options calls it.
 QVariantList choiceOptions(const QString& group, const QString& key, const QVector<PhosphorConfig::ChoiceDef>& choices);
 
 } // namespace PlasmaZones

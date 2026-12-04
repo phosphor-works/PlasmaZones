@@ -18,10 +18,7 @@
  *     choice list that fell out of step with the enum it mirrors.
  */
 
-#include <QDir>
 #include "common/engineruntimenamespace.h"
-#include <QDirIterator>
-#include <QRegularExpression>
 #include <QSet>
 #include <QTest>
 
@@ -472,69 +469,6 @@ private Q_SLOTS:
                  "the tree fell through to the plain kind, so its diff rows render raw ids");
     }
 
-    /// Every (group, key) pair a QML picker passes to valueOptions() must name
-    /// a key that declares choices.
-    ///
-    /// QML has no compile-time checking, so a mistyped pair here fails at
-    /// runtime as an empty combo box — on a page nobody may open for weeks.
-    /// Scanning the sources turns that into a test failure. This is the only
-    /// guard covering the QML side of the table, since nothing else can see
-    /// those string literals.
-    void everyQmlValueOptionsCallResolves()
-    {
-        const QDir qmlDir(QStringLiteral(P_SOURCE_DIR) + QStringLiteral("/settings/qml"));
-        QVERIFY2(qmlDir.exists(), qPrintable(QStringLiteral("no QML directory at %1").arg(qmlDir.path())));
-
-        const PhosphorConfig::Schema schema = buildSettingsSchema();
-        // valueOptions("Group.Path", "Key") — tolerant of whitespace, and of
-        // either quote style QML allows.
-        // Escaped rather than a raw string literal: moc does not parse R"(...)"
-        // and would read the first embedded quote as the end of the string,
-        // swallowing the rest of the file and leaving this class without a
-        // vtable.
-        static const QRegularExpression call(
-            QStringLiteral("valueOptions\\s*\\(\\s*[\"']([^\"']+)[\"']\\s*,\\s*[\"']([^\"']+)[\"']\\s*\\)"));
-
-        QStringList problems;
-        int files = 0;
-        // Recursive on purpose: nearly every page lives under qml/pages/**, so
-        // a flat entryInfoList walk saw only the handful of top-level files and
-        // silently guarded 3 of the ~23 real call sites while reading green.
-        QDirIterator walk(qmlDir.path(), {QStringLiteral("*.qml")}, QDir::Files, QDirIterator::Subdirectories);
-        while (walk.hasNext()) {
-            const QFileInfo info(walk.next());
-            ++files;
-            QFile file(info.absoluteFilePath());
-            if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-                continue;
-            }
-            const QString text = QString::fromUtf8(file.readAll());
-            auto it = call.globalMatch(text);
-            while (it.hasNext()) {
-                const QRegularExpressionMatch match = it.next();
-                const QString group = match.captured(1);
-                const QString key = match.captured(2);
-                const PhosphorConfig::KeyDef* def = schema.findKey(group, key);
-                if (!def) {
-                    problems.append(QStringLiteral("%1: %2/%3 is not in the schema").arg(info.fileName(), group, key));
-                } else if (def->choices.isEmpty()) {
-                    problems.append(QStringLiteral("%1: %2/%3 declares no choices, so the picker would be empty")
-                                        .arg(info.fileName(), group, key));
-                }
-            }
-        }
-
-        problems.sort();
-        QVERIFY2(problems.isEmpty(), qPrintable(problems.join(QLatin1String("\n  "))));
-        // A floor that a walk of only the top two levels cannot reach: the
-        // settings QML has over two hundred files, nearly all under
-        // qml/pages/**. The count of valueOptions() calls is no floor, because
-        // the pages that become page data read their options through
-        // ConfigPage::options() and drop their calls.
-        QVERIFY2(files > 100,
-                 qPrintable(QStringLiteral("only %1 QML files found — the scan is broken, not clean").arg(files)));
-    }
-
     /// Every UI-subset token must name a choice its key actually declares —
     /// a subset that drifts from the schema would silently empty the picker.
     void uiSubsetTokensAreDeclaredChoices()
@@ -584,11 +518,11 @@ private Q_SLOTS:
         QCOMPARE(cachedSettingsSchema().choicesFor(CD::shadersAudioGroup(), CD::inputMethodKey()).size(), 10);
     }
 
-    /// WindowAppearancePage sources ONE valueOptions("Windows","BorderScope")
-    /// list for all three "Apply to" pickers (border, title bar, opacity/tint),
-    /// so the three scope keys must declare the identical token set in the
-    /// identical order. Diverging one key would render its picker blank with
-    /// nothing else catching it.
+    /// The three "Apply to" pickers of WindowAppearancePage (border, title
+    /// bar, opacity/tint) offer the same scopes, so the three scope keys must
+    /// declare the identical token set in the identical order. Diverging one
+    /// key would give one picker different choices with nothing else
+    /// catching it.
     void windowScopeKeysShareOneTokenSet()
     {
         using CD = ConfigDefaults;
