@@ -3,26 +3,27 @@
 
 #include "algorithmcatalog.h"
 
-#include <utility>
+#include "services/algorithmservice.h"
 
 namespace PlasmaZones {
 
-AlgorithmCatalog::AlgorithmCatalog(Access access, QObject* parent)
+AlgorithmCatalog::AlgorithmCatalog(AlgorithmService& service, QObject* parent)
     : QObject(parent)
-    , m_access(std::move(access))
+    , m_service(service)
 {
+    connect(&m_service, &AlgorithmService::availableAlgorithmsChanged, this,
+            &AlgorithmCatalog::availableAlgorithmsChanged);
 }
 
 QVariantList AlgorithmCatalog::availableAlgorithms() const
 {
-    return m_access.available ? m_access.available() : QVariantList();
+    return m_service.availableAlgorithms();
 }
 
 QVariantList AlgorithmCatalog::generateAlgorithmPreview(const QString& algorithmId, int windowCount, double splitRatio,
                                                         int masterCount, const QVariantMap& customParams) const
 {
-    return m_access.preview ? m_access.preview(algorithmId, windowCount, splitRatio, masterCount, customParams)
-                            : QVariantList();
+    return m_service.generateAlgorithmPreview(algorithmId, windowCount, splitRatio, masterCount, customParams);
 }
 
 } // namespace PlasmaZones

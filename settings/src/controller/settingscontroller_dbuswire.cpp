@@ -7,8 +7,8 @@
 // on for live updates:
 //   * Settings reload, the Editor.*-only reload, and the async
 //     running-windows reply (Settings interface)
-//   * Layout list / property / assignment mutations + quick-slot updates
-//     (LayoutRegistry interface)
+//   * Assignment mutations + quick-slot updates (LayoutRegistry interface).
+//     The layout list's own signals are LayoutStore's.
 //   * Virtual-desktop + activity changes (LayoutRegistry interface)
 //   * Window-rules `rulesChanged` broadcast — reloads the settings-side
 //     mirror store (`m_localRuleStore`) so the in-process LayoutRegistry's
@@ -16,8 +16,6 @@
 //     restart.
 //   * Scrolling strip wake-ups (Scrolling interface) — relayed straight back
 //     out as `scrollingStripChanged` for the Monitors page's live thumbnail.
-//   * Screen geometry changes (Screen interface) — refresh the cached primary
-//     scale behind the local fixed-zone previews.
 //
 // The D-Bus wire-up is a natural seam away from `settingscontroller.cpp`. The
 // helper lambda and subscriptions are cohesive, only call into D-Bus
@@ -42,33 +40,14 @@ namespace PlasmaZones {
 
 void SettingsController::wireDaemonSubscriptions(QStringList& failedSubscriptions)
 {
-    // QDBusConnection::connect's API is fundamentally string-based (signal
-    // name + SLOT() signature) — it can't use the modern member-function-
-    // pointer connect syntax because D-Bus signals are dynamically named.
-    // The lambda just factors the repeated `service + objectPath` tuple
-    // out of every call site so each subscription is one line, and
-    // centralises failure logging in one place.
-    //
-    // The const-char* SLOT signature is normalised through
-    // QMetaObject::normalizedSignature inside QDBusConnection, so spacing
-    // variations between call sites are harmless — but the helper takes
-    // the un-normalised string so call sites can be grep'd consistently.
-    //
-    // Failed subscriptions are accumulated in @p failedSubscriptions so
-    // the constructor can surface ALL missing routes in one post-loop
-    // warning line rather than scattering per-call warnings across the
-    // boot log. Helps diagnose the "daemon not up yet at construct time"
-    // case where many signals miss together.
+    // Failed subscriptions are accumulated in @p failedSubscriptions so the
+    // constructor can surface ALL missing routes in one post-loop warning
+    // line rather than scattering per-call warnings across the boot log.
+    // Helps diagnose the "daemon not up yet at construct time" case where
+    // many signals miss together.
     const auto subscribeDaemonSignal = [this, &failedSubscriptions](const QString& interfaceName,
                                                                     const QString& signalName, const char* slot) {
-        const bool ok = QDBusConnection::sessionBus().connect(QString(PhosphorProtocol::Service::Name),
-                                                              QString(PhosphorProtocol::Service::ObjectPath),
-                                                              interfaceName, signalName, this, slot);
-        if (!ok) {
-            qCWarning(PlasmaZones::lcCore)
-                << "SettingsController: failed to connect D-Bus signal" << signalName << "on" << interfaceName;
-            failedSubscriptions.append(interfaceName + QStringLiteral(".") + signalName);
-        }
+        DaemonDBus::subscribe(interfaceName, signalName, this, slot, failedSubscriptions);
     };
 
     // Listen for external settings changes from the daemon.
@@ -92,30 +71,9 @@ void SettingsController::wireDaemonSubscriptions(QStringList& failedSubscription
     subscribeDaemonSignal(settingsIface, QStringLiteral("runningWindowsAvailable"),
                           SLOT(onRunningWindowsAvailable(QString)));
 
-    // Connect layout D-Bus signals for live updates — route through the 50 ms
-    // scheduleLayoutLoad() debounce slot so a burst of signals (e.g. editor
-    // save → layoutChanged + layoutListChanged together, or KCM property
-    // tweak → layoutPropertyChanged + layoutListChanged) coalesces into
-    // one loadLayoutsAsync() call instead of recomputing the full preview
-    // list + D-Bus round-trip for every hit.
+    // The layout list's own signals (layout and template CRUD, screen
+    // geometry) are LayoutStore's: see LayoutStore::subscribeToDaemon.
     const QString layoutIface = QString(PhosphorProtocol::Service::Interface::LayoutRegistry);
-    subscribeDaemonSignal(layoutIface, QStringLiteral("layoutCreated"), SLOT(scheduleLayoutLoad()));
-    subscribeDaemonSignal(layoutIface, QStringLiteral("layoutDeleted"), SLOT(scheduleLayoutLoad()));
-    // layoutChanged fires when a layout is modified (editor saves, zone changes, rename)
-    subscribeDaemonSignal(layoutIface, QStringLiteral("layoutChanged"), SLOT(scheduleLayoutLoad()));
-    // layoutPropertyChanged fires on compact property mutations (hidden, autoAssign,
-    // aspectRatioClass) — Phase 4 of refactor/dbus-performance. The settings UI still
-    // triggers a full reload so the layout list view refreshes, but the daemon side
-    // saved a full JSON serialization per mutation by not emitting layoutChanged.
-    subscribeDaemonSignal(layoutIface, QStringLiteral("layoutPropertyChanged"), SLOT(scheduleLayoutLoad()));
-    // layoutListChanged fires when the layout list changes (editor, import, system layout reload)
-    subscribeDaemonSignal(layoutIface, QStringLiteral("layoutListChanged"), SLOT(scheduleLayoutLoad()));
-    // scrollingTemplatesChanged fires on template store CRUD (save, delete,
-    // duplicate, rescan) — reload the LOCAL read view first so the bundle's
-    // template source and export/open-file answer fresh, then the debounced
-    // layout reload refreshes the cards.
-    subscribeDaemonSignal(layoutIface, QStringLiteral("scrollingTemplatesChanged"),
-                          SLOT(onScrollingTemplatesChanged()));
     // screenLayoutChanged(QString,QString,int) fires when assignments change (hotkeys, scripts, toggle)
     subscribeDaemonSignal(layoutIface, QStringLiteral("screenLayoutChanged"),
                           SLOT(onScreenLayoutChanged(QString, QString, int)));
@@ -157,14 +115,6 @@ void SettingsController::wireDaemonSubscriptions(QStringList& failedSubscription
     // change on a context that only later becomes current.
     const QString scrollingIface = QString(PhosphorProtocol::Service::Interface::Scrolling);
     subscribeDaemonSignal(scrollingIface, QStringLiteral("stripChanged"), SIGNAL(scrollingStripChanged(QString)));
-
-    // Screen geometry changes, a settled fractional scale among them, refresh
-    // the cached primary scale that recalcLocalLayouts reads. Not filtered to
-    // the primary screen here: the refresh asks for the current primary and
-    // reloads only on a real change, so a change on another screen costs one
-    // asynchronous round trip and nothing else.
-    subscribeDaemonSignal(QString(PhosphorProtocol::Service::Interface::Screen),
-                          QStringLiteral("screenGeometryChanged"), SLOT(refreshPrimaryScreenScale()));
 
     // Window-rules → settings-side mirror store. The daemon owns
     // rules.json; when it persists a change via setAllRules() the

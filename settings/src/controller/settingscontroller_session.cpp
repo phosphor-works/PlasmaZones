@@ -12,8 +12,8 @@
 //   * The live scrolling-strip preview the Monitors page renders as a
 //     layout thumbnail.
 //
-// Config export and import is SettingsTransfer (appstate/), and the KZones
-// import wrappers live in settingscontroller_transfer.cpp. The staged orders
+// Config export and import is SettingsTransfer (appstate/), and the layouts
+// and the KZones import are LayoutStore (services/). The staged orders
 // are the PlacementOrder parts (pages/placementorder.cpp). The per-screen
 // overrides are the PerScreenOverrides parts, and the strip axis of a screen
 // is stripVerticalForScreen() in pages/screenassignments.cpp.

@@ -911,17 +911,43 @@ add_executable(test_placement_order
 target_link_libraries(test_placement_order PRIVATE Qt6::Test Qt6::Core plasmazones_core)
 add_test(NAME test_placement_order COMMAND test_placement_order)
 
+# LayoutStore and what links with it: the KZones importer and the rule
+# authoring labels that its ActiveLayout match options use.
+set(PZ_TEST_LAYOUT_STORE_SOURCES
+    ${PROJECT_SOURCE_DIR}/settings/src/services/layoutstore.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/utils/kzonesimporter.cpp
+)
+set(PZ_TEST_LAYOUT_STORE_LIBS Qt6::Test Qt6::Core Qt6::Gui Qt6::DBus plasmazones_core PhosphorZones::PhosphorZones
+    PhosphorTiles::PhosphorTiles PhosphorRules::PhosphorRules pz_test_rule_model)
+
 # The library pages and the layout context menu read the layout library as
-# parts: LayoutLibrary, AlgorithmCatalog and the order of their mode.
+# parts: LayoutLibrary, AlgorithmCatalog and the order of their mode. The
+# parts read LayoutStore and AlgorithmService.
 add_executable(test_layout_library_parts
     pages/test_layout_library_parts.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/layoutlibrary.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/algorithmcatalog.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/placementorder.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/algorithmservice.cpp
+    # isLibraryPage, and what the page keys link with.
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+    ${PZ_TEST_LAYOUT_STORE_SOURCES}
 )
-target_link_libraries(test_layout_library_parts PRIVATE Qt6::Test Qt6::Core plasmazones_core)
+target_link_libraries(test_layout_library_parts PRIVATE ${PZ_TEST_LAYOUT_STORE_LIBS} pz_test_algorithm_scaffold
+    PhosphorControl::PhosphorControl PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
 target_compile_definitions(test_layout_library_parts PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_layout_library_parts COMMAND test_layout_library_parts)
+
+# LayoutStore owns the layout list: its transitions, the sort, the
+# ActiveLayout match options and a local load over a real registry.
+add_executable(test_layout_store
+    services/test_layout_store.cpp
+    ${PZ_TEST_LAYOUT_STORE_SOURCES}
+)
+target_link_libraries(test_layout_store PRIVATE ${PZ_TEST_LAYOUT_STORE_LIBS})
+add_test(NAME test_layout_store COMMAND test_layout_store)
 
 # The Rules page reads its catalogs and helpers as the parts of RuleController.
 add_executable(test_rules_page_parts
