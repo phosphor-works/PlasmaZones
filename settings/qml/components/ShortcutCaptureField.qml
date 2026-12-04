@@ -40,6 +40,9 @@ import org.kde.kirigami as Kirigami
 TextField {
     id: root
 
+    /// The ShortcutRecorder part of the host page: the canonical spelling,
+    /// the conflict check and the global-shortcut block.
+    required property QtObject shortcuts
     property string keySequence
     property string tooltipText
     property bool capturing: false
@@ -52,7 +55,7 @@ TextField {
     /// keySequenceModified("").
     property bool clearable: false
     /// Check a captured chord against every other PlasmaZones global chord
-    /// (SettingsController::workspaceShortcutConflict) and refuse a taken one.
+    /// (ShortcutRecorder::conflict) and refuse a taken one.
     property bool checkConflicts: false
     /// The chord's own key for the conflict check: the Settings property name,
     /// or the shortcutKey() of the workspaces part for a named workspace's
@@ -78,8 +81,8 @@ TextField {
         root.forceActiveFocus(Qt.OtherFocusReason);
         root.message = "";
         root.capturing = true;
-        if (settingsController.canBlockGlobalShortcuts()) {
-            root._blockHeld = settingsController.setGlobalShortcutsBlocked(true);
+        if (root.shortcuts.canBlock()) {
+            root._blockHeld = root.shortcuts.setBlocked(true);
             if (!root._blockHeld)
                 root.message = i18n("Shortcuts already in use elsewhere cannot be recorded here.");
         } else {
@@ -91,7 +94,7 @@ TextField {
         if (!root._blockHeld)
             return;
         root._blockHeld = false;
-        settingsController.setGlobalShortcutsBlocked(false);
+        root.shortcuts.setBlocked(false);
     }
 
     // Whether Shift is a real modifier on this key, as KDE's recorder decides
@@ -225,7 +228,7 @@ TextField {
         if (root.requireModifier && !hasModifier)
             return i18n("A global shortcut needs a modifier key such as Meta or Ctrl.");
         if (root.checkConflicts) {
-            var conflict = settingsController.workspaceShortcutConflict(canonical, root.conflictKey);
+            var conflict = root.shortcuts.conflict(canonical, root.conflictKey);
             if (conflict.conflict)
                 return i18nc("%1 names the action that already has the shortcut", "This shortcut is already assigned to %1.", conflict.label);
         }
@@ -282,7 +285,7 @@ TextField {
         var built = root._buildSequence(key, mods);
         if (built.length === 0)
             return;
-        var canonical = settingsController.canonicalShortcut(built);
+        var canonical = root.shortcuts.canonical(built);
         var refusal = root._refusalFor(canonical, mods !== Qt.NoModifier);
         if (refusal !== "") {
             // Stay in capture mode so the next attempt needs no extra step.

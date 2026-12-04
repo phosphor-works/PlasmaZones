@@ -7,6 +7,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.phosphor.control
+import org.plasmazones.settings
 
 /**
  * @brief Domain-agnostic "Sets" page, shared by the Sets pages under
@@ -162,7 +163,7 @@ SettingsFlickable {
                     Layout.fillWidth: true
                     Layout.leftMargin: Kirigami.Units.largeSpacing
                     Layout.rightMargin: Kirigami.Units.largeSpacing
-                    visible: settingsController.needsSave
+                    visible: root.controller.parts.dirty.needsSave
                     text: i18n("This captures your current values, including the changes you have not saved yet.")
                     color: Kirigami.Theme.disabledTextColor
                     wrapMode: Text.WordWrap
@@ -320,7 +321,7 @@ SettingsFlickable {
             if (!root.bridge)
                 return;
 
-            const path = settingsController.urlToLocalFile(selectedFile);
+            const path = FileUrl.toLocalFile(selectedFile);
             // Import BY PATH, report BY URL: showResult percent-decodes its
             // argument, and a dialog path is already decoded.
             importCard.showResult(root.bridge.importSet(path), selectedFile);

@@ -112,7 +112,11 @@ Item {
     /// SettingsRow.advancedOnly; a consumer's own `visible:` binding
     /// overrides it.
     property bool advancedOnly: false
-    visible: !advancedOnly || settingsController.advancedMode
+    /// Whether the settings app is in advanced mode. The host binds it from
+    /// the `view` slice (`advancedMode: root.view.advancedMode`) wherever it
+    /// sets advancedOnly, so the component reads no context property.
+    property bool advancedMode: false
+    visible: !advancedOnly || advancedMode
     /// Stable type marker so a contained SettingsRow can identify its hosting
     /// card by walking up the parent chain (used to expand the card on reveal).
     readonly property bool isSettingsCard: true

@@ -13,12 +13,16 @@ Kirigami.Separator {
     /// separator the SAME advancedOnly (and enabled) condition as the row it
     /// adjoins so the pair collapses together.
     property bool advancedOnly: false
+    /// Whether the settings app is in advanced mode. The host binds it from
+    /// the `view` slice (`advancedMode: root.view.advancedMode`) wherever it
+    /// sets advancedOnly, so the component reads no context property.
+    property bool advancedMode: false
 
     // Hide when disabled, mirroring SettingsRow's `visible: enabled`. In a
     // master-toggle card that is switched off, the rows collapse out; without
     // this the interleaved separators would remain as stray lines floating over
     // the dimmed body. Consumers that set their own `visible` override this.
-    visible: enabled && (!advancedOnly || settingsController.advancedMode)
+    visible: enabled && (!advancedOnly || advancedMode)
 
     Layout.fillWidth: true
     Layout.leftMargin: Kirigami.Units.largeSpacing

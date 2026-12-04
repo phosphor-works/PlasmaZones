@@ -224,6 +224,8 @@ set(plasmazones_settings_SRCS
     src/pages/layoutlibrary.cpp
     src/pages/algorithmcatalog.h
     src/pages/algorithmcatalog.cpp
+    src/pages/shortcutrecorder.h
+    src/pages/shortcutrecorder.cpp
     src/pages/perscreenoverrides.h
     src/pages/perscreenoverrides.cpp
     src/pages/namedworkspaces.h

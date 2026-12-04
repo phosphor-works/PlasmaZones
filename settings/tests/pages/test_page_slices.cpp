@@ -1,0 +1,215 @@
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/**
+ * @file test_page_slices.cpp
+ * @brief The last pages read app-wide slices and helpers as parts, and no
+ *        QML file reads the settingsController context property.
+ *
+ * ShortcutRecorder forwards to the functions that SettingsController gives
+ * it. These cases drive it with fakes, check that each page gets the parts
+ * that its QML reads, that every chord recorder is given its part, and that
+ * the whole QML tree is free of settingsController.
+ */
+
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QMetaMethod>
+#include <QRegularExpression>
+#include <QTest>
+
+#include "appstate/appstate.h"
+#include "pages/shortcutrecorder.h"
+
+using namespace PlasmaZones;
+
+namespace {
+
+QString readSource(const QString& relativePath)
+{
+    QFile file(QStringLiteral(P_SOURCE_DIR "/") + relativePath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return QString();
+    }
+    return QString::fromUtf8(file.readAll());
+}
+
+bool hasSignal(const QMetaObject& meta, const QByteArray& name)
+{
+    for (int i = meta.methodOffset(); i < meta.methodCount(); ++i) {
+        if (meta.method(i).methodType() == QMetaMethod::Signal && meta.method(i).name() == name) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// The text of the ConfigPage construction of @p pageId in the controller,
+/// up to the end of its statement.
+QString pageConstruction(const QString& ctor, const QString& pageId)
+{
+    const QRegularExpression start(QStringLiteral("(?:ConfigPage|domainPage)\\(\\s*QStringLiteral\\(\"%1\"\\)")
+                                       .arg(QRegularExpression::escape(pageId)));
+    const int at = ctor.indexOf(start);
+    if (at < 0) {
+        return QString();
+    }
+    return ctor.mid(at, ctor.indexOf(QStringLiteral(");"), at) - at);
+}
+
+} // namespace
+
+class TestPageSlices : public QObject
+{
+    Q_OBJECT
+
+private Q_SLOTS:
+    void recorder_forwardsAndDefaults()
+    {
+        QList<bool> holds;
+        ShortcutRecorder recorder({.canonical =
+                                       [](const QString& chord) {
+                                           return chord.toUpper();
+                                       },
+                                   .conflict =
+                                       [](const QString& chord, const QString& self) {
+                                           return QVariantMap{{QStringLiteral("conflict"), chord != self},
+                                                              {QStringLiteral("label"), self}};
+                                       },
+                                   .canBlock =
+                                       [] {
+                                           return true;
+                                       },
+                                   .setBlocked =
+                                       [&holds](bool blocked) {
+                                           holds << blocked;
+                                           return true;
+                                       }});
+        QCOMPARE(recorder.canonical(QStringLiteral("meta+a")), QStringLiteral("META+A"));
+        QCOMPARE(recorder.conflict(QStringLiteral("a"), QStringLiteral("b")).value(QStringLiteral("conflict")).toBool(),
+                 true);
+        QVERIFY(recorder.canBlock());
+        QVERIFY(recorder.setBlocked(true));
+        QVERIFY(recorder.setBlocked(false));
+        QCOMPARE(holds, (QList<bool>{true, false}));
+
+        // With no access the recorder refuses nothing and cannot block, so
+        // the field says that a grabbed chord cannot be recorded.
+        ShortcutRecorder none({});
+        QCOMPARE(none.canonical(QStringLiteral("Meta+A")), QString());
+        QCOMPARE(none.conflict(QStringLiteral("Meta+A"), QString()).value(QStringLiteral("conflict")).toBool(), false);
+        QVERIFY(!none.canBlock());
+        QVERIFY(!none.setBlocked(true));
+    }
+
+    /// Each chord recorder in the tree is given the `shortcuts` part, and
+    /// the field calls only members of ShortcutRecorder.
+    void recorder_everyFieldGetsThePart()
+    {
+        const QString field = readSource(QStringLiteral("settings/qml/components/ShortcutCaptureField.qml"));
+        QVERIFY(field.contains(QStringLiteral("required property QtObject shortcuts")));
+        static const QRegularExpression call(QStringLiteral("root\\.shortcuts\\.(\\w+)\\("));
+        int calls = 0;
+        for (auto it = call.globalMatch(field); it.hasNext();) {
+            const QByteArray name = it.next().captured(1).toUtf8();
+            bool found = false;
+            const QMetaObject& meta = ShortcutRecorder::staticMetaObject;
+            for (int i = meta.methodOffset(); i < meta.methodCount() && !found; ++i) {
+                found = meta.method(i).name() == name;
+            }
+            QVERIFY2(found, name.constData());
+            ++calls;
+        }
+        QVERIFY(calls >= 4);
+
+        int hosts = 0;
+        QDirIterator it(QStringLiteral(P_SOURCE_DIR "/settings/qml"), {QStringLiteral("*.qml")}, QDir::Files,
+                        QDirIterator::Subdirectories);
+        static const QRegularExpression instance(QStringLiteral("\\bShortcutCaptureField \\{([^}]*)"));
+        while (it.hasNext()) {
+            const QString path = it.next();
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            const QString text = QString::fromUtf8(file.readAll());
+            for (auto m = instance.globalMatch(text); m.hasNext();) {
+                const QString body = m.next().captured(1);
+                QVERIFY2(body.contains(QStringLiteral("shortcuts: ")), qPrintable(QFileInfo(path).fileName()));
+                ++hosts;
+            }
+        }
+        // ConfigShortcutField, two in NamedWorkspaceRow, three in
+        // WorkspacesShortcutsPage.
+        QCOMPARE(hosts, 6);
+        const QString config = readSource(QStringLiteral("settings/qml/components/ConfigShortcutField.qml"));
+        QVERIFY(config.contains(QStringLiteral("shortcuts: root.controller.parts.shortcuts")));
+    }
+
+    /// The controller gives each page the parts that its QML reads.
+    void controller_givesEachPageItsParts()
+    {
+        const QString ctor = readSource(QStringLiteral("settings/src/controller/settingscontroller.cpp"));
+        const QList<std::pair<QString, QStringList>> expected{
+            {QStringLiteral("general"),
+             {QStringLiteral("daemon"), QStringLiteral("view"), QStringLiteral("edits"), QStringLiteral("transfer")}},
+            {QStringLiteral("window-appearance"), {QStringLiteral("view")}},
+            {QStringLiteral("editor"), {QStringLiteral("shortcuts")}},
+            {QStringLiteral("workspaces-named"), {QStringLiteral("shortcuts")}},
+            {QStringLiteral("workspaces-shortcuts"), {QStringLiteral("shortcuts")}},
+            {QStringLiteral("profiles"), {QStringLiteral("dirty")}},
+            {QStringLiteral("animations-motionsets"), {QStringLiteral("dirty")}},
+            {QStringLiteral("decorations-sets"), {QStringLiteral("dirty")}},
+            {QStringLiteral("overlays-sets"), {QStringLiteral("dirty")}},
+        };
+        for (const auto& [pageId, parts] : expected) {
+            const QString construction = pageConstruction(ctor, pageId);
+            QVERIFY2(!construction.isEmpty(), qPrintable(pageId));
+            for (const QString& name : parts) {
+                QVERIFY2(construction.contains(QStringLiteral("{QStringLiteral(\"%1\"), ").arg(name)),
+                         qPrintable(pageId + QLatin1Char(' ') + name));
+            }
+        }
+        // The two tiling pages share one construction lambda.
+        const int lambda = ctor.indexOf(QStringLiteral("const auto tilingAlgorithmPage = "));
+        QVERIFY(lambda >= 0);
+        const QString tiling = ctor.mid(lambda, ctor.indexOf(QStringLiteral("};"), lambda) - lambda);
+        QVERIFY(tiling.contains(QStringLiteral("{QStringLiteral(\"algorithms\"), ")));
+        QVERIFY(tiling.contains(QStringLiteral("{QStringLiteral(\"catalog\"), ")));
+    }
+
+    /// The General page listens to the failure signal of the transfer slice.
+    void general_readsItsSlices()
+    {
+        const QString text = readSource(QStringLiteral("settings/qml/GeneralPage.qml"));
+        for (const char* name : {"daemon", "view", "edits", "transfer"}) {
+            QVERIFY2(text.contains(QStringLiteral("root.controller.parts.%1").arg(QLatin1String(name))), name);
+        }
+        QVERIFY(text.contains(QStringLiteral("function onFailed(reason)")));
+        QVERIFY(text.contains(QStringLiteral("target: root.transfer")));
+        QVERIFY(hasSignal(SettingsTransfer::staticMetaObject, "failed"));
+        QVERIFY(text.contains(QStringLiteral("root.daemon.running")));
+    }
+
+    /// No QML file reads the settingsController context property.
+    void qmlTree_readsNoSettingsController()
+    {
+        QStringList readers;
+        int files = 0;
+        QDirIterator it(QStringLiteral(P_SOURCE_DIR "/settings/qml"), {QStringLiteral("*.qml"), QStringLiteral("*.js")},
+                        QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QString path = it.next();
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            ++files;
+            if (QString::fromUtf8(file.readAll()).contains(QStringLiteral("settingsController"))) {
+                readers << QFileInfo(path).fileName();
+            }
+        }
+        QVERIFY2(files >= 100, qPrintable(QString::number(files)));
+        QVERIFY2(readers.isEmpty(), qPrintable(readers.join(QLatin1String(", "))));
+    }
+};
+
+QTEST_MAIN(TestPageSlices)
+#include "test_page_slices.moc"

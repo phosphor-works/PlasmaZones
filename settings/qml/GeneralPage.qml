@@ -7,6 +7,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.phosphor.control
+import org.plasmazones.settings
 
 SettingsFlickable {
     id: root
@@ -24,6 +25,12 @@ SettingsFlickable {
     // snapshots, the GPU list, the slider bounds and the cava probe. The
     // options of each picker come from controller.options(anchor).
     readonly property QtObject general: root.controller.parts.general
+    // The app-wide slices this page reads: whether the daemon runs, the
+    // advanced mode, the external-edit actions and the settings transfer.
+    readonly property QtObject daemon: root.controller.parts.daemon
+    readonly property QtObject view: root.controller.parts.view
+    readonly property QtObject edits: root.controller.parts.edits
+    readonly property QtObject transfer: root.controller.parts.transfer
 
     // The `appSettings` context property under a name of its own, for a child
     // that declares an `appSettings` property: `appSettings: appSettings`
@@ -71,7 +78,7 @@ SettingsFlickable {
                     searchAnchor: "gpuDevice"
 
                     WideComboBox {
-                        enabled: !settingsController.daemonRunning
+                        enabled: !root.daemon.running
                         // Device names are unbounded machine data and the
                         // SettingsRow control slot is a plain Row positioner
                         // (no Layout.* sizing, no clipping), so cap the
@@ -92,7 +99,7 @@ SettingsFlickable {
                         // refusal branch must revert the display — the combo
                         // committed currentIndex before activated() fired.
                         onActivated: {
-                            if (settingsController.daemonRunning) {
+                            if (root.daemon.running) {
                                 revertToStoredValue();
                                 return;
                             }
@@ -107,7 +114,7 @@ SettingsFlickable {
                     searchAnchor: "renderingBackend"
 
                     WideComboBox {
-                        enabled: !settingsController.daemonRunning
+                        enabled: !root.daemon.running
                         Accessible.name: i18n("Rendering backend")
                         // One list of {text, value} pairs rather than two
                         // parallel arrays that have to stay index-aligned.
@@ -118,7 +125,7 @@ SettingsFlickable {
                         // Same open-popup guard and display revert as the
                         // device combo above.
                         onActivated: {
-                            if (settingsController.daemonRunning) {
+                            if (root.daemon.running) {
                                 revertToStoredValue();
                                 return;
                             }
@@ -135,8 +142,8 @@ SettingsFlickable {
                     Layout.leftMargin: Kirigami.Units.largeSpacing
                     Layout.rightMargin: Kirigami.Units.largeSpacing
                     type: Kirigami.MessageType.Information
-                    text: settingsController.daemonRunning ? i18n("Stop the daemon to change rendering settings.") : i18n("Rendering changes take effect the next time the daemon starts.")
-                    visible: settingsController.daemonRunning || hostSettings.renderingBackend !== root.general.startupRenderingBackend || hostSettings.gpuDevice !== root.general.startupGpuDevice
+                    text: root.daemon.running ? i18n("Stop the daemon to change rendering settings.") : i18n("Rendering changes take effect the next time the daemon starts.")
+                    visible: root.daemon.running || hostSettings.renderingBackend !== root.general.startupRenderingBackend || hostSettings.gpuDevice !== root.general.startupGpuDevice
                 }
             }
         }
@@ -158,6 +165,7 @@ SettingsFlickable {
             // Advanced-only: shader frame-rate tuning is a fine-grained
             // performance knob most users never touch.
             advancedOnly: true
+            advancedMode: root.view.advancedMode
 
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
@@ -275,14 +283,15 @@ SettingsFlickable {
         //
         // The advancedOnly term inside `visible` is required, not redundant. A
         // consumer `visible:` binding REPLACES SettingsCard's own
-        // `visible: !advancedOnly || settingsController.advancedMode`, so
+        // `visible: !advancedOnly || advancedMode`, so
         // omitting it would put the card back in simple mode.
         SettingsCard {
             headerText: i18n("Audio Analysis")
             searchAnchor: "audioAnalysis"
             collapsible: true
             advancedOnly: true
-            visible: (!advancedOnly || settingsController.advancedMode) && audioVizSwitch.checked && root.general.cavaAvailable
+            advancedMode: root.view.advancedMode
+            visible: (!advancedOnly || advancedMode) && audioVizSwitch.checked && root.general.cavaAvailable
 
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
@@ -488,9 +497,9 @@ SettingsFlickable {
                         // next page active. Without the envelope, the commit
                         // would mark that next page dirty instead of this one.
                         onEditingFinished: {
-                            settingsController.beginExternalEdit("general");
+                            root.edits.beginExternal("general");
                             appSettings.audioInputSource = text;
-                            settingsController.endExternalEdit();
+                            root.edits.endExternal();
                         }
 
                         // Defer host-driven updates while the user is
@@ -657,10 +666,10 @@ SettingsFlickable {
         nameFilters: [i18n("PlasmaZones Config (*.json)"), i18n("All files (*)")]
         defaultSuffix: "json"
         fileMode: FileDialog.SaveFile
-        // Success only. A failure toasts through settingsTransferFailed with
+        // Success only. A failure toasts through the transfer's failed() with
         // the reason, which the bool cannot carry.
         onAccepted: {
-            if (settingsController.exportAllSettings(settingsController.urlToLocalFile(selectedFile)) && typeof window !== "undefined" && window && window.showToast)
+            if (root.transfer.exportAll(FileUrl.toLocalFile(selectedFile)) && typeof window !== "undefined" && window && window.showToast)
                 window.showToast(i18n("Settings exported"));
         }
     }
@@ -672,7 +681,7 @@ SettingsFlickable {
         nameFilters: [i18n("PlasmaZones Config (*.json *.conf *.ini *.rc)"), i18n("All files (*)")]
         fileMode: FileDialog.OpenFile
         onAccepted: {
-            if (settingsController.importAllSettings(settingsController.urlToLocalFile(selectedFile)) && typeof window !== "undefined" && window && window.showToast)
+            if (root.transfer.importAll(FileUrl.toLocalFile(selectedFile)) && typeof window !== "undefined" && window && window.showToast)
                 window.showToast(i18n("Settings imported"));
         }
     }
@@ -681,11 +690,11 @@ SettingsFlickable {
     // a refused path, a file that vanished, and a file that is not settings at
     // all are the same `false` and want different words.
     Connections {
-        function onSettingsTransferFailed(reason) {
+        function onFailed(reason) {
             if (typeof window !== "undefined" && window && window.showToast)
                 window.showToast(reason);
         }
 
-        target: settingsController
+        target: root.transfer
     }
 }

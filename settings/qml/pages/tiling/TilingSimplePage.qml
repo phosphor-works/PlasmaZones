@@ -193,6 +193,8 @@ SettingsFlickable {
                 //
                 AlgorithmPreviewCard {
                     Layout.fillWidth: true
+                    algorithms: root.controller.parts.algorithms
+                    catalog: root.controller.parts.catalog
                     previewWidth: root.algorithmPreviewWidth
                     previewHeight: root.algorithmPreviewHeight
                     searchAnchor: "simpleAlgorithm"

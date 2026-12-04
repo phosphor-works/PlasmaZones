@@ -249,6 +249,8 @@ SettingsFlickable {
                 // "Max N windows" caption also tracks the windows slider.
                 AlgorithmPreviewCard {
                     Layout.fillWidth: true
+                    algorithms: root.controller.parts.algorithms
+                    catalog: root.controller.parts.catalog
                     previewWidth: root.algorithmPreviewWidth
                     previewHeight: root.algorithmPreviewHeight
                     algorithmId: root.selectedAlgorithm

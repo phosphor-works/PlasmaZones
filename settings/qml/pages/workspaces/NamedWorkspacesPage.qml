@@ -43,6 +43,7 @@ SettingsFlickable {
 
     readonly property QtObject workspaces: root.controller.parts.workspaces
     readonly property QtObject scope: root.controller.parts.scope
+    readonly property QtObject shortcuts: root.controller.parts.shortcuts
 
     /// The config's field names inside an entry map.
     readonly property var _f: root.workspaces.fields
@@ -449,6 +450,7 @@ SettingsFlickable {
                     rowDelegate: NamedWorkspaceRow {
                         workspaces: root.workspaces
                         scope: root.scope
+                        shortcuts: root.shortcuts
                         entry: parent.rowModelData
                         entryIndex: parent.rowIndex
                         screenOptions: root._screenOptions
