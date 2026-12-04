@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Session-state methods for SettingsController:
-//   * Font enumeration helpers (Q_INVOKABLE getters consumed by QML).
-//   * The QUrl → local-path helper QML hands file-dialog results through.
-//   * Stage-assignment setters and quick-layout-slot accessors, plus the
-//     screen-state / staged-assignment queries the assignments page reads back.
-//   * Virtual-desktop + activity tracking (D-Bus signals from KWin /
-//     ActivityManager and the daemon's screen-layout broadcast).
-//   * Running-windows queries (used by the assignments page).
+//   * Stage-assignment setters, plus the screen-state / staged-assignment
+//     queries the assignments page reads back.
+//   * The pruning of disabled desktops and activities after the daemon
+//     reports a change, and the daemon's screen-layout broadcast.
 //   * The live scrolling-strip preview the Monitors page renders as a
 //     layout thumbnail.
 //
-// Config export and import is SettingsTransfer (appstate/), and the layouts
-// and the KZones import are LayoutStore (services/). The staged orders
+// The desktops and the activities are SettingsCatalog's, the running windows
+// are RunningWindows', and the quick layout slots are read and staged by the
+// QuickLayoutSlots parts (pages/). Config export and import is
+// SettingsTransfer (appstate/), and the layouts and the KZones import are
+// LayoutStore (services/). The staged orders
 // are the PlacementOrder parts (pages/placementorder.cpp). The per-screen
 // overrides are the PerScreenOverrides parts, and the strip axis of a screen
 // is stripVerticalForScreen() in pages/screenassignments.cpp.
@@ -31,7 +31,6 @@
 #include <PhosphorEngineRuntime/Logging.h>
 #include <PhosphorEngineRuntime/SettingsInterfaces.h>
 #include "pages/namedworkspaces.h"
-#include "rules/rulepickeroptions.h"
 #include "utils/dbusutils.h"
 #include <PhosphorLayoutApi/LayoutId.h>
 #include <PhosphorProtocol/ClientHelpers.h>
@@ -72,16 +71,16 @@ void SettingsController::stageAssignmentEntry(const QString& screenName, int vir
         return;
     }
     // The UPPER bound is only enforced against a count the daemon actually
-    // answered with. m_virtualDesktopCount falls back to 1 when the read fails,
+    // answered with. The catalog's count falls back to 1 when the read fails,
     // and that fallback is a DISPLAY value — the same contract the
-    // disabled-desktop pruner honours by gating on refreshVirtualDesktops()'s
+    // disabled-desktop pruner honours by gating on SettingsCatalog::refreshDesktops()'s
     // return. Enforcing the bound against it would refuse every legitimate
     // stage onto desktop 2 and up for as long as the daemon was unreachable,
     // and the refusal is silent (void, no QML feedback), so the user would see
     // their pick simply not take.
-    if (m_virtualDesktopCountFromDaemon && virtualDesktop > m_virtualDesktopCount) {
+    if (m_catalog->virtualDesktopCountFromDaemon() && virtualDesktop > m_catalog->virtualDesktopCount()) {
         qCWarning(lcCore) << "stageAssignmentEntry: refusing virtual desktop" << virtualDesktop << "outside 0.."
-                          << m_virtualDesktopCount << "for screen" << screenName;
+                          << m_catalog->virtualDesktopCount() << "for screen" << screenName;
         return;
     }
     m_staging.stageAssignmentEntry(screenName, virtualDesktop, activityId, mode, snappingLayoutId, tilingAlgorithmId);
@@ -102,9 +101,9 @@ void SettingsController::stageScrollingTemplate(const QString& screenName, int v
                           << "for screen" << screenName;
         return;
     }
-    if (m_virtualDesktopCountFromDaemon && virtualDesktop > m_virtualDesktopCount) {
+    if (m_catalog->virtualDesktopCountFromDaemon() && virtualDesktop > m_catalog->virtualDesktopCount()) {
         qCWarning(lcCore) << "stageScrollingTemplate: refusing virtual desktop" << virtualDesktop << "outside 0.."
-                          << m_virtualDesktopCount << "for screen" << screenName;
+                          << m_catalog->virtualDesktopCount() << "for screen" << screenName;
         return;
     }
     m_staging.stageScrollingTemplate(screenName, virtualDesktop, activityId, templateId);
@@ -112,226 +111,11 @@ void SettingsController::stageScrollingTemplate(const QString& screenName, int v
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// Path helpers exposed to QML
+// Pruning the disabled desktops and activities after a daemon change
 // ═══════════════════════════════════════════════════════════════════════════════
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// Quick layout slots (D-Bus to daemon)
-// ═══════════════════════════════════════════════════════════════════════════════
-
-namespace {
-
-/// The tail of quickLayoutSlot: read the slot id out of @p
-/// reply, warning when the reply carried nothing usable.
-///
-/// Warned rather than silent because an unreachable daemon and an unassigned
-/// slot are indistinguishable in the return value — both are an empty string.
-/// Left silent, a daemon-down launch rendered every slot as unassigned and a
-/// later Save could write those clears over real assignments. Note the normal
-/// unassigned case does NOT warn: a successful reply for an empty slot still
-/// carries one (empty) argument, so it returns through the first branch.
-///
-/// Anonymous namespace keeps this TU-local, so unity-build batching cannot
-/// produce a duplicate-symbol surprise.
-QString quickSlotFromReply(const QDBusMessage& reply, int wireMode, int slotNumber)
+void SettingsController::pruneDisabledDesktops(bool desktopsRefreshed)
 {
-    if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()) {
-        return reply.arguments().first().toString();
-    }
-    qCWarning(lcCore) << "quickLayoutSlot: mode" << wireMode << "slot" << slotNumber
-                      << (reply.type() == QDBusMessage::ErrorMessage
-                              ? QStringLiteral("D-Bus call failed: %1").arg(reply.errorMessage())
-                              : QStringLiteral("reply carried no arguments"));
-    return {};
-}
-
-} // namespace
-
-QString SettingsController::quickLayoutSlot(int wireMode, int slotNumber) const
-{
-    if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
-        return {};
-    QString staged;
-    if (m_staging.stagedQuickSlot(wireMode, slotNumber, staged))
-        return staged;
-    // The quick slots of every mode are daemon-backed (mode-keyed
-    // LayoutRegistry): snapping slots hold zone layouts, tiling slots hold
-    // autotile algorithms, scrolling slots hold native template ids.
-    return quickSlotFromReply(DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
-                                                     QStringLiteral("getQuickLayoutSlot"), {wireMode, slotNumber}),
-                              wireMode, slotNumber);
-}
-
-void SettingsController::setQuickLayoutSlot(int wireMode, int slotNumber, const QString& layoutId)
-{
-    if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
-        return;
-    m_staging.stageQuickSlot(wireMode, slotNumber, layoutId);
-    setNeedsSave(true);
-    // The staged value has no NOTIFY of its own, so without this the slot cards
-    // never re-read and the pick reverted on screen at the next model rebuild
-    // while Apply still wrote it. quickLayoutSlot is staging-aware, so the
-    // re-read this triggers shows the staged pick rather than the daemon's
-    // saved slot. Same emit the per-page Reset path uses.
-    Q_EMIT quickLayoutSlotsChanged();
-}
-
-QString SettingsController::quickLayoutShortcut(int slotNumber) const
-{
-    if (slotNumber < 1 || slotNumber > QUICK_LAYOUT_SLOT_COUNT)
-        return {};
-    // The quick-layout shortcuts are config-backed, so the live sequence comes
-    // from the store the user's rebind writes to — not from a hardcoded
-    // "Meta+Alt+N", which kept showing the factory binding on every slot card
-    // after a rebind. The schema registers the factory sequence as the key's
-    // default, so an untouched slot still reads back Meta+Alt+N. The getter is
-    // 0-based (it indexes the same slot array ShortcutManager walks), while
-    // slots are 1-based at every UI and D-Bus surface.
-    return m_settings.quickLayoutShortcut(slotNumber - 1);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// Virtual desktops / activities (D-Bus queries to daemon)
-// ═══════════════════════════════════════════════════════════════════════════════
-
-bool SettingsController::refreshVirtualDesktops()
-{
-    bool countOk = false;
-    QDBusMessage countReply = DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
-                                                     QStringLiteral("getVirtualDesktopCount"));
-    if (countReply.type() == QDBusMessage::ReplyMessage && !countReply.arguments().isEmpty()) {
-        m_virtualDesktopCount = countReply.arguments().first().toInt();
-        countOk = true;
-    } else {
-        // Plain `else`, deliberately: an argument-less ReplyMessage is a
-        // successful call that answered nothing, which is no more usable than a
-        // transport error and used to match NEITHER branch — leaving the stale
-        // count in place while the return said the refresh had failed.
-        qCWarning(lcCore) << "refreshVirtualDesktops: getVirtualDesktopCount D-Bus call failed:"
-                          << (countReply.type() == QDBusMessage::ReplyMessage
-                                  ? QStringLiteral("reply carried no arguments")
-                                  : countReply.errorMessage());
-        // Mirror the refreshActivities pattern: reset to the single-
-        // desktop default on error so QML doesn't render desktop indices
-        // the daemon no longer enumerates. A DISPLAY fallback only: the false
-        // return is what stops a caller reading it as "the user really is down
-        // to one desktop" and pruning every list that names desktop 2 and up.
-        m_virtualDesktopCount = 1;
-    }
-    // Whether the count in hand came from the daemon or is the display
-    // fallback. Every caller that REFUSES or DESTROYS on the strength of the
-    // count reads this rather than the count itself.
-    m_virtualDesktopCountFromDaemon = countOk;
-
-    bool namesOk = false;
-    QDBusMessage namesReply = DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
-                                                     QStringLiteral("getVirtualDesktopNames"));
-    if (namesReply.type() == QDBusMessage::ReplyMessage && !namesReply.arguments().isEmpty()) {
-        m_virtualDesktopNames = namesReply.arguments().first().toStringList();
-        namesOk = true;
-    } else {
-        // Same reasoning as the count branch above.
-        qCWarning(lcCore) << "refreshVirtualDesktops: getVirtualDesktopNames D-Bus call failed:"
-                          << (namesReply.type() == QDBusMessage::ReplyMessage
-                                  ? QStringLiteral("reply carried no arguments")
-                                  : namesReply.errorMessage());
-        m_virtualDesktopNames.clear();
-    }
-    // Both halves have to have landed. The two calls fail independently, and a
-    // count without names (or names without a count) is a half-refreshed view
-    // no destructive caller should act on.
-    // Deliberately BOTH: the prune only consumes the count, but a names
-    // failure with a good count still means the D-Bus session is degraded,
-    // and skipping one prune cycle is the cheap, non-destructive posture
-    // (stale disabled entries just wait for the next change event).
-    return countOk && namesOk;
-}
-
-void SettingsController::refreshActivities()
-{
-    QDBusMessage availReply = DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
-                                                     QStringLiteral("isActivitiesAvailable"));
-    if (availReply.type() == QDBusMessage::ReplyMessage && !availReply.arguments().isEmpty()) {
-        m_activitiesAvailable = availReply.arguments().first().toBool();
-    } else {
-        // A plain `else`, not an ErrorMessage test: an argument-less
-        // ReplyMessage is a successful call that answered nothing, and it
-        // matched NEITHER branch — leaving the stale availability in place,
-        // which is the very outcome the warning below describes. Same fix
-        // refreshVirtualDesktops already carries for the same shape.
-        qCWarning(lcCore) << "refreshActivities: isActivitiesAvailable"
-                          << (availReply.type() == QDBusMessage::ErrorMessage
-                                  ? QStringLiteral("D-Bus call failed: %1").arg(availReply.errorMessage())
-                                  : QStringLiteral("reply carried no arguments"));
-        // Treat a D-Bus error the same as an explicit "false" reply —
-        // without this, m_activitiesAvailable kept its previous (likely
-        // true) value, the function then entered the `if (true)` branch
-        // below, each sub-call also errored, and m_activities /
-        // m_currentActivity stayed stale. QML rendered activities the
-        // daemon could no longer enumerate.
-        m_activitiesAvailable = false;
-    }
-
-    if (m_activitiesAvailable) {
-        QDBusMessage infoReply = DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
-                                                        QStringLiteral("getAllActivitiesInfo"));
-        if (infoReply.type() != QDBusMessage::ErrorMessage) {
-            // A malformed or non-array payload comes back as an empty array
-            // (the helper warns), and rebuilding from an empty array clears —
-            // which is the posture the explicit branches here used to spell
-            // out: stop rendering an activity set we can no longer trust to
-            // match the daemon's view rather than leaving it stale forever.
-            const QJsonArray arr =
-                DaemonDBus::replyJsonArray(infoReply, QLatin1String("refreshActivities: getAllActivitiesInfo"));
-            m_activities.clear();
-            m_activities.reserve(arr.size());
-            for (const auto& val : arr) {
-                m_activities.append(val.toObject().toVariantMap());
-            }
-        } else {
-            qCWarning(lcCore) << "refreshActivities: getAllActivitiesInfo D-Bus call failed:"
-                              << infoReply.errorMessage();
-            // Same rationale as the isActivitiesAvailable branch above:
-            // a D-Bus failure leaves m_activities stale and QML
-            // continues to render activities the daemon can no longer
-            // enumerate. Clear so the view honestly reflects "we
-            // couldn't talk to the daemon."
-            m_activities.clear();
-        }
-
-        QDBusMessage currentReply = DaemonDBus::callDaemon(
-            QString(PhosphorProtocol::Service::Interface::LayoutRegistry), QStringLiteral("getCurrentActivity"));
-        if (currentReply.type() == QDBusMessage::ReplyMessage && !currentReply.arguments().isEmpty()) {
-            m_currentActivity = currentReply.arguments().first().toString();
-        } else {
-            // Plain `else` for the argument-less-reply reason given above.
-            qCWarning(lcCore) << "refreshActivities: getCurrentActivity"
-                              << (currentReply.type() == QDBusMessage::ErrorMessage
-                                      ? QStringLiteral("D-Bus call failed: %1").arg(currentReply.errorMessage())
-                                      : QStringLiteral("reply carried no arguments"));
-            // Same clear-on-error posture as the two branches above and as the
-            // activities-unavailable arm below. Keeping the previous id would
-            // also defeat the restart change-detection that compares the
-            // current activity against the one we last saw.
-            m_currentActivity.clear();
-        }
-    } else {
-        // Activities subsystem went away (kactivities not running, plugin
-        // disabled, etc.) — clear stale state so QML stops rendering
-        // activities that no longer exist.
-        m_activities.clear();
-        m_currentActivity.clear();
-    }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// Virtual desktop / activity D-Bus signal handlers
-// ═══════════════════════════════════════════════════════════════════════════════
-
-void SettingsController::onVirtualDesktopsChanged()
-{
-    const bool desktopsRefreshed = refreshVirtualDesktops();
-
     // Prune both per-mode disabled-desktop lists. This is driven by a
     // KDE virtual-desktop count change (external system event), not by
     // the user clicking on the active page — target the "overview" page
@@ -366,11 +150,11 @@ void SettingsController::onVirtualDesktopsChanged()
         // the count dips below a disabled desktop's number in passing, and a
         // prune would drop the user's entry (and badge the Overview page with
         // an edit nobody made) on every such dip.
-        if (desktopsRefreshed && m_virtualDesktopCount >= 1
-            && !(m_workspaces->available() && m_settings.workspacesEnabled())) {
+        const int desktopCount = m_catalog->virtualDesktopCount();
+        if (desktopsRefreshed && desktopCount >= 1 && !(m_workspaces->available() && m_settings.workspacesEnabled())) {
             for (const auto mode : PhosphorZones::allModes()) {
                 QStringList disabled = m_settings.disabledDesktops(mode);
-                if (pruneDisabledDesktopEntries(disabled, m_virtualDesktopCount)) {
+                if (pruneDisabledDesktopEntries(disabled, desktopCount)) {
                     m_settings.setDisabledDesktops(mode, disabled);
                     prunedAny = true;
                 }
@@ -380,21 +164,13 @@ void SettingsController::onVirtualDesktopsChanged()
             setNeedsSave(true);
         }
     }
-
-    // Unconditional on purpose, against the usual emit-on-change discipline.
-    // This is an externally driven session event: the compositor is the change
-    // authority, so it only tells us when something actually moved, and a
-    // spurious re-emit costs a model refresh and nothing else. No snapshot
-    // compare.
-    Q_EMIT virtualDesktopsChanged();
+    // The catalog emits virtualDesktopsChanged after this returns.
 }
 
-void SettingsController::onActivitiesChanged()
+void SettingsController::pruneDisabledActivities()
 {
-    refreshActivities();
-
     // Prune disabled-activity entries that reference removed activities.
-    // External event (KDE activity change) — see onVirtualDesktopsChanged
+    // External event (KDE activity change) — see pruneDisabledDesktops
     // above for the same wrap-the-setters rationale (the synchronous
     // NOTIFY emit re-routes dirty bookkeeping through the meta-object
     // loop, which needs m_externalEditStack already top-of-stack set to
@@ -403,7 +179,8 @@ void SettingsController::onActivitiesChanged()
     {
         ExternalEditScope scope(*this, QStringLiteral("overview"));
         QSet<QString> validIds;
-        for (const QVariant& v : std::as_const(m_activities)) {
+        const QVariantList activities = m_catalog->activities();
+        for (const QVariant& v : activities) {
             const QVariantMap map = v.toMap();
             const QString id = map.value(QStringLiteral("id")).toString();
             if (!id.isEmpty()) {
@@ -416,7 +193,7 @@ void SettingsController::onActivitiesChanged()
         // Iterate every mode the (Mode, Family) table knows about so a
         // future mode (e.g. Scrolling) is automatically pruned when the
         // user removes a KDE activity it referenced. Symmetric with the
-        // desktop-prune loop in onVirtualDesktopsChanged above.
+        // desktop-prune loop in pruneDisabledDesktops above.
         for (const auto mode : PhosphorZones::allModes()) {
             QStringList disabledActs = m_settings.disabledActivities(mode);
             if (pruneDisabledActivityEntries(disabledActs, validIds)) {
@@ -428,13 +205,7 @@ void SettingsController::onActivitiesChanged()
             setNeedsSave(true);
         }
     }
-
-    // Unconditional for the same reason as virtualDesktopsChanged above: KDE
-    // is the change authority for this event, so no snapshot compare.
-    Q_EMIT activitiesChanged();
-    // currentActivityChanged lands here too, and each screen's state names
-    // the current activity.
-    scheduleScreenStatesRefresh();
+    // The catalog emits activitiesChanged after this returns.
 }
 
 void SettingsController::onScreenLayoutChanged(const QString& screenId, const QString& layoutId, int virtualDesktop)
@@ -469,65 +240,6 @@ namespace {
 constexpr int MaxPreviewTabs = 64;
 
 } // namespace
-
-// ── Running window picker (async flow) ──────────────────────────────────────
-//
-// The QML picker dialog calls this and binds to runningWindowsAvailable(list)
-// — no blocking D-Bus round-trip. The controller caches the most recent list in
-// m_cachedRunningWindows so QML dialogs can read it directly between calls. The
-// old synchronous getRunningWindows() was removed in Phase 6 of
-// refactor/dbus-performance.
-//
-// This invalidates the cache before issuing the call, so QML readers binding to
-// cachedRunningWindows() during a refresh see an empty list (intentional —
-// distinguishes "loading" from "stale-but-cached").
-//
-// A client-side timeout guards against the KWin effect being unloaded: if no
-// reply arrives within RunningWindowsTimeoutMs, we emit runningWindowsTimedOut()
-// so the QML dialog can show a "no response" state instead of hanging on a
-// spinner forever.
-void SettingsController::requestRunningWindows()
-{
-    // Fire-and-forget: the daemon emits runningWindowsRequested to the
-    // KWin effect, which answers via provideRunningWindows, which the
-    // daemon fans out on runningWindowsAvailable — caught by our
-    // onRunningWindowsAvailable slot. The UI thread never blocks.
-    //
-    // If the daemon isn't running, dispatching the call would still go
-    // through D-Bus auto-start machinery (or fail outright) and the user
-    // would see an empty list for the full timeout window with no
-    // indication the request never made it out. Drop the cached list so
-    // a subsequent cachedRunningWindows() read reflects the daemon-down
-    // state (rather than a stale snapshot), then surface the empty-reply
-    // via an immediate timeout so the QML page renders the requestTimedOut
-    // placeholder state instead of a generic "no windows" message.
-    if (!m_daemonController.isRunning()) {
-        m_cachedRunningWindows.clear();
-        m_runningWindowsTimeout.stop();
-        Q_EMIT runningWindowsTimedOut();
-        return;
-    }
-    // Start (or restart) the client-side timeout guard. Repeated calls
-    // coalesce — the most recent deadline wins, matching the fire-and-
-    // forget semantics on the daemon side.
-    //
-    // Invalidate the cached list so a subsequent timeout truly reflects
-    // "no fresh data" — without this, QML readers would continue to see
-    // the stale list and never realise the refresh attempt failed.
-    m_cachedRunningWindows.clear();
-    m_runningWindowsTimeout.start();
-    DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::Settings),
-                           QStringLiteral("requestRunningWindows"));
-}
-
-void SettingsController::onRunningWindowsAvailable(const QString& json)
-{
-    // Reply arrived — stop the timeout timer so a stale runningWindowsTimedOut()
-    // doesn't fire after we've already served fresh data.
-    m_runningWindowsTimeout.stop();
-    m_cachedRunningWindows = RulePickerOptions::runningWindows(json);
-    Q_EMIT runningWindowsAvailable(m_cachedRunningWindows);
-}
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Screen state query

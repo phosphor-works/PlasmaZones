@@ -3,13 +3,12 @@
 
 // D-Bus subscription wiring for SettingsController.
 //
-// Centralises every daemon-broadcast subscription the settings UI relies
-// on for live updates:
-//   * Settings reload, the Editor.*-only reload, and the async
-//     running-windows reply (Settings interface)
+// The daemon-broadcast subscriptions that SettingsController itself handles.
+// The services and parts that own data subscribe to their own signals
+// (LayoutStore, SettingsCatalog, RunningWindows):
+//   * Settings reload and the Editor.*-only reload (Settings interface)
 //   * Assignment mutations + quick-slot updates (LayoutRegistry interface).
 //     The layout list's own signals are LayoutStore's.
-//   * Virtual-desktop + activity changes (LayoutRegistry interface)
 //   * Window-rules `rulesChanged` broadcast — reloads the settings-side
 //     mirror store (`m_localRuleStore`) so the in-process LayoutRegistry's
 //     assignment cascade sees daemon-driven rule edits without a process
@@ -64,13 +63,6 @@ void SettingsController::wireDaemonSubscriptions(QStringList& failedSubscription
     subscribeDaemonSignal(QString(PhosphorProtocol::Service::Interface::LayoutRegistry), QStringLiteral("daemonReady"),
                           SLOT(onDaemonReady()));
 
-    // Async window picker reply channel. Emitted by SettingsService whenever
-    // the KWin effect answers a runningWindowsRequested call via
-    // provideRunningWindows(). The signal carries the JSON payload directly
-    // so clients don't need a follow-up blocking fetch.
-    subscribeDaemonSignal(settingsIface, QStringLiteral("runningWindowsAvailable"),
-                          SLOT(onRunningWindowsAvailable(QString)));
-
     // The layout list's own signals (layout and template CRUD, screen
     // geometry) are LayoutStore's: see LayoutStore::subscribeToDaemon.
     const QString layoutIface = QString(PhosphorProtocol::Service::Interface::LayoutRegistry);
@@ -92,12 +84,6 @@ void SettingsController::wireDaemonSubscriptions(QStringList& failedSubscription
     subscribeDaemonSignal(layoutIface, QStringLiteral("screenStatesChanged"), SLOT(scheduleScreenStatesRefresh()));
     // quickLayoutSlotsChanged fires when quick layout slots are modified externally
     subscribeDaemonSignal(layoutIface, QStringLiteral("quickLayoutSlotsChanged"), SIGNAL(quickLayoutSlotsChanged()));
-
-    // Connect virtual desktop / activity D-Bus signals for reactive updates
-    subscribeDaemonSignal(layoutIface, QStringLiteral("virtualDesktopCountChanged"), SLOT(onVirtualDesktopsChanged()));
-    subscribeDaemonSignal(layoutIface, QStringLiteral("virtualDesktopNamesChanged"), SLOT(onVirtualDesktopsChanged()));
-    subscribeDaemonSignal(layoutIface, QStringLiteral("activitiesChanged"), SLOT(onActivitiesChanged()));
-    subscribeDaemonSignal(layoutIface, QStringLiteral("currentActivityChanged"), SLOT(onActivitiesChanged()));
 
     // Strip wake-ups for the Monitors page's live thumbnail. Relayed straight
     // to the QML-facing signal rather than through a slot: this side adds no

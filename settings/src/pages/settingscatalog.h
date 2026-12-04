@@ -8,17 +8,53 @@
 #include <QStringList>
 #include <QVariantList>
 
-#include <functional>
+class QDBusMessage;
 
 namespace PlasmaZones {
+
+class LayoutStore;
+
+/// The virtual desktops as the daemon last reported them.
+struct DesktopState
+{
+    /// 1 when the read failed: a display fallback only.
+    int count = 1;
+    /// Whether count came from the daemon. A caller that refuses or deletes
+    /// on the strength of the count reads this, not the count.
+    bool countFromDaemon = false;
+    QStringList names;
+
+    bool operator==(const DesktopState&) const = default;
+};
+
+/// The activities as the daemon last reported them.
+struct ActivityState
+{
+    bool available = false;
+    /// One map per activity, with `id` and `name`.
+    QVariantList activities;
+    QString current;
+
+    bool operator==(const ActivityState&) const = default;
+};
+
+/// The desktop state from the replies of getVirtualDesktopCount and
+/// getVirtualDesktopNames. A failed or empty reply gives the fallback for its
+/// half. @p ok is set to whether both halves came from the daemon.
+DesktopState desktopStateFromReplies(const QDBusMessage& countReply, const QDBusMessage& namesReply, bool* ok);
+/// The activity state from the replies of isActivitiesAvailable,
+/// getAllActivitiesInfo and getCurrentActivity. A failed reply clears its
+/// part, and no activities are read while the subsystem is not available.
+ActivityState activityStateFromReplies(const QDBusMessage& availableReply, const QDBusMessage& infoReply,
+                                       const QDBusMessage& currentReply);
 
 /// The lists that more than one page shows names from: the layouts (with the
 /// options of the active layout match of a rule), the virtual desktops and the
 /// activities. It is the `catalog` part of each page that needs them.
 ///
-/// It takes its reads as functions, so it does not depend on
-/// SettingsController and a test can give fakes. The owner emits the change
-/// signals.
+/// It owns the desktops and the activities, which it reads from the daemon
+/// and keeps current through the daemon's signals. The layouts are
+/// LayoutStore's, and it forwards their change signal.
 class SettingsCatalog : public QObject
 {
     Q_OBJECT
@@ -37,34 +73,50 @@ class SettingsCatalog : public QObject
     Q_PROPERTY(QString currentActivity READ currentActivity NOTIFY activitiesChanged)
 
 public:
-    struct Access
-    {
-        std::function<QVariantList()> layouts;
-        std::function<QVariantList()> activeLayoutMatchOptions;
-        std::function<int()> virtualDesktopCount;
-        std::function<QStringList()> virtualDesktopNames;
-        std::function<bool()> activitiesAvailable;
-        std::function<QVariantList()> activities;
-        std::function<QString()> currentActivity;
-    };
-
-    explicit SettingsCatalog(Access access, QObject* parent = nullptr);
+    explicit SettingsCatalog(LayoutStore& layouts, QObject* parent = nullptr);
 
     QVariantList layouts() const;
     QVariantList activeLayoutMatchOptions() const;
     int virtualDesktopCount() const;
+    /// Whether virtualDesktopCount came from the daemon. See DesktopState.
+    bool virtualDesktopCountFromDaemon() const;
     QStringList virtualDesktopNames() const;
     bool activitiesAvailable() const;
     QVariantList activities() const;
     QString currentActivity() const;
 
+    /// Reads the desktops from the daemon (blocking calls), with no signal.
+    /// True when both halves came from the daemon.
+    bool refreshDesktops();
+    /// Reads the activities from the daemon (blocking calls), with no signal.
+    void refreshActivities();
+    /// Reads both again after the daemon started, and announces each one
+    /// that changed.
+    void refreshAfterDaemonStart();
+    /// Connects the daemon's desktop and activity signals. A failed connect
+    /// is appended to @p failed.
+    void subscribeToDaemon(QStringList& failed);
+
 Q_SIGNALS:
     void layoutsChanged();
     void virtualDesktopsChanged();
     void activitiesChanged();
+    /// The daemon announced a desktop change and the desktops were read
+    /// again. @p fromDaemon is the return of refreshDesktops. Emitted before
+    /// virtualDesktopsChanged, so the owner of the settings can prune the
+    /// entries of removed desktops first.
+    void desktopsRefreshed(bool fromDaemon);
+    /// The same for an activity change, before activitiesChanged.
+    void activitiesRefreshed();
+
+private Q_SLOTS:
+    void onDaemonDesktopsChanged();
+    void onDaemonActivitiesChanged();
 
 private:
-    Access m_access;
+    LayoutStore& m_layouts;
+    DesktopState m_desktops;
+    ActivityState m_activities;
 };
 
 } // namespace PlasmaZones
