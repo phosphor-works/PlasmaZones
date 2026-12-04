@@ -6,8 +6,9 @@
  * @brief The last pages read app-wide slices and helpers as parts, and no
  *        QML file reads the settingsController context property.
  *
- * ShortcutRecorder forwards to the functions that SettingsController gives
- * it. These cases drive it with fakes, check that each page gets the parts
+ * ShortcutRecorder gives the canonical spelling of a chord and the conflict
+ * check against a real Settings store. These cases also check that each
+ * page gets the parts
  * that its QML reads, that every chord recorder is given its part, and that
  * the whole QML tree is free of settingsController, and that the controller
  * stays out of QML.
@@ -21,9 +22,16 @@
 #include <QTest>
 
 #include "appstate/appstate.h"
+#include "common/engineruntimenamespace.h"
+#include "helpers/IsolatedConfigGuard.h"
+#include "pages/namedworkspaces.h"
 #include "pages/shortcutrecorder.h"
 
+#include <PhosphorEngineRuntime/ConfigDefaults.h>
+#include <PhosphorEngineRuntime/Settings.h>
+
 using namespace PlasmaZones;
+using PlasmaZones::TestHelpers::IsolatedConfigGuard;
 
 namespace {
 
@@ -66,42 +74,65 @@ class TestPageSlices : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
-    void recorder_forwardsAndDefaults()
+    /// The canonical spelling: Qt's modifier order, trimmed, and empty for an
+    /// empty or unknown chord.
+    void recorder_canonicalSpelling()
     {
-        QList<bool> holds;
-        ShortcutRecorder recorder({.canonical =
-                                       [](const QString& chord) {
-                                           return chord.toUpper();
-                                       },
-                                   .conflict =
-                                       [](const QString& chord, const QString& self) {
-                                           return QVariantMap{{QStringLiteral("conflict"), chord != self},
-                                                              {QStringLiteral("label"), self}};
-                                       },
-                                   .canBlock =
-                                       [] {
-                                           return true;
-                                       },
-                                   .setBlocked =
-                                       [&holds](bool blocked) {
-                                           holds << blocked;
-                                           return true;
-                                       }});
-        QCOMPARE(recorder.canonical(QStringLiteral("meta+a")), QStringLiteral("META+A"));
-        QCOMPARE(recorder.conflict(QStringLiteral("a"), QStringLiteral("b")).value(QStringLiteral("conflict")).toBool(),
-                 true);
-        QVERIFY(recorder.canBlock());
-        QVERIFY(recorder.setBlocked(true));
-        QVERIFY(recorder.setBlocked(false));
-        QCOMPARE(holds, (QList<bool>{true, false}));
+        QCOMPARE(canonicalChord(QStringLiteral(" Shift+Meta+A ")), QStringLiteral("Meta+Shift+A"));
+        QCOMPARE(canonicalChord(QStringLiteral("ctrl+alt+t")), QStringLiteral("Ctrl+Alt+T"));
+        QCOMPARE(canonicalChord(QString()), QString());
+        QCOMPARE(canonicalChord(QStringLiteral("   ")), QString());
+        QCOMPARE(canonicalChord(QStringLiteral("Meta+NoSuchKey")), QString());
+        IsolatedConfigGuard guard;
+        Settings settings;
+        ShortcutRecorder recorder(settings);
+        QCOMPARE(recorder.canonical(QStringLiteral("Shift+Meta+A")), QStringLiteral("Meta+Shift+A"));
+    }
 
-        // With no access the recorder refuses nothing and cannot block, so
-        // the field says that a grabbed chord cannot be recorded.
-        ShortcutRecorder none({});
-        QCOMPARE(none.canonical(QStringLiteral("Meta+A")), QString());
-        QCOMPARE(none.conflict(QStringLiteral("Meta+A"), QString()).value(QStringLiteral("conflict")).toBool(), false);
-        QVERIFY(!none.canBlock());
-        QVERIFY(!none.setBlocked(true));
+    /// A chord conflicts with a global chord property in any spelling, and
+    /// names it in the daemon's words. A property does not conflict with
+    /// itself, and an editor chord is not a global one.
+    void recorder_conflictWithAProperty()
+    {
+        IsolatedConfigGuard guard;
+        Settings settings;
+        ShortcutRecorder recorder(settings);
+        const QString chord = QStringLiteral("Meta+Ctrl+Alt+F11");
+        QCOMPARE(recorder.conflict(chord, QString()).value(QStringLiteral("conflict")).toBool(), false);
+        QCOMPARE(recorder.conflict(QString(), QString()), (QVariantMap{{QStringLiteral("conflict"), false}}));
+
+        QVERIFY(settings.setProperty("workspaceFocusUpShortcut", QStringLiteral("Alt+Ctrl+Meta+F11")));
+        const QVariantMap taken = recorder.conflict(chord, QString());
+        QVERIFY(taken.value(QStringLiteral("conflict")).toBool());
+        QCOMPARE(taken.value(QStringLiteral("owner")).toString(), QStringLiteral("workspaceFocusUpShortcut"));
+        QCOMPARE(taken.value(QStringLiteral("label")).toString(), QStringLiteral("Focus Workspace Above"));
+        QCOMPARE(recorder.conflict(chord, QStringLiteral("workspaceFocusUpShortcut")).value(QStringLiteral("conflict")),
+                 QVariant(false));
+
+        QVERIFY(settings.setProperty("workspaceFocusUpShortcut", QString()));
+        QVERIFY(settings.setProperty("autotileRetileShortcut", chord));
+        const QVariantMap other = recorder.conflict(chord, QString());
+        QCOMPARE(other.value(QStringLiteral("owner")).toString(), QStringLiteral("autotileRetileShortcut"));
+        QCOMPARE(other.value(QStringLiteral("label")).toString(), QStringLiteral("another PlasmaZones action"));
+    }
+
+    /// A chord conflicts with the focus or move chord of a named workspace,
+    /// keyed by namedEntryShortcutKey, unless that is the field recorded.
+    void recorder_conflictWithANamedWorkspace()
+    {
+        IsolatedConfigGuard guard;
+        Settings settings;
+        ShortcutRecorder recorder(settings);
+        const QString chord = QStringLiteral("Meta+Ctrl+Alt+F12");
+        const QVariantMap mail{{ConfigDefaults::namedEntryNameField(), QStringLiteral("Mail")},
+                               {ConfigDefaults::namedEntryMoveShortcutField(), chord}};
+        settings.setWorkspacesNamedEntries({mail});
+        const QString key = namedEntryShortcutKey(mail, ConfigDefaults::namedEntryMoveShortcutField());
+        const QVariantMap taken = recorder.conflict(chord, QString());
+        QVERIFY(taken.value(QStringLiteral("conflict")).toBool());
+        QCOMPARE(taken.value(QStringLiteral("owner")).toString(), key);
+        QCOMPARE(taken.value(QStringLiteral("label")).toString(), QStringLiteral("Move Window to Workspace \"Mail\""));
+        QCOMPARE(recorder.conflict(chord, key).value(QStringLiteral("conflict")).toBool(), false);
     }
 
     /// Each chord recorder in the tree is given the `shortcuts` part, and

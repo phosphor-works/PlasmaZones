@@ -21,7 +21,7 @@ import org.kde.kirigami as Kirigami
  * fires, so the field has left its capture prompt by then.
  *
  * A recorded chord is written in the canonical spelling
- * (SettingsController::canonicalShortcut: QKeySequence PortableText, Meta,
+ * (ShortcutRecorder::canonical: QKeySequence PortableText, Meta,
  * Ctrl, Alt, Shift), the spelling the daemon registers and every chord
  * compare uses. Shift is kept only where it is a real modifier: on a key
  * that types a shifted symbol (Shift+1 types "!") it is dropped and the
@@ -29,7 +29,7 @@ import org.kde.kirigami as Kirigami
  * KWin looks a global shortcut up by.
  *
  * While capturing, the field holds a session-wide block on global shortcuts
- * (SettingsController::setGlobalShortcutsBlocked), so a chord some other
+ * (ShortcutRecorder::setBlocked), so a chord some other
  * global action already holds reaches the field instead of firing. The block
  * is released on every exit: a capture, Escape, focus loss (disabling the
  * field causes one), a hidden field (which keeps its focus, so hiding is
@@ -135,7 +135,7 @@ TextField {
     }
 
     // The key's PortableText name, or "" for a key this field cannot spell.
-    // Names are QKeySequence's own, so canonicalShortcut parses them back.
+    // Names are QKeySequence's own, so canonicalChord parses them back.
     function _keyName(key) {
         if (key >= Qt.Key_A && key <= Qt.Key_Z)
             return String.fromCharCode('A'.charCodeAt(0) + (key - Qt.Key_A));

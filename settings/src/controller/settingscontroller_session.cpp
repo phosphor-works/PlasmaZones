@@ -30,6 +30,7 @@
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Logging.h>
 #include <PhosphorEngineRuntime/SettingsInterfaces.h>
+#include "pages/namedworkspaces.h"
 #include "rules/rulepickeroptions.h"
 #include "utils/dbusutils.h"
 #include <PhosphorLayoutApi/LayoutId.h>
@@ -366,7 +367,7 @@ void SettingsController::onVirtualDesktopsChanged()
         // prune would drop the user's entry (and badge the Overview page with
         // an edit nobody made) on every such dip.
         if (desktopsRefreshed && m_virtualDesktopCount >= 1
-            && !(workspacesAvailable() && m_settings.workspacesEnabled())) {
+            && !(m_workspaces->available() && m_settings.workspacesEnabled())) {
             for (const auto mode : PhosphorZones::allModes()) {
                 QStringList disabled = m_settings.disabledDesktops(mode);
                 if (pruneDisabledDesktopEntries(disabled, m_virtualDesktopCount)) {

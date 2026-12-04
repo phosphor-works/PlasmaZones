@@ -10,7 +10,17 @@
 
 #include <functional>
 
+#include "common/engineruntimenamespace.h"
+
+class QFileSystemWatcher;
+
+namespace PhosphorEngineRuntime {
+class Settings;
+}
+
 namespace PlasmaZones {
+
+class HostSettings;
 
 /// The key that the chord recorders and the conflict check use for the chord
 /// @p field of the named entry @p entry: "entry:<id or name>:<field>". The id
@@ -22,9 +32,13 @@ QString namedEntryShortcutKey(const QVariantMap& entry, const QString& field);
 /// and the sidebar read: whether the feature runs, the cap banner, the
 /// constants that QML cannot read on its own, the declared named workspaces
 /// and the shared name rule. It is the `workspaces` part of each Workspaces
-/// page. It takes its inputs as functions, so it does not depend on
-/// SettingsController and a test can fake them. The owner emits
-/// activeChanged, atCapChanged and namedChanged when an input changes.
+/// page.
+///
+/// It owns `active`: it follows the enable key, the consent key and KWin's
+/// per-output flag in the user's kwinrc, which it watches. The named list is
+/// the Workspaces.Named key of Settings. The desktop count belongs to the
+/// desktop state, so `atCap` is a function, and the owner of the count emits
+/// atCapChanged.
 class NamedWorkspaces : public QObject
 {
     Q_OBJECT
@@ -55,16 +69,9 @@ class NamedWorkspaces : public QObject
     Q_PROPERTY(bool available READ available CONSTANT)
 
 public:
-    struct Access
-    {
-        std::function<bool()> active;
-        std::function<bool()> atCap;
-        /// The stored Workspaces.Named entries, pending edits included.
-        std::function<QVariantList()> entries;
-        std::function<bool()> available;
-    };
-
-    explicit NamedWorkspaces(Access access, int desktopCap, QObject* parent = nullptr);
+    /// @p atCap answers whether KWin's desktop count is at @p desktopCap.
+    NamedWorkspaces(Settings& settings, HostSettings& hostSettings, std::function<bool()> atCap, int desktopCap,
+                    QObject* parent = nullptr);
 
     bool active() const;
     bool atCap() const;
@@ -98,8 +105,19 @@ Q_SIGNALS:
     void namedChanged();
 
 private:
-    Access m_access;
+    /// Recompute `active` from its inputs, announcing a change.
+    void refreshActive();
+    /// Watch kwinrc, or its directory while the file does not exist.
+    void armKWinConfigWatch();
+
+    Settings& m_settings;
+    HostSettings& m_hostSettings;
+    std::function<bool()> m_atCap;
     int m_desktopCap;
+    bool m_active = false;
+    /// Follows the user's kwinrc for KWin's per-output flag. Null in a build
+    /// without dynamic workspaces.
+    QFileSystemWatcher* m_kwinConfigWatcher = nullptr;
 };
 
 } // namespace PlasmaZones
