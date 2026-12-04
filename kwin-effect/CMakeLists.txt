@@ -90,6 +90,19 @@ else()
     message(STATUS "PlasmaZones KWin effect: void paint API selected for KWin ${_pz_kwin_version} (void paint hooks, single ItemRenderer)")
 endif()
 
+# Which way OffscreenData gives the present quad its texcoords. On KWin 6.8.0 to
+# 6.8.3, the offscreen window texture has a FlipY content transform, so the
+# texcoords are top-down. KWin 6.8.4 sets that transform to Normal (KWin
+# e8c050b39d, from master 34e2286c), so the texcoords are bottom-up, as on 6.7.
+# Master (6.8.80) has had this change since 2026-11-22. When this value
+# followed the paint API only, a 6.8.4 build corrected a flip that KWin no
+# longer makes, and each redirected window was drawn upside down.
+set(PZ_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN 0)
+if(PZ_KWIN_PAINT_RETURNS_BOOL AND _pz_kwin_version VERSION_LESS 6.8.4)
+    set(PZ_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN 1)
+endif()
+message(STATUS "PlasmaZones KWin effect: offscreen texcoords top-down=${PZ_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN} for KWin ${_pz_kwin_version}")
+
 # Tell AutoMoc about KWin's effect factory macro (suppresses false positive warning)
 list(APPEND CMAKE_AUTOMOC_MACRO_NAMES "KWIN_EFFECT_FACTORY_SUPPORTED")
 
@@ -260,7 +273,8 @@ phosphor_install_embedded(FOR kwin_effect_plasmazones)
 # Read only by kwincompat.h, which is where every 6.7-vs-6.8 API difference in
 # this tree lives. PRIVATE: nothing outside the plugin includes that header.
 target_compile_definitions(kwin_effect_plasmazones
-    PRIVATE PLASMAZONES_KWIN_PAINT_RETURNS_BOOL=${PZ_KWIN_PAINT_RETURNS_BOOL})
+    PRIVATE PLASMAZONES_KWIN_PAINT_RETURNS_BOOL=${PZ_KWIN_PAINT_RETURNS_BOOL}
+            PLASMAZONES_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN=${PZ_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN})
 
 # Keep the epoxy TU out of the Unity (jumbo) build (root sets CMAKE_UNITY_BUILD
 # ON). snapassistthumbnailcapture.cpp must include epoxy/gl.h before any other
