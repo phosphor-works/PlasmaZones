@@ -260,21 +260,11 @@ void SettingsController::resetPage(const QString& page)
     }
 
     // Ordering pages: "reset to defaults" means dropping the custom order.
-    // resetSnappingOrder/resetTilingOrder/resetScrollingOrder stage the empty
-    // (default) order and reconcile their own page's dirty membership
-    // themselves.
-    switch (orderingPageKind(page)) {
-    case OrderingPageKind::Snapping:
-        resetSnappingOrder();
+    // The order stages the empty (default) order, and its edited() signal
+    // reconciles the page's dirty membership.
+    if (PlacementOrder* order = placementOrderFor(page)) {
+        order->reset();
         return;
-    case OrderingPageKind::Tiling:
-        resetTilingOrder();
-        return;
-    case OrderingPageKind::Scrolling:
-        resetScrollingOrder();
-        return;
-    case OrderingPageKind::None:
-        break;
     }
 
     // Quick Shortcuts: "reset to defaults" unassigns every slot (the default is
@@ -505,30 +495,10 @@ void SettingsController::discardPage(const QString& page)
 
     // Ordering pages: drop the staged custom order so the effective order falls
     // back to the saved value.
-    switch (orderingPageKind(page)) {
-    case OrderingPageKind::Snapping:
-        if (m_stagedSnappingOrder.has_value()) {
-            m_stagedSnappingOrder.reset();
-            Q_EMIT stagedSnappingOrderChanged();
-        }
+    if (PlacementOrder* order = placementOrderFor(page)) {
+        order->discard();
         reconcilePageDirty(page);
         return;
-    case OrderingPageKind::Tiling:
-        if (m_stagedTilingOrder.has_value()) {
-            m_stagedTilingOrder.reset();
-            Q_EMIT stagedTilingOrderChanged();
-        }
-        reconcilePageDirty(page);
-        return;
-    case OrderingPageKind::Scrolling:
-        if (m_stagedScrollingOrder.has_value()) {
-            m_stagedScrollingOrder.reset();
-            Q_EMIT stagedScrollingOrderChanged();
-        }
-        reconcilePageDirty(page);
-        return;
-    case OrderingPageKind::None:
-        break;
     }
 
     // Quick Shortcuts: drop the mode's staged quick-slot edits so the getters

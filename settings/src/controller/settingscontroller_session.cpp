@@ -13,8 +13,8 @@
 //     layout thumbnail.
 //
 // Config export/import and the KZones import wrappers live in
-// settingscontroller_transfer.cpp, and the ordering helpers in
-// settingscontroller_ordering.cpp. The per-screen overrides are the
+// settingscontroller_transfer.cpp. The staged orders are the PlacementOrder
+// parts (pages/placementorder.cpp). The per-screen overrides are the
 // PerScreenOverrides parts, and the strip axis of a screen is
 // stripVerticalForScreen() in pages/screenassignments.cpp.
 //
@@ -130,9 +130,8 @@ namespace {
 /// unassigned case does NOT warn: a successful reply for an empty slot still
 /// carries one (empty) argument, so it returns through the first branch.
 ///
-/// Anonymous namespace keeps this TU-local, the same convention the
-/// settingscontroller_ordering.cpp helpers follow, so unity-build batching
-/// cannot produce a duplicate-symbol surprise.
+/// Anonymous namespace keeps this TU-local, so unity-build batching cannot
+/// produce a duplicate-symbol surprise.
 QString quickSlotFromReply(const QDBusMessage& reply, int wireMode, int slotNumber)
 {
     if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()) {

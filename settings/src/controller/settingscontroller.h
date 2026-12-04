@@ -553,26 +553,6 @@ public:
     void stageAssignmentEntry(const QString& screenName, int virtualDesktop, const QString& activityId, int mode,
                               const QString& snappingLayoutId, const QString& tilingAlgorithmId);
 
-    // ── Ordering helpers (staged — flushed to settings on save) ────────────
-    // The Priority pages reach the resolved order, the moves and the resets
-    // through their PlacementOrder part. The layout pages still call the
-    // hasCustom*Order and effective*Order invokables.
-    QVariantList resolvedSnappingOrder() const;
-    QVariantList resolvedTilingOrder(bool stampPreviews = true) const;
-    QVariantList resolvedScrollingOrder() const;
-    void moveSnappingLayout(int fromIndex, int toIndex);
-    void moveTilingAlgorithm(int fromIndex, int toIndex);
-    void moveScrollingTemplate(int fromIndex, int toIndex);
-    void resetSnappingOrder();
-    void resetTilingOrder();
-    void resetScrollingOrder();
-    bool hasCustomSnappingOrder() const;
-    bool hasCustomTilingOrder() const;
-    bool hasCustomScrollingOrder() const;
-    QStringList effectiveSnappingOrder() const;
-    QStringList effectiveTilingOrder() const;
-    QStringList effectiveScrollingOrder() const;
-
     // ── Algorithm helpers ────────────────────────────────────────────────────
     // AlgorithmCatalog forwards these, with availableAlgorithmsChanged.
     QVariantList availableAlgorithms() const;
@@ -729,11 +709,6 @@ Q_SIGNALS:
 
     // KZones import signals
     void kzonesImportFinished(int count, const QString& message);
-
-    // Ordering staged signals
-    void stagedSnappingOrderChanged();
-    void stagedTilingOrderChanged();
-    void stagedScrollingOrderChanged();
 
     // Internal forwarder for the Settings-NOTIFY meta-object loop —
     // see ctor for rationale (QMetaMethod::fromSignal vs indexOfSlot).
@@ -1059,7 +1034,7 @@ private:
     ConfigPage* m_tilingOrderingPage = nullptr;
     ConfigPage* m_scrollingOrderingPage = nullptr;
     /// The order of each mode: the `order` part of its Priority page and of
-    /// its library page.
+    /// its library page. Each owns the order staged until Save.
     PlacementOrder* m_snappingOrder = nullptr;
     PlacementOrder* m_tilingOrder = nullptr;
     PlacementOrder* m_scrollingOrder = nullptr;
@@ -1377,18 +1352,12 @@ private:
     QTimer m_runningWindowsTimeout;
     static constexpr int RunningWindowsTimeoutMs = 3000;
 
-    // All staged (not-yet-saved) state owned by StagingService — assignments,
-    // virtual screen configs, quick layout slots. Flushed by save() in a
-    // specific order (persistence → Settings::save → D-Bus). Ordering
-    // (the three m_staged*Order optionals below) stays here because it
-    // couples to per-page NOTIFY signals, and the service isn't a QObject
-    // so it can't emit them itself.
+    // The staged (not-yet-saved) assignments and quick layout slots, owned
+    // by StagingService. Flushed by save() in a specific order (persistence →
+    // Settings::save → D-Bus). The staged orders are owned by the three
+    // PlacementOrder parts, and the staged virtual screen splits by
+    // VirtualScreenStaging.
     StagingService m_staging;
-
-    // Staged ordering changes (flushed to m_settings on save)
-    std::optional<QStringList> m_stagedSnappingOrder;
-    std::optional<QStringList> m_stagedTilingOrder;
-    std::optional<QStringList> m_stagedScrollingOrder;
 
     // PhosphorControl integration — owns the PageRegistry the framework's
     // SettingsAppWindow chrome consumes. Constructed in buildApplicationController()
@@ -1426,6 +1395,8 @@ private:
     std::unique_ptr<ProfilePageController> m_profilesPage;
 
     void buildApplicationController();
+    /// The order of the Priority page @p page, or null for another page.
+    PlacementOrder* placementOrderFor(const QString& page) const;
 
     /// Wire daemon D-Bus broadcast subscriptions. Failed connects are
     /// appended to @p failedSubscriptions for one batched ctor warning.
