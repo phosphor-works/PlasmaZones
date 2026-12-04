@@ -92,7 +92,6 @@ set(plasmazones_settings_SRCS
     # page registry → per-domain CRUD.
     src/controller/settingscontroller_lifecycle.cpp
     src/controller/settingscontroller_pageregistration.cpp
-    src/controller/settingscontroller_whatsnew.cpp
     src/controller/settingscontroller_pagetopology.cpp
     src/controller/settingscontroller_layouts.cpp
     src/controller/settingscontroller_rulelookups.cpp
@@ -212,6 +211,8 @@ set(plasmazones_settings_SRCS
     # helpers (file URLs and the window geometry).
     src/appstate/appstate.h
     src/appstate/appstate.cpp
+    src/appstate/whatsnewhistory.h
+    src/appstate/whatsnewhistory.cpp
     src/appstate/fileurl.h
     src/appstate/fileurl.cpp
     src/appstate/windowgeometry.h
@@ -729,7 +730,7 @@ qt_add_qml_module(plasmazones-settings
 # Embed What's New data + its JSON Schema (the committed
 # data/schemas/whatsnew.schema.json, single source of truth shared with CI).
 # whatsnew.json lands at :/whatsnew.json and the schema at
-# :/schemas/whatsnew.schema.json, so SettingsController can validate it on load.
+# :/schemas/whatsnew.schema.json, so loadWhatsNewHistory() can validate it on load.
 qt_add_resources(plasmazones-settings "whatsnew_data"
     PREFIX "/"
     BASE "${PROJECT_SOURCE_DIR}/plasmazones/data"
