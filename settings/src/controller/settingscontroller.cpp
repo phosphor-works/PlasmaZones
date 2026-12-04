@@ -761,6 +761,9 @@ SettingsController::SettingsController(QObject* parent)
                                        const QString& templateId) {
         stageScrollingTemplate(screenName, desktop, activity, templateId);
     };
+    assignments.scheduleRefresh = [this] {
+        scheduleScreenStatesRefresh();
+    };
     m_screenAssignments = new ScreenAssignments(std::move(assignments), this);
     connect(this, &SettingsController::daemonRunningChanged, m_screenAssignments,
             &ScreenAssignments::daemonRunningChanged);
@@ -1386,6 +1389,31 @@ SettingsController::SettingsController(QObject* parent)
     connect(m_animationsPage, &AnimationsPageController::toastRequested, m_appState, &AppState::toastRequested);
     connect(m_decorationPage, &DecorationPageController::toastRequested, m_appState, &AppState::toastRequested);
     connect(m_overlaysPage.get(), &OverlaysPageController::toastRequested, m_appState, &AppState::toastRequested);
+    // The Rules page. RuleController stages the rules and is the page object,
+    // so the catalogs and helpers that the rule editor reads are its parts.
+    m_runningWindows = new RunningWindows({.cached =
+                                               [this] {
+                                                   return cachedRunningWindows();
+                                               },
+                                           .request =
+                                               [this] {
+                                                   requestRunningWindows();
+                                               }},
+                                          this);
+    connect(this, &SettingsController::runningWindowsAvailable, m_runningWindows, &RunningWindows::available);
+    connect(this, &SettingsController::runningWindowsTimedOut, m_runningWindows, &RunningWindows::timedOut);
+    m_rulesPage->setParts({{QStringLiteral("catalog"), part(m_catalog)},
+                           {QStringLiteral("scope"), part(m_monitorScope)},
+                           {QStringLiteral("assignments"), part(m_screenAssignments)},
+                           {QStringLiteral("workspaces"), part(m_workspaces)},
+                           {QStringLiteral("animationPresets"), part(m_animationPresets.get())},
+                           {QStringLiteral("overlayPresets"), part(m_overlayPresets.get())},
+                           {QStringLiteral("surfacePresets"), part(m_surfacePresets.get())},
+                           {QStringLiteral("animations"), part(m_animationsPage)},
+                           {QStringLiteral("overlays"), part(m_overlaysPage.get())},
+                           {QStringLiteral("decorations"), part(m_decorationPage)},
+                           {QStringLiteral("tuning"), part(m_algorithmTuning.get())},
+                           {QStringLiteral("runningWindows"), part(m_runningWindows)}});
     // The Profiles page. Its state is the profile files and the staged active
     // profile, not config: m_profilesPage stages the pointer and is attached
     // to the page at registration. The profile diff names layouts, screens,

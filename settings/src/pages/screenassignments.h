@@ -43,6 +43,9 @@ public:
         std::function<QVariantMap(const QString&, int, const QString&)> stagedAssignment;
         std::function<void(const QString&, int, const QString&, int, const QString&, const QString&)> stageEntry;
         std::function<void(const QString&, int, const QString&, const QString&)> stageTemplate;
+        /// Asks the daemon for the screen states soon, without blocking.
+        /// screenStatesChanged() follows when they change.
+        std::function<void()> scheduleRefresh;
     };
 
     explicit ScreenAssignments(Access access, QObject* parent = nullptr);
@@ -52,6 +55,9 @@ public:
 
     /// Asks the daemon for the state of each screen. A blocking call.
     Q_INVOKABLE QVariantList readScreenStates() const;
+    /// Asks the daemon for the screen states soon, without blocking. A burst
+    /// of calls makes one request.
+    Q_INVOKABLE void scheduleRefresh();
     /// The live scrolling strip of @p screenId, as zone maps. Empty when the
     /// screen has no strip or the daemon does not run.
     Q_INVOKABLE QVariantList stripPreview(const QString& screenId) const;

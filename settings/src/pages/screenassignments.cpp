@@ -23,6 +23,13 @@ QVariantList ScreenAssignments::screenStates() const
     return m_access.screenStates ? m_access.screenStates() : QVariantList();
 }
 
+void ScreenAssignments::scheduleRefresh()
+{
+    if (m_access.scheduleRefresh) {
+        m_access.scheduleRefresh();
+    }
+}
+
 QVariantList ScreenAssignments::readScreenStates() const
 {
     return m_access.readScreenStates ? m_access.readScreenStates() : QVariantList();

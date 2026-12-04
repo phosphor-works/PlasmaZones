@@ -23,9 +23,9 @@ ColumnLayout {
     required property var controller
     /// Registered action types from `RuleController.actionTypes()`.
     required property var actionTypeOptions
-    /// The SettingsController — threaded into ActionRow so the picker-kind
-    /// params (snappingLayout / tilingAlgorithm) can populate their dropdowns
-    /// from `settingsController.layouts`.
+    /// The editor bag of the Rules page. ActionRow reads it, so that the
+    /// picker-kind params (snappingLayout / tilingAlgorithm) fill their
+    /// dropdowns from the `catalog` part of the Rules page.
     required property var appSettings
     /// True when the current match expression references only context fields.
     /// When false, every context-domain action (SetEngineMode, layout/tiling,

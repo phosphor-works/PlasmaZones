@@ -80,6 +80,12 @@ class RuleController : public PhosphorControl::PageController
     /// (setZoneMatchOptionsProvider) and re-read on refreshZoneLists(); empty
     /// until then.
     Q_PROPERTY(QVariantList zoneMatchOptions READ zoneMatchOptions NOTIFY zoneMatchOptionsChanged)
+    /// The catalogs and helpers that the Rules page reads, by name, as the
+    /// parts of a ConfigPage: `catalog`, `scope`, `assignments`, `workspaces`,
+    /// the three preset bridges, the three shader domain controllers,
+    /// `tuning` and `runningWindows`. The owner sets them once, before the
+    /// page is shown.
+    Q_PROPERTY(QVariantMap parts READ parts CONSTANT)
 
 public:
     explicit RuleController(QObject* parent = nullptr);
@@ -91,6 +97,16 @@ public:
     bool isDirty() const override;
     void apply() override;
     void discard() override;
+
+    QVariantMap parts() const
+    {
+        return m_parts;
+    }
+    /// Sets the parts once, before QML reads them (the property is CONSTANT).
+    void setParts(const QVariantMap& parts)
+    {
+        m_parts = parts;
+    }
 
     /// Wire the id → display-name lookups used by the model's `matchSummary`
     /// / `actionSummary` and by the controller's own `monitorOverview`
@@ -537,6 +553,7 @@ Q_SIGNALS:
     void revertFinished(bool success);
 
 private:
+    QVariantMap m_parts;
     void setDirty(bool dirty);
     void setDaemonReachable(bool reachable);
     void setDaemonChangedWhileDirty(bool changed);

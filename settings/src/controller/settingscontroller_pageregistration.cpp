@@ -229,7 +229,7 @@ void SettingsController::buildApplicationController()
     // feature block and opens the tools-and-meta block below.
     regPage(m_rulesPage, QString(), PhosphorI18n::tr("Rules", "@title settings sidebar page"),
             QStringLiteral("pages/rules/RulesPage.qml"), QStringLiteral("view-list-details"), /*collapsible=*/false,
-            /*divider=*/true);
+            /*divider=*/true, PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
 
     // ── Block 3: tools & meta ──
     // Editor holds layout-editor PREFERENCES (shortcuts, grid snapping,
