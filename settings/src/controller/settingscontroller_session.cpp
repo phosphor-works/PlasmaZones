@@ -12,11 +12,11 @@
 //   * The live scrolling-strip preview the Monitors page renders as a
 //     layout thumbnail.
 //
-// Config export/import and the KZones import wrappers live in
-// settingscontroller_transfer.cpp. The staged orders are the PlacementOrder
-// parts (pages/placementorder.cpp). The per-screen overrides are the
-// PerScreenOverrides parts, and the strip axis of a screen is
-// stripVerticalForScreen() in pages/screenassignments.cpp.
+// Config export and import is SettingsTransfer (appstate/), and the KZones
+// import wrappers live in settingscontroller_transfer.cpp. The staged orders
+// are the PlacementOrder parts (pages/placementorder.cpp). The per-screen
+// overrides are the PerScreenOverrides parts, and the strip axis of a screen
+// is stripVerticalForScreen() in pages/screenassignments.cpp.
 //
 // All methods here are members of PlasmaZones::SettingsController and use its
 // private state. Same class as settingscontroller.cpp, separate translation

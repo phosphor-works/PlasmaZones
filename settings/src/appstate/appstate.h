@@ -8,6 +8,7 @@
 #include <QStringList>
 #include <QVariantList>
 
+#include "settingstransfer.h"
 #include "whatsnewhistory.h"
 
 #include <functional>
@@ -147,32 +148,6 @@ private:
     Access m_access;
 };
 
-/// Export and import of all settings to and from a file.
-class SettingsTransfer : public QObject
-{
-    Q_OBJECT
-
-public:
-    struct Access
-    {
-        std::function<bool(const QString&)> exportAll;
-        std::function<bool(const QString&)> importAll;
-    };
-
-    explicit SettingsTransfer(Access access, QObject* parent = nullptr);
-
-    /// Writes all settings to @p filePath. False and failed() when it cannot.
-    Q_INVOKABLE bool exportAll(const QString& filePath);
-    /// Reads all settings from @p filePath. False and failed() when it cannot.
-    Q_INVOKABLE bool importAll(const QString& filePath);
-
-Q_SIGNALS:
-    void failed(const QString& reason);
-
-private:
-    Access m_access;
-};
-
 /// The health of the config file: where it is, and whether it can be read.
 class ConfigFileState : public QObject
 {
@@ -265,7 +240,8 @@ public:
         DirtyState::Access dirty;
         EditActions::Access edits;
         ViewState::Access view;
-        SettingsTransfer::Access transfer;
+        /// The `transfer` slice. Not owned. Null when the owner has none.
+        SettingsTransfer* transfer = nullptr;
         ConfigFileState::Access configFile;
         WhatsNewHistory whatsNew;
     };

@@ -469,10 +469,6 @@ public:
         return m_cachedRunningWindows;
     }
 
-    // ── Config export/import ────────────────────────────────────────────────
-    bool exportAllSettings(const QString& filePath);
-    bool importAllSettings(const QString& filePath);
-
     // ── Screen state query ─────────────────────────────────────────────────
     // The Overview page reaches the screen state and assignment methods below
     // through its `assignments` part (ScreenAssignments).
@@ -589,12 +585,6 @@ Q_SIGNALS:
     void algorithmCreated(const QString& algorithmId);
     void algorithmOperationFailed(const QString& reason);
     void layoutOperationFailed(const QString& reason);
-    /// Emitted when exportAllSettings / importAllSettings gives up, and on the
-    /// partial-success path (import landed but animation pages still hold
-    /// pre-import snapshots). Both return a bool too, but no caller sequences on
-    /// it: a refused path, a vanished file, and a non-settings file are one
-    /// `false` wanting different words, which only this signal carries.
-    void settingsTransferFailed(const QString& reason);
     /// Emitted when `resetPage` refuses, and (with an empty page id) when the
     /// factory reset `defaults()` does, for `ReasonResetNotWritten` or
     /// `ReasonConfigUnreadable`. resetPage returns void and stages nothing on
@@ -902,6 +892,9 @@ private:
     /// The app-wide state (dirty pages, edit actions, view mode, daemon,
     /// settings transfer, config file health, release history), as slices.
     AppState* m_appState = nullptr;
+    /// The whole-config export and import: the `transfer` slice of
+    /// m_appState (a QObject child).
+    SettingsTransfer* m_settingsTransfer = nullptr;
     /// The Overview page (MonitorStatePage): a ConfigPage with no settings and
     /// the parts `scope`, `catalog` and `assignments` (m_screenAssignments:
     /// the state of each screen and the staged assignments).
