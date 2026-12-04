@@ -45,7 +45,7 @@ The exit status of run.sh:
 The number in a probe name is the audit finding that the probe came from (F1151). For the later probes, it is the
 issue that the probe covers (#1151, #1153, #1155). Thus two probes can have the same number.
 f1151-touch-forgets-claim is audit finding F1151, and f1151-scroll-visit-back-to-zone is issue #1151. A probe named
-with f and a word (fdrag, fresize, fscale, fsplash) has the name of the behavior that it covers.
+with f and a word (fdrag, ffocus, fresize, fscale, fsplash) has the name of the behavior that it covers.
 
 The flags in the tables:
 
@@ -240,6 +240,7 @@ daemon died or was replaced.
 | fmaximize-daemon-restart-tile / -scroll / -monocle | 1 | a window an engine maximized (a tile or a column maximized to the edges, or a monocle stack) keeps its maximize while the daemon is down and after it returns, with no un-maximize on the way, and a user restore after the restart still restores it |
 | fscale-fixed-device-pixels | 1, S | at scale 1.25, a layout whose fixed zones count device pixels snaps a window to the zone divided by the scale; the same zones counted in logical pixels are the control |
 | fstrip-epoch-seed | 1 | an effect that loads while the daemon runs reads the strip epochs at bring-up, and its first desktop switch retires strip state |
+| ffocus-covered-raise | 1, S | with the Focused animation set to play only for covered windows, swapping focus between windows that do not overlap starts no focus animation. Raising a window over one that covers it starts one on the window that gets the focus, in either order of the focus change and the raise. A window that is uncovered while another one keeps the focus starts none, and a window whose dialog stays above it gets the animation in place of the dialog. In the revealed mode that animation gets the reveal mask. A restore from minimized with its raise at once, a desktop switch, swaps between snapped windows and a window that opens on top start none. A raise a second after the restore starts one. The daemon refuses an unknown mode. Its control shows each swap starting one in the always mode |
 
 ## Follow-up probes
 
