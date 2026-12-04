@@ -132,6 +132,11 @@ QVariantList SettingsCatalog::activeLayoutMatchOptions() const
     return m_layouts.activeLayoutMatchOptions();
 }
 
+DesktopState SettingsCatalog::desktops() const
+{
+    return m_desktops;
+}
+
 int SettingsCatalog::virtualDesktopCount() const
 {
     return m_desktops.count;

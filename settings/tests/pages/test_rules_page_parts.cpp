@@ -6,11 +6,11 @@
  * @brief The Rules page reads its catalogs and helpers as the parts of its
  *        page object (RuleController), not from settingsController.
  *
- * RunningWindows and the refresh action of ScreenAssignments forward to the
- * functions that SettingsController gives them. These cases drive them with
- * fakes, and check that the controller gives the page each part, that the
+ * RunningWindows owns the last window list. These cases drive it with no
+ * daemon, and check that the controller gives the page each part, that the
  * page is registered with passesContext, and that the page QML and its window
- * picker read only the parts.
+ * picker read only the parts. test_overview_config_page covers
+ * ScreenAssignments.
  */
 
 #include <QFile>
@@ -19,7 +19,6 @@
 #include <QTest>
 
 #include "pages/runningwindows.h"
-#include "pages/screenassignments.h"
 
 using namespace PlasmaZones;
 
@@ -100,20 +99,6 @@ private Q_SLOTS:
         QVERIFY(part.cached().isEmpty());
     }
 
-    void assignments_scheduleRefreshForwards()
-    {
-        int refreshes = 0;
-        ScreenAssignments::Access access;
-        access.scheduleRefresh = [&refreshes] {
-            ++refreshes;
-        };
-        ScreenAssignments part(std::move(access));
-        part.scheduleRefresh();
-        QCOMPARE(refreshes, 1);
-        ScreenAssignments none({});
-        none.scheduleRefresh();
-    }
-
     /// The window picker listens to the two signals of the part.
     void windowPicker_handlersNameRealSignals()
     {
@@ -140,7 +125,7 @@ private Q_SLOTS:
         }
         // The part subscribes to the daemon's answer itself.
         QVERIFY(ctor.contains(QStringLiteral("m_runningWindows->subscribeToDaemon(failedSubscriptions);")));
-        QVERIFY(ctor.contains(QStringLiteral("assignments.scheduleRefresh = ")));
+        QVERIFY(ctor.contains(QStringLiteral("m_screenAssignments->subscribeToDaemon(failedSubscriptions);")));
 
         const QString reg = readSource("settings/src/controller/settingscontroller_pageregistration.cpp");
         const int at = reg.indexOf(QStringLiteral("regPage(m_rulesPage, "));

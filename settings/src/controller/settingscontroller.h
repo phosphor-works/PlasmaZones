@@ -22,7 +22,6 @@
 #include <PhosphorEngineRuntime/Settings.h>
 #include "daemoncontroller.h"
 #include "common/hostsettings.h"
-#include "controller/screenstatescache.h"
 #include "utils/screenhelper.h"
 #include <PhosphorEngineRuntime/Constants.h>
 #include <PhosphorEngineRuntime/Enums.h>
@@ -314,16 +313,6 @@ public:
     /// no ConfigPage yet. See scrollingConstants() (pages/scrollingconstants.h).
     QVariantMap scrollingConstants() const;
 
-    /// The daemon's getScreenStates answer (each screen's current desktop,
-    /// activity, resolved assignment and, while it tiles, its tiled-window
-    /// count). Seeded by one blocking call at construction, then re-read
-    /// asynchronously on the daemon's screenStatesChanged, on screen,
-    /// assignment, active-layout and activity changes, when the window regains
-    /// focus and when the Rules page comes into view, while the daemon runs.
-    QVariantList screenStates() const
-    {
-        return m_screenStatesCache.states();
-    }
     QVariantList screens() const
     {
         return m_screenHelper.screens();
@@ -370,50 +359,6 @@ public:
     {
         return m_monitorScope;
     }
-
-    // ── Screen state query ─────────────────────────────────────────────────
-    // The Overview page reaches the screen state and assignment methods below
-    // through its `assignments` part (ScreenAssignments).
-    QVariantList getScreenStates() const;
-    /// The live scrolling strip of @p screenId as zone maps for LayoutThumbnail
-    /// (relativeGeometry + zoneNumber per tile, plus the StripPreviewKey tab
-    /// fields on a tabbed column's tile), from org.phosphor_works.Placement.Scrolling. Empty
-    /// when the screen has no strip right now (not scrolling, no windows,
-    /// daemon down) — the Monitors page falls back to a static strip.
-    QVariantList getScrollingStripPreview(const QString& screenId) const;
-    /// How far @p screenId has worked through its scrolling template's seed
-    /// blueprint, as {"total": int, "used": int}, fetched from
-    /// org.phosphor_works.Placement.Scrolling. An EMPTY map when the screen is not
-    /// scrolling, has no template blueprint, or the daemon is down — the
-    /// Monitors page renders the progress line only for a non-empty answer,
-    /// so an absent daemon reads as "nothing to say" rather than "no starting
-    /// columns".
-    QVariantMap getScrollingBlueprintProgress(const QString& screenId) const;
-    /// The staged (not yet applied) assignment for the (screen × desktop ×
-    /// activity) context, as a map of only the fields that are actually staged.
-    ///
-    /// Key ABSENCE is meaningful and spans three files: staging collapses an EMPTY id to
-    /// "not staged" on the way in (StagingService maps it to nullopt), so once an entry
-    /// is staged, an absent "layoutId" or "algorithmId" here is the echo of a staged
-    /// CLEAR of that field. A present key always carries a non-empty id, and a producer
-    /// must never insert an empty string expecting it to read back as a distinct clear
-    /// state: there is no such state on this map. An absent "mode" means neither an
-    /// explicit mode nor an inferable one was staged.
-    QVariantMap getStagedAssignment(const QString& screenName, int virtualDesktop = 0,
-                                    const QString& activityId = QString()) const;
-
-    // ── Atomic mode+layout staging (overview page) ──────────────────────────
-    /// Stage the context's scrolling template slot. Orthogonal to
-    /// stageAssignmentEntry, which carries no template argument: the Overview
-    /// page calls both when its template dropdown was touched, and only the
-    /// former otherwise, so an untouched slot keeps whatever the daemon holds.
-    /// @p templateId takes a template UUID, an empty string (inherit the
-    /// configured default) or PhosphorZones::NoScrollingTemplate (explicitly
-    /// none).
-    void stageScrollingTemplate(const QString& screenName, int virtualDesktop, const QString& activityId,
-                                const QString& templateId);
-    void stageAssignmentEntry(const QString& screenName, int virtualDesktop, const QString& activityId, int mode,
-                              const QString& snappingLayoutId, const QString& tilingAlgorithmId);
 
     // NOTE: customParamsForAlgorithm / setCustomParam / customParamChanged
     // have moved to AlgorithmTuning.
@@ -504,32 +449,18 @@ Q_SIGNALS:
     /// object at all — so this is effectively a wiring-bug signal there.
     void pageDiscardFailed(const QString& page, const QString& reason);
     void screensChanged();
-    void screenStatesChanged();
     /// Emitted whenever any per-screen override map changes (set or clear,
     /// any domain). MonitorStatePage re-reads the strip direction of the
     /// screen on it.
     void perScreenOverridesChanged();
 
-    // Assignment signals
-    void screenLayoutChanged();
     /// A quick layout slot of any mode changed: an edit, a reset, a discard
     /// or a change in the daemon. Each QuickLayoutSlots part follows it.
     void quickLayoutSlotsChanged();
 
-    // A wake-up, not a difference — contract in settingscontroller_dbuswire.cpp.
-    void scrollingStripChanged(const QString& screenId);
-
     // Internal forwarder for the Settings-NOTIFY meta-object loop —
     // see ctor for rationale (QMetaMethod::fromSignal vs indexOfSlot).
     void _settingsPropertyNotifyForwarder();
-
-public Q_SLOTS:
-    /// Coalesce the requests to re-read each screen's state (the daemon's
-    /// screenStatesChanged, screens, assignments, active layouts, the current
-    /// activity, the window regaining focus, the Rules page coming into view)
-    /// into one refreshScreenStates() through m_screenStatesCache. Public so
-    /// the Rules page can ask.
-    void scheduleScreenStatesRefresh();
 
 private Q_SLOTS:
     void onExternalSettingsChanged();
@@ -550,18 +481,12 @@ private Q_SLOTS:
     /// no page manifest can see (the per-screen overrides): latches the
     /// value-based dirty reconcile off until the next clean transition.
     void onValueBlindSettingsChanged();
-    /// Ask the daemon, asynchronously, for getScreenStates and hand the reply
-    /// to m_screenStatesCache, which publishes it as `screenStates` when it
-    /// differs and keeps the last answer when the call fails. Does nothing
-    /// while the daemon is not running, so no trigger D-Bus-activates it.
-    void refreshScreenStates();
     /// The catalog read the desktops again after a daemon signal: prune the
     /// disabled-desktop entries of removed desktops, but only when the count
     /// came from the daemon (@p fromDaemon).
     void pruneDisabledDesktops(bool fromDaemon);
     /// The same for the disabled-activity entries of removed activities.
     void pruneDisabledActivities();
-    void onScreenLayoutChanged(const QString& screenId, const QString& layoutId, int virtualDesktop);
 
     /// Daemon Rules.rulesChanged → reload m_localRuleStore so the
     /// in-process LayoutRegistry assignment cascade sees rule edits.
@@ -969,12 +894,6 @@ private:
     /// activePageChanged that calls back into setActivePage would
     /// otherwise corrupt the m_loading toggle window.
     bool m_settingActivePage = false;
-
-    // The same wait the layout reload and ScreenHelper's refresh coalesce
-    // over: long enough to fold one burst of daemon signals into one call.
-    static constexpr int ScreenStatesCoalesceMs = 50;
-    // The last getScreenStates answer and its refresh bookkeeping.
-    ScreenStatesCache m_screenStatesCache{ScreenStatesCoalesceMs};
 
     // Daemon-independent layout source, which LayoutStore reads.
     // PhosphorZones::LayoutRegistry opens its own assignments backend + scans the standard

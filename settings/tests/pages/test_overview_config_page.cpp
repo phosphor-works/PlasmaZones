@@ -6,18 +6,37 @@
  * @brief The Overview page (MonitorStatePage): a ConfigPage with no settings
  *        and the parts `scope`, `catalog` and `assignments`.
  *
- * ScreenAssignments forwards each read and write to the functions that
- * SettingsController gives it. These cases drive it with fakes, and check that
- * the page QML reads its parts and no longer reads settingsController.
+ * ScreenAssignments owns the screen states and stages the assignments of the
+ * page. The shaping of the strip preview and the desktop check are plain
+ * functions, pinned first. The part itself is driven over a real catalog and
+ * staging service on the test's private bus, where no daemon answers. The
+ * last cases check that the page QML reads its parts and no longer reads
+ * settingsController.
  */
 
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QList>
 #include <QMetaMethod>
+#include <QSignalSpy>
 #include <QTest>
 
 #include "common/engineruntimenamespace.h"
+#include "helpers/IsolatedConfigGuard.h"
 #include "pages/screenassignments.h"
+#include "pages/settingscatalog.h"
+#include "services/layoutstore.h"
+#include "services/stagingservice.h"
+
+#include <PhosphorEngineRuntime/LayoutBundleBuilder.h>
+#include <PhosphorLayoutApi/LayoutSourceBundle.h>
+#include <PhosphorProtocol/ServiceConstants.h>
+#include <PhosphorTiles/AlgorithmRegistry.h>
+#include <PhosphorRules/RuleStore.h>
+#include <PhosphorZones/LayoutRegistry.h>
+#include <PhosphorZones/ScrollingTemplateStore.h>
+#include <PhosphorZones/ZoneJsonKeys.h>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Settings.h>
@@ -48,68 +67,38 @@ bool hasMethod(const QMetaObject& meta, const QByteArray& name)
     return false;
 }
 
-/// One staged entry of the fake staging service.
-struct Entry
+/// The services that ScreenAssignments reads, as SettingsController builds
+/// them, with the daemon reported as @p running.
+struct Fixture
 {
-    QString screen;
-    int desktop = 0;
-    QString activity;
-    int mode = 0;
-    QString snapping;
-    QString tiling;
-    QString templateId;
-};
+    PlasmaZones::TestHelpers::IsolatedConfigGuard guard;
+    Settings settings;
+    StagingService staging;
+    PhosphorTiles::AlgorithmRegistry algorithms{nullptr};
+    PhosphorZones::ScrollingTemplateStore templates{ConfigDefaults::scrollingTemplatesSubdir()};
+    PhosphorRules::RuleStore rules{ConfigDefaults::rulesFilePath()};
+    PhosphorZones::LayoutRegistry layouts{&rules, ConfigDefaults::layoutsSubdir()};
+    PhosphorLayout::LayoutSourceBundle sources;
+    LayoutStore store{layouts, sources, templates};
+    SettingsCatalog catalog{store};
+    bool running = false;
+    ScreenAssignments part{settings, staging, catalog, [this] {
+                               return running;
+                           }};
 
-/// A fake of the daemon and the staging service.
-struct FakeStore
-{
-    bool running = true;
-    QVariantList cached;
-    QVariantList fresh;
-    QList<Entry> staged;
-
-    ScreenAssignments::Access access()
+    Fixture()
     {
-        ScreenAssignments::Access a;
-        a.daemonRunning = [this] {
-            return running;
-        };
-        a.screenStates = [this] {
-            return cached;
-        };
-        a.readScreenStates = [this] {
-            return fresh;
-        };
-        a.stripPreview = [](const QString& id) {
-            return id == QLatin1String("DP-1") ? QVariantList{QVariantMap{{QStringLiteral("zoneNumber"), 1}}}
-                                               : QVariantList();
-        };
-        a.blueprintProgress = [](const QString& id) {
-            return id == QLatin1String("DP-1") ? QVariantMap{{QStringLiteral("total"), 3}, {QStringLiteral("used"), 1}}
-                                               : QVariantMap();
-        };
-        a.stripVertical = [](const QString& name) {
-            return name == QLatin1String("HDMI-A-1");
-        };
-        a.stagedAssignment = [this](const QString& screen, int desktop, const QString& activity) {
-            for (const Entry& e : std::as_const(staged)) {
-                if (e.screen == screen && e.desktop == desktop && e.activity == activity) {
-                    return QVariantMap{{QStringLiteral("mode"), e.mode}};
-                }
-            }
-            return QVariantMap();
-        };
-        a.stageEntry = [this](const QString& screen, int desktop, const QString& activity, int mode,
-                              const QString& snapping, const QString& tiling) {
-            staged.append({screen, desktop, activity, mode, snapping, tiling, QString()});
-        };
-        a.stageTemplate = [this](const QString& screen, int desktop, const QString& activity,
-                                 const QString& templateId) {
-            staged.append({screen, desktop, activity, 2, QString(), QString(), templateId});
-        };
-        return a;
+        PhosphorEngineRuntime::buildStandardLayoutSourceBundle(sources, &layouts, &algorithms, &templates);
     }
 };
+
+QJsonObject rect(double x, double width)
+{
+    return {{PhosphorZones::ZoneJsonKeys::X, x},
+            {PhosphorZones::ZoneJsonKeys::Y, 0.0},
+            {PhosphorZones::ZoneJsonKeys::Width, width},
+            {PhosphorZones::ZoneJsonKeys::Height, 1.0}};
+}
 
 } // namespace
 
@@ -139,65 +128,121 @@ private Q_SLOTS:
         QVERIFY(!stripVerticalForScreen(settings, QStringLiteral("HDMI-A-1")));
     }
 
-    /// The reads give what the functions give, for the screen that they name.
-    void reads_forward()
+    /// Each object of the reply becomes a zone with its geometry. A zone
+    /// with no number of its own is numbered by the tiles kept, so a skipped
+    /// element leaves no hole, and its id names the screen and the number.
+    void stripPreview_numbersTheKeptTiles()
     {
-        FakeStore store;
-        store.cached = {QVariantMap{{QStringLiteral("screenId"), QStringLiteral("DP-1")}}};
-        store.fresh = {QVariantMap{{QStringLiteral("screenId"), QStringLiteral("HDMI-A-1")}}};
-        ScreenAssignments part(store.access());
-
-        QVERIFY(part.property("daemonRunning").toBool());
-        QCOMPARE(part.property("screenStates").toList(), store.cached);
-        QCOMPARE(part.readScreenStates(), store.fresh);
-        QCOMPARE(part.stripPreview(QStringLiteral("DP-1")).size(), 1);
-        QVERIFY(part.stripPreview(QStringLiteral("HDMI-A-1")).isEmpty());
-        QCOMPARE(part.blueprintProgress(QStringLiteral("DP-1")).value(QStringLiteral("total")).toInt(), 3);
-        QVERIFY(part.stripVertical(QStringLiteral("HDMI-A-1")));
-        QVERIFY(!part.stripVertical(QStringLiteral("DP-1")));
+        QJsonObject numbered = rect(0.5, 0.5);
+        numbered.insert(PhosphorZones::ZoneJsonKeys::ZoneNumber, 7);
+        const QJsonArray reply{rect(0.0, 0.25), QJsonValue(42), rect(0.25, 0.25), numbered};
+        const QVariantList zones = stripPreviewFromRects(QStringLiteral("DP-1"), reply);
+        QCOMPARE(zones.size(), 3);
+        const auto number = [&zones](int i) {
+            return zones.at(i).toMap().value(PhosphorZones::ZoneJsonKeys::ZoneNumber).toInt();
+        };
+        QCOMPARE(number(0), 1);
+        QCOMPARE(number(1), 2);
+        QCOMPARE(number(2), 7);
+        const QVariantMap second = zones.at(1).toMap();
+        QCOMPARE(second.value(PhosphorZones::ZoneJsonKeys::Id).toString(), QStringLiteral("strip:DP-1:2"));
+        const QVariantMap geometry = second.value(PhosphorZones::ZoneJsonKeys::RelativeGeometry).toMap();
+        QCOMPARE(geometry.value(PhosphorZones::ZoneJsonKeys::X).toDouble(), 0.25);
+        QCOMPARE(geometry.value(PhosphorZones::ZoneJsonKeys::Width).toDouble(), 0.25);
+        QVERIFY(!second.contains(PhosphorProtocol::Service::StripPreviewKey::TabCount));
     }
 
-    /// A staged entry and a staged template reach the staging with every
-    /// argument, and the staged read finds the entry of that context only.
-    void writes_stageTheContext()
+    /// The tab count is capped, and the active tab is kept inside it.
+    void stripPreview_boundsTheTabs()
     {
-        FakeStore store;
-        ScreenAssignments part(store.access());
-
-        part.stageEntry(QStringLiteral("DP-1"), 2, QStringLiteral("act"), 1, QStringLiteral("{layout}"),
-                        QStringLiteral("autotile:bsp"));
-        part.stageTemplate(QStringLiteral("HDMI-A-1"), 1, QString(), QStringLiteral("none"));
-
-        QCOMPARE(store.staged.size(), 2);
-        const Entry& entry = store.staged.at(0);
-        QCOMPARE(entry.screen, QStringLiteral("DP-1"));
-        QCOMPARE(entry.desktop, 2);
-        QCOMPARE(entry.activity, QStringLiteral("act"));
-        QCOMPARE(entry.mode, 1);
-        QCOMPARE(entry.snapping, QStringLiteral("{layout}"));
-        QCOMPARE(entry.tiling, QStringLiteral("autotile:bsp"));
-        QCOMPARE(store.staged.at(1).templateId, QStringLiteral("none"));
-
-        QCOMPARE(part.stagedAssignment(QStringLiteral("DP-1"), 2, QStringLiteral("act"))
-                     .value(QStringLiteral("mode"))
-                     .toInt(),
-                 1);
-        QVERIFY(part.stagedAssignment(QStringLiteral("DP-1"), 1, QStringLiteral("act")).isEmpty());
+        QJsonObject tabbed = rect(0.0, 1.0);
+        tabbed.insert(PhosphorProtocol::Service::StripPreviewKey::TabCount, 1000);
+        tabbed.insert(PhosphorProtocol::Service::StripPreviewKey::ActiveTab, 5000);
+        const QVariantMap zone = stripPreviewFromRects(QStringLiteral("DP-1"), QJsonArray{tabbed}).at(0).toMap();
+        const int count = zone.value(PhosphorProtocol::Service::StripPreviewKey::TabCount).toInt();
+        QCOMPARE(count, 64);
+        QCOMPARE(zone.value(PhosphorProtocol::Service::StripPreviewKey::ActiveTab).toInt(), count - 1);
     }
 
-    /// With no functions, the part reads nothing and writes nothing.
-    void emptyAccess_isSafe()
+    /// A negative desktop is never staged. The upper bound holds only for a
+    /// count that came from the daemon: the fallback count is for display.
+    void stageableDesktop_boundsOnlyADaemonCount()
     {
-        ScreenAssignments part({});
-        part.stageEntry(QStringLiteral("DP-1"), 1, QString(), 0, QString(), QString());
-        part.stageTemplate(QStringLiteral("DP-1"), 1, QString(), QString());
-        QVERIFY(!part.daemonRunning());
-        QVERIFY(part.screenStates().isEmpty());
-        QVERIFY(part.readScreenStates().isEmpty());
-        QVERIFY(part.stripPreview(QStringLiteral("DP-1")).isEmpty());
-        QVERIFY(part.blueprintProgress(QStringLiteral("DP-1")).isEmpty());
-        QVERIFY(!part.stripVertical(QStringLiteral("DP-1")));
-        QVERIFY(part.stagedAssignment(QStringLiteral("DP-1"), 1, QString()).isEmpty());
+        DesktopState fallback;
+        QVERIFY(!stageableDesktop(-1, fallback));
+        QVERIFY(stageableDesktop(0, fallback));
+        QVERIFY(stageableDesktop(5, fallback));
+
+        DesktopState fromDaemon;
+        fromDaemon.count = 2;
+        fromDaemon.countFromDaemon = true;
+        QVERIFY(!stageableDesktop(-1, fromDaemon));
+        QVERIFY(stageableDesktop(0, fromDaemon));
+        QVERIFY(stageableDesktop(2, fromDaemon));
+        QVERIFY(!stageableDesktop(3, fromDaemon));
+    }
+
+    /// A staged entry and a staged template reach the staging service and
+    /// are announced, and the staged read finds the entry of that context
+    /// only. An unknown mode or a negative desktop stages nothing.
+    void stage_writesTheStagingService()
+    {
+        Fixture f;
+        QSignalSpy edited(&f.part, &ScreenAssignments::edited);
+
+        f.part.stageEntry(QStringLiteral("DP-1"), 2, QStringLiteral("act"), 1, QString(),
+                          QStringLiteral("autotile:bsp"));
+        QCOMPARE(edited.count(), 1);
+        QVariantMap staged = f.part.stagedAssignment(QStringLiteral("DP-1"), 2, QStringLiteral("act"));
+        QCOMPARE(staged.value(QStringLiteral("mode")).toInt(), 1);
+        QVERIFY(f.part.stagedAssignment(QStringLiteral("DP-1"), 1, QStringLiteral("act")).isEmpty());
+
+        // Desktop 5 is above the fallback count of one, which does not bound.
+        f.part.stageTemplate(QStringLiteral("HDMI-A-1"), 5, QString(), QStringLiteral("none"));
+        QCOMPARE(edited.count(), 2);
+        staged = f.part.stagedAssignment(QStringLiteral("HDMI-A-1"), 5, QString());
+        QCOMPARE(staged.value(QStringLiteral("scrollingTemplateId")).toString(), QStringLiteral("none"));
+        QVERIFY(!staged.contains(QStringLiteral("mode")));
+
+        f.part.stageEntry(QStringLiteral("DP-1"), 1, QString(), 99, QString(), QString());
+        f.part.stageEntry(QStringLiteral("DP-1"), -1, QString(), 0, QString(), QString());
+        f.part.stageTemplate(QStringLiteral("DP-1"), -1, QString(), QString());
+        QCOMPARE(edited.count(), 2);
+        QVERIFY(f.part.stagedAssignment(QStringLiteral("DP-1"), 1, QString()).isEmpty());
+    }
+
+    /// While the daemon is down a refresh makes no call and the states stay
+    /// as they are. The blocking reads give nothing with no daemon.
+    void refresh_withNoDaemonKeepsTheStates()
+    {
+        Fixture f;
+        QSignalSpy changed(&f.part, &ScreenAssignments::screenStatesChanged);
+        QVERIFY(!f.part.daemonRunning());
+        f.part.scheduleRefresh();
+        QTest::qWait(ScreenAssignments::CoalesceMs * 3);
+        QCOMPARE(changed.count(), 0);
+        QVERIFY(f.part.screenStates().isEmpty());
+        QVERIFY(f.part.readScreenStates().isEmpty());
+        QVERIFY(f.part.stripPreview(QString()).isEmpty());
+        QVERIFY(f.part.blueprintProgress(QString()).isEmpty());
+    }
+
+    /// The daemon's screen layout signal is announced to the page, and the
+    /// strip axis read is the settings ladder.
+    void part_announcesALayoutChangeAndReadsTheAxis()
+    {
+        Fixture f;
+        f.running = true;
+        QVERIFY(f.part.daemonRunning());
+        QSignalSpy layout(&f.part, &ScreenAssignments::screenLayoutChanged);
+        QVERIFY(QMetaObject::invokeMethod(&f.part, "onDaemonScreenLayoutChanged",
+                                          Q_ARG(QString, QStringLiteral("DP-1")), Q_ARG(QString, QString()),
+                                          Q_ARG(int, 1)));
+        QCOMPARE(layout.count(), 1);
+        f.settings.setScrollingStripAxis(ConfigDefaults::scrollingStripAxisVertical());
+        QCOMPARE(f.part.stripVertical(QStringLiteral("DP-1")),
+                 stripVerticalForScreen(f.settings, QStringLiteral("DP-1")));
+        QVERIFY(f.part.stripVertical(QStringLiteral("DP-1")));
     }
 
     /// The page reads its parts from `controller`, follows the signals of

@@ -330,7 +330,7 @@ SettingsController::SettingsController(QObject* parent)
             // desktop or activity list that changed.
             m_catalog->refreshAfterDaemonStart();
             m_screenHelper.refreshScreens();
-            scheduleScreenStatesRefresh();
+            m_screenAssignments->scheduleRefresh();
         }
     });
 
@@ -389,9 +389,6 @@ SettingsController::SettingsController(QObject* parent)
     m_catalog = new SettingsCatalog(*m_layoutStore, this);
     connect(m_catalog, &SettingsCatalog::desktopsRefreshed, this, &SettingsController::pruneDisabledDesktops);
     connect(m_catalog, &SettingsCatalog::activitiesRefreshed, this, &SettingsController::pruneDisabledActivities);
-    // currentActivityChanged lands in activitiesChanged too, and each
-    // screen's state names the current activity.
-    connect(m_catalog, &SettingsCatalog::activitiesChanged, this, &SettingsController::scheduleScreenStatesRefresh);
     m_catalog->subscribeToDaemon(failedSubscriptions);
     m_workspaces = new NamedWorkspaces(
         m_settings, m_hostSettings,
@@ -530,48 +527,21 @@ SettingsController::SettingsController(QObject* parent)
     // "overview"), Apply and Discard. A change of the dirty set covers an
     // edit, an Apply, a Discard and a Reset, so the page reads its state again
     // on it. A per-monitor override can change the strip axis.
-    ScreenAssignments::Access assignments;
-    assignments.daemonRunning = [this] {
-        return daemonRunning();
-    };
-    assignments.screenStates = [this] {
-        return screenStates();
-    };
-    assignments.readScreenStates = [this] {
-        return getScreenStates();
-    };
-    assignments.stripPreview = [this](const QString& screenId) {
-        return getScrollingStripPreview(screenId);
-    };
-    assignments.blueprintProgress = [this](const QString& screenId) {
-        return getScrollingBlueprintProgress(screenId);
-    };
-    assignments.stripVertical = [this](const QString& screenName) {
-        return stripVerticalForScreen(m_settings, screenName);
-    };
-    assignments.stagedAssignment = [this](const QString& screenName, int desktop, const QString& activity) {
-        return getStagedAssignment(screenName, desktop, activity);
-    };
-    assignments.stageEntry = [this](const QString& screenName, int desktop, const QString& activity, int mode,
-                                    const QString& snapping, const QString& tiling) {
-        stageAssignmentEntry(screenName, desktop, activity, mode, snapping, tiling);
-    };
-    assignments.stageTemplate = [this](const QString& screenName, int desktop, const QString& activity,
-                                       const QString& templateId) {
-        stageScrollingTemplate(screenName, desktop, activity, templateId);
-    };
-    assignments.scheduleRefresh = [this] {
-        scheduleScreenStatesRefresh();
-    };
-    m_screenAssignments = new ScreenAssignments(std::move(assignments), this);
+    m_screenAssignments = new ScreenAssignments(
+        m_settings, m_staging, *m_catalog,
+        [this] {
+            return daemonRunning();
+        },
+        this);
+    connect(m_screenAssignments, &ScreenAssignments::edited, this, [this] {
+        setNeedsSave(true);
+    });
+    // currentActivityChanged lands in activitiesChanged too, and each
+    // screen's state names the current activity.
+    connect(m_catalog, &SettingsCatalog::activitiesChanged, m_screenAssignments, &ScreenAssignments::scheduleRefresh);
+    m_screenAssignments->subscribeToDaemon(failedSubscriptions);
     connect(this, &SettingsController::daemonRunningChanged, m_screenAssignments,
             &ScreenAssignments::daemonRunningChanged);
-    connect(this, &SettingsController::screenStatesChanged, m_screenAssignments,
-            &ScreenAssignments::screenStatesChanged);
-    connect(this, &SettingsController::screenLayoutChanged, m_screenAssignments,
-            &ScreenAssignments::screenLayoutChanged);
-    connect(this, &SettingsController::scrollingStripChanged, m_screenAssignments,
-            &ScreenAssignments::scrollingStripChanged);
     connect(this, &SettingsController::perScreenOverridesChanged, m_screenAssignments,
             &ScreenAssignments::stripAxisChanged);
     connect(this, &SettingsController::dirtyPagesChanged, m_screenAssignments, &ScreenAssignments::stagingChanged);
@@ -1248,17 +1218,15 @@ SettingsController::SettingsController(QObject* parent)
     // forwarders (and the dirty-tracking guard). Previously refreshScreens
     // ran first and any same-tick screensChanged was lost, leaving QML
     // bindings stale until the next external daemon-driven refresh.
-    connect(&m_screenStatesCache, &ScreenStatesCache::refreshDue, this, &SettingsController::refreshScreenStates);
-    connect(&m_screenStatesCache, &ScreenStatesCache::statesChanged, this, &SettingsController::screenStatesChanged);
-    connect(&m_screenHelper, &ScreenHelper::screensChanged, this, &SettingsController::scheduleScreenStatesRefresh);
+    connect(&m_screenHelper, &ScreenHelper::screensChanged, m_screenAssignments, &ScreenAssignments::scheduleRefresh);
     // The daemon's screenStatesChanged reports each state move. The states
     // are also re-read whenever the window regains focus, which is when the
     // user comes back to look, so a signal missed while the daemon was
-    // restarting cannot leave the tiles stale. refreshScreenStates skips a
-    // daemon that is not running, so focusing the window never starts one.
+    // restarting cannot leave the tiles stale. The refresh skips a daemon
+    // that is not running, so focusing the window never starts one.
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
         if (state == Qt::ApplicationActive) {
-            scheduleScreenStatesRefresh();
+            m_screenAssignments->scheduleRefresh();
         }
     });
     m_screenHelper.connectToDaemonSignals();
@@ -1284,7 +1252,7 @@ SettingsController::SettingsController(QObject* parent)
     // than drawing a stateless pass and redrawing when an asynchronous reply
     // lands. The refresh above may also have scheduled an asynchronous
     // re-read, whose reply republishes only on a difference.
-    m_screenStatesCache.seed(getScreenStates());
+    m_screenAssignments->seed();
 
     // (The Editor page reads its values through its ConfigPage, so no
     // SettingsController-side plumbing is needed here.)
