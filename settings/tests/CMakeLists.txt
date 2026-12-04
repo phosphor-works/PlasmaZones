@@ -893,6 +893,14 @@ target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core plasmazones_c
 target_compile_definitions(test_page_slices PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_page_slices COMMAND test_page_slices)
 
+# PlacementOrder, the staged priority order of one placement mode.
+add_executable(test_placement_order
+    pages/test_placement_order.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/placementorder.cpp
+)
+target_link_libraries(test_placement_order PRIVATE Qt6::Test Qt6::Core plasmazones_core)
+add_test(NAME test_placement_order COMMAND test_placement_order)
+
 # The library pages and the layout context menu read the layout library as
 # parts: LayoutLibrary, AlgorithmCatalog and the order of their mode.
 add_executable(test_layout_library_parts

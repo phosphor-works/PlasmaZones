@@ -525,30 +525,6 @@ SettingsController::SettingsController(QObject* parent)
     // tracking.
     wireWorkspaces();
 
-    // The three ordering pages (and the layout library's Priority sort
-    // availability) bind to the staged*OrderChanged signals only. When
-    // nothing is staged the effective order is the Settings value, so a
-    // settings-layer-only change (factory reset, profile apply, external
-    // config reload) must re-emit the staged signal or those surfaces keep
-    // rendering the stale order until restart. Gated on the optional being
-    // disengaged: an engaged staged edit already shadows the settings value,
-    // and the save()/defaults() flush paths emit their own transition signal
-    // after resetting the optional — this guard is what stops each of those
-    // from double-firing (their Settings write lands while the optional is
-    // still engaged).
-    connect(&m_settings, &Settings::snappingLayoutOrderChanged, this, [this] {
-        if (!m_stagedSnappingOrder.has_value())
-            Q_EMIT stagedSnappingOrderChanged();
-    });
-    connect(&m_settings, &Settings::tilingAlgorithmOrderChanged, this, [this] {
-        if (!m_stagedTilingOrder.has_value())
-            Q_EMIT stagedTilingOrderChanged();
-    });
-    connect(&m_settings, &Settings::scrollingTemplateOrderChanged, this, [this] {
-        if (!m_stagedScrollingOrder.has_value())
-            Q_EMIT stagedScrollingOrderChanged();
-    });
-
     // An external config reload parks while the user has unsaved edits, so it
     // drains on the same signal the dirty tracking above emits.
     connect(this, &SettingsController::dirtyPagesChanged, this, &SettingsController::maybeDrainPendingExternalReload);
@@ -925,74 +901,49 @@ SettingsController::SettingsController(QObject* parent)
     m_snappingShortcutsPage = quickShortcutsPage(QuickSlotModeSnapping);
     m_tilingShortcutsPage = quickShortcutsPage(QuickSlotModeTiling);
     m_scrollingShortcutsPage = quickShortcutsPage(QuickSlotModeScrolling);
-    // The Priority pages have no settings either: the order stages here until
-    // Save, and the dirty tracking of the staged order is isPageDirty's.
-    // @p itemsChanged and @p orderChanged are the signals of this controller
-    // that change the items and the staged order of the mode.
-    // The library page of the same mode reads the order too, as its `order`
-    // part: @p order receives the object.
-    const auto orderingPage = [this](const QString& id, PlacementOrder::Access access, auto itemsChanged,
-                                     auto orderChanged, PlacementOrder*& order) {
-        order = new PlacementOrder(std::move(access), this);
+    // The Priority pages have no settings either: each order part stages its
+    // order until Save, and the dirty mark of the staged order is
+    // isPageDirty's, which an edit reconciles. The library page of the same
+    // mode reads the order too, as its `order` part. @p itemsChanged is the
+    // signal of this controller that changes the items of the mode.
+    const auto orderingPage = [this](const QString& id, PlacementOrder::Mode mode,
+                                     PlacementOrder::Candidates candidates, auto itemsChanged, PlacementOrder*& order) {
+        order = new PlacementOrder(m_settings, mode, std::move(candidates), this);
         connect(this, itemsChanged, order, &PlacementOrder::itemsChanged);
-        connect(this, orderChanged, order, &PlacementOrder::orderChanged);
+        connect(order, &PlacementOrder::edited, this, [this, id] {
+            reconcilePageDirty(id);
+        });
         return new ConfigPage(id, *m_settingsValues, {},
                               {{QStringLiteral("order"), QVariant::fromValue<QObject*>(order)}}, this);
     };
-    m_snappingOrderingPage = orderingPage(QStringLiteral("snapping-ordering"),
-                                          {[this] {
-                                               return resolvedSnappingOrder();
-                                           },
-                                           [this](int from, int to) {
-                                               moveSnappingLayout(from, to);
-                                           },
-                                           [this] {
-                                               resetSnappingOrder();
-                                           },
-                                           [this] {
-                                               return hasCustomSnappingOrder();
-                                           },
-                                           [this] {
-                                               return effectiveSnappingOrder();
-                                           }},
-                                          &SettingsController::layoutsChanged,
-                                          &SettingsController::stagedSnappingOrderChanged, m_snappingOrder);
-    m_tilingOrderingPage = orderingPage(QStringLiteral("tiling-ordering"),
-                                        {[this] {
-                                             return resolvedTilingOrder();
-                                         },
-                                         [this](int from, int to) {
-                                             moveTilingAlgorithm(from, to);
-                                         },
-                                         [this] {
-                                             resetTilingOrder();
-                                         },
-                                         [this] {
-                                             return hasCustomTilingOrder();
-                                         },
-                                         [this] {
-                                             return effectiveTilingOrder();
-                                         }},
-                                        &SettingsController::availableAlgorithmsChanged,
-                                        &SettingsController::stagedTilingOrderChanged, m_tilingOrder);
-    m_scrollingOrderingPage = orderingPage(QStringLiteral("scrolling-ordering"),
-                                           {[this] {
-                                                return resolvedScrollingOrder();
-                                            },
-                                            [this](int from, int to) {
-                                                moveScrollingTemplate(from, to);
-                                            },
-                                            [this] {
-                                                resetScrollingOrder();
-                                            },
-                                            [this] {
-                                                return hasCustomScrollingOrder();
-                                            },
-                                            [this] {
-                                                return effectiveScrollingOrder();
-                                            }},
-                                           &SettingsController::layoutsChanged,
-                                           &SettingsController::stagedScrollingOrderChanged, m_scrollingOrder);
+    const auto layoutRows = [this](bool) {
+        return layouts();
+    };
+    m_snappingOrderingPage = orderingPage(QStringLiteral("snapping-ordering"), PlacementOrder::Mode::Snapping,
+                                          layoutRows, &SettingsController::layoutsChanged, m_snappingOrder);
+    m_tilingOrderingPage = orderingPage(
+        QStringLiteral("tiling-ordering"), PlacementOrder::Mode::Tiling,
+        [this](bool withPreviews) {
+            QVariantList rows = availableAlgorithms();
+            if (withPreviews) {
+                // Stamp the preview here rather than in a QML loop over the
+                // rows, which would cost the page one invokable round-trip per
+                // row. Each stamp runs the algorithm to lay out its preview
+                // zones, which is why a move asks for no previews.
+                for (QVariant& row : rows) {
+                    QVariantMap map = row.toMap();
+                    const QString id = map.value(QStringLiteral("id")).toString();
+                    if (!id.isEmpty()) {
+                        map.insert(QStringLiteral("previewZones"), generateAlgorithmDefaultPreview(id));
+                        row = map;
+                    }
+                }
+            }
+            return rows;
+        },
+        &SettingsController::availableAlgorithmsChanged, m_tilingOrder);
+    m_scrollingOrderingPage = orderingPage(QStringLiteral("scrolling-ordering"), PlacementOrder::Mode::Scrolling,
+                                           layoutRows, &SettingsController::layoutsChanged, m_scrollingOrder);
 
     // The two drag selector pages are per-monitor: the `scope` part and the
     // `overrides` part of their selector. Their settings are Q_PROPERTY on

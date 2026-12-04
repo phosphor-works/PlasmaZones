@@ -562,18 +562,8 @@ bool SettingsController::isPageDirty(const QString& page) const
 
     // Ordering pages: dirty iff a custom order is staged that differs from the
     // saved order (a staged value equal to the saved order is not a change).
-    // Dispatched on the SHARED classifier so adding a third ordering page is a
-    // new enumerator this switch (and Reset, and Discard) must answer for,
-    // rather than a page that quietly falls into the tiling branch.
-    switch (orderingPageKind(page)) {
-    case OrderingPageKind::Snapping:
-        return m_stagedSnappingOrder.has_value() && *m_stagedSnappingOrder != m_settings.snappingLayoutOrder();
-    case OrderingPageKind::Tiling:
-        return m_stagedTilingOrder.has_value() && *m_stagedTilingOrder != m_settings.tilingAlgorithmOrder();
-    case OrderingPageKind::Scrolling:
-        return m_stagedScrollingOrder.has_value() && *m_stagedScrollingOrder != m_settings.scrollingTemplateOrder();
-    case OrderingPageKind::None:
-        break;
+    if (const PlacementOrder* order = placementOrderFor(page)) {
+        return order->isDirty();
     }
 
     // Quick Shortcuts pages: dirty iff a quick-slot edit is staged for the
@@ -699,6 +689,24 @@ bool SettingsController::isPageDirty(const QString& page) const
         }
     }
     return false;
+}
+
+PlacementOrder* SettingsController::placementOrderFor(const QString& page) const
+{
+    // Dispatched on the SHARED classifier, so adding a fourth ordering page is
+    // a new enumerator this switch must answer for, rather than a page that
+    // quietly falls into another mode's order.
+    switch (orderingPageKind(page)) {
+    case OrderingPageKind::Snapping:
+        return m_snappingOrder;
+    case OrderingPageKind::Tiling:
+        return m_tilingOrder;
+    case OrderingPageKind::Scrolling:
+        return m_scrollingOrder;
+    case OrderingPageKind::None:
+        break;
+    }
+    return nullptr;
 }
 
 void SettingsController::reconcilePagesDirty(const QSet<QString>& pages)

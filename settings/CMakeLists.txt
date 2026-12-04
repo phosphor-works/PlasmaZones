@@ -100,7 +100,6 @@ set(plasmazones_settings_SRCS
     src/controller/settingscontroller_transfer.cpp
     # Per-screen autotile/scrolling/zone-selector/strip-selector/gap
     # override wrappers.
-    src/controller/settingscontroller_ordering.cpp
     # Virtual-screen lifecycle methods (getVirtualScreenConfig +
     # apply/remove/stage variants).
     # D-Bus subscription wiring (wireDaemonSubscriptions + reloadLocal

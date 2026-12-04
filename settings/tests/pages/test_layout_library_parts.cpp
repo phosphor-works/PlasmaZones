@@ -6,8 +6,9 @@
  * @brief The three library pages and the layout context menu read the layout
  *        library as parts, not from settingsController.
  *
- * LayoutLibrary, AlgorithmCatalog and the effective order of PlacementOrder
- * forward to the functions that SettingsController gives them. These cases
+ * LayoutLibrary and AlgorithmCatalog forward to the functions that
+ * SettingsController gives them (test_placement_order covers the order part).
+ * These cases
  * drive them with fakes. They also check that each QML call on a part names
  * a real invokable or signal of that part, that the controller wires the
  * parts and registers the pages with passesContext, and that the layout QML
@@ -192,18 +193,6 @@ private Q_SLOTS:
         AlgorithmCatalog empty({});
         QCOMPARE(empty.availableAlgorithms(), QVariantList());
         QCOMPARE(empty.generateAlgorithmPreview(QStringLiteral("bsp"), 4, 0.5, 1, {}), QVariantList());
-    }
-
-    void order_forwardsTheEffectiveOrder()
-    {
-        PlacementOrder::Access access;
-        access.effectiveOrder = [] {
-            return QStringList{QStringLiteral("b"), QStringLiteral("a")};
-        };
-        PlacementOrder order(std::move(access));
-        QCOMPARE(order.effectiveOrder(), (QStringList{QStringLiteral("b"), QStringLiteral("a")}));
-        PlacementOrder none({});
-        QCOMPARE(none.effectiveOrder(), QStringList());
     }
 
     /// The layout QML reads no settingsController, and every name that it

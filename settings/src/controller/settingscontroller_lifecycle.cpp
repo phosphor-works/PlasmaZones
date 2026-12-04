@@ -82,23 +82,12 @@ void SettingsController::adoptOnDiskState()
     scheduleLayoutLoad();
     m_staging.clearAll();
     m_virtualScreenStaging->clear();
-    // Emit stagedXxxChanged only when reset() actually transitions a
-    // non-empty optional to empty. Unconditional emit violates
-    // CLAUDE.md's "only emit signals when value actually changes" rule
-    // and re-walks every QML binding keyed on these signals on every
-    // call, including the startup load when nothing was staged.
-    const bool hadStagedSnap = m_stagedSnappingOrder.has_value();
-    const bool hadStagedTile = m_stagedTilingOrder.has_value();
-    const bool hadStagedScroll = m_stagedScrollingOrder.has_value();
-    m_stagedSnappingOrder.reset();
-    m_stagedTilingOrder.reset();
-    m_stagedScrollingOrder.reset();
-    if (hadStagedSnap)
-        Q_EMIT stagedSnappingOrderChanged();
-    if (hadStagedTile)
-        Q_EMIT stagedTilingOrderChanged();
-    if (hadStagedScroll)
-        Q_EMIT stagedScrollingOrderChanged();
+    // Each order announces only a transition (CLAUDE.md's "only emit
+    // signals when value actually changes" rule), so the startup load with
+    // nothing staged re-walks no binding.
+    for (PlacementOrder* order : {m_snappingOrder, m_tilingOrder, m_scrollingOrder}) {
+        order->discard();
+    }
 }
 
 QString SettingsController::configFilePath() const
@@ -149,32 +138,15 @@ void SettingsController::save()
         m_settings.reloadPreservingLocalEdits();
     }
 
-    // Flush staged ordering INTO Settings, but do not consume the staging yet.
-    // The write has to happen before Settings::save(), because save() is what
-    // persists m_settings, so there is no way to defer it past the outcome.
-    // Consuming the optionals here as well is what made a failed write
-    // invisible: the ordering pages' dirty check is
-    // `staged.has_value() && *staged != m_settings.xxxOrder()`, and this write
-    // makes the two sides EQUAL, so clearing the optional too left the page
-    // reading clean with the reorder unpersisted. The reset, the NOTIFY emits
-    // and the rollback all live at the end of save() now, keyed on whether the
-    // disk write actually landed.
-    const bool hadStagedSnap = m_stagedSnappingOrder.has_value();
-    const bool hadStagedTile = m_stagedTilingOrder.has_value();
-    const bool hadStagedScroll = m_stagedScrollingOrder.has_value();
-    // Captured for the rollback: the values Settings held BEFORE this save
-    // overwrote them. Only meaningful for the slots that were actually staged.
-    const QStringList prevSnappingOrder = hadStagedSnap ? m_settings.snappingLayoutOrder() : QStringList();
-    const QStringList prevTilingOrder = hadStagedTile ? m_settings.tilingAlgorithmOrder() : QStringList();
-    const QStringList prevScrollingOrder = hadStagedScroll ? m_settings.scrollingTemplateOrder() : QStringList();
-    if (hadStagedSnap) {
-        m_settings.setSnappingLayoutOrder(*m_stagedSnappingOrder);
-    }
-    if (hadStagedTile) {
-        m_settings.setTilingAlgorithmOrder(*m_stagedTilingOrder);
-    }
-    if (hadStagedScroll) {
-        m_settings.setScrollingTemplateOrder(*m_stagedScrollingOrder);
+    // Flush the staged orders INTO Settings, but do not consume the staging
+    // yet. The write has to happen before Settings::save(), because save() is
+    // what persists m_settings. Consuming the staged order here as well is
+    // what made a failed write invisible: the ordering pages' dirty check is
+    // `staged != saved`, and this write makes the two sides EQUAL. Each order
+    // settles at the end of save() (endSave), keyed on whether the disk write
+    // actually landed.
+    for (PlacementOrder* order : {m_snappingOrder, m_tilingOrder, m_scrollingOrder}) {
+        order->beginSave();
     }
 
     // Persistence phase (pre-save): staged VS configs need to be in Settings
@@ -341,48 +313,15 @@ void SettingsController::save()
         }
     }
 
-    // Settle the ordering staging now that the disk verdict is known.
-    //
-    // Written: consume the optionals and announce the transition, which is the
-    // clean state the pages read as "nothing staged, Settings holds it".
-    //
-    // Not written: roll Settings back to what it held before and KEEP the
-    // optionals. That combination is what makes the pages honest — the dirty
-    // check compares the staged list against the Settings list, so the two
-    // have to differ again for the reorder to still register as unsaved. No
-    // NOTIFY fires on this path because nothing transitioned; the staged value
-    // the QML reads through effectiveSnappingOrder() is the same one it read
-    // before the save, so the user's order stays on screen.
-    //
-    // The rollback's own NOTIFY is swallowed by onSettingsPropertyChanged's
-    // m_saving guard, which is still raised here, so it cannot re-dirty a page
-    // behind the recompute below.
-    if (configWritten) {
-        if (hadStagedSnap) {
-            m_stagedSnappingOrder.reset();
-        }
-        if (hadStagedTile) {
-            m_stagedTilingOrder.reset();
-        }
-        if (hadStagedScroll) {
-            m_stagedScrollingOrder.reset();
-        }
-        if (hadStagedSnap)
-            Q_EMIT stagedSnappingOrderChanged();
-        if (hadStagedTile)
-            Q_EMIT stagedTilingOrderChanged();
-        if (hadStagedScroll)
-            Q_EMIT stagedScrollingOrderChanged();
-    } else {
-        if (hadStagedSnap) {
-            m_settings.setSnappingLayoutOrder(prevSnappingOrder);
-        }
-        if (hadStagedTile) {
-            m_settings.setTilingAlgorithmOrder(prevTilingOrder);
-        }
-        if (hadStagedScroll) {
-            m_settings.setScrollingTemplateOrder(prevScrollingOrder);
-        }
+    // Settle the staged orders now that the disk verdict is known. Written:
+    // each drops its staged order and announces the transition. Not written:
+    // each rolls Settings back to what it held before and KEEPS its staged
+    // order, so the page still reads as unsaved and the user's order stays on
+    // screen. The rollback's own NOTIFY is swallowed by
+    // onSettingsPropertyChanged's m_saving guard, which is still raised here,
+    // so it cannot re-dirty a page behind the recompute below.
+    for (PlacementOrder* order : {m_snappingOrder, m_tilingOrder, m_scrollingOrder}) {
+        order->endSave(configWritten);
     }
 
     // Defer `m_saving = false` to the next event-loop tick. Although
@@ -474,20 +413,11 @@ void SettingsController::defaults()
 
     m_staging.clearAll();
     m_virtualScreenStaging->clear();
-    // Gate the staged-order NOTIFY emits on transition (same rationale
-    // as load() / save()) — CLAUDE.md emit-on-change rule.
-    const bool hadStagedSnap = m_stagedSnappingOrder.has_value();
-    const bool hadStagedTile = m_stagedTilingOrder.has_value();
-    const bool hadStagedScroll = m_stagedScrollingOrder.has_value();
-    m_stagedSnappingOrder.reset();
-    m_stagedTilingOrder.reset();
-    m_stagedScrollingOrder.reset();
-    if (hadStagedSnap)
-        Q_EMIT stagedSnappingOrderChanged();
-    if (hadStagedTile)
-        Q_EMIT stagedTilingOrderChanged();
-    if (hadStagedScroll)
-        Q_EMIT stagedScrollingOrderChanged();
+    // Each order announces only a transition (same rationale as load() /
+    // save()).
+    for (PlacementOrder* order : {m_snappingOrder, m_tilingOrder, m_scrollingOrder}) {
+        order->discard();
+    }
 
     // Drop the animations page's in-memory dirty memo so the page matches the
     // reset settings. The per-event timing overrides themselves are config
