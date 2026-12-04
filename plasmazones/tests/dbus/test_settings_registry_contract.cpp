@@ -58,6 +58,7 @@
 #include "helpers/SettingsFetchScraper.h"
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/ShaderRegistry.h>
+#include "common/hostsettings.h"
 #include "dbus/settingsadaptor.h"
 #include <PhosphorEngineRuntime/SettingsService.h>
 
@@ -79,6 +80,8 @@ private Q_SLOTS:
     /// and both must be satisfied here:
     ///   - a qobject_cast to the concrete Settings (so a StubSettings is not enough),
     ///   - a non-null profile registry (motionProfileTree hangs off this one).
+    /// PlasmaZones' host settings are not in initializeRegistry() at all: plasmazonesd
+    /// adds them with HostSettings::registerWith, and so does this fixture.
     /// The shader registry is passed for completeness; nothing in initializeRegistry
     /// gates on it. IsolatedConfigGuard keeps the real Settings off the developer's own
     /// config.
@@ -89,7 +92,11 @@ private Q_SLOTS:
         m_shaderRegistry = new ShaderRegistry(nullptr);
         m_profileRegistry = new PhosphorAnimation::PhosphorProfileRegistry(nullptr);
         m_parent = new QObject(nullptr);
-        m_adaptor = new SettingsAdaptor(new SettingsService(m_settings, m_profileRegistry, m_parent), m_parent);
+        auto* service = new SettingsService(m_settings, m_profileRegistry, m_parent);
+        m_adaptor = new SettingsAdaptor(service, m_parent);
+        // PlasmaZones' own settings join the registry the way plasmazonesd adds
+        // them, so a host setting the effect fetches is checked like any other.
+        (new HostSettings(m_settings, m_parent))->registerWith(service);
     }
 
     void cleanup()
@@ -143,7 +150,8 @@ private Q_SLOTS:
                  qPrintable(QStringLiteral("The KWin effect fetches these settings, but SettingsAdaptor does not "
                                            "register them, so getSetting answers with an error and the effect "
                                            "silently keeps its built-in default: %1. Add a REGISTER_*_SETTING line "
-                                           "for each in settingsservice.cpp.")
+                                           "for each in settingsservice.cpp, or for a PlasmaZones host setting, a "
+                                           "registerHostSetting call in HostSettings::registerWith.")
                                 .arg(missing.join(QStringLiteral(", ")))));
     }
 
@@ -178,7 +186,8 @@ private Q_SLOTS:
                  qPrintable(QStringLiteral("The editor fetches these settings, but SettingsAdaptor does not register "
                                            "them, so getSetting answers with an error and the editor silently keeps "
                                            "its built-in default: %1. Add a REGISTER_*_SETTING line for each in "
-                                           "settingsservice.cpp.")
+                                           "settingsservice.cpp, or for a PlasmaZones host setting, a "
+                                           "registerHostSetting call in HostSettings::registerWith.")
                                 .arg(missing.join(QStringLiteral(", ")))));
     }
 

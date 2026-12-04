@@ -10,6 +10,7 @@
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
 #include <PhosphorEngineRuntime/SettingsSchemaChoices.h>
+#include <PhosphorEngineRuntime/SettingsService.h>
 #include <PhosphorPaths/SuiteDirectories.h>
 #include <PhosphorEngineRuntime/Constants.h>
 
@@ -127,6 +128,42 @@ HostSettings::HostSettings(Settings* settings, QObject* parent)
             }
         }
     });
+}
+
+void HostSettings::registerWith(SettingsService* service)
+{
+    // A malformed token is refused at the boundary rather than coerced: the
+    // schema's coercion would store the default and setSetting would report a
+    // write that never happened. The bus carries only {key, type}, no choices.
+    service->registerHostSetting(
+        QStringLiteral("renderingBackend"), QStringLiteral("string"), renderingGroup(), backendKey(),
+        [this]() {
+            return QVariant(renderingBackend());
+        },
+        [this](const QVariant& value) {
+            const QString requested = value.toString().toLower().trimmed();
+            if (!renderingBackendOptions().contains(requested)) {
+                return false;
+            }
+            setRenderingBackend(requested);
+            return true;
+        });
+    // Only "auto" or a well-formed vendor:device pair, in any case or
+    // whitespace variation that normalizes to itself.
+    service->registerHostSetting(
+        QStringLiteral("gpuDevice"), QStringLiteral("string"), renderingGroup(), gpuKey(),
+        [this]() {
+            return QVariant(gpuDevice());
+        },
+        [this](const QVariant& value) {
+            const QString raw = value.toString();
+            const QString normalized = normalizeGpuDevice(raw);
+            if (normalized != raw.toLower().trimmed()) {
+                return false;
+            }
+            setGpuDevice(normalized);
+            return true;
+        });
 }
 
 QString HostSettings::manageKWinPerOutputKey()
