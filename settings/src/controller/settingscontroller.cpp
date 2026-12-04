@@ -1114,6 +1114,17 @@ SettingsController::SettingsController(QObject* parent)
     // Q_PROPERTY on Settings, so its changed() is not connected.
     m_animationsSimplePage =
         domainPage(QStringLiteral("animations-simple"), animationsGeneralPageEntries(), animationParts);
+    // The decoration surface pages edit the decoration tree through the
+    // decoration controller. Their state is not a config entry: the
+    // Decorations tree keeps their dirty mark, Reset and Discard
+    // (isDecorationPage()). The pointer card takes the pointer presets, and
+    // every other card takes the surface presets.
+    const QVariantMap decorationSurfaceParts{{QStringLiteral("shaders"), part(m_decorationPage)},
+                                             {QStringLiteral("presets"), part(m_surfacePresets.get())},
+                                             {QStringLiteral("pointerPresets"), part(m_pointerPresets.get())}};
+    for (const QString& id : pageGroupChildren().value(QStringLiteral("decorations-surfaces"))) {
+        m_decorationSurfacePages.insert(id, domainPage(id, {}, decorationSurfaceParts));
+    }
     m_decorationSetsPage = domainPage(QStringLiteral("decorations-sets"), {},
                                       {{QStringLiteral("sets"), part(m_decorationPage->setsBridge())}});
     m_decorationShadersPage =

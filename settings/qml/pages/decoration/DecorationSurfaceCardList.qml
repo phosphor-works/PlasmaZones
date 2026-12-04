@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * A SettingsFlickable that renders a list of DecorationSurfaceCards with
@@ -34,6 +35,15 @@ import org.kde.kirigami as Kirigami
  */
 SettingsFlickable {
     id: page
+
+    // PageHost sets both before the page's bindings run, because the registry
+    // entry of every page rooted here passes context. `controller` is the
+    // page's ConfigPage, with the decoration controller as its `shaders`
+    // part, the surface presets as its `presets` part and the pointer presets
+    // as its `pointerPresets` part. settingsApp is declared even though the
+    // list does not read it: PageHost passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
 
     /// Ordered list of `{ surfacePath: string, cardLabel: string (i18n),
     /// alwaysEnabled: bool, isParentNode: bool }` —
@@ -115,6 +125,9 @@ SettingsFlickable {
                     cardLabel: cardLoader.modelData.cardLabel
                     alwaysEnabled: cardLoader.modelData.alwaysEnabled === true
                     isParentNode: cardLoader.modelData.isParentNode === true
+                    bridge: page.controller.parts.shaders
+                    presets: page.controller.parts.presets
+                    pointerPresets: page.controller.parts.pointerPresets
                 }
             }
         }

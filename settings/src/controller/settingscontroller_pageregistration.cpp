@@ -618,32 +618,34 @@ void SettingsController::buildApplicationController()
                PhosphorI18n::tr("Library", "@title settings sidebar page"), QString(), QStringLiteral("folder-open"),
                /*collapsible=*/true);
 
-    regVirtual(QStringLiteral("decorations-windows"), QStringLiteral("decorations-surfaces"),
-               PhosphorI18n::tr("Windows", "@title settings sidebar page"),
-               QStringLiteral("pages/decoration/DecorationWindowsPage.qml"), QStringLiteral("window-new"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("decorations-osds"), QStringLiteral("decorations-surfaces"),
-               PhosphorI18n::tr("OSDs", "@title settings sidebar page"),
-               QStringLiteral("pages/decoration/DecorationOsdsPage.qml"), QStringLiteral("dialog-information"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("decorations-popups"), QStringLiteral("decorations-surfaces"),
-               PhosphorI18n::tr("Popups", "@title settings sidebar page"),
-               QStringLiteral("pages/decoration/DecorationPopupsPage.qml"), QStringLiteral("view-presentation"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
-    regVirtual(QStringLiteral("decorations-shell"), QStringLiteral("decorations-surfaces"),
-               PhosphorI18n::tr("Shell", "@title settings sidebar page"),
-               QStringLiteral("pages/decoration/DecorationShellPage.qml"), QStringLiteral("computer"),
-               /*collapsible=*/false,
-               /*divider=*/false, AdvancedOnly);
+    regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-windows")),
+            QStringLiteral("decorations-surfaces"), PhosphorI18n::tr("Windows", "@title settings sidebar page"),
+            QStringLiteral("pages/decoration/DecorationWindowsPage.qml"), QStringLiteral("window-new"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
+            /*counterpartId=*/QString(), /*passesContext=*/true);
+    regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-osds")), QStringLiteral("decorations-surfaces"),
+            PhosphorI18n::tr("OSDs", "@title settings sidebar page"),
+            QStringLiteral("pages/decoration/DecorationOsdsPage.qml"), QStringLiteral("dialog-information"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
+            /*counterpartId=*/QString(), /*passesContext=*/true);
+    regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-popups")),
+            QStringLiteral("decorations-surfaces"), PhosphorI18n::tr("Popups", "@title settings sidebar page"),
+            QStringLiteral("pages/decoration/DecorationPopupsPage.qml"), QStringLiteral("view-presentation"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
+            /*counterpartId=*/QString(), /*passesContext=*/true);
+    regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-shell")), QStringLiteral("decorations-surfaces"),
+            PhosphorI18n::tr("Shell", "@title settings sidebar page"),
+            QStringLiteral("pages/decoration/DecorationShellPage.qml"), QStringLiteral("computer"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
+            /*counterpartId=*/QString(), /*passesContext=*/true);
     // The mouse pointer is a decoration surface like any other: its chain
     // lives at the `pointer` path in the same DecorationProfileTree, so it
     // rides the same card, the same sets and the same per-page reset.
-    regVirtual(QStringLiteral("decorations-pointer"), QStringLiteral("decorations-surfaces"),
-               PhosphorI18n::tr("Pointer", "@title settings sidebar page"),
-               QStringLiteral("pages/decoration/DecorationPointerPage.qml"), QStringLiteral("input-mouse"),
-               /*collapsible=*/false, /*divider=*/false, AdvancedOnly);
+    regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-pointer")),
+            QStringLiteral("decorations-surfaces"), PhosphorI18n::tr("Pointer", "@title settings sidebar page"),
+            QStringLiteral("pages/decoration/DecorationPointerPage.qml"), QStringLiteral("input-mouse"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
+            /*counterpartId=*/QString(), /*passesContext=*/true);
 
     regPage(m_decorationSetsPage, QStringLiteral("decorations-library"),
             PhosphorI18n::tr("Sets", "@title settings sidebar page"),
