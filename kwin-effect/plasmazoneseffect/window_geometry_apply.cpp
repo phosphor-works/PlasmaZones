@@ -1246,7 +1246,10 @@ void PlasmaZonesEffect::clearEnforcedSnapTargetById(const QString& windowId)
     if (windowId.isEmpty() || m_enforcedSnapTargets.isEmpty()) {
         return;
     }
-    if (KWin::EffectWindow* w = findWindowById(windowId)) {
+    // The exact lookup: the fuzzy one falls back to the one other window of the
+    // same app, whose target this would clear. A closed window's own entry
+    // goes on windowDeleted.
+    if (KWin::EffectWindow* w = findWindowByIdExact(windowId)) {
         m_enforcedSnapTargets.remove(w);
     }
 }
@@ -1328,8 +1331,11 @@ void PlasmaZonesEffect::scheduleSnapGeometryWatchdogCheck(KWin::EffectWindow* wi
         ++entryIt->consecutiveReapplies;
         qCInfo(lcEffect) << "Snap rule watchdog re-applying" << target << "for" << wid
                          << "reason=" << reasonCopy.constData() << "current=" << current << "maximized=" << isMaximized;
+        // Bracketed like every other apply: the frame change of a synchronous
+        // commit must not read as an external move, and must not schedule this
+        // check again through the frame hook.
+        const auto applyGuard = geometryApplyScope();
         if (isMaximized) {
-            const auto applyGuard = geometryApplyScope();
             kw->maximize(KWin::MaximizeRestore);
         }
         applyWindowGeometry(safeWindow.data(), target, /*allowDuringDrag=*/false, /*skipAnimation=*/true);
