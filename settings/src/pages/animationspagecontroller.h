@@ -777,6 +777,25 @@ public:
     /// for @p path. Returns an empty map if no ancestor has one.
     Q_INVOKABLE QVariantMap resolvedShaderProfile(const QString& path) const;
 
+    /// The parameter values that @p path plays because an ANCESTOR stores them.
+    ///
+    /// A path that stores no parameter map of its own resolves the map of its
+    /// nearest ancestor that stores one: `ShaderProfile::overlay` replaces a
+    /// parameter map whole, so only that one ancestor's map applies. Those values
+    /// are deltas on top of the resolved preset, the same as a path's own deltas,
+    /// but the card reads only its own map, so without this it showed an
+    /// inherited preset as unmodified while the ancestor's edits played
+    /// (workspace#132).
+    ///
+    /// Walks the chain the way `ShaderProfileTree::resolve` does, through the
+    /// library's own isolation predicates, so the shell subtree inherits nothing
+    /// from above its root.
+    ///
+    /// @return `{ path, label, parameters }`: the ancestor's path, its
+    /// translated label and its stored map. Empty when @p path stores its own
+    /// map, when no ancestor stores a non-empty one, and for an invalid path.
+    Q_INVOKABLE QVariantMap inheritedShaderParameters(const QString& path) const;
+
     /// Assign @p effectId (with optional @p parameters) to @p path.
     /// An empty @p effectId writes an explicit "no effect" sentinel at this
     /// path, which BLOCKS inheritance from every ancestor for it and its

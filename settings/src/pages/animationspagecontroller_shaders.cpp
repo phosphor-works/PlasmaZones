@@ -8,7 +8,7 @@
 //   * User shader directory + shader-pack install
 //     (userShaderDirectoryPath, openUserShaderDirectory, installShaderPack).
 //   * Per-event shader read + override (rawShaderProfile,
-//     resolvedShaderProfile, setShaderOverride, clearShaderOverride,
+//     resolvedShaderProfile, inheritedShaderParameters, setShaderOverride, clearShaderOverride,
 //     shaderOverrideDescendantCount, clearShaderOverrideDescendants,
 //     shaderEffectUsages).
 //
@@ -213,6 +213,44 @@ QVariantMap AnimationsPageController::resolvedShaderProfile(const QString& path)
         resolved.effectId.reset();
     }
     return shaderProfileToMap(resolved);
+}
+
+QVariantMap AnimationsPageController::inheritedShaderParameters(const QString& path) const
+{
+    using namespace PhosphorAnimationShaders;
+    if (!m_settings || !isValidEventPath(path))
+        return {};
+    // A leaf that resolves in isolation takes only its own override.
+    if (shaderPathResolvesInIsolation(path))
+        return {};
+    const ShaderProfileTree& tree = shaderTree();
+    // An engaged map of the path's own, even an empty one, replaces every
+    // ancestor's map in `ShaderProfile::overlay`, so nothing is inherited.
+    if (tree.hasOverride(path) && tree.directOverride(path).parameters.has_value())
+        return {};
+    // The walk of `ShaderProfileTree::resolve`, nearest first: the nearest
+    // ancestor with an engaged map is the last one the overlay applies. The
+    // walk stops at the isolation root, above which nothing reaches the path.
+    const QString isolationRoot = shaderPathIsolationRoot(path);
+    if (path == isolationRoot)
+        return {};
+    QString cursor = PhosphorAnimation::ProfilePaths::parentPath(path);
+    while (!cursor.isEmpty()) {
+        if (tree.hasOverride(cursor)) {
+            const ShaderProfile stored = tree.directOverride(cursor);
+            if (stored.parameters.has_value()) {
+                if (stored.parameters->isEmpty())
+                    return {};
+                return {{QStringLiteral("path"), cursor},
+                        {QStringLiteral("label"), eventLabel(cursor)},
+                        {QStringLiteral("parameters"), *stored.parameters}};
+            }
+        }
+        if (cursor == isolationRoot)
+            break;
+        cursor = PhosphorAnimation::ProfilePaths::parentPath(cursor);
+    }
+    return {};
 }
 
 QStringList AnimationsPageController::stockSuppressedEvents() const

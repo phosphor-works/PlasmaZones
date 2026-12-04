@@ -834,6 +834,111 @@ private Q_SLOTS:
         // parameter map rather than carrying it onto the new pack.
         QVERIFY(!c.rawShaderProfile(leaf).contains(QStringLiteral("parameters")));
     }
+
+    // ── parameter values that an event inherits (workspace#132) ──────
+
+    /// A child event that stores nothing, under a parent with a preset and
+    /// parameter deltas. The child plays the parent's deltas on top of the
+    /// preset, so its card has to know where they come from. Before
+    /// `inheritedShaderParameters` the card read only the child's own map, which
+    /// is empty here, and showed the preset as unmodified.
+    void inheritedShaderParameters_namesTheParentThatStoresTheDeltas()
+    {
+        ControllerFixture fx;
+        [[maybe_unused]] auto& [guard, settings, registry, c] = fx;
+
+        const QString parent = PP::WindowMovement;
+        const QString child = PP::WindowPlaceIn;
+        const QVariantMap deltas{{QStringLiteral("hexSize"), 20.03}, {QStringLiteral("edgeGlow"), 0.49}};
+        QVERIFY(c.setShaderOverride(parent, QStringLiteral("pixelate"), {}));
+        QCOMPARE(c.setShaderPresetOnPaths({parent}, QStringLiteral("big-hexes")), 1);
+        QCOMPARE(c.setShaderParametersOnPaths({parent}, deltas), 1);
+
+        // The state of the issue: the child stores nothing of its own, and its
+        // resolve carries the parent's preset and deltas.
+        QVERIFY(c.rawShaderProfile(child).isEmpty());
+        const QVariantMap resolved = c.resolvedShaderProfile(child);
+        QCOMPARE(resolved.value(QStringLiteral("presetId")).toString(), QStringLiteral("big-hexes"));
+        QCOMPARE(resolved.value(QStringLiteral("parameters")).toMap(), deltas);
+
+        const QVariantMap inherited = c.inheritedShaderParameters(child);
+        QCOMPARE(inherited.value(QStringLiteral("path")).toString(), parent);
+        QCOMPARE(inherited.value(QStringLiteral("label")).toString(), c.eventLabel(parent));
+        QCOMPARE(inherited.value(QStringLiteral("parameters")).toMap(), deltas);
+
+        // The parent's own card reads its own map, so it inherits nothing.
+        QVERIFY(c.inheritedShaderParameters(parent).isEmpty());
+
+        // Reverting the deltas on the parent, which is what the child's card
+        // offers, leaves the child with nothing inherited and keeps the preset.
+        QCOMPARE(c.setShaderParametersOnPaths({parent}, {}), 1);
+        QVERIFY(c.inheritedShaderParameters(child).isEmpty());
+        QCOMPARE(c.resolvedShaderProfile(child).value(QStringLiteral("presetId")).toString(),
+                 QStringLiteral("big-hexes"));
+    }
+
+    /// The nearest ancestor that stores parameters is the one that applies, as
+    /// in `ShaderProfileTree::resolve`: a parameter map replaces the map above
+    /// it whole.
+    void inheritedShaderParameters_takesTheNearestAncestorWithParameters()
+    {
+        ControllerFixture fx;
+        [[maybe_unused]] auto& [guard, settings, registry, c] = fx;
+
+        const QString child = PP::WindowPlaceIn;
+        QVERIFY(c.setShaderOverride(PP::Window, QStringLiteral("pixelate"), {}));
+        QCOMPARE(c.setShaderParametersOnPaths({PP::Window}, QVariantMap{{QStringLiteral("strength"), 0.3}}), 1);
+        // The parent between them stores a preset and no parameters, so it
+        // does not stop the grandparent's map.
+        QCOMPARE(c.setShaderPresetOnPaths({PP::WindowMovement}, QStringLiteral("soft")), 1);
+
+        QCOMPARE(c.inheritedShaderParameters(child).value(QStringLiteral("path")).toString(), PP::Window);
+
+        const QVariantMap nearer{{QStringLiteral("strength"), 0.8}};
+        QCOMPARE(c.setShaderParametersOnPaths({PP::WindowMovement}, nearer), 1);
+        const QVariantMap inherited = c.inheritedShaderParameters(child);
+        QCOMPARE(inherited.value(QStringLiteral("path")).toString(), PP::WindowMovement);
+        QCOMPARE(inherited.value(QStringLiteral("parameters")).toMap(), nearer);
+    }
+
+    /// An event with parameters of its own inherits none: its map replaces the
+    /// ancestor's whole, so its card shows its own deltas as before.
+    void inheritedShaderParameters_isEmptyWhenTheEventStoresParameters()
+    {
+        ControllerFixture fx;
+        [[maybe_unused]] auto& [guard, settings, registry, c] = fx;
+
+        const QString parent = PP::WindowMovement;
+        const QString child = PP::WindowPlaceIn;
+        QVERIFY(c.setShaderOverride(parent, QStringLiteral("pixelate"), {}));
+        QCOMPARE(c.setShaderPresetOnPaths({parent}, QStringLiteral("big-hexes")), 1);
+        QCOMPARE(c.setShaderParametersOnPaths({parent}, QVariantMap{{QStringLiteral("hexSize"), 20.0}}), 1);
+        QCOMPARE(c.setShaderParametersOnPaths({child}, QVariantMap{{QStringLiteral("edgeGlow"), 0.4}}), 1);
+
+        QVERIFY(c.inheritedShaderParameters(child).isEmpty());
+        // And an ancestor with no parameters gives nothing to inherit.
+        QCOMPARE(c.setShaderParametersOnPaths({parent, child}, {}), 2);
+        QVERIFY(c.inheritedShaderParameters(child).isEmpty());
+    }
+
+    /// The shell subtree inherits only from its own root, so the parameters of
+    /// an ancestor above that root do not reach it.
+    void inheritedShaderParameters_stopsAtTheIsolationRoot()
+    {
+        ControllerFixture fx;
+        [[maybe_unused]] auto& [guard, settings, registry, c] = fx;
+
+        const QString leaf = PP::ShellAppletPopupShow;
+        QCOMPARE(PhosphorAnimationShaders::shaderPathIsolationRoot(leaf), PP::Shell);
+        QVERIFY(c.setShaderOverride(PP::Global, QStringLiteral("pixelate"), {}));
+        QCOMPARE(c.setShaderParametersOnPaths({PP::Global}, QVariantMap{{QStringLiteral("strength"), 0.3}}), 1);
+        QVERIFY(c.inheritedShaderParameters(leaf).isEmpty());
+        QVERIFY(c.inheritedShaderParameters(PP::Shell).isEmpty());
+
+        QVERIFY(c.setShaderOverride(PP::Shell, QStringLiteral("pixelate"), {}));
+        QCOMPARE(c.setShaderParametersOnPaths({PP::Shell}, QVariantMap{{QStringLiteral("strength"), 0.6}}), 1);
+        QCOMPARE(c.inheritedShaderParameters(leaf).value(QStringLiteral("path")).toString(), PP::Shell);
+    }
 };
 
 QTEST_MAIN(TestAnimationsShaderParamWrites)

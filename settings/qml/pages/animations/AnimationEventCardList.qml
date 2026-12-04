@@ -51,6 +51,13 @@ SettingsFlickable {
     /// and makes the card write its edits to those extra paths as well
     /// (see AnimationEventCard.mirrorPaths).
     property var eventModel: []
+    /// `eventLabel` by `eventPath`, so a card can name an ancestor card of this page.
+    readonly property var _eventLabels: {
+        const labels = {};
+        for (const entry of page.eventModel)
+            labels[entry.eventPath] = entry.eventLabel;
+        return labels;
+    }
     /// Optional orientation banner rendered above the cards. Empty = none.
     /// Pages with an "All" cascade parent use it for a short inheritance
     /// explainer, mirroring the decoration surface pages.
@@ -271,6 +278,7 @@ SettingsFlickable {
                     // Optional per-entry write-mirrors, so one card can
                     // drive a group of analogous events.
                     mirrorPaths: cardLoader.modelData.mirrorPaths || []
+                    pageEventLabels: page._eventLabels
                 }
             }
         }

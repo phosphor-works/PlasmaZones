@@ -86,6 +86,15 @@ RowLayout {
     /// is a bug this row has already had once. Required makes that a build
     /// failure instead.
     required property var deltas
+    /// The parameter map that the assignment plays because an ANCESTOR stores it,
+    /// or empty. Only a host with an inheriting tree behind it has one: an
+    /// animation event that stores no map of its own plays its nearest ancestor's
+    /// map on top of the preset, so it does not play the preset as saved either.
+    /// Kept apart from `deltas` because the edits are not this assignment's: the
+    /// row names the ancestor, and its revert acts on that ancestor.
+    property var inheritedDeltas: ({})
+    /// The label of the ancestor that stores `inheritedDeltas`.
+    property string inheritedFrom: ""
 
     /// Emitted when the user picks a different preset (or None). The host
     /// writes it to the assignment; this row does not persist anything itself.
@@ -95,6 +104,10 @@ RowLayout {
     /// no deltas of its own, so the host writes an EMPTY map (not nullopt,
     /// which would un-engage the override) and the preset supplies everything.
     signal revertRequested
+    /// Emitted when the user reverts the ancestor's edits (`inheritedDeltas`). The
+    /// host drops the parameter map on that ancestor, which changes every event
+    /// that inherits from it.
+    signal inheritedRevertRequested
     // There is deliberately NO `presetsChanged` signal here. One existed, emitted at
     // five sites, with zero consumers: every host instead subscribes to the BRIDGE's
     // own `presetsChanged`, which the bridge relays from the registry
@@ -172,6 +185,11 @@ RowLayout {
         return false;
     }
 
+    /// True when the assignment has no edits of its own on the preset, but plays
+    /// the edits that an ancestor stores (`inheritedDeltas`). The own state wins:
+    /// an assignment with its own map plays no ancestor's map at all.
+    readonly property bool _inheritedModified: root._hasPreset && !root._presetMissing && !root._modified && root.inheritedFrom.length > 0 && Object.keys(root.inheritedDeltas || {}).length > 0
+
     function _indexOfId(id) {
         for (let i = 0; i < root._rows.length; ++i) {
             if (root._rows[i].id === id)
@@ -233,7 +251,13 @@ RowLayout {
         // screen reader reaches only by moving on. Fold it in here too, so a user
         // who tabs to the combo is told the assignment diverges from the preset —
         // the one state this row exists to say out loud.
-        Accessible.description: root._modified ? i18nc("@info:whatsthis", "Named parameter preset for this shader pack. This assignment has edits on top of it.") : i18nc("@info:whatsthis", "Named parameter preset for this shader pack.")
+        Accessible.description: {
+            if (root._modified)
+                return i18nc("@info:whatsthis", "Named parameter preset for this shader pack. This assignment has edits on top of it.");
+            if (root._inheritedModified)
+                return i18nc("@info:whatsthis %1 is the name of an animation event", "Named parameter preset for this shader pack. %1 has edits on top of it, which apply here too.", root.inheritedFrom);
+            return i18nc("@info:whatsthis", "Named parameter preset for this shader pack.");
+        }
 
         // "None" is a real first entry rather than an empty row, because
         // clearing a preset is a thing the user does deliberately and it needs
@@ -306,6 +330,29 @@ RowLayout {
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.text: text
         onClicked: root.revertRequested()
+    }
+
+    // The inherited state: the edits are on an ancestor, so the label names it and
+    // the revert acts there. Separate controls rather than new text on the two
+    // above, because the revert reaches every event that inherits from the
+    // ancestor, which its tooltip has to say.
+    QQC2.Label {
+        visible: root._inheritedModified
+        text: i18nc("@info shader preset has edits on an ancestor event, %1 is its name", "Modified on %1", root.inheritedFrom)
+        color: Kirigami.Theme.neutralTextColor
+        font: Kirigami.Theme.smallFont
+        Layout.alignment: Qt.AlignVCenter
+    }
+
+    QQC2.ToolButton {
+        visible: root._inheritedModified
+        icon.name: "edit-undo"
+        display: QQC2.AbstractButton.IconOnly
+        text: i18nc("@action:button %1 is the name of an animation event", "Revert the edits on %1", root.inheritedFrom)
+        Accessible.name: text
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.text: i18nc("@info:tooltip %1 is the name of an animation event", "Remove the edits on %1. Then %1 and every event that inherits from it use the values of the preset.", root.inheritedFrom)
+        onClicked: root.inheritedRevertRequested()
     }
 
     QQC2.ToolButton {
