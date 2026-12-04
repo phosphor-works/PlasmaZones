@@ -7,7 +7,9 @@
  *        the managed-frame float-back refusal, the untracked-window
  *        no-engine contract (frozen per-mode snap slot preserved), and the
  *        excluded-window close guard (no new record for a window excluded by
- *        the minimum size or a rule, an own record kept current).
+ *        the minimum size or a rule, an own record kept current), and the
+ *        never-adopted close guard (no new record for a window that closes on
+ *        a scrolling or autotile screen before its engine adopted it).
  *
  * Unlike test_wta_convenience's shared fixture, these tests wire a REAL
  * ScreenManager (FakePhysicalScreenSource): the untracked-window regression only
@@ -857,6 +859,92 @@ private Q_SLOTS:
         const auto rec = wta->service()->placementStore().peek(kept, keptApp);
         QVERIFY(rec);
         QCOMPARE(rec->freeGeometryFor(screenId), smallFrame);
+    }
+
+    // #1387: a window that closes on a scrolling screen before the engine
+    // adopted it leaves no record. At login, Vesktop's splash opens while the
+    // daemon starts and closes before the scrolling engine takes it. Recorded
+    // by the engine-miss fallback, its frame became a floating record in the
+    // app's bucket, and the main window opening next took it as a reopen and
+    // floated instead of taking a column. Two contrasts show the refusal is
+    // that case only. A window with a record of its own on the scrolling
+    // screen keeps it current, and the same splash on a snapping screen still
+    // records its float-back. Mutation: drop the tiling-screen arm of the gate
+    // and the main window takes the splash's floating record.
+    void testCloseBeforeAdoptionOnScrollingScreenLeavesNoRecord()
+    {
+        PhosphorScreens::FakePhysicalScreenSource fake;
+        fake.addScreen(QStringLiteral("DP-1"), QRect(0, 0, 1920, 1080), QStringLiteral("DP-1"));
+        fake.addScreen(QStringLiteral("DP-2"), QRect(1920, 0, 1920, 1080), QStringLiteral("DP-2"));
+        PhosphorScreens::ScreenManager screenMgr(
+            PhosphorScreens::ScreenManagerConfig{.physicalScreenSource = &fake, .useGeometrySensors = false});
+        screenMgr.start();
+
+        PhosphorEngine::WindowRegistry registry;
+        for (const auto& [windowId, app] : {std::pair{QStringLiteral("splash"), QStringLiteral("vesktop")},
+                                            std::pair{QStringLiteral("snapsplash"), QStringLiteral("snapapp")},
+                                            std::pair{QStringLiteral("kept"), QStringLiteral("keptapp")}}) {
+            PhosphorEngine::WindowMetadata metadata;
+            metadata.appId = app;
+            metadata.isMinimized = false;
+            registry.upsert(windowId, metadata);
+        }
+        // Engine before parent — see testMinimizedCapturePreservesPreMinimizePlacement.
+        std::unique_ptr<SnapEngine> snap;
+        QObject parent;
+        auto* wta =
+            new WindowTracker(m_layoutManager, m_zoneDetector, &screenMgr, m_settings, nullptr, nullptr, &parent);
+        wta->setWindowRegistry(&registry);
+        snap = std::make_unique<SnapEngine>(m_layoutManager, wta->service(), m_zoneDetector, nullptr, nullptr);
+        snap->setEngineSettings(m_settings);
+        wta->service()->setSnapState(snap->snapState());
+        wta->service()->setSnapEngine(snap.get());
+        wta->setEngines(snap.get(), nullptr, nullptr);
+        // DP-1 scrolls and DP-2 snaps, as the daemon's routing resolves them.
+        wta->service()->setModeEngineIdResolver([](const QString&, const QString& screenId) {
+            return screenId == QLatin1String("DP-1") ? QString(PhosphorEngine::WindowPlacement::scrollingEngineId())
+                                                     : QString(PhosphorEngine::WindowPlacement::snapEngineId());
+        });
+        const auto teardown = qScopeGuard([wta, &snap] {
+            wta->service()->setModeEngineIdResolver({});
+            wta->setEngines(nullptr, nullptr, nullptr);
+            wta->service()->setSnapState(nullptr);
+            wta->service()->setSnapEngine(nullptr);
+            snap.reset();
+            wta->setWindowRegistry(nullptr);
+        });
+        auto& store = wta->service()->placementStore();
+        const QString scrolling = QStringLiteral("DP-1");
+
+        const QString splash = QStringLiteral("vesktop|splash");
+        const QString app = wta->service()->currentAppIdFor(splash);
+        wta->setFrameGeometry(splash, 810, 365, 300, 350);
+        wta->windowClosed(splash, scrolling);
+        QVERIFY2(!store.peek(QStringLiteral("vesktop|main"), app),
+                 "a window that closed before its scrolling engine adopted it must leave no record");
+        QVERIFY2(!store.takeForReopen(QString(PhosphorEngine::WindowPlacement::scrollingEngineId()),
+                                      QStringLiteral("vesktop|main"), app, scrolling),
+                 "the app's main window must find no floating record to reopen into");
+
+        const QString kept = QStringLiteral("keptapp|kept");
+        const QString keptApp = wta->service()->currentAppIdFor(kept);
+        wta->service()->recordFreeGeometry(kept, scrolling, QRect(100, 100, 800, 600), true);
+        const QRect keptFrame(200, 150, 900, 700);
+        wta->setFrameGeometry(kept, keptFrame.x(), keptFrame.y(), keptFrame.width(), keptFrame.height());
+        wta->windowClosed(kept, scrolling);
+        const auto keptRec = store.peek(kept, keptApp);
+        QVERIFY(keptRec);
+        QCOMPARE(keptRec->freeGeometryFor(scrolling), keptFrame);
+
+        const QString snapping = QStringLiteral("DP-2");
+        const QString snapSplash = QStringLiteral("snapapp|snapsplash");
+        const QString snapApp = wta->service()->currentAppIdFor(snapSplash);
+        const QRect snapFrame(2730, 365, 300, 350);
+        wta->setFrameGeometry(snapSplash, snapFrame.x(), snapFrame.y(), snapFrame.width(), snapFrame.height());
+        wta->windowClosed(snapSplash, snapping);
+        const auto snapRec = store.peek(snapSplash, snapApp);
+        QVERIFY2(snapRec, "an untracked window on a snapping screen still records its float-back at close");
+        QCOMPARE(snapRec->freeGeometryFor(snapping), snapFrame);
     }
 
     // Close DURING a fullscreen hold: the window's frame is the output rect.
