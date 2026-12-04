@@ -1082,6 +1082,16 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         COMPILE_OPTIONS "-fno-lto;-Wno-maybe-uninitialized")
 endif()
 
+# The combo boxes that replace the popup of the desktop style, loaded from the
+# source tree under that style. The test skips itself when the style is not
+# installed.
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Qml Quick QuickControls2)
+add_executable(test_combo_popup_delegates components/test_combo_popup_delegates.cpp)
+target_link_libraries(test_combo_popup_delegates PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick
+    Qt6::QuickControls2)
+target_compile_definitions(test_combo_popup_delegates PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_combo_popup_delegates COMMAND test_combo_popup_delegates)
+
 # ─── ABOVE THIS LINE: ADD NEW TESTS ───
 # The isolation reads the TESTS of this folder, so a test registered below it
 # runs on the user's session bus and in the user's XDG folders. The root

@@ -525,7 +525,13 @@ ComboBox {
             Kirigami.Theme.inherit: false
             clip: true
             implicitHeight: contentHeight
-            model: root.delegateModel
+            // The list takes the delegates only while the popup is visible.
+            // The desktop style builds its own popup, a Menu whose Repeater
+            // uses the same delegateModel, before this one replaces it. That
+            // Menu stays alive, hidden. Two views that create delegates from
+            // one model at the same time move the items between parents, and
+            // Qt logs "QQuickItem::stackBefore: Cannot stack ...".
+            model: pop.visible ? root.delegateModel : null
             currentIndex: root.highlightedIndex
             highlightMoveDuration: 0
 
