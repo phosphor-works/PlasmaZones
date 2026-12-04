@@ -184,15 +184,14 @@ class SettingsController : public QObject
     // Per-page sub-controllers still read off this object. A page whose
     // registry entry passes context receives its own controller from PageHost
     // as `controller`. Such a page has no property here unless code outside
-    // the page also reads its controller: generalPage, overlaysPage and
-    // profilesPage stay for those readers (other pages, cards and Main.qml),
+    // the page also reads its controller: overlaysPage and profilesPage stay
+    // for those readers (other pages, cards and Main.qml),
     // while the Editor, Tiling → Window and Decorations → General pages have
     // none. algorithmTuning is the `tuning` part of the Tiling pages, which
     // the Rules page reads for the custom parameters of an algorithm.
     //
     Q_PROPERTY(OverlaysPageController* overlaysPage READ overlaysPage CONSTANT)
     Q_PROPERTY(AlgorithmTuning* algorithmTuning READ algorithmTuning CONSTANT)
-    Q_PROPERTY(GeneralPageController* generalPage READ generalPage CONSTANT)
     Q_PROPERTY(AnimationsPageController* animationsPage READ animationsPage CONSTANT)
     // Decoration drill-down — per-surface chains of decoration shader packs,
     // resolved through a DecorationProfileTree. QML reads
@@ -600,10 +599,6 @@ public:
     // ── Page sub-controllers ─────────────────────────────────────────────
     OverlaysPageController* overlaysPage() const;
     AlgorithmTuning* algorithmTuning() const;
-    GeneralPageController* generalPage() const
-    {
-        return m_generalPage;
-    }
     AnimationsPageController* animationsPage() const
     {
         return m_animationsPage;
@@ -1258,7 +1253,12 @@ private:
     /// and its page data, with the parts `scope` (m_monitorScope) and
     /// `overrides` (m_autotileOverrides).
     ConfigPage* m_windowAppearancePage = nullptr;
-    GeneralPageController* m_generalPage = nullptr;
+    /// General: a ConfigPage over m_settingsValues and its page data
+    /// (generalPageEntries()), with the part `general` (m_generalController:
+    /// the startup snapshots, the GPU list, the slider bounds and the cava
+    /// probe).
+    GeneralPageController* m_generalController = nullptr;
+    ConfigPage* m_generalPage = nullptr;
     /// Parented to `this` so Qt manages lifetime. Every consumer is also a child
     /// of this controller, and `~QObject` deletes children in INSERTION order
     /// (QObjectPrivate::deleteChildren walks the child list front to back — it

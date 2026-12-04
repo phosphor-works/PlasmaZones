@@ -258,7 +258,6 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
     // would break the one-owner invariant — their dirty/Reset/Discard delegate
     // through simplePageBackingPages() instead. The Windows appearance page IS
     // config-backed (Windows.* + Gaps.*), so it lists its owned keys here.
-    using CD = ConfigDefaults;
     static const QHash<QString, Settings::ConfigKeyList> manifest{
     // The dynamic-workspaces pages, compiled in with the feature. Their
     // schema rows stay declared in every build, but no page shows them in a
@@ -268,43 +267,12 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
         {QStringLiteral("workspaces-named"), PhosphorControl::configKeys(workspacesNamedPageEntries())},
         {QStringLiteral("workspaces-shortcuts"), PhosphorControl::configKeys(workspacesShortcutsPageEntries())},
 #endif
-        {QStringLiteral("general"),
-         {
-             {HostSettings::renderingGroup(), HostSettings::backendKey()},
-             {HostSettings::renderingGroup(), HostSettings::gpuKey()},
-             // Shader Effects moved here from overlays-appearance, and
-             // the Shaders.Audio group (the full CAVA parameter set) lives with
-             // it: frame rate + audio spectrum drive EVERY shader category
-             // (overlay, animation, surface decoration), not just snapping
-             // overlays.
-             {CD::shadersGroup(), CD::frameRateKey()},
-             {CD::shadersAudioGroup(), CD::enabledKey()},
-             {CD::shadersAudioGroup(), CD::barsKey()},
-             {CD::shadersAudioGroup(), CD::autosensKey()},
-             {CD::shadersAudioGroup(), CD::sensitivityKey()},
-             {CD::shadersAudioGroup(), CD::noiseReductionKey()},
-             {CD::shadersAudioGroup(), CD::lowerCutoffHzKey()},
-             {CD::shadersAudioGroup(), CD::higherCutoffHzKey()},
-             {CD::shadersAudioGroup(), CD::monstercatKey()},
-             {CD::shadersAudioGroup(), CD::wavesKey()},
-             {CD::shadersAudioGroup(), CD::channelModeKey()},
-             {CD::shadersAudioGroup(), CD::reverseKey()},
-             {CD::shadersAudioGroup(), CD::extraSmoothingKey()},
-             {CD::shadersAudioGroup(), CD::inputMethodKey()},
-             {CD::shadersAudioGroup(), CD::inputSourceKey()},
-             {CD::snappingBehaviorWindowHandlingGroup(), CD::suppressDefaultLayoutAssignmentKey()},
-             // The OSD card also lives on General; its five settings share the
-             // snappingEffectsGroup with the appearance page's showNumbers/
-             // flashOnSwitch keys but are distinct keys, so the one-owner
-             // invariant holds.
-             {CD::snappingEffectsGroup(), CD::osdOnLayoutSwitchKey()},
-             {CD::snappingEffectsGroup(), CD::osdOnDesktopSwitchKey()},
-             {CD::snappingEffectsGroup(), CD::navigationOsdKey()},
-             {CD::snappingEffectsGroup(), CD::osdStyleKey()},
-             {CD::snappingEffectsGroup(), CD::overlayDisplayModeKey()},
-             {CD::exclusionsGroup(), CD::minimumWindowWidthKey()},
-             {CD::exclusionsGroup(), CD::minimumWindowHeightKey()},
-         }},
+        // General: rendering (two HostSettings keys), shader effects, the
+        // audio spectrum, the layout assignment switch, the OSD card and the
+        // minimum window size. The OSD keys share snappingEffectsGroup with
+        // the appearance page's showNumbers/flashOnSwitch keys but are
+        // distinct keys, so the one-owner invariant holds.
+        {QStringLiteral("general"), PhosphorControl::configKeys(generalPageEntries())},
         // The keys of a ConfigPage come from its page data. The data of
         // Snapping > Overlay holds the enable switch of the mode
         // (Snapping.enabled): the page owns it so that a pending flip of the

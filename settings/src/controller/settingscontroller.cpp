@@ -444,8 +444,8 @@ SettingsController::SettingsController(QObject* parent)
             // The freshly started daemon has just read the current rendering
             // config, so the General page's "restart required" banner must
             // stop comparing against the values this app started with.
-            if (m_generalPage) {
-                m_generalPage->rebaselineStartupSnapshots();
+            if (m_generalController) {
+                m_generalController->rebaselineStartupSnapshots();
             }
             // Daemon just came online — reload all D-Bus-dependent data.
             // scheduleLayoutLoad() and ScreenHelper::refreshScreens() emit their
@@ -900,15 +900,21 @@ SettingsController::SettingsController(QObject* parent)
                         {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)}},
                        this);
 
-    // General page sub-controller — owns rendering-backend picker data, the
-    // shader frame-rate and audio-spectrum bounds with the cava probe, and
-    // the animation bounds. Its startup backend snapshot is captured at ctor
+    // General page — its `general` part owns the rendering-backend picker
+    // data, the shader frame-rate and audio-spectrum bounds with the cava
+    // probe, and the window-filtering bounds. Its startup backend snapshot is captured at ctor
     // time, so this must run AFTER m_settings is fully initialised (which is
     // guaranteed by it being a value member: the member-init list runs to
     // completion before any of this ctor body does. Declaration position has
     // nothing to do with it — m_localRuleStore is the first member, and says
     // so itself).
-    m_generalPage = new GeneralPageController(m_hostSettings, this);
+    m_generalController = new GeneralPageController(m_hostSettings, this);
+    // Its keys are Q_PROPERTY on Settings, and the two HostSettings keys reach
+    // dirty tracking through Settings::hostValueChanged, so no changed() of
+    // this page is connected.
+    m_generalPage =
+        new ConfigPage(QStringLiteral("general"), *m_settingsValues, generalPageEntries(),
+                       {{QStringLiteral("general"), QVariant::fromValue<QObject*>(m_generalController)}}, this);
 
     // Animation shader registry — settings-side mirror of the daemon's.
     // Both processes scan the same XDG dirs independently; FS watching

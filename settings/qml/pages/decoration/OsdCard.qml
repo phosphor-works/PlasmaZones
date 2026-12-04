@@ -12,11 +12,13 @@ import org.kde.kirigami as Kirigami
  * Contains OSD toggle, style, and overlay display mode settings.
  *
  * Required properties:
+ *   - controller: the ConfigPage of the host page, for the picker options
  *   - appSettings: the settings backend object
  */
 Item {
     id: osdRoot
 
+    required property QtObject controller
     required property var appSettings
 
     Layout.fillWidth: true
@@ -98,7 +100,7 @@ Item {
                     // Value-keyed rather than index-keyed: the stored enum no
                     // longer has to match this list's ordering.
                     storedValue: osdRoot.appSettings.osdStyle
-                    model: settingsController.valueOptions("Snapping.Effects", "OsdStyle")
+                    model: osdRoot.controller.options("osdStyle")
                     onActivated: osdRoot.appSettings.osdStyle = currentValue
                 }
             }
@@ -115,7 +117,7 @@ Item {
                     textRole: "text"
                     valueRole: "value"
                     storedValue: osdRoot.appSettings.overlayDisplayMode
-                    model: settingsController.valueOptions("Snapping.Effects", "OverlayDisplayMode")
+                    model: osdRoot.controller.options("overlayDisplayMode")
                     onActivated: osdRoot.appSettings.overlayDisplayMode = currentValue
                 }
             }

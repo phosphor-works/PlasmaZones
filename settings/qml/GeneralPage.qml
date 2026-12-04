@@ -13,12 +13,17 @@ SettingsFlickable {
 
     // PageHost sets both before the page's bindings run, because this page's
     // registry entry passes context (PageRegistry::Entry::passesContext).
-    // `controller` is this page's GeneralPageController. settingsApp is
+    // `controller` is this page's ConfigPage. settingsApp is
     // declared even though this page does not read it: PageHost passes it to
     // every such page, and assigning it to a page that lacks the property
     // logs an error on every build.
     required property QtObject controller
     required property ApplicationController settingsApp
+
+    // The `general` part (GeneralPageController): the startup rendering
+    // snapshots, the GPU list, the slider bounds and the cava probe. The
+    // options of each picker come from controller.options(anchor).
+    readonly property QtObject general: root.controller.parts.general
 
     // The `appSettings` context property under a name of its own, for a child
     // that declares an `appSettings` property: `appSettings: appSettings`
@@ -45,6 +50,7 @@ SettingsFlickable {
         // =====================================================================
         OsdCard {
             Layout.fillWidth: true
+            controller: root.controller
             appSettings: root.settingsBackend
         }
 
@@ -77,7 +83,7 @@ SettingsFlickable {
                         valueRole: "value"
                         // Machine-dependent, so enumerated by the page
                         // controller instead of declared in the schema.
-                        model: root.controller.availableGpus
+                        model: root.general.availableGpus
                         storedValue: hostSettings.gpuDevice
                         // Guard the write: `enabled` does not reach an
                         // already-open popup (it re-parents to the Overlay),
@@ -107,7 +113,7 @@ SettingsFlickable {
                         // parallel arrays that have to stay index-aligned.
                         textRole: "text"
                         valueRole: "value"
-                        model: settingsController.valueOptions("Rendering", "Backend")
+                        model: root.controller.options("renderingBackend")
                         storedValue: hostSettings.renderingBackend
                         // Same open-popup guard and display revert as the
                         // device combo above.
@@ -130,7 +136,7 @@ SettingsFlickable {
                     Layout.rightMargin: Kirigami.Units.largeSpacing
                     type: Kirigami.MessageType.Information
                     text: settingsController.daemonRunning ? i18n("Stop the daemon to change rendering settings.") : i18n("Rendering changes take effect the next time the daemon starts.")
-                    visible: settingsController.daemonRunning || hostSettings.renderingBackend !== root.controller.startupRenderingBackend || hostSettings.gpuDevice !== root.controller.startupGpuDevice
+                    visible: settingsController.daemonRunning || hostSettings.renderingBackend !== root.general.startupRenderingBackend || hostSettings.gpuDevice !== root.general.startupGpuDevice
                 }
             }
         }
@@ -163,8 +169,8 @@ SettingsFlickable {
 
                     SettingsSlider {
                         accessibleName: i18n("Frame rate")
-                        from: root.controller.shaderFrameRateMin
-                        to: root.controller.shaderFrameRateMax
+                        from: root.general.shaderFrameRateMin
+                        to: root.general.shaderFrameRateMax
                         tickMarkStepSize: 30
                         value: appSettings.shaderFrameRate
                         valueSuffix: " " + i18nc("frames per second, unit appended to a slider value", "fps")
@@ -202,7 +208,7 @@ SettingsFlickable {
                     SettingsSwitch {
                         id: audioVizSwitch
 
-                        enabled: root.controller.cavaAvailable
+                        enabled: root.general.cavaAvailable
                         checked: appSettings.enableAudioVisualizer
                         accessibleName: i18n("Enable CAVA audio spectrum")
                         onToggled: function (newValue) {
@@ -217,7 +223,7 @@ SettingsFlickable {
                     Layout.rightMargin: Kirigami.Units.largeSpacing
                     type: Kirigami.MessageType.Warning
                     text: i18n("CAVA is not installed. Install the <b>cava</b> package to enable audio-reactive shader effects.")
-                    visible: !root.controller.cavaAvailable
+                    visible: !root.general.cavaAvailable
                 }
 
                 // One gate per knob stack: disabling a container propagates to
@@ -228,11 +234,11 @@ SettingsFlickable {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.smallSpacing
-                    enabled: audioVizSwitch.checked && root.controller.cavaAvailable
+                    enabled: audioVizSwitch.checked && root.general.cavaAvailable
                     // Hide as well as disable: the rows collapse themselves
                     // via `visible: enabled`, but a visible zero-height
                     // container still costs the parent a spacing slot.
-                    visible: audioVizSwitch.checked && root.controller.cavaAvailable
+                    visible: audioVizSwitch.checked && root.general.cavaAvailable
 
                     SettingsSeparator {}
 
@@ -243,8 +249,8 @@ SettingsFlickable {
 
                         SettingsSlider {
                             accessibleName: i18n("Spectrum bars")
-                            from: root.controller.audioSpectrumBarCountMin
-                            to: root.controller.audioSpectrumBarCountMax
+                            from: root.general.audioSpectrumBarCountMin
+                            to: root.general.audioSpectrumBarCountMax
                             stepSize: 2
                             tickMarkStepSize: 16
                             value: appSettings.audioSpectrumBarCount
@@ -276,7 +282,7 @@ SettingsFlickable {
             searchAnchor: "audioAnalysis"
             collapsible: true
             advancedOnly: true
-            visible: (!advancedOnly || settingsController.advancedMode) && audioVizSwitch.checked && root.controller.cavaAvailable
+            visible: (!advancedOnly || settingsController.advancedMode) && audioVizSwitch.checked && root.general.cavaAvailable
 
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
@@ -288,8 +294,8 @@ SettingsFlickable {
 
                     SettingsSlider {
                         accessibleName: i18n("Noise reduction")
-                        from: root.controller.audioNoiseReductionMin
-                        to: root.controller.audioNoiseReductionMax
+                        from: root.general.audioNoiseReductionMin
+                        to: root.general.audioNoiseReductionMax
                         tickMarkStepSize: 10
                         value: appSettings.audioNoiseReduction
                         valueSuffix: ""
@@ -305,8 +311,8 @@ SettingsFlickable {
 
                     SettingsSlider {
                         accessibleName: i18n("Extra smoothing")
-                        from: root.controller.audioExtraSmoothingMin
-                        to: root.controller.audioExtraSmoothingMax
+                        from: root.general.audioExtraSmoothingMin
+                        to: root.general.audioExtraSmoothingMax
                         tickMarkStepSize: 10
                         value: appSettings.audioExtraSmoothing
                         labelWidth: Kirigami.Units.gridUnit * 4
@@ -339,8 +345,8 @@ SettingsFlickable {
 
                     SettingsSlider {
                         accessibleName: i18n("Sensitivity")
-                        from: root.controller.audioSensitivityMin
-                        to: root.controller.audioSensitivityMax
+                        from: root.general.audioSensitivityMin
+                        to: root.general.audioSensitivityMax
                         tickMarkStepSize: 50
                         value: appSettings.audioSensitivity
                         labelWidth: Kirigami.Units.gridUnit * 4
@@ -357,8 +363,8 @@ SettingsFlickable {
 
                     SettingsSlider {
                         accessibleName: i18n("Lowest frequency")
-                        from: root.controller.audioLowerCutoffHzMin
-                        to: root.controller.audioLowerCutoffHzMax
+                        from: root.general.audioLowerCutoffHzMin
+                        to: root.general.audioLowerCutoffHzMax
                         tickMarkStepSize: 50
                         value: appSettings.audioLowerCutoffHz
                         valueSuffix: " " + i18nc("hertz, unit appended to a slider value", "Hz")
@@ -374,8 +380,8 @@ SettingsFlickable {
 
                     SettingsSlider {
                         accessibleName: i18n("Highest frequency")
-                        from: root.controller.audioHigherCutoffHzMin
-                        to: root.controller.audioHigherCutoffHzMax
+                        from: root.general.audioHigherCutoffHzMin
+                        to: root.general.audioHigherCutoffHzMax
                         tickMarkStepSize: 1000
                         value: appSettings.audioHigherCutoffHz
                         valueSuffix: " " + i18nc("hertz, unit appended to a slider value", "Hz")
@@ -395,7 +401,7 @@ SettingsFlickable {
                         Accessible.name: i18n("Channels")
                         textRole: "text"
                         valueRole: "value"
-                        model: settingsController.valueOptions("Shaders.Audio", "ChannelMode")
+                        model: root.controller.options("audioChannelMode")
                         storedValue: appSettings.audioChannelMode
                         onActivated: appSettings.audioChannelMode = currentValue
                     }
@@ -456,7 +462,7 @@ SettingsFlickable {
                         Accessible.name: i18n("Audio backend")
                         textRole: "text"
                         valueRole: "value"
-                        model: settingsController.valueOptions("Shaders.Audio", "InputMethod")
+                        model: root.controller.options("audioInputMethod")
                         storedValue: appSettings.audioInputMethod
                         onActivated: appSettings.audioInputMethod = currentValue
                     }
@@ -553,8 +559,8 @@ SettingsFlickable {
             showTransientRow: false
 
             minWidth: appSettings.minimumWindowWidth
-            minWidthFrom: root.controller.minimumWindowWidthMin
-            minWidthTo: root.controller.minimumWindowWidthMax
+            minWidthFrom: root.general.minimumWindowWidthMin
+            minWidthTo: root.general.minimumWindowWidthMax
             minWidthDescription: i18n("Windows narrower than this are excluded")
             minWidthDisabledDescription: i18n("Disabled (no width threshold)")
             minWidthAccessibleName: i18n("Minimum window width")
@@ -563,8 +569,8 @@ SettingsFlickable {
             }
 
             minHeight: appSettings.minimumWindowHeight
-            minHeightFrom: root.controller.minimumWindowHeightMin
-            minHeightTo: root.controller.minimumWindowHeightMax
+            minHeightFrom: root.general.minimumWindowHeightMin
+            minHeightTo: root.general.minimumWindowHeightMax
             minHeightDescription: i18n("Windows shorter than this are excluded")
             minHeightDisabledDescription: i18n("Disabled (no height threshold)")
             minHeightAccessibleName: i18n("Minimum window height")

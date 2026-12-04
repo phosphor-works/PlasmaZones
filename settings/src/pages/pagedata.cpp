@@ -296,6 +296,51 @@ const QList<PhosphorControl::ConfigEntry>& overlaysAssignmentsPageEntries()
     return entries;
 }
 
+const QList<PhosphorControl::ConfigEntry>& generalPageEntries()
+{
+    using CD = ConfigDefaults;
+    static const Entries entries = [] {
+        const QString rendering = QStringLiteral("rendering");
+        const QString shaderEffects = QStringLiteral("shaderEffects");
+        const QString spectrum = QStringLiteral("audioSpectrum");
+        const QString analysis = QStringLiteral("audioAnalysis");
+        const QString assignment = QStringLiteral("layoutAssignment");
+        const QString osd = QStringLiteral("onScreenDisplay");
+        const QString filtering = QStringLiteral("windowFiltering");
+        const QString audio = CD::shadersAudioGroup();
+        const QString effects = CD::snappingEffectsGroup();
+        return Entries{
+            {QStringLiteral("gpuDevice"), HostSettings::renderingGroup(), HostSettings::gpuKey(), rendering},
+            {QStringLiteral("renderingBackend"), HostSettings::renderingGroup(), HostSettings::backendKey(), rendering},
+            {QStringLiteral("frameRate"), CD::shadersGroup(), CD::frameRateKey(), shaderEffects},
+            {QStringLiteral("audioSpectrumEnabled"), audio, CD::enabledKey(), spectrum},
+            {QStringLiteral("spectrumBars"), audio, CD::barsKey(), spectrum},
+            {QStringLiteral("audioNoiseReduction"), audio, CD::noiseReductionKey(), analysis},
+            {QStringLiteral("audioExtraSmoothing"), audio, CD::extraSmoothingKey(), analysis},
+            {QStringLiteral("audioAutosens"), audio, CD::autosensKey(), analysis},
+            {QStringLiteral("audioSensitivity"), audio, CD::sensitivityKey(), analysis},
+            {QStringLiteral("audioLowerCutoff"), audio, CD::lowerCutoffHzKey(), analysis},
+            {QStringLiteral("audioHigherCutoff"), audio, CD::higherCutoffHzKey(), analysis},
+            {QStringLiteral("audioChannelMode"), audio, CD::channelModeKey(), analysis},
+            {QStringLiteral("audioReverse"), audio, CD::reverseKey(), analysis},
+            {QStringLiteral("audioMonstercat"), audio, CD::monstercatKey(), analysis},
+            {QStringLiteral("audioWaves"), audio, CD::wavesKey(), analysis},
+            {QStringLiteral("audioInputMethod"), audio, CD::inputMethodKey(), analysis},
+            {QStringLiteral("audioInputSource"), audio, CD::inputSourceKey(), analysis},
+            {QStringLiteral("suppressDefaultLayoutAssignment"), CD::snappingBehaviorWindowHandlingGroup(),
+             CD::suppressDefaultLayoutAssignmentKey(), assignment},
+            {QStringLiteral("osdOnLayoutSwitch"), effects, CD::osdOnLayoutSwitchKey(), osd},
+            {QStringLiteral("osdOnDesktopSwitch"), effects, CD::osdOnDesktopSwitchKey(), osd},
+            {QStringLiteral("navigationOsd"), effects, CD::navigationOsdKey(), osd},
+            {QStringLiteral("osdStyle"), effects, CD::osdStyleKey(), osd},
+            {QStringLiteral("overlayDisplayMode"), effects, CD::overlayDisplayModeKey(), osd},
+            {QStringLiteral("minimumWindowWidth"), CD::exclusionsGroup(), CD::minimumWindowWidthKey(), filtering},
+            {QStringLiteral("minimumWindowHeight"), CD::exclusionsGroup(), CD::minimumWindowHeightKey(), filtering},
+        };
+    }();
+    return entries;
+}
+
 const QList<PhosphorControl::ConfigEntry>& workspacesBehaviorPageEntries()
 {
     using CD = ConfigDefaults;

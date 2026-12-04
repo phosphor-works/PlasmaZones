@@ -14,7 +14,7 @@
 namespace PlasmaZones {
 
 GeneralPageController::GeneralPageController(HostSettings& settings, QObject* parent)
-    : PhosphorControl::PageController(QStringLiteral("general"), parent)
+    : QObject(parent)
     , m_settings(settings)
     , m_cavaAvailable(!QStandardPaths::findExecutable(QStringLiteral("cava")).isEmpty())
 {
