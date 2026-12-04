@@ -31,6 +31,8 @@ ExpandableRowDelegate {
     required property QtObject workspaces
     /// The monitor list (MonitorScope) of the host page.
     required property QtObject scope
+    /// The ShortcutRecorder part of the page, for the two chord fields.
+    required property QtObject shortcuts
     required property var entry
     required property int entryIndex
     /// Physical monitors for the monitor combo, as `{label, value}` rows with
@@ -345,6 +347,7 @@ ExpandableRowDelegate {
             requireModifier: true
             clearable: true
             checkConflicts: true
+            shortcuts: row.shortcuts
             conflictKey: row._shortcutKey(row._f.focusShortcut)
             keySequence: row.entryFocusShortcut
             onKeySequenceModified: seq => {
@@ -364,6 +367,7 @@ ExpandableRowDelegate {
             requireModifier: true
             clearable: true
             checkConflicts: true
+            shortcuts: row.shortcuts
             conflictKey: row._shortcutKey(row._f.moveShortcut)
             keySequence: row.entryMoveShortcut
             onKeySequenceModified: seq => {

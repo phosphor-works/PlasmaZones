@@ -7,6 +7,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.phosphor.control
+import org.plasmazones.settings
 import "../../js/ExportFileName.js" as ExportFileName
 
 /**
@@ -379,7 +380,7 @@ SettingsFlickable {
         // Activating stages the profile's whole configuration, which replaces
         // anything the user has edited and not yet saved, possibly on a page
         // they are not looking at. Ask first when there is something to lose.
-        if (settingsController.needsSave) {
+        if (root.controller.parts.dirty.needsSave) {
             activateConfirm.profileId = m.id;
             activateConfirm.profileName = m.name;
             activateConfirm.open();
@@ -494,7 +495,7 @@ SettingsFlickable {
         fileMode: FileDialog.SaveFile
         defaultSuffix: "json"
         // The store toasts the outcome either way.
-        onAccepted: root.bridge.exportProfile(exportDialog.profileId, settingsController.urlToLocalFile(selectedFile))
+        onAccepted: root.bridge.exportProfile(exportDialog.profileId, FileUrl.toLocalFile(selectedFile))
     }
 
     FileDialog {
@@ -506,7 +507,7 @@ SettingsFlickable {
         onAccepted: {
             // Import BY PATH, report BY URL: showResult percent-decodes its
             // argument, and a dialog path is already decoded.
-            const path = settingsController.urlToLocalFile(selectedFile);
+            const path = FileUrl.toLocalFile(selectedFile);
             importCard.showResult(root._importProfile(path), selectedFile);
         }
     }

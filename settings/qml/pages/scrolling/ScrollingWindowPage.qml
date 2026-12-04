@@ -31,7 +31,8 @@ SettingsFlickable {
     // scrollingWindowPageEntries() in pagedata.cpp. The cards bind each setting
     // by its anchor through it, and the trigger lists through its `triggers`
     // part (ScrollingTriggers). The Strip direction card binds its setting
-    // through the per-monitor scope of settingsController. settingsApp is
+    // through the `scope` and `overrides` parts of this page, which
+    // ScrollingStripDirectionCard reads from the controller. settingsApp is
     // declared even though this page does not read it: PageHost passes it to
     // every such page, and assigning it to a page that lacks the property logs
     // an error.

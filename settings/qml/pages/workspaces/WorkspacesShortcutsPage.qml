@@ -52,6 +52,7 @@ SettingsFlickable {
     required property ApplicationController settingsApp
 
     readonly property QtObject workspaces: root.controller.parts.workspaces
+    readonly property QtObject shortcuts: root.controller.parts.shortcuts
 
     /// The config's field names inside an entry map and a slot target map.
     readonly property var _f: root.workspaces.fields
@@ -212,6 +213,8 @@ SettingsFlickable {
                             description: verbDelegate.modelData.description
 
                             ShortcutCaptureField {
+
+                                shortcuts: root.shortcuts
                                 width: Kirigami.Units.gridUnit * 12
                                 accessibleName: verbDelegate.modelData.title
                                 placeholderText: i18nc("@info:placeholder no shortcut assigned", "None")
@@ -378,6 +381,8 @@ SettingsFlickable {
                             }
 
                             ShortcutCaptureField {
+
+                                shortcuts: root.shortcuts
                                 Layout.fillWidth: false
                                 Layout.preferredWidth: Kirigami.Units.gridUnit * 12
                                 accessibleName: i18n("Shortcut that moves the active window to quick workspace %1", slotDelegate.slotNumber)
@@ -399,6 +404,8 @@ SettingsFlickable {
                             }
 
                             ShortcutCaptureField {
+
+                                shortcuts: root.shortcuts
                                 Layout.fillWidth: false
                                 Layout.preferredWidth: Kirigami.Units.gridUnit * 12
                                 accessibleName: i18n("Shortcut that switches to the workspace at position %1", slotDelegate.slotNumber)

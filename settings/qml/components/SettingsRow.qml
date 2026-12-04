@@ -45,6 +45,10 @@ Item {
     /// enabled gate). Pair with `enabled:` for rows that ALSO have an
     /// applicability condition (e.g. only meaningful while borders are on).
     property bool advancedOnly: false
+    /// Whether the settings app is in advanced mode. The host binds it from
+    /// the `view` slice (`advancedMode: root.view.advancedMode`) wherever it
+    /// sets advancedOnly, so the component reads no context property.
+    property bool advancedMode: false
     default property alias content: controlContainer.data
 
     // A disabled row is hidden rather than shown super-dimmed: when a setting
@@ -54,7 +58,7 @@ Item {
     // card-level master toggle) hides too. The advancedOnly tier folds in
     // multiplicatively. Consumers that set their own `visible` binding
     // override BOTH gates (those rows manage their own show/hide).
-    visible: enabled && (!advancedOnly || settingsController.advancedMode)
+    visible: enabled && (!advancedOnly || advancedMode)
 
     Layout.fillWidth: true
     implicitWidth: rowLayout.implicitWidth

@@ -810,25 +810,48 @@ SettingsController::SettingsController(QObject* parent)
                        {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                         {QStringLiteral("virtualScreens"), QVariant::fromValue<QObject*>(m_virtualScreenStaging)}},
                        this);
+    // The chord recorders of the Editor page and the workspace pages: the
+    // `shortcuts` part.
+    m_shortcutRecorder = new ShortcutRecorder({.canonical =
+                                                   [this](const QString& chord) {
+                                                       return canonicalShortcut(chord);
+                                                   },
+                                               .conflict =
+                                                   [this](const QString& chord, const QString& selfKey) {
+                                                       return workspaceShortcutConflict(chord, selfKey);
+                                                   },
+                                               .canBlock =
+                                                   [this] {
+                                                       return canBlockGlobalShortcuts();
+                                                   },
+                                               .setBlocked =
+                                                   [this](bool blocked) {
+                                                       return setGlobalShortcutsBlocked(blocked);
+                                                   }},
+                                              this);
     // The Workspaces pages. Their Settings keys are Q_PROPERTY on Settings,
     // and the two HostSettings keys reach dirty tracking through
     // Settings::hostValueChanged, so no changed() of these pages is
     // connected.
     {
         const QVariant workspacesPart = QVariant::fromValue<QObject*>(m_workspaces);
+        const QVariant shortcutsPart = QVariant::fromValue<QObject*>(m_shortcutRecorder);
         m_workspacesBehaviorPage =
             new ConfigPage(QStringLiteral("workspaces-behavior"), *m_settingsValues, workspacesBehaviorPageEntries(),
                            {{QStringLiteral("workspaces"), workspacesPart}}, this);
         m_workspacesNamedPage =
             new ConfigPage(QStringLiteral("workspaces-named"), *m_settingsValues, workspacesNamedPageEntries(),
                            {{QStringLiteral("workspaces"), workspacesPart},
-                            {QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)}},
+                            {QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                            {QStringLiteral("shortcuts"), shortcutsPart}},
                            this);
-        m_workspacesShortcutsPage =
-            new ConfigPage(QStringLiteral("workspaces-shortcuts"), *m_settingsValues, workspacesShortcutsPageEntries(),
-                           {{QStringLiteral("workspaces"), workspacesPart}}, this);
+        m_workspacesShortcutsPage = new ConfigPage(
+            QStringLiteral("workspaces-shortcuts"), *m_settingsValues, workspacesShortcutsPageEntries(),
+            {{QStringLiteral("workspaces"), workspacesPart}, {QStringLiteral("shortcuts"), shortcutsPart}}, this);
     }
-    m_editorPage = new ConfigPage(QStringLiteral("editor"), *m_settingsValues, editorPageEntries(), this);
+    m_editorPage =
+        new ConfigPage(QStringLiteral("editor"), *m_settingsValues, editorPageEntries(),
+                       {{QStringLiteral("shortcuts"), QVariant::fromValue<QObject*>(m_shortcutRecorder)}}, this);
     connect(m_editorPage, &ConfigPage::changed, this, &SettingsController::onSettingsPropertyChanged);
     m_fontStyles = new FontStyles(this);
     // The Scrolling.TabIndicator settings are Q_PROPERTY on Settings, so the
@@ -883,16 +906,33 @@ SettingsController::SettingsController(QObject* parent)
     connect(this, &SettingsController::availableAlgorithmsChanged, m_algorithmTuning.get(),
             &AlgorithmTuning::algorithmsChanged);
     connect(m_algorithmTuning.get(), &AlgorithmTuning::changed, this, &SettingsController::onSettingsPropertyChanged);
+    // The algorithm list and the zone previews: the `algorithms` part of the
+    // tiling pages and the library pages.
+    m_algorithmCatalog = new AlgorithmCatalog(
+        {.available =
+             [this] {
+                 return availableAlgorithms();
+             },
+         .preview =
+             [this](const QString& id, int windows, double split, int master, const QVariantMap& params) {
+                 return generateAlgorithmPreview(id, windows, split, master, params);
+             }},
+        this);
+    connect(this, &SettingsController::availableAlgorithmsChanged, m_algorithmCatalog,
+            &AlgorithmCatalog::availableAlgorithmsChanged);
     // Tiling > Algorithm and the simple Tiling page. The Algorithm card is
     // per-monitor, and the simple page shows a notice while a monitor has an
     // override of the "algorithm" section, so both have the `scope` and
-    // `overrides` parts. Their settings are Q_PROPERTY on Settings, so their
+    // `overrides` parts. The algorithm card reads the `catalog` and the
+    // `algorithms` parts. Their settings are Q_PROPERTY on Settings, so their
     // changed() is not connected.
     const auto tilingAlgorithmPage = [this](const QString& id, const QList<PhosphorControl::ConfigEntry>& entries) {
         return new ConfigPage(id, *m_settingsValues, entries,
                               {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                                {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)},
-                               {QStringLiteral("tuning"), QVariant::fromValue<QObject*>(m_algorithmTuning.get())}},
+                               {QStringLiteral("tuning"), QVariant::fromValue<QObject*>(m_algorithmTuning.get())},
+                               {QStringLiteral("catalog"), QVariant::fromValue<QObject*>(m_catalog)},
+                               {QStringLiteral("algorithms"), QVariant::fromValue<QObject*>(m_algorithmCatalog)}},
                               this);
     };
     m_tilingSimplePage = tilingAlgorithmPage(QStringLiteral("tiling-simple"), tilingSimplePageEntries());
@@ -1037,7 +1077,8 @@ SettingsController::SettingsController(QObject* parent)
     m_windowAppearancePage =
         new ConfigPage(QStringLiteral("window-appearance"), *m_settingsValues, windowAppearancePageEntries(),
                        {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
-                        {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)}},
+                        {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)},
+                        {QStringLiteral("view"), QVariant::fromValue<QObject*>(m_appState->view())}},
                        this);
 
     // General page — its `general` part owns the rendering-backend picker
@@ -1054,7 +1095,12 @@ SettingsController::SettingsController(QObject* parent)
     // this page is connected.
     m_generalPage =
         new ConfigPage(QStringLiteral("general"), *m_settingsValues, generalPageEntries(),
-                       {{QStringLiteral("general"), QVariant::fromValue<QObject*>(m_generalController)}}, this);
+                       {{QStringLiteral("general"), QVariant::fromValue<QObject*>(m_generalController)},
+                        {QStringLiteral("daemon"), QVariant::fromValue<QObject*>(m_appState->daemon())},
+                        {QStringLiteral("view"), QVariant::fromValue<QObject*>(m_appState->view())},
+                        {QStringLiteral("edits"), QVariant::fromValue<QObject*>(m_appState->edits())},
+                        {QStringLiteral("transfer"), QVariant::fromValue<QObject*>(m_appState->transfer())}},
+                       this);
 
     // Animation shader registry — settings-side mirror of the daemon's.
     // Both processes scan the same XDG dirs independently; FS watching
@@ -1346,7 +1392,8 @@ SettingsController::SettingsController(QObject* parent)
         return QVariant::fromValue(object);
     };
     m_animationsSetsPage = domainPage(QStringLiteral("animations-motionsets"), {},
-                                      {{QStringLiteral("sets"), part(m_animationsPage->setsBridge())}});
+                                      {{QStringLiteral("sets"), part(m_animationsPage->setsBridge())},
+                                       {QStringLiteral("dirty"), part(m_appState->dirty())}});
     // A Shaders page takes the presets of its family too: the detail dialog
     // of its browser previews them.
     m_animationsShadersPage = domainPage(QStringLiteral("animations-shaders"), {},
@@ -1384,11 +1431,13 @@ SettingsController::SettingsController(QObject* parent)
         m_decorationSurfacePages.insert(id, domainPage(id, {}, decorationSurfaceParts));
     }
     m_decorationSetsPage = domainPage(QStringLiteral("decorations-sets"), {},
-                                      {{QStringLiteral("sets"), part(m_decorationPage->setsBridge())}});
+                                      {{QStringLiteral("sets"), part(m_decorationPage->setsBridge())},
+                                       {QStringLiteral("dirty"), part(m_appState->dirty())}});
     m_decorationShadersPage = domainPage(QStringLiteral("decorations-shaders"), {}, decorationSurfaceParts);
     m_overlaysSetsPage = domainPage(QStringLiteral("overlays-sets"), {},
                                     {{QStringLiteral("sets"), part(m_overlaysPage->setsBridge())},
-                                     {QStringLiteral("overlays"), part(m_overlaysPage.get())}});
+                                     {QStringLiteral("overlays"), part(m_overlaysPage.get())},
+                                     {QStringLiteral("dirty"), part(m_appState->dirty())}});
     m_overlaysAssignmentsPage = domainPage(QStringLiteral("overlays-assignments"), overlaysAssignmentsPageEntries(),
                                            {{QStringLiteral("overlays"), part(m_overlaysPage.get())},
                                             {QStringLiteral("presets"), part(m_overlayPresets.get())}});
@@ -1428,18 +1477,6 @@ SettingsController::SettingsController(QObject* parent)
     // The three library pages: the layout list, the actions on the stores,
     // the algorithm list and the order of their mode. The stores write at
     // once, so the pages have no settings and are never dirty.
-    m_algorithmCatalog = new AlgorithmCatalog(
-        {.available =
-             [this] {
-                 return availableAlgorithms();
-             },
-         .preview =
-             [this](const QString& id, int windows, double split, int master, const QVariantMap& params) {
-                 return generateAlgorithmPreview(id, windows, split, master, params);
-             }},
-        this);
-    connect(this, &SettingsController::availableAlgorithmsChanged, m_algorithmCatalog,
-            &AlgorithmCatalog::availableAlgorithmsChanged);
     m_layoutLibrary = new LayoutLibrary(layoutLibraryAccess(), this);
     connect(this, &SettingsController::layoutAdded, m_layoutLibrary, &LayoutLibrary::layoutAdded);
     connect(this, &SettingsController::kzonesImportFinished, m_layoutLibrary, &LayoutLibrary::kzonesImportFinished);
@@ -1468,7 +1505,8 @@ SettingsController::SettingsController(QObject* parent)
                                        {QStringLiteral("scope"), part(m_monitorScope)},
                                        {QStringLiteral("animations"), part(m_animationsPage)},
                                        {QStringLiteral("decorations"), part(m_decorationPage)},
-                                       {QStringLiteral("overlays"), part(m_overlaysPage.get())}});
+                                       {QStringLiteral("overlays"), part(m_overlaysPage.get())},
+                                       {QStringLiteral("dirty"), part(m_appState->dirty())}});
 
     // Screen helper signals — wire BEFORE the initial refreshScreens()
     // so a synchronous screensChanged emit from the refresh reaches our

@@ -6,6 +6,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.plasmazones.settings
 
 /**
  * @brief One saved set in the ShaderSetsPage list.
@@ -349,7 +350,7 @@ ExpandableRowDelegate {
                 fileMode: FileDialog.SaveFile
                 onAccepted: {
                     if (row.bridge)
-                        row.bridge.exportSet(row.setName, settingsController.urlToLocalFile(selectedFile));
+                        row.bridge.exportSet(row.setName, FileUrl.toLocalFile(selectedFile));
                 }
             }
         }

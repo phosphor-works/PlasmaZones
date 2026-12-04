@@ -25,6 +25,8 @@ SettingsFlickable {
     // lacks the property logs an error on every build.
     required property QtObject controller
     required property ApplicationController settingsApp
+    // The `view` slice: advanced mode, for the advancedOnly cards and rows.
+    readonly property QtObject view: root.controller.parts.view
 
     // The Borders and Opacity cards hide their detail rows while their master
     // toggle is off through the card's own body gate: the toggle disables the
@@ -141,6 +143,7 @@ SettingsFlickable {
 
                 SettingsRow {
                     advancedOnly: true
+                    advancedMode: root.view.advancedMode
                     title: i18n("Apply to")
                     searchAnchor: "borderScope"
                     description: i18n("Which windows get a border")
@@ -154,6 +157,7 @@ SettingsFlickable {
 
                 SettingsSeparator {
                     advancedOnly: true
+                    advancedMode: root.view.advancedMode
                 }
 
                 SettingsRow {
@@ -265,6 +269,7 @@ SettingsFlickable {
                     // Same treatment as the border / title-bar scope rows:
                     // the per-window "Apply to" picker is advanced depth.
                     advancedOnly: true
+                    advancedMode: root.view.advancedMode
                     title: i18n("Apply to")
                     searchAnchor: "opacityTintScope"
                     description: i18n("Which windows are faded and tinted")
@@ -280,6 +285,7 @@ SettingsFlickable {
                     // Pairs with the advanced "Apply to" row above: in simple
                     // mode the card leads straight with the Opacity slider.
                     advancedOnly: true
+                    advancedMode: root.view.advancedMode
                 }
 
                 SettingsRow {
@@ -364,11 +370,13 @@ SettingsFlickable {
 
                 SettingsSeparator {
                     advancedOnly: true
+                    advancedMode: root.view.advancedMode
                     enabled: root.hideTitleBarsOn
                 }
 
                 SettingsRow {
                     advancedOnly: true
+                    advancedMode: root.view.advancedMode
                     enabled: root.hideTitleBarsOn
                     title: i18n("Apply to")
                     searchAnchor: "hideTitleBarsScope"
@@ -383,10 +391,12 @@ SettingsFlickable {
 
                 SettingsSeparator {
                     advancedOnly: true
+                    advancedMode: root.view.advancedMode
                 }
 
                 SettingsRow {
                     advancedOnly: true
+                    advancedMode: root.view.advancedMode
                     title: i18n("Focus fade duration")
                     searchAnchor: "focusFadeDuration"
                     description: i18n("How long decorations take to fade between focused and unfocused. Zero switches instantly.")
@@ -421,6 +431,7 @@ SettingsFlickable {
             Layout.fillWidth: true
             // Advanced-only: which windows get decorated is a power filter.
             advancedOnly: true
+            advancedMode: root.view.advancedMode
 
             excludeTransient: root.controller.values.excludeTransient
             transientDescription: i18n("Skip borders for dialogs, popups, and menus")
@@ -537,6 +548,7 @@ SettingsFlickable {
             searchAnchor: "decorationPerformance"
             // Advanced-only: decoration animation power tuning.
             advancedOnly: true
+            advancedMode: root.view.advancedMode
             collapsible: true
 
             contentItem: ColumnLayout {

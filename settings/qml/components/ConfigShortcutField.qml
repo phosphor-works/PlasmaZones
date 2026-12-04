@@ -12,6 +12,8 @@ ShortcutCaptureField {
     required property QtObject controller
     required property string anchor
 
+    shortcuts: root.controller.parts.shortcuts
+
     keySequence: root.controller.values[root.anchor]
     placeholderText: root.controller.meta(root.anchor).defaultValue
     onKeySequenceModified: seq => {

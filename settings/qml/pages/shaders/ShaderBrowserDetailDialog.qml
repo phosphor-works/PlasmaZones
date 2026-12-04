@@ -10,6 +10,7 @@ import PlasmaZones
 import org.phosphor.zonerendering as ZoneRendering
 
 import Phosphor.Components as Components
+import org.plasmazones.settings
 import "../../js/FontUtils.js" as FontUtils
 
 /**
@@ -1145,13 +1146,10 @@ Kirigami.Dialog {
         nameFilters: [i18nc("@item:inlistbox image file filter", "Images (*.png *.jpg *.jpeg *.bmp *.webp)")]
 
         onAccepted: {
-            // Guarded lookup: settingsController is a host-app context
-            // property, and this dialog is shared between two browsers —
-            // every other controller access here goes through the guarded
-            // root.previewController pattern, so the bare name must not be
-            // the one lookup that throws in a host without it.
-            if (paramId.length > 0 && typeof settingsController !== "undefined" && settingsController)
-                root._setLiveParam(paramId, settingsController.urlToLocalFile(selectedFile));
+            // FileUrl is a singleton of this module, so the conversion
+            // works in both browsers that share this dialog.
+            if (paramId.length > 0)
+                root._setLiveParam(paramId, FileUrl.toLocalFile(selectedFile));
         }
     }
 

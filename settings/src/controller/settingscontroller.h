@@ -105,6 +105,7 @@ class NamedWorkspaces;
 #include "pages/algorithmcatalog.h"
 #include "pages/layoutlibrary.h"
 #include "pages/runningwindows.h"
+#include "pages/shortcutrecorder.h"
 #include "pages/screenassignments.h"
 #include "appstate/appstate.h"
 #include "pages/settingscatalog.h"
@@ -1167,6 +1168,9 @@ private:
     /// the parts `scope`, `catalog` and `assignments` (m_screenAssignments:
     /// the state of each screen and the staged assignments).
     ScreenAssignments* m_screenAssignments = nullptr;
+    /// The chord recorders' canonical spelling, conflict check and global
+    /// shortcut block: the `shortcuts` part.
+    ShortcutRecorder* m_shortcutRecorder = nullptr;
     /// The window picker of the rule editor: a part of the Rules page.
     RunningWindows* m_runningWindows = nullptr;
     ConfigPage* m_overviewPage = nullptr;

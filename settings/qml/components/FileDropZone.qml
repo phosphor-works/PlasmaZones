@@ -19,7 +19,7 @@ import org.kde.kirigami as Kirigami
  *       idleText: i18n("Drop a layout file here")
  *       hoverText: i18n("Release to import layout")
  *       onFileDropped: function (url) {
- *           settingsController.importLayout(settingsController.urlToLocalFile(url));
+ *           root.library.importLayout(FileUrl.toLocalFile(url));
  *       }
  *   }
  *
@@ -29,7 +29,7 @@ import org.kde.kirigami as Kirigami
  * (e.g. `Layout.preferredHeight`).
  *
  * The signal hands over the raw URL string — callers that need a local path
- * convert via `settingsController.urlToLocalFile`.
+ * convert via `FileUrl.toLocalFile`.
  */
 Rectangle {
     id: root

@@ -878,6 +878,17 @@ target_link_libraries(test_rule_controller
 )
 add_test(NAME test_rule_controller COMMAND test_rule_controller)
 
+# The last pages read app-wide slices and helpers as parts, and no QML file
+# reads the settingsController context property.
+add_executable(test_page_slices
+    pages/test_page_slices.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/shortcutrecorder.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/appstate/appstate.cpp
+)
+target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core plasmazones_core)
+target_compile_definitions(test_page_slices PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_page_slices COMMAND test_page_slices)
+
 # The library pages and the layout context menu read the layout library as
 # parts: LayoutLibrary, AlgorithmCatalog and the order of their mode.
 add_executable(test_layout_library_parts

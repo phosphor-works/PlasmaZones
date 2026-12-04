@@ -643,6 +643,54 @@ private Q_SLOTS:
         QVERIFY2(QDir(m_qmlDir).exists(), qPrintable(m_qmlDir));
     }
 
+    /// SettingsCard, SettingsRow and SettingsSeparator read no context
+    /// property: they hide an advancedOnly element by their own
+    /// `advancedMode`, which the host binds from its `view` slice. An element
+    /// that sets `advancedOnly: true` and binds no `advancedMode:` stays
+    /// hidden in advanced mode, so each one must bind it.
+    void everyAdvancedOnlyElementBindsTheMode()
+    {
+        static const QRegularExpression kAdvancedOnly(QStringLiteral("^(\\s*)advancedOnly\\s*:\\s*true\\s*$"));
+        QStringList unbound;
+        int sites = 0;
+        for (const QString& path : qmlFileIndex(m_qmlDir)) {
+            const QStringList lines = stripComments(readAll(path)).split(QLatin1Char('\n'));
+            for (int i = 0; i < lines.size(); ++i) {
+                const QRegularExpressionMatch m = kAdvancedOnly.match(lines.at(i));
+                if (!m.hasMatch()) {
+                    continue;
+                }
+                ++sites;
+                // The element's own properties are the lines at this indent
+                // between the nearest shallower lines above and below.
+                const QString indent = m.captured(1);
+                const auto ownLine = [&indent](const QString& line) {
+                    return line.startsWith(indent) && line.size() > indent.size() && !line.at(indent.size()).isSpace();
+                };
+                const auto shallower = [&indent](const QString& line) {
+                    return !line.trimmed().isEmpty() && !line.startsWith(indent);
+                };
+                bool bound = false;
+                for (int j = i - 1; j >= 0 && !shallower(lines.at(j)) && !bound; --j) {
+                    bound = ownLine(lines.at(j)) && lines.at(j).trimmed().startsWith(QLatin1String("advancedMode:"));
+                }
+                for (int j = i + 1; j < lines.size() && !shallower(lines.at(j)) && !bound; ++j) {
+                    bound = ownLine(lines.at(j)) && lines.at(j).trimmed().startsWith(QLatin1String("advancedMode:"));
+                }
+                if (!bound) {
+                    unbound << QStringLiteral("%1:%2").arg(QFileInfo(path).fileName()).arg(i + 1);
+                }
+            }
+        }
+        QVERIFY2(sites >= 10, qPrintable(QStringLiteral("found only %1 advancedOnly sites").arg(sites)));
+        QVERIFY2(unbound.isEmpty(), qPrintable(unbound.join(QLatin1String(", "))));
+        for (const char* component : {"SettingsCard.qml", "SettingsRow.qml", "SettingsSeparator.qml"}) {
+            const QString text = stripComments(readAll(qmlFileIndex(m_qmlDir).value(QLatin1String(component))));
+            QVERIFY2(text.contains(QStringLiteral("property bool advancedMode: false")), component);
+            QVERIFY2(!text.contains(QStringLiteral("settingsController")), component);
+        }
+    }
+
     /// The parser must actually find something. Without this a regex that
     /// silently stops matching turns the whole test into a vacuous pass.
     void theParserFindsAdvancedAnchors()

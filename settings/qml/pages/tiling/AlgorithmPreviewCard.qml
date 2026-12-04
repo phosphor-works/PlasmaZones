@@ -25,6 +25,11 @@ import "../../js/SearchAnchorHelpers.js" as SearchAnchors
 ColumnLayout {
     id: card
 
+    /// The `algorithms` part of the host page: the algorithm list and the
+    /// zone previews that AlgorithmPreview draws.
+    required property QtObject algorithms
+    /// The `catalog` part of the host page: the layout list of the picker.
+    required property QtObject catalog
     /// Algorithm currently driving the preview.
     required property string algorithmId
     /// Description from the algorithm's metadata. Empty hides the label.
@@ -51,6 +56,17 @@ ColumnLayout {
     property int previewHeight: Kirigami.Units.gridUnit * 10
     /// Deep-link reveal anchor for the picker. Empty = not addressable.
     property string searchAnchor: ""
+
+    // What LayoutComboBox reads: the layout list from the catalog part and
+    // the defaults from the settings. The `layouts` binding gives the
+    // layoutsChanged signal that the combo box listens to.
+    readonly property QtObject _layoutBridge: QtObject {
+        readonly property var layouts: card.catalog.layouts
+        readonly property string defaultAutotileAlgorithm: appSettings.defaultAutotileAlgorithm
+        readonly property string defaultLayoutId: appSettings.defaultLayoutId
+        readonly property string defaultScrollingTemplate: appSettings.defaultScrollingTemplate
+        readonly property bool autoAssignAllLayouts: appSettings.autoAssignAllLayouts
+    }
 
     /// Emitted with the bare algorithm id (no "autotile:" prefix) when the
     /// user picks one. The hosting page decides what to persist. The id is
@@ -104,7 +120,7 @@ ColumnLayout {
                 AlgorithmPreview {
                     anchors.fill: parent
                     anchors.margins: Kirigami.Units.smallSpacing
-                    appSettings: settingsController
+                    appSettings: card.algorithms
                     algorithmId: card.algorithmId
                     windowCount: card.windowCount
                     splitRatio: card.splitRatio
@@ -154,7 +170,7 @@ ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
             Accessible.name: i18n("Tiling algorithm")
-            appSettings: settingsController
+            appSettings: card._layoutBridge
             showPreview: true
             layoutFilter: 1 // Autotile algorithms only
             showNoneOption: false
