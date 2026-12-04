@@ -31,7 +31,13 @@ Item {
     // the name field, so only the mark is shown — see switcherRow.
     property bool compact: false
 
-    readonly property var profilesBridge: settingsController.profilesPage ? settingsController.profilesPage.bridge : null
+    /// The staging controller of the Profiles page. Its `bridge` is the
+    /// profile store.
+    required property QtObject profiles
+    /// The DirtyState slice of the app state: whether there are unsaved edits
+    /// that an activation would stage over.
+    required property QtObject dirty
+    readonly property var profilesBridge: profileHeader.profiles.bridge
     property var profileRows: profilesBridge ? profilesBridge.availableProfiles() : []
     readonly property int activeIndex: {
         for (let i = 0; i < profileRows.length; ++i) {
@@ -187,7 +193,7 @@ Item {
                 // whole configuration over anything unsaved, and the combo is
                 // reachable from every page, so the edits at risk are usually
                 // on the one the user is looking at.
-                if (settingsController.needsSave) {
+                if (profileHeader.dirty.needsSave) {
                     switchConfirm.profileId = row.id;
                     switchConfirm.profileName = row.name;
                     switchConfirm.open();

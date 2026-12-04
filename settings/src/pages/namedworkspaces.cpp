@@ -57,6 +57,11 @@ bool NamedWorkspaces::atCap() const
     return m_access.atCap();
 }
 
+bool NamedWorkspaces::available() const
+{
+    return m_access.available && m_access.available();
+}
+
 int NamedWorkspaces::desktopCap() const
 {
     return m_desktopCap;

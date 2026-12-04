@@ -600,6 +600,132 @@ SettingsController::SettingsController(QObject* parent)
     connect(this, &SettingsController::layoutsChanged, m_catalog, &SettingsCatalog::layoutsChanged);
     connect(this, &SettingsController::virtualDesktopsChanged, m_catalog, &SettingsCatalog::virtualDesktopsChanged);
     connect(this, &SettingsController::activitiesChanged, m_catalog, &SettingsCatalog::activitiesChanged);
+    // The app-wide state, as slices. Each slice reads and acts through this
+    // controller and follows its signals, so the data keeps one owner. The
+    // shell gets the whole object, and a page gets the slices it reads as
+    // parts.
+    AppState::Slices slices;
+    slices.dirty = {
+        .needsSave =
+            [this] {
+                return needsSave();
+            },
+        .dirtyPages =
+            [this] {
+                return dirtyPages();
+            },
+        .activeScope =
+            [this] {
+                return activeDirtyScope();
+            },
+        .isPageDirty =
+            [this](const QString& page) {
+                return isPageDirty(page);
+            },
+        .scopeFor =
+            [this](const QString& page) {
+                return dirtyScopeFor(page);
+            },
+        .supportsReset =
+            [this](const QString& page) {
+                return pageSupportsReset(page);
+            },
+        .supportsDiscard =
+            [this](const QString& page) {
+                return pageSupportsDiscard(page);
+            },
+    };
+    slices.edits = {
+        .beginExternal =
+            [this](const QString& page) {
+                beginExternalEdit(page);
+            },
+        .endExternal =
+            [this] {
+                endExternalEdit();
+            },
+        .resetPage =
+            [this](const QString& page) {
+                resetPage(page);
+            },
+        .discardPage =
+            [this](const QString& page) {
+                discardPage(page);
+            },
+        .resetAll =
+            [this] {
+                defaults();
+            },
+    };
+    slices.view = {
+        .advancedMode =
+            [this] {
+                return advancedMode();
+            },
+        .setAdvancedMode =
+            [this](bool advanced) {
+                setAdvancedMode(advanced);
+            },
+        .navigateTo =
+            [this](const QString& address) {
+                navigateTo(address);
+            },
+    };
+    slices.transfer = {
+        .exportAll =
+            [this](const QString& filePath) {
+                return exportAllSettings(filePath);
+            },
+        .importAll =
+            [this](const QString& filePath) {
+                return importAllSettings(filePath);
+            },
+    };
+    slices.configFile = {
+        .path =
+            [this] {
+                return configFilePath();
+            },
+        .unreadable =
+            [this] {
+                return configUnreadable();
+            },
+    };
+    slices.whatsNew = {
+        .entries =
+            [this] {
+                return whatsNewEntries();
+            },
+        .baselineVersion =
+            [this] {
+                return whatsNewBaselineVersion();
+            },
+        .unseenReleaseCount =
+            [this] {
+                return unseenWhatsNewReleaseCount();
+            },
+        .hasUnseen =
+            [this] {
+                return hasUnseenWhatsNew();
+            },
+        .markSeen =
+            [this] {
+                markWhatsNewSeen();
+            },
+    };
+    m_appState = new AppState(std::move(slices), &m_daemonController, this);
+    connect(this, &SettingsController::dirtyPagesChanged, m_appState->dirty(), &DirtyState::dirtyPagesChanged);
+    connect(this, &SettingsController::activeDirtyScopeChanged, m_appState->dirty(), &DirtyState::activeScopeChanged);
+    connect(this, &SettingsController::pageResetFailed, m_appState->edits(), &EditActions::resetFailed);
+    connect(this, &SettingsController::pageDiscardFailed, m_appState->edits(), &EditActions::discardFailed);
+    connect(this, &SettingsController::advancedModeChanged, m_appState->view(), &ViewState::advancedModeChanged);
+    connect(this, &SettingsController::settingsTransferFailed, m_appState->transfer(), &SettingsTransfer::failed);
+    connect(this, &SettingsController::configUnreadableChanged, m_appState->configFile(),
+            &ConfigFileState::unreadableChanged);
+    connect(this, &SettingsController::configWriteFailed, m_appState->configFile(), &ConfigFileState::writeFailed);
+    connect(this, &SettingsController::configQuarantined, m_appState->configFile(), &ConfigFileState::quarantined);
+    connect(this, &SettingsController::lastSeenWhatsNewVersionChanged, m_appState->whatsNew(),
+            &WhatsNew::hasUnseenChanged);
     // The Overview page. Its edits are staged assignments, not config: the
     // controller keeps their dirty mark (the external-edit envelope of
     // "overview"), Apply and Discard. A change of the dirty set covers an
@@ -1255,6 +1381,11 @@ SettingsController::SettingsController(QObject* parent)
     m_overlaysShadersPage = domainPage(QStringLiteral("overlays-shaders"), {},
                                        {{QStringLiteral("shaders"), part(m_overlaysPage.get())},
                                         {QStringLiteral("presets"), part(m_overlayPresets.get())}});
+    // A refusal of a domain controller can come while another page is shown,
+    // so the shell shows its toast. One forwarded signal in place of three.
+    connect(m_animationsPage, &AnimationsPageController::toastRequested, m_appState, &AppState::toastRequested);
+    connect(m_decorationPage, &DecorationPageController::toastRequested, m_appState, &AppState::toastRequested);
+    connect(m_overlaysPage.get(), &OverlaysPageController::toastRequested, m_appState, &AppState::toastRequested);
     // The Profiles page. Its state is the profile files and the staged active
     // profile, not config: m_profilesPage stages the pointer and is attached
     // to the page at registration. The profile diff names layouts, screens,

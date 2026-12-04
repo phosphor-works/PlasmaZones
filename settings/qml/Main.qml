@@ -22,6 +22,18 @@ import Phosphor.Components as Components
 PhosphorUi.SettingsAppWindow {
     id: window
 
+    // ── What main.cpp gives the shell ───────────────────────────────
+    // The app-wide state as slices (dirty, edits, view, daemon, transfer,
+    // configFile, whatsNew). The shell reads them and hands each dialog and
+    // header widget only the slices that it reads.
+    required property QtObject appState
+    // The staging controller of the Profiles page: its `dirty` flag and the
+    // profile store (`bridge`) for the footer message and the switcher.
+    required property QtObject profiles
+    // The dynamic workspaces part: `available` (the build has the feature)
+    // and `active`.
+    required property QtObject workspaces
+
     // ── Public API used by per-page QML files ───────────────────────
     // The `settingsController` / `appSettings` context properties from
     // main.cpp, re-exposed under distinct names. A child that declares a
@@ -86,11 +98,10 @@ PhosphorUi.SettingsAppWindow {
     // Make the Save footer say what Save will actually do when the batch
     // includes a profile switch: a plain "Unsaved changes" hides that the
     // staged edits ARE the selected profile's settings.
-    unsavedChangesMessage: settingsController.profilesPage && settingsController.profilesPage.dirty && window._pendingProfileName.length > 0 ? i18n("Unsaved changes. Saving applies the profile “%1”.", window._pendingProfileName) : ""
+    unsavedChangesMessage: window.profiles.dirty && window._pendingProfileName.length > 0 ? i18n("Unsaved changes. Saving applies the profile “%1”.", window._pendingProfileName) : ""
 
     function _refreshPendingProfileName() {
-        const page = settingsController.profilesPage;
-        const rows = page && page.bridge ? page.bridge.availableProfiles() : [];
+        const rows = window.profiles.bridge ? window.profiles.bridge.availableProfiles() : [];
         for (let i = 0; i < rows.length; ++i) {
             if (rows[i].active) {
                 window._pendingProfileName = rows[i].name;
@@ -138,10 +149,12 @@ PhosphorUi.SettingsAppWindow {
     }
 
     Connections {
+        target: window.appState.edits
+
         // resetPage stages nothing when it refuses, so the page simply stays
         // as it was. Without a word from here the user reads that as "Reset
         // did nothing because there was nothing to reset".
-        function onPageResetFailed(page, reason) {
+        function onResetFailed(page, reason) {
             // The signal carries the id so the shell can name the page. Fall
             // back to the generic wording when the id resolves to nothing.
             //
@@ -151,7 +164,7 @@ PhosphorUi.SettingsAppWindow {
             // factory reset, with no page id) the config file could not be
             // written or could not be read. Naming the daemon on any but the
             // first would be a false explanation.
-            const title = settingsController.app.titlePathFor(page);
+            const title = window.controller.titlePathFor(page);
             const named = title.length > 0;
             if (reason === "overrides-not-cleared") {
                 window.showToast(named ? i18n("Some settings on %1 are still being saved, so it was left unchanged. Try again in a moment.", title) : i18n("Some settings on this page are still being saved, so it was left unchanged. Try again in a moment."));
@@ -164,21 +177,35 @@ PhosphorUi.SettingsAppWindow {
                 return;
             }
             if (reason === "config-unreadable") {
-                window.showToast(i18n("Nothing was reset because %1 cannot be read. Repair that file, then try again.", settingsController.configFilePath));
+                window.showToast(i18n("Nothing was reset because %1 cannot be read. Repair that file, then try again.", window.appState.configFile.path));
                 return;
             }
             window.showToast(named ? i18n("Could not reach the PlasmaZones service, so %1 was left unchanged.", title) : i18n("Could not reach the PlasmaZones service, so this page was left unchanged."));
         }
 
+        // discardPage reconciles value-based when a revert refuses, so the page
+        // stays badged with no other word. It refuses for only one reason (an
+        // override file still being written), so there is no daemon-unreachable
+        // branch to distinguish here.
+        function onDiscardFailed(page, reason) {
+            const title = window.controller.titlePathFor(page);
+            const named = title.length > 0;
+            window.showToast(named ? i18n("Some settings on %1 are still being saved, so they were left unchanged. Try again in a moment.", title) : i18n("Some settings on this page are still being saved, so they were left unchanged. Try again in a moment."));
+        }
+    }
+
+    Connections {
+        target: window.appState.configFile
+
         // save() leaves the values staged and the footer lit when the config
         // file was not written, which on its own reads as a save that did
         // nothing. An unreadable file is named, since the user has to fix it.
-        function onConfigWriteFailed(reason) {
+        function onWriteFailed(reason) {
             // "Some": the daemon-side parts of a Save (assignments, quick
             // slots, rules) still go through; what lives in the config file,
             // virtual screens included, did not.
             if (reason === "config-unreadable")
-                window.showToast(i18n("Some of your settings were not saved because %1 cannot be read. Repair that file, then save again.", settingsController.configFilePath));
+                window.showToast(i18n("Some of your settings were not saved because %1 cannot be read. Repair that file, then save again.", window.appState.configFile.path));
             else
                 window.showToast(i18n("Some of your settings could not be saved. Try again."));
         }
@@ -186,21 +213,9 @@ PhosphorUi.SettingsAppWindow {
         // The service moved an unreadable config.json aside when it started,
         // so the app now runs without it. Nothing else says where the old
         // file went.
-        function onConfigQuarantined(backupPath) {
+        function onQuarantined(backupPath) {
             window.showToast(i18n("The PlasmaZones service could not read your settings file, so it set it aside as %1 and started without it.", backupPath));
         }
-
-        // discardPage reconciles value-based when a revert refuses, so the page
-        // stays badged with no other word. It refuses for only one reason (an
-        // override file still being written), so there is no daemon-unreachable
-        // branch to distinguish here.
-        function onPageDiscardFailed(page, reason) {
-            const title = settingsController.app.titlePathFor(page);
-            const named = title.length > 0;
-            window.showToast(named ? i18n("Some settings on %1 are still being saved, so they were left unchanged. Try again in a moment.", title) : i18n("Some settings on this page are still being saved, so they were left unchanged. Try again in a moment."));
-        }
-
-        target: settingsController
     }
 
     // Page-controller toasts, wired once here rather than per page. A refusal can
@@ -212,24 +227,11 @@ PhosphorUi.SettingsAppWindow {
     // NOT wired here, on purpose: every one of their toasts is raised by a user
     // action on the sets page itself, so the page's own Connections is the right
     // scope and the shell would just duplicate it.
+    //
+    // AppState forwards the toasts of the animations, decoration and overlays
+    // controllers as one signal.
     Connections {
-        target: settingsController.animationsPage
-
-        function onToastRequested(text) {
-            window.showToast(text);
-        }
-    }
-
-    Connections {
-        target: settingsController.decorationPage
-
-        function onToastRequested(text) {
-            window.showToast(text);
-        }
-    }
-
-    Connections {
-        target: settingsController.overlaysPage
+        target: window.appState
 
         function onToastRequested(text) {
             window.showToast(text);
@@ -241,7 +243,7 @@ PhosphorUi.SettingsAppWindow {
     // toast raised on, say, the Snapping page must still surface. The same
     // scope applies to the staged-active name the footer message shows.
     Connections {
-        target: settingsController.profilesPage ? settingsController.profilesPage.bridge : null
+        target: window.profiles.bridge
 
         function onToastRequested(text) {
             window.showToast(text);
@@ -252,7 +254,6 @@ PhosphorUi.SettingsAppWindow {
         }
     }
 
-    controller: settingsController.app
     title: i18n("PlasmaZones Settings")
     // Sized in Kirigami grid units so the window scales with the
     // user's gridUnit setting (HiDPI / large-text themes). Was a
@@ -276,6 +277,7 @@ PhosphorUi.SettingsAppWindow {
     // `sidebar.searchEnabled: false` further down this file.
     headerExtras: Component {
         GlobalSearchField {
+            view: window.appState.view
             // SettingsAppWindow paints the header band itself with the Header
             // color set + background, so this slot content must match the band
             // it sits on (wallpaper-aware schemes give Header its own hue)
@@ -319,12 +321,12 @@ PhosphorUi.SettingsAppWindow {
             Kirigami.Icon {
                 id: configUnreadableIcon
 
-                readonly property string explanation: i18n("%1 cannot be read, so these pages may not show your settings and changes kept in that file cannot be saved. Repair that file to continue.", settingsController.configFilePath)
+                readonly property string explanation: i18n("%1 cannot be read, so these pages may not show your settings and changes kept in that file cannot be saved. Repair that file to continue.", window.appState.configFile.path)
 
                 Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: Kirigami.Units.iconSizes.small
                 Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                visible: settingsController.configUnreadable
+                visible: window.appState.configFile.unreadable
                 source: "dialog-warning"
                 Accessible.role: Accessible.StaticText
                 Accessible.name: explanation
@@ -349,11 +351,11 @@ PhosphorUi.SettingsAppWindow {
                 width: Kirigami.Units.smallSpacing * 1.5
                 height: Kirigami.Units.smallSpacing * 1.5
                 radius: width / 2
-                color: settingsController.daemonRunning ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+                color: window.appState.daemon.running ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
 
                 SequentialAnimation on opacity {
                     loops: Animation.Infinite
-                    running: settingsController.daemonRunning
+                    running: window.appState.daemon.running
                     // The pulse can stop mid-cycle (daemon toggled off), which
                     // would freeze the dot at a partial opacity.
                     onRunningChanged: if (!running)
@@ -374,15 +376,15 @@ PhosphorUi.SettingsAppWindow {
             }
 
             Label {
-                text: settingsController.daemonRunning ? i18n("Running") : i18n("Stopped")
+                text: window.appState.daemon.running ? i18n("Running") : i18n("Stopped")
                 opacity: 0.7
                 Layout.alignment: Qt.AlignVCenter
             }
 
             SettingsSwitch {
                 Layout.alignment: Qt.AlignVCenter
-                checked: settingsController.daemonRunning
-                enabled: !settingsController.daemonController.busy
+                checked: window.appState.daemon.running
+                enabled: !window.appState.daemon.busy
                 accessibleName: i18n("Toggle daemon")
                 // The switch is fully controlled (checked is bound to
                 // daemonRunning and never self-toggles), so it stays visually
@@ -395,7 +397,7 @@ PhosphorUi.SettingsAppWindow {
                 // its `visible` state.
                 onToggled: function (newValue) {
                     if (newValue)
-                        settingsController.daemonController.setEnabled(true);
+                        window.appState.daemon.setEnabled(true);
                     else
                         confirmDialogs.daemonStop.open();
                 }
@@ -437,7 +439,7 @@ PhosphorUi.SettingsAppWindow {
                 // differ, and gating the button on the narrower id would hide
                 // the controls that clear what the rail's badge reports. Reset
                 // and Discard both act on activeDirtyScope now.
-                visible: settingsController.pageSupportsReset(settingsController.activeDirtyScope) || settingsController.pageSupportsDiscard(settingsController.activeDirtyScope)
+                visible: window.appState.dirty.supportsReset(window.appState.dirty.activeScope) || window.appState.dirty.supportsDiscard(window.appState.dirty.activeScope)
                 icon.name: "overflow-menu"
                 display: AbstractButton.IconOnly
                 text: i18n("Page actions")
@@ -461,7 +463,7 @@ PhosphorUi.SettingsAppWindow {
     Settings {
         id: uiModeSettings
         category: "UiMode"
-        property bool advancedMode: settingsController.advancedMode
+        property bool advancedMode: window.appState.view.advancedMode
     }
 
     // Persist EVERY mode change regardless of what drove it — the sidebar
@@ -470,10 +472,10 @@ PhosphorUi.SettingsAppWindow {
     // only supplies the first-run default: a stored value (or any explicit
     // write) severs it, so the binding alone cannot be the persistence path.
     Connections {
-        target: settingsController
+        target: window.appState.view
 
         function onAdvancedModeChanged() {
-            uiModeSettings.advancedMode = settingsController.advancedMode;
+            uiModeSettings.advancedMode = window.appState.view.advancedMode;
         }
     }
 
@@ -482,7 +484,7 @@ PhosphorUi.SettingsAppWindow {
         // the sidebar's first filtered build and the drill-state restore below
         // both see the correct mode (a simple-mode restore may redirect the
         // active page off an advanced-only target).
-        settingsController.advancedMode = uiModeSettings.advancedMode;
+        window.appState.view.setAdvancedMode(uiModeSettings.advancedMode);
 
         // Zone previews app-wide must show the EFFECTIVE zone colors (the
         // same settings pipeline the daemon pushes into its overlays). The
@@ -491,7 +493,7 @@ PhosphorUi.SettingsAppWindow {
         // chain), so inject it once here.
         Components.ZoneColorDefaults.settingsSource = appSettings;
 
-        var geo = settingsController.loadWindowGeometry();
+        var geo = WindowGeometry.load();
         if (geo.width > 0 && geo.height > 0) {
             window.width = geo.width;
             window.height = geo.height;
@@ -538,7 +540,7 @@ PhosphorUi.SettingsAppWindow {
             Qt.callLater(window._drillIntoActivePage);
         }
 
-        target: settingsController
+        target: window.appState.view
     }
 
     function _drillIntoActivePage() {
@@ -548,15 +550,15 @@ PhosphorUi.SettingsAppWindow {
         if (window.sidebar.flattenTree)
             return;
         // A plain array, so the active page can be appended below.
-        const chain = Array.from(settingsController.app.parentChainFor(settingsController.activePage));
+        const chain = Array.from(window.controller.parentChainFor(window.controller.currentPageId));
         // A drill parent with a page of its own is a scope as well as a page:
         // its row opens the page and drills in. Restore that scope, rather
         // than the one around it.
-        const active = settingsController.app.registry.pageData(settingsController.activePage);
-        if (active && active.id && active.isCollapsible !== true && active.hasQmlSource && settingsController.app.registry.childPagesData(active.id).length > 0)
+        const active = window.controller.registry.pageData(window.controller.currentPageId);
+        if (active && active.id && active.isCollapsible !== true && active.hasQmlSource && window.controller.registry.childPagesData(active.id).length > 0)
             chain.push(active.id);
         for (let i = chain.length - 1; i >= 0; --i) {
-            const entry = settingsController.app.registry.pageData(chain[i]);
+            const entry = window.controller.registry.pageData(chain[i]);
             if (entry && entry.id && entry.isCollapsible !== true) {
                 if (window.sidebar.currentParentId !== chain[i])
                     window.sidebar.drillInto(chain[i]);
@@ -603,7 +605,7 @@ PhosphorUi.SettingsAppWindow {
             if (!close.accepted)
                 return;
 
-            settingsController.saveWindowGeometry(window.x, window.y, window.width, window.height);
+            WindowGeometry.save(window.x, window.y, window.width, window.height);
         }
 
         // Wire the lib's apply-on-close failure signal to a toast so
@@ -614,7 +616,7 @@ PhosphorUi.SettingsAppWindow {
         function onApplyOnCloseFailed(dirtyPageIds, errors) {
             const titles = [];
             for (let i = 0; i < dirtyPageIds.length; ++i) {
-                const path = settingsController.app.titlePathFor(dirtyPageIds[i]);
+                const path = window.controller.titlePathFor(dirtyPageIds[i]);
                 if (path.length > 0)
                     titles.push(path);
                 else if (dirtyPageIds[i])
@@ -651,12 +653,14 @@ PhosphorUi.SettingsAppWindow {
     // external navigation (a CLI --page arg, a daemon broadcast, a
     // shortcut) should still land in the right drill view rather than
     // leaving the sidebar showing a stale top-level / wrong-parent list.
+    // The active page is the ApplicationController's currentPageId, which
+    // SettingsController keeps in step with its own in both directions.
     Connections {
-        function onActivePageChanged() {
+        function onCurrentPageIdChanged() {
             window._drillIntoActivePage();
         }
 
-        target: settingsController
+        target: window.controller
     }
 
     // Fallback reporter for layoutOperationFailed while NO library page is
@@ -751,13 +755,13 @@ PhosphorUi.SettingsAppWindow {
     Shortcut {
         sequence: "Ctrl+PgUp"
         enabled: window._navShortcutsEnabled
-        onActivated: settingsController.app.gotoPreviousPage()
+        onActivated: window.controller.gotoPreviousPage()
     }
 
     Shortcut {
         sequence: "Ctrl+PgDown"
         enabled: window._navShortcutsEnabled
-        onActivated: settingsController.app.gotoNextPage()
+        onActivated: window.controller.gotoNextPage()
     }
 
     // ── Help-overlay shortcut ───────────────────────────────────────
@@ -825,12 +829,12 @@ PhosphorUi.SettingsAppWindow {
             // asking the narrower id would hide Reset in simple mode entirely
             // (the scope is a group id no leaf branch of pageSupportsReset
             // accepts). In advanced mode the scope equals the active page.
-            visible: settingsController.pageSupportsReset(settingsController.activeDirtyScope)
+            visible: window.appState.dirty.supportsReset(window.appState.dirty.activeScope)
             // Disabled while a global Save/Discard batch is in flight: a
             // per-page reset mid-batch could race the async revert (e.g.
             // the animation controller's async file restore) and leave a
             // partial reset.
-            enabled: !settingsController.app.applying && !settingsController.app.discarding
+            enabled: !window.controller.applying && !window.controller.discarding
             onTriggered: confirmDialogs.resetPage.open()
         }
 
@@ -838,7 +842,7 @@ PhosphorUi.SettingsAppWindow {
             text: i18n("Discard changes on this page")
             Accessible.name: text
             icon.name: "edit-undo"
-            visible: settingsController.pageSupportsDiscard(settingsController.activeDirtyScope)
+            visible: window.appState.dirty.supportsDiscard(window.appState.dirty.activeScope)
             // Enabled only when the page carries unsaved edits and no
             // global Save/Discard batch is in flight. `dirtyPages` is
             // referenced purely to re-run this binding on
@@ -853,8 +857,8 @@ PhosphorUi.SettingsAppWindow {
             // change and a mode flip, so unlike a bare dirtyScopeFor(activePage)
             // call it does not strand this binding on the pre-flip scope.
             enabled: {
-                void settingsController.dirtyPages;
-                return !settingsController.app.applying && !settingsController.app.discarding && settingsController.isPageDirty(settingsController.activeDirtyScope);
+                void window.appState.dirty.dirtyPages;
+                return !window.controller.applying && !window.controller.discarding && window.appState.dirty.isPageDirty(window.appState.dirty.activeScope);
             }
             onTriggered: confirmDialogs.discardPage.open()
         }
@@ -864,6 +868,12 @@ PhosphorUi.SettingsAppWindow {
     // component when this file passed the 1150-line ceiling.
     ConfirmDialogs {
         id: confirmDialogs
+
+        dirty: window.appState.dirty
+        edits: window.appState.edits
+        daemon: window.appState.daemon
+        activePage: window.controller.currentPageId
+        workspacesAvailable: window.workspaces.available
     }
 
     // ── Keyboard-shortcut overlay ───────────────────────────────────
@@ -880,6 +890,8 @@ PhosphorUi.SettingsAppWindow {
     // ── What's New dialog ──────────────────────────────────────────
     WhatsNewPage {
         id: whatsNewDialog
+
+        whatsNew: window.appState.whatsNew
     }
 
     // Brief delay before auto-popping the What's-New dialog on first
@@ -890,7 +902,7 @@ PhosphorUi.SettingsAppWindow {
     // the legacy hand-picked 500 ms and theme-tracking.
     Timer {
         interval: Kirigami.Units.veryLongDuration
-        running: settingsController.hasUnseenWhatsNew
+        running: window.appState.whatsNew.hasUnseen
         onTriggered: whatsNewDialog.open()
     }
 
@@ -926,7 +938,7 @@ PhosphorUi.SettingsAppWindow {
     // Constant, so declarative alongside its siblings rather than an
     // imperative write in Component.onCompleted.
     sidebar.searchEnabled: false
-    sidebar.flattenTree: !settingsController.advancedMode
+    sidebar.flattenTree: !window.appState.view.advancedMode
     sidebar.flatTitleOverrides: ({
             "window-appearance": flatTitleLabelsObject.windowAppearance
         })
@@ -954,7 +966,7 @@ PhosphorUi.SettingsAppWindow {
             // position already reads as simple/advanced, so the label tracks
             // it like the daemon row's Running label. Shared by the wide
             // rail's label and the compact rail's tooltip.
-            readonly property string modeLabel: settingsController.advancedMode ? i18n("Advanced") : i18n("Simple")
+            readonly property string modeLabel: window.appState.view.advancedMode ? i18n("Advanced") : i18n("Simple")
 
             implicitHeight: advancedModeRow.implicitHeight + Kirigami.Units.largeSpacing * 2
 
@@ -993,13 +1005,13 @@ PhosphorUi.SettingsAppWindow {
 
                 SettingsSwitch {
                     Layout.alignment: Qt.AlignVCenter
-                    checked: settingsController.advancedMode
+                    checked: window.appState.view.advancedMode
                     accessibleName: i18n("Toggle advanced settings")
                     // Persistence rides the controller's advancedModeChanged
                     // connection by uiModeSettings — one write path for every
                     // mode-change source.
                     onToggled: function (newValue) {
-                        settingsController.advancedMode = newValue;
+                        window.appState.view.setAdvancedMode(newValue);
                     }
 
                     HoverHandler {
@@ -1047,7 +1059,7 @@ PhosphorUi.SettingsAppWindow {
             // The dynamic-workspaces drill parent carries the same inline
             // enable toggle as the three placement modes. A build without the
             // feature registers no such page; the gate says so here as well.
-            readonly property bool isWorkspaces: settingsController.workspacesAvailable && entry && entry.pageId === "workspaces"
+            readonly property bool isWorkspaces: window.workspaces.available && entry && entry.pageId === "workspaces"
             // The id whose dirty state this row REPRESENTS, which is not
             // always the id it renders. Simple mode condenses a whole subtree
             // down to one visible row, and that row's own dirty state covers
@@ -1058,7 +1070,7 @@ PhosphorUi.SettingsAppWindow {
             // the first ancestor with two. It hoists only for a condensed
             // (SimpleOnly) page, so a page that exists in both modes always
             // speaks for itself.
-            readonly property string dirtyScopeId: entry ? settingsController.dirtyScopeFor(entry.pageId) : ""
+            readonly property string dirtyScopeId: entry ? window.appState.dirty.scopeFor(entry.pageId) : ""
             // The section-toggle's own scope, deliberately NOT dirtyScopeId.
             // pendingSection feeds discardPage() / beginExternalEdit() and a
             // subtitle that names one of the four toggleable features
@@ -1080,14 +1092,14 @@ PhosphorUi.SettingsAppWindow {
             // `_dirtyTick` bumps once per `dirtyPagesChanged` emit. We
             // bind the badge's `visible` to it (read once via the
             // ternary) and to `isPageDirty()` directly — vs. the
-            // earlier `settingsController.dirtyPages` read, which
+            // earlier `dirtyPages` read, which
             // materialised a fresh QStringList per row per emit.
             Connections {
                 function onDirtyPagesChanged() {
                     trailingRow._dirtyTick++;
                 }
 
-                target: settingsController
+                target: window.appState.dirty
             }
 
             Rectangle {
@@ -1110,7 +1122,7 @@ PhosphorUi.SettingsAppWindow {
                         return false;
 
                     void trailingRow._dirtyTick; // deliberate dependency registration
-                    return settingsController.isPageDirty(trailingRow.dirtyScopeId);
+                    return window.appState.dirty.isPageDirty(trailingRow.dirtyScopeId);
                 }
 
                 SequentialAnimation on opacity {
@@ -1159,7 +1171,7 @@ PhosphorUi.SettingsAppWindow {
                     // dirtyScopeId, which the badge uses; keeping them separate
                     // holds even if a topology change ever let dirtyScopeId
                     // hoist above the section.)
-                    if (!newValue && settingsController.isPageDirty(trailingRow.sectionId)) {
+                    if (!newValue && window.appState.dirty.isPageDirty(trailingRow.sectionId)) {
                         confirmDialogs.sectionToggle.pendingSection = trailingRow.sectionId;
                         confirmDialogs.sectionToggle.pendingValue = newValue;
                         confirmDialogs.sectionToggle.open();
@@ -1168,7 +1180,7 @@ PhosphorUi.SettingsAppWindow {
                         // automatically once the user makes a decision.
                         return;
                     }
-                    settingsController.beginExternalEdit(trailingRow.sectionId);
+                    window.appState.edits.beginExternal(trailingRow.sectionId);
                     if (trailingRow.isSnapping)
                         appSettings.snappingEnabled = newValue;
                     else if (trailingRow.isTiling)
@@ -1177,14 +1189,14 @@ PhosphorUi.SettingsAppWindow {
                         appSettings.scrollingEnabled = newValue;
                     else if (trailingRow.isWorkspaces)
                         appSettings.workspacesEnabled = newValue;
-                    settingsController.endExternalEdit();
+                    window.appState.edits.endExternal();
                     // Turned on from the rail while KWin's per-output desktops
                     // are off and no consent is pending: the feature would sit
                     // dormant, and the only thing that says so (the consent
                     // warning) is on the Behavior page. Open that page so the
                     // warning is in front of the user who just flipped it.
-                    if (trailingRow.isWorkspaces && newValue && !settingsController.workspaces.active)
-                        settingsController.activePage = "workspaces-behavior";
+                    if (trailingRow.isWorkspaces && newValue && !window.workspaces.active)
+                        window.appState.view.navigateTo("workspaces-behavior");
                 }
             }
         }
@@ -1197,6 +1209,8 @@ PhosphorUi.SettingsAppWindow {
     // compact rail the combo hides and only the identicon mark remains.
     sidebar.headerContent: Component {
         ProfileSwitcherHeader {
+            profiles: window.profiles
+            dirty: window.appState.dirty
             // Suppress Ctrl+PgUp/PgDown page-stepping while the dropdown is
             // open, like every other window-scoped popup folded into
             // _navShortcutsEnabled. Wired here because the extracted widget

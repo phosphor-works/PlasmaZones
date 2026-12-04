@@ -50,6 +50,9 @@ class NamedWorkspaces : public QObject
     /// name fields of the entry. The id is empty for an entry that no writer
     /// has stamped yet. An entry with no name is left out.
     Q_PROPERTY(QVariantList named READ named NOTIFY namedChanged)
+    /// The build has the dynamic workspaces feature. False in a build without
+    /// KDE Frameworks, where no Workspaces page is registered.
+    Q_PROPERTY(bool available READ available CONSTANT)
 
 public:
     struct Access
@@ -58,6 +61,7 @@ public:
         std::function<bool()> atCap;
         /// The stored Workspaces.Named entries, pending edits included.
         std::function<QVariantList()> entries;
+        std::function<bool()> available;
     };
 
     explicit NamedWorkspaces(Access access, int desktopCap, QObject* parent = nullptr);
@@ -70,6 +74,7 @@ public:
     int entryMaxCount() const;
     QVariantMap fields() const;
     QVariantList named() const;
+    bool available() const;
 
     /// The current name of the declared workspace with @p entryId, or empty
     /// when no entry has it.

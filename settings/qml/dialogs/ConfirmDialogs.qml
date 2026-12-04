@@ -12,10 +12,23 @@ import org.kde.kirigami as Kirigami
 //
 // Hosted as a non-visual holder. Kirigami.PromptDialog is a Popup, which
 // resolves the window overlay for itself, so parking the set inside this Item
-// does not change where they render. `settingsController` and `appSettings` are
-// app-wide context properties, so they resolve here exactly as in Main.qml.
+// does not change where they render. The host gives the slices of the app
+// state that the prompts read and act through. `appSettings` is an app-wide
+// context property, so it resolves here exactly as in Main.qml.
 Item {
     id: root
+
+    /// The DirtyState slice: the scope of the page Reset and Discard.
+    required property QtObject dirty
+    /// The EditActions slice: Reset, Discard, the reset of all settings and
+    /// the external edit envelope.
+    required property QtObject edits
+    /// The DaemonController: the Stop daemon prompt stops it.
+    required property QtObject daemon
+    /// The id of the page on screen.
+    required property string activePage
+    /// The build has dynamic workspaces, so the Stop daemon prompt names them.
+    required property bool workspacesAvailable
 
     // Reached by per-page QML and by Main's kebab/toggle/header handlers.
     property alias defaults: defaultsConfirmDialog
@@ -40,7 +53,7 @@ Item {
                 icon.name: "document-revert"
                 onTriggered: {
                     defaultsConfirmDialog.close();
-                    settingsController.defaults();
+                    root.edits.resetAll();
                 }
             },
             Kirigami.Action {
@@ -70,7 +83,7 @@ Item {
                     // clears exactly what the rail badge aggregates — symmetric
                     // with Discard just below. In advanced mode the scope equals
                     // the active page and this is unchanged.
-                    settingsController.resetPage(settingsController.activeDirtyScope);
+                    root.edits.resetPage(root.dirty.activeScope);
                 }
             },
             Kirigami.Action {
@@ -91,12 +104,12 @@ Item {
         // row for its whole feature area, so its Discard has to reach the
         // area's hidden advanced leaves or the badge it carries can never be
         // cleared from simple mode.
-        readonly property string discardScope: settingsController.activeDirtyScope
+        readonly property string discardScope: root.dirty.activeScope
 
         title: i18n("Discard Page Changes")
         // Say which it is. Telling the user "changes on other pages are kept"
         // while clearing a whole feature area would be a false promise.
-        subtitle: discardScope === settingsController.activePage ? i18n("Discard the unsaved changes on this page? Changes on other pages are kept.") : i18n("Discarding here also drops the unsaved changes on the other pages in this feature area, including any that are hidden right now. Changes elsewhere are kept.")
+        subtitle: discardScope === root.activePage ? i18n("Discard the unsaved changes on this page? Changes on other pages are kept.") : i18n("Discarding here also drops the unsaved changes on the other pages in this feature area, including any that are hidden right now. Changes elsewhere are kept.")
         standardButtons: Kirigami.Dialog.NoButton
         customFooterActions: [
             Kirigami.Action {
@@ -104,7 +117,7 @@ Item {
                 icon.name: "edit-undo"
                 onTriggered: {
                     discardPageConfirmDialog.close();
-                    settingsController.discardPage(discardPageConfirmDialog.discardScope);
+                    root.edits.discardPage(discardPageConfirmDialog.discardScope);
                 }
             },
             Kirigami.Action {
@@ -153,8 +166,8 @@ Item {
                     // the committed baseline (the framework PageAdapter.discard()
                     // for these virtual parents is a no-op, so the old
                     // registry.controller(section).discard() call did nothing).
-                    settingsController.discardPage(section);
-                    settingsController.beginExternalEdit(section);
+                    root.edits.discardPage(section);
+                    root.edits.beginExternal(section);
                     if (section === "snapping")
                         appSettings.snappingEnabled = value;
                     else if (section === "tiling")
@@ -163,7 +176,7 @@ Item {
                         appSettings.scrollingEnabled = value;
                     else if (section === "workspaces")
                         appSettings.workspacesEnabled = value;
-                    settingsController.endExternalEdit();
+                    root.edits.endExternal();
                 }
             },
             Kirigami.Action {
@@ -183,15 +196,15 @@ Item {
 
         title: i18n("Stop daemon?")
         // Names dynamic workspaces only where the build has them
-        // (SettingsController::workspacesAvailable).
-        subtitle: settingsController.workspacesAvailable ? i18n("Stopping the PlasmaZones daemon disables window snapping, tiling, scrolling and dynamic workspaces until you start it again.") : i18n("Stopping the PlasmaZones daemon disables window snapping, tiling and scrolling until you start it again.")
+        // (NamedWorkspaces::available).
+        subtitle: root.workspacesAvailable ? i18n("Stopping the PlasmaZones daemon disables window snapping, tiling, scrolling and dynamic workspaces until you start it again.") : i18n("Stopping the PlasmaZones daemon disables window snapping, tiling and scrolling until you start it again.")
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: [
             Kirigami.Action {
                 text: i18n("Stop daemon")
                 icon.name: "system-shutdown"
                 onTriggered: {
-                    settingsController.daemonController.setEnabled(false);
+                    root.daemon.setEnabled(false);
                     daemonStopConfirm.close();
                 }
             }

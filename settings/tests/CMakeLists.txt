@@ -878,6 +878,18 @@ target_link_libraries(test_rule_controller
 )
 add_test(NAME test_rule_controller COMMAND test_rule_controller)
 
+# The app-wide state (AppState and its slices), the FileUrl and WindowGeometry
+# singletons, and the shell QML that reads them.
+add_executable(test_app_state
+    test_app_state.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/appstate/appstate.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/appstate/fileurl.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/appstate/windowgeometry.cpp
+)
+target_link_libraries(test_app_state PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml plasmazones_core)
+target_compile_definitions(test_app_state PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_app_state COMMAND test_app_state)
+
 # The Profiles page: the dirty mark and Apply and Discard of the staged
 # active profile, with the page and its staging controller registered as the
 # app registers them, and the shared catalog part.

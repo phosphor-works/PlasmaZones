@@ -16,6 +16,7 @@
 #include "search/searchcatalog.h"
 #include "search/searchproviders.h"
 #include "pages/animationspagecontroller.h"
+#include "pages/namedworkspaces.h"
 #include "pages/profilepagecontroller.h"
 #include "stores/profilestore.h"
 #include "rules/rulecontroller.h"
@@ -333,6 +334,17 @@ int main(int argc, char* argv[])
     if (!requestedAddress.isEmpty()) {
         controller.navigateTo(requestedAddress);
     }
+
+    // The shell reads the app-wide state, the profile staging and the
+    // workspaces feature through these, and hands each page and dialog the
+    // slices that it reads. `controller` is the ApplicationController that
+    // drives the sidebar, the breadcrumbs and the footer.
+    engine.setInitialProperties({
+        {QStringLiteral("controller"), QVariant::fromValue<QObject*>(controller.app())},
+        {QStringLiteral("appState"), QVariant::fromValue<QObject*>(controller.appState())},
+        {QStringLiteral("profiles"), QVariant::fromValue<QObject*>(controller.profilesPage())},
+        {QStringLiteral("workspaces"), QVariant::fromValue<QObject*>(controller.namedWorkspaces())},
+    });
 
     engine.loadFromModule("org.plasmazones.settings", "Main");
 
