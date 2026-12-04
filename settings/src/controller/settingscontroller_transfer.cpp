@@ -221,7 +221,7 @@ bool carryMachineScopedKeys(const QString& path, const QJsonObject& liveRoot, co
 /// slots are not travelling with the file.
 bool SettingsController::exportAllSettings(const QString& filePath)
 {
-    // Reachable from QML: urlToLocalFile yields an empty string for a URL that
+    // Reachable from QML: FileUrl.toLocalFile yields an empty string for a URL that
     // is not a local file, so a remote destination lands here rather than being
     // a programmer error.
     if (filePath.isEmpty()) {

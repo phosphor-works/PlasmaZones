@@ -3,16 +3,15 @@
 
 // Central controller for the standalone settings application.
 // Manages page navigation, layout CRUD (via D-Bus), screen info, and owns
-// the shared Settings instance. Per-page Q_PROPERTY surfaces are split out
-// into page-scoped sub-controllers (GeneralPageController, …) hung off this
-// class via child Q_PROPERTYs so QML reads `settingsController.<page>.<prop>`.
+// the shared Settings instance and the page controllers.
 //
-// What remains here after that split is the root object QML binds to. Its Q_PROPERTY
-// surface IS the QML contract, so moving another group of properties out means either a
-// new child controller every page URL and binding has to be rewritten for, or a second
-// root QML cannot see. The implementation is split across settingscontroller_*.cpp,
-// same shape as daemon.h. Long comment blocks belong on the definition in the matching
-// settingscontroller_*.cpp when they will not fit here.
+// QML does not see this object. It builds the ConfigPages and gives each page
+// the parts that it reads, and it builds AppState, the app-wide slices that
+// main.cpp gives the shell. Each part and slice forwards to this class through
+// an Access struct of std::function. The implementation is split across
+// settingscontroller_*.cpp, same shape as daemon.h. Long comment blocks belong
+// on the definition in the matching settingscontroller_*.cpp when they will
+// not fit here.
 
 #pragma once
 
@@ -129,116 +128,15 @@ class SettingsController : public QObject
 {
     Q_OBJECT
 
-    Q_PROPERTY(QString activePage READ activePage WRITE setActivePage NOTIFY activePageChanged)
-    Q_PROPERTY(bool needsSave READ needsSave NOTIFY dirtyPagesChanged)
-    Q_PROPERTY(QStringList dirtyPages READ dirtyPages NOTIFY dirtyPagesChanged)
-    Q_PROPERTY(bool daemonRunning READ daemonRunning NOTIFY daemonRunningChanged)
-    // Simple/advanced UI mode. Runtime state only — persistence lives in the
-    // QML layer (a QtCore.Settings block in Main.qml, the same mechanism the
-    // filter/sort chrome uses), which pushes the restored value in at startup
-    // and writes user flips back out. The setter mirrors the value into the
-    // page registry (which filters the sidebar) and redirects away from a
-    // page the new mode can't show. Pages bind card/row `visible:` to this.
-    Q_PROPERTY(bool advancedMode READ advancedMode WRITE setAdvancedMode NOTIFY advancedModeChanged)
-    Q_PROPERTY(QString activeDirtyScope READ activeDirtyScope NOTIFY activeDirtyScopeChanged)
-    Q_PROPERTY(Settings* settings READ settings CONSTANT)
-    /// The config file a save or reset failure names when it could not be read.
-    Q_PROPERTY(QString configFilePath READ configFilePath CONSTANT)
-    /// config.json could not be read, so the pages show a stand-in (defaults,
-    /// for an app started on a broken file), Reset is refused and Save writes
-    /// only the parts kept outside that file, until it is repaired. The shell
-    /// shows a persistent warning for it.
-    Q_PROPERTY(bool configUnreadable READ configUnreadable NOTIFY configUnreadableChanged)
-    Q_PROPERTY(DaemonController* daemonController READ daemonController CONSTANT)
-
-    // What's New — see loadWhatsNew() for the baseline snapshot contract.
-    Q_PROPERTY(bool hasUnseenWhatsNew READ hasUnseenWhatsNew NOTIFY lastSeenWhatsNewVersionChanged)
-    Q_PROPERTY(QVariantList whatsNewEntries READ whatsNewEntries CONSTANT)
-    Q_PROPERTY(QString whatsNewBaselineVersion READ whatsNewBaselineVersion CONSTANT)
-    Q_PROPERTY(int unseenWhatsNewReleaseCount READ unseenWhatsNewReleaseCount CONSTANT)
-
-    // PhosphorZones::Layout management
-    Q_PROPERTY(QVariantList layouts READ layouts NOTIFY layoutsChanged)
-    // The rule editor's ActiveLayout value-picker model: every entry of
-    // `layouts`, with each native scrolling-template row rewritten to its
-    // prefixed "scrolling:<uuid>" wire id and a "Template: …" label (nothing is
-    // derived from manual layouts), plus the bare "scrolling:" sentinel entry
-    // for "scrolling with no template". A rule can therefore target one
-    // specific template the way it targets a snap layout or an autotile
-    // algorithm.
-    Q_PROPERTY(QVariantList activeLayoutMatchOptions READ activeLayoutMatchOptions NOTIFY layoutsChanged)
-
-    // Screen management
-    Q_PROPERTY(QVariantList screens READ screens NOTIFY screensChanged)
-    // The daemon's getScreenStates answer (each screen's current desktop,
-    // activity, resolved assignment and, while it tiles, its tiled-window
-    // count). Seeded by one blocking call at construction, then re-read
-    // asynchronously on the daemon's screenStatesChanged, on screen,
-    // assignment, active-layout and activity changes, when the window regains
-    // focus and when the Rules page comes into view, while the daemon runs.
-    // The Rules page's monitor tiles evaluate their conditions against it.
-    Q_PROPERTY(QVariantList screenStates READ screenStates NOTIFY screenStatesChanged)
-
-    // Per-monitor scope: which screen the per-monitor setting groups are
-    // currently editing. Empty = "All Monitors" (edit the global default).
-    // App-wide and shared, so a pick persists as the user moves between
-    // per-monitor pages — replaces the old per-page selectedScreenName that
-    // each page tracked independently.
-    Q_PROPERTY(QString scopeScreenName READ scopeScreenName WRITE setScopeScreenName NOTIFY scopeScreenNameChanged)
-
-    // Per-page sub-controllers still read off this object. A page whose
-    // registry entry passes context receives its own controller from PageHost
-    // as `controller`. Such a page has no property here unless code outside
-    // the page also reads its controller: overlaysPage and profilesPage stay
-    // for those readers (other pages, cards and Main.qml),
-    // while the Editor, Tiling → Window and Decorations → General pages have
-    // none. algorithmTuning is the `tuning` part of the Tiling pages, which
-    // the Rules page reads for the custom parameters of an algorithm.
-    //
-    Q_PROPERTY(OverlaysPageController* overlaysPage READ overlaysPage CONSTANT)
-    Q_PROPERTY(AlgorithmTuning* algorithmTuning READ algorithmTuning CONSTANT)
-    Q_PROPERTY(AnimationsPageController* animationsPage READ animationsPage CONSTANT)
-    // Decoration drill-down — per-surface chains of decoration shader packs,
-    // resolved through a DecorationProfileTree. QML reads
-    // `settingsController.decorationPage.<invokable>()`.
-    Q_PROPERTY(DecorationPageController* decorationPage READ decorationPage CONSTANT)
-    // Named parameter presets, one bridge per shader family: a pack editor is
-    // generic over its family, so its host passes the matching bridge in.
-    Q_PROPERTY(ShaderPresetBridge* animationPresets READ animationPresets CONSTANT)
-    Q_PROPERTY(ShaderPresetBridge* surfacePresets READ surfacePresets CONSTANT)
-    Q_PROPERTY(ShaderPresetBridge* pointerPresets READ pointerPresets CONSTANT)
-    Q_PROPERTY(ShaderPresetBridge* overlayPresets READ overlayPresets CONSTANT)
-    // Rules page — the unified rule surface. The controller owns one
-    // RuleModel and talks to the daemon's org.phosphor_works.Placement.Rules
-    // adaptor; QML reads `settingsController.rulesPage.model`.
-    Q_PROPERTY(RuleController* rulesPage READ rulesPage CONSTANT)
-
-    // Profiles staging controller — settings-profile CRUD + inheritance, and
-    // the staged active profile. The Profiles page reads its store as the
-    // `profiles` part of its ConfigPage; the window chrome (Main.qml's
-    // unsaved-changes footer and the sidebar's ProfileSwitcherHeader) reads
-    // it here.
-    Q_PROPERTY(ProfilePageController* profilesPage READ profilesPage CONSTANT)
-
-    // PhosphorControl ApplicationController hosting the PageRegistry that
-    // SettingsAppWindow's sidebar / breadcrumbs / footer consume. Constructed
-    // lazily after every page controller has been built so the registry
-    // entries can carry stable PageController* pointers.
-    Q_PROPERTY(PhosphorControl::ApplicationController* app READ app CONSTANT)
-
 public:
     explicit SettingsController(QObject* parent = nullptr);
     ~SettingsController() override;
 
-    QString activePage() const
-    {
-        return m_activePage;
-    }
-
     /// Switch the active settings page.
     ///
-    /// Used by QML (via the `activePage` Q_PROPERTY WRITE), directly from
-    /// `main.cpp` for the initial `--page` arg, and indirectly by
+    /// Used when the current page of the ApplicationController changes (a
+    /// sidebar pick), through
+    /// navigateTo for the initial `--page` arg, and indirectly by
     /// `SettingsLaunchController::handleSetActivePage` when a second
     /// launcher forwards its `--page` request over D-Bus. Does not raise
     /// the window; the D-Bus forward path just updates state and lets the
@@ -252,7 +150,7 @@ public:
     /// RESOLVED leaf page, so PageHost reveals it once the page is built.
     /// A fragment-free address behaves byte-for-byte like setActivePage.
     /// Entry point for `--page`/`--setting` CLI args and the D-Bus forward.
-    Q_INVOKABLE void navigateTo(const QString& address);
+    void navigateTo(const QString& address);
 
     static const QSet<QString>& validPageNames();
     /// Resolve a page address to a navigable leaf id. Valid leaf names and
@@ -290,7 +188,7 @@ public:
     /// value-based too, each against its own staged state, and the condensed simple pages
     /// (@ref simplePageBackingPages) answer with the union of their backing pages. Only a
     /// page in none of those groups falls back to the m_dirtyPages membership set.
-    Q_INVOKABLE bool isPageDirty(const QString& page) const;
+    bool isPageDirty(const QString& page) const;
 
     // ── Per-page Reset / Discard (kebab menu in the breadcrumb row) ──────────
     /// True when @p page can be reset to defaults: config-manifest pages (schema
@@ -302,21 +200,21 @@ public:
     /// condensed simple pages (delegate to their backing pages), and the parent
     /// categories (reset every resettable leaf of the group), which simple mode
     /// reaches through activeDirtyScope.
-    Q_INVOKABLE bool pageSupportsReset(const QString& page) const;
+    bool pageSupportsReset(const QString& page) const;
 
     /// True when @p page can discard its own unsaved edits. Byte-identical to
     /// pageSupportsReset today; kept separate so the two kebab items can diverge.
-    Q_INVOKABLE bool pageSupportsDiscard(const QString& page) const;
+    bool pageSupportsDiscard(const QString& page) const;
     /// The id whose dirty state @p pageId REPRESENTS, which for a condensed
     /// `SimpleOnly` page is the group it stands in for, so a badge covers the
     /// subtree's hidden leaves and its Discard can reach them. A page shown in
     /// both modes returns itself. Full walk and the `layouts`/`display` case
     /// that gates it: dirtyScopeFor in settingscontroller_pagetopology.cpp.
-    Q_INVOKABLE QString dirtyScopeFor(const QString& pageId) const;
-    /// `dirtyScopeFor(activePage)` as a NOTIFYing property. QML must bind this,
-    /// not call the invokable directly: the invokable does not re-evaluate on a
-    /// mode flip that leaves `activePage` in place, which stranded the page
-    /// kebab's Discard scope on the pre-flip value.
+    QString dirtyScopeFor(const QString& pageId) const;
+    /// `dirtyScopeFor(activePage)`, announced by activeDirtyScopeChanged. The
+    /// `dirty` slice reads it as `activeScope`: a call to dirtyScopeFor does not
+    /// re-evaluate on a mode flip that leaves the active page in place, which
+    /// stranded the page kebab's Discard scope on the pre-flip value.
     QString activeDirtyScope() const;
 
     /// Reset every config key owned by @p page to its schema default, staged
@@ -327,7 +225,7 @@ public:
     /// which resets those pages' FULL key sets (wider than the subset the simple
     /// page shows — see the pageSupportsReset definition); a parent category
     /// resets its group's resettable leaves. No-op for a page with none of those.
-    Q_INVOKABLE void resetPage(const QString& page);
+    void resetPage(const QString& page);
 
     /// Revert every config key owned by @p page to the committed baseline,
     /// dropping that page's unsaved edits while leaving other pages untouched.
@@ -336,7 +234,7 @@ public:
     /// (discards every discardable child leaf, skipping the simple pages whose
     /// backing pages are siblings in that set). No-op only for a page with
     /// neither a manifest entry, a special-case branch, nor a child group.
-    Q_INVOKABLE void discardPage(const QString& page);
+    void discardPage(const QString& page);
 
     /// The per-page config-key manifest: page id → the (group, key) pairs that
     /// page owns. Scope is the config-store-backed settings pages; pages not
@@ -359,11 +257,11 @@ public:
     /// reset (defaults()) still clears it, along with everything else.
     static const Settings::ConfigKeyList& resetExemptConsentKeys();
 
-    /// Whether @p page is one of the three per-mode library pages. QML bridge
-    /// over the shared PlasmaZones::isLibraryPage predicate
-    /// (settingscontroller_pagekeys.h) so the id triple has one home — the
+    /// Whether @p page is one of the three per-mode library pages, over the
+    /// shared PlasmaZones::isLibraryPage predicate (settingscontroller_pagekeys.h)
+    /// so the id triple has one home. LayoutLibrary forwards it, and the
     /// window-scoped layoutOperationFailed fallback in Main.qml keys off it.
-    Q_INVOKABLE bool isLibraryPage(const QString& page) const;
+    bool isLibraryPage(const QString& page) const;
 
     // ── Dynamic workspaces (settingscontroller_workspaces.cpp) ──────────────
 
@@ -371,27 +269,13 @@ public:
     /// PLASMAZONES_USE_KDE_FRAMEWORKS=OFF build compiles the feature out (it needs KConfig
     /// to touch kwinrc), registers none of its pages, and QML hides every
     /// other surface that names it on this.
-    Q_PROPERTY(bool workspacesAvailable READ workspacesAvailable CONSTANT)
     bool workspacesAvailable() const;
-
-    /// Whether KWin runs with per-output virtual desktops on, through the same
-    /// kwinrc reader the daemon's gate uses (common/kwinperoutputdesktops.h).
-    /// The Workspaces page's consent flow consults this before enabling.
-    /// Always false in a build without the feature.
-    Q_INVOKABLE bool kwinPerOutputDesktopsEnabled() const;
-
-    /// The dynamic workspaces state (NamedWorkspaces): whether the feature
-    /// runs, the cap banner, the constants, the declared named workspaces and
-    /// the shared name rule. It is the `workspaces` part of the Workspaces
-    /// pages. The sidebar and the rule editor read it here.
-    Q_PROPERTY(QObject* workspaces READ workspaces CONSTANT)
-    QObject* workspaces() const;
 
     /// @p chord in Qt's canonical PortableText spelling (modifiers in Meta,
     /// Ctrl, Alt, Shift order), the spelling the config stores and the daemon
     /// registers. Empty for an empty or unparseable chord. Recorders write
     /// this, and every chord compare goes through it.
-    Q_INVOKABLE QString canonicalShortcut(const QString& chord) const;
+    QString canonicalShortcut(const QString& chord) const;
     /// Whether @p chord is already taken by another global PlasmaZones
     /// shortcut, pending edits included: every Settings chord property and
     /// every named workspace's focus and move chord. @p selfKey names the
@@ -402,7 +286,7 @@ public:
     /// `{conflict: true, owner: <property name or entry key>, label:
     /// <the taken action's display label>}`. The daemon dispatches a chord to
     /// the first registration only, so a conflicting chord would never fire.
-    Q_INVOKABLE QVariantMap workspaceShortcutConflict(const QString& chord, const QString& selfKey) const;
+    QVariantMap workspaceShortcutConflict(const QString& chord, const QString& selfKey) const;
     /// Session-wide global-shortcut suspension for the chord recorders
     /// (PhosphorShortcuts/GlobalShortcutBlock.h). Block when a recorder starts
     /// capturing and unblock on every way the capture ends. Holds are
@@ -410,8 +294,8 @@ public:
     /// the last hold is given back. When canBlockGlobalShortcuts() is false, a
     /// chord another program already grabs cannot be recorded, and the
     /// recorder should say so.
-    Q_INVOKABLE bool canBlockGlobalShortcuts() const;
-    Q_INVOKABLE bool setGlobalShortcutsBlocked(bool blocked);
+    bool canBlockGlobalShortcuts() const;
+    bool setGlobalShortcutsBlocked(bool blocked);
 
     /// The default snapping layout and default scrolling template:
     /// manifest-owned for dirty/save/discard but excluded from per-page Reset.
@@ -430,14 +314,18 @@ public:
     ///     beginExternalEdit("snapping");
     ///     appSettings.snappingEnabled = newValue;
     ///     endExternalEdit();
-    Q_INVOKABLE void beginExternalEdit(const QString& page);
-    Q_INVOKABLE void endExternalEdit();
+    void beginExternalEdit(const QString& page);
+    void endExternalEdit();
 
     bool daemonRunning() const
     {
         return m_daemonController.isRunning();
     }
 
+    /// Simple/advanced UI mode. Runtime state only: Main.qml persists it
+    /// and pushes the restored value in through the `view` slice at startup.
+    /// The setter mirrors the value into the page registry (which filters the
+    /// sidebar) and redirects away from a page the new mode cannot show.
     bool advancedMode() const
     {
         return m_advancedMode;
@@ -453,16 +341,12 @@ public:
     {
         return &m_hostSettings;
     }
-    DaemonController* daemonController()
-    {
-        return &m_daemonController;
-    }
     // What's New
     bool hasUnseenWhatsNew() const;
     QVariantList whatsNewEntries() const;
     QString whatsNewBaselineVersion() const;
     int unseenWhatsNewReleaseCount() const;
-    Q_INVOKABLE void markWhatsNewSeen();
+    void markWhatsNewSeen();
 
     // PhosphorZones::Layout accessors
     QVariantList layouts() const
@@ -477,16 +361,21 @@ public:
 
     /// The scrolling kind vocabularies and value bounds, for a page that has
     /// no ConfigPage yet. See scrollingConstants() (pages/scrollingconstants.h).
-    Q_INVOKABLE QVariantMap scrollingConstants() const;
+    QVariantMap scrollingConstants() const;
 
     // ─── Daemon-independent layout previews (PhosphorZones::ILayoutSource) ───
     // On-disk layouts read through an in-process registry so QML preview paths
     // render with the daemon down. What the projection carries, what the D-Bus
     // path adds on top, and the autotile parameter drift: see the definition in
     // settingscontroller_layouts.cpp.
-    Q_INVOKABLE QVariantList localLayoutPreviews() const;
+    QVariantList localLayoutPreviews() const;
 
-    // Screen accessors
+    /// The daemon's getScreenStates answer (each screen's current desktop,
+    /// activity, resolved assignment and, while it tiles, its tiled-window
+    /// count). Seeded by one blocking call at construction, then re-read
+    /// asynchronously on the daemon's screenStatesChanged, on screen,
+    /// assignment, active-layout and activity changes, when the window regains
+    /// focus and when the Rules page comes into view, while the daemon runs.
     QVariantList screenStates() const
     {
         return m_screenStatesCache.states();
@@ -495,11 +384,9 @@ public:
     {
         return m_screenHelper.screens();
     }
-    Q_INVOKABLE QVariantMap physicalScreenResolution(const QString& screenId) const;
 
     // The per-monitor scope, held by m_monitorScope, which the per-monitor
-    // pages that are page data read as their `scope` part. The property here
-    // stays for the per-monitor pages that are not page data yet.
+    // pages read as their `scope` part. Empty means "All Monitors".
     QString scopeScreenName() const
     {
         return m_monitorScope->scopeScreenName();
@@ -510,14 +397,9 @@ public:
     /// id ("id/vs:N") to its physical parent. Single source of truth for QML
     /// that needs the physical id — the canonical "/vs:" separator lives in
     /// C++ (PhosphorIdentity::VirtualScreenId), so QML must not re-spell it.
-    Q_INVOKABLE QString physicalScreenId(const QString& name) const;
+    QString physicalScreenId(const QString& name) const;
 
     // Virtual desktops / activities (reactive via D-Bus signals)
-    Q_PROPERTY(int virtualDesktopCount READ virtualDesktopCount NOTIFY virtualDesktopsChanged)
-    Q_PROPERTY(QStringList virtualDesktopNames READ virtualDesktopNames NOTIFY virtualDesktopsChanged)
-    Q_PROPERTY(bool activitiesAvailable READ activitiesAvailable NOTIFY activitiesChanged)
-    Q_PROPERTY(QVariantList activities READ activities NOTIFY activitiesChanged)
-    Q_PROPERTY(QString currentActivity READ currentActivity NOTIFY activitiesChanged)
 
     int virtualDesktopCount() const
     {
@@ -541,10 +423,10 @@ public:
     }
 
     // PhosphorZones::Layout CRUD (D-Bus to daemon)
-    Q_INVOKABLE void createNewLayout();
-    Q_INVOKABLE bool createNewLayout(const QString& name, const QString& type, int aspectRatioClass, bool openInEditor);
-    Q_INVOKABLE void deleteLayout(const QString& layoutId);
-    Q_INVOKABLE void duplicateLayout(const QString& layoutId);
+    void createNewLayout();
+    bool createNewLayout(const QString& name, const QString& type, int aspectRatioClass, bool openInEditor);
+    void deleteLayout(const QString& layoutId);
+    void duplicateLayout(const QString& layoutId);
 
     // Native scrolling-template CRUD (daemon-first; the local store is a
     // read view refreshed on scrollingTemplatesChanged). The layouts model
@@ -558,30 +440,30 @@ public:
     /// lands. Sole caller: importScrollingTemplate — QML no longer saves
     /// templates, the editor process does.
     QString saveScrollingTemplate(const QVariantMap& templateData);
-    Q_INVOKABLE void deleteScrollingTemplate(const QString& templateId);
-    Q_INVOKABLE void duplicateScrollingTemplate(const QString& templateId);
+    void deleteScrollingTemplate(const QString& templateId);
+    void duplicateScrollingTemplate(const QString& templateId);
     /// Import mints a fresh id and routes through the daemon-first save;
     /// export writes the persisted schema from the local read view.
-    Q_INVOKABLE void importScrollingTemplate(const QString& filePath);
-    Q_INVOKABLE void exportScrollingTemplate(const QString& templateId, const QString& filePath);
-    Q_INVOKABLE void openScrollingTemplatesFolder();
-    Q_INVOKABLE void openScrollingTemplateFile(const QString& templateId);
-    Q_INVOKABLE void editLayout(const QString& layoutId);
-    Q_INVOKABLE void editLayoutOnScreen(const QString& layoutId, const QString& screenId);
+    void importScrollingTemplate(const QString& filePath);
+    void exportScrollingTemplate(const QString& templateId, const QString& filePath);
+    void openScrollingTemplatesFolder();
+    void openScrollingTemplateFile(const QString& templateId);
+    void editLayout(const QString& layoutId);
+    void editLayoutOnScreen(const QString& layoutId, const QString& screenId);
     /// Open the editor in scrolling-template mode for the stored template
     /// with @p templateId; an empty id opens the editor on a new template.
-    Q_INVOKABLE void editScrollingTemplate(const QString& templateId);
-    Q_INVOKABLE void openLayoutsFolder();
-    Q_INVOKABLE void importLayout(const QString& filePath);
-    Q_INVOKABLE void exportLayout(const QString& layoutId, const QString& filePath);
+    void editScrollingTemplate(const QString& templateId);
+    void openLayoutsFolder();
+    void importLayout(const QString& filePath);
+    void exportLayout(const QString& layoutId, const QString& filePath);
 
     // KZones import
-    Q_INVOKABLE bool hasKZonesConfig();
-    Q_INVOKABLE int importFromKZones();
-    Q_INVOKABLE int importFromKZonesFile(const QString& filePath);
-    Q_INVOKABLE void setLayoutHidden(const QString& layoutId, bool hidden);
-    Q_INVOKABLE void setLayoutAutoAssign(const QString& layoutId, bool enabled);
-    Q_INVOKABLE void setLayoutAspectRatio(const QString& layoutId, int aspectRatioClass);
+    bool hasKZonesConfig();
+    int importFromKZones();
+    int importFromKZonesFile(const QString& filePath);
+    void setLayoutHidden(const QString& layoutId, bool hidden);
+    void setLayoutAutoAssign(const QString& layoutId, bool enabled);
+    void setLayoutAspectRatio(const QString& layoutId, int aspectRatioClass);
 
     // Quick layout slots (D-Bus to daemon). @p wireMode is a QuickSlotMode*
     // (settingscontroller_pagekeys.h), and a slot is 1..QUICK_LAYOUT_SLOT_COUNT.
@@ -590,36 +472,20 @@ public:
     void setQuickLayoutSlot(int wireMode, int slotNumber, const QString& layoutId);
     QString quickLayoutShortcut(int slotNumber) const;
 
-    /// Convert a file:// URL from Qt's FileDialog to a local filesystem
-    /// path. Replaces ad-hoc regex stripping in QML — QUrl::toLocalFile()
-    /// handles percent-decoding, embedded query/fragment, and non-trivial
-    /// schemes that the QML-side regex would silently mishandle.
-    Q_INVOKABLE QString urlToLocalFile(const QUrl& url) const;
-
-    // ── Page sub-controllers ─────────────────────────────────────────────
-    OverlaysPageController* overlaysPage() const;
-    AlgorithmTuning* algorithmTuning() const;
-    AnimationsPageController* animationsPage() const
-    {
-        return m_animationsPage;
-    }
-    DecorationPageController* decorationPage() const
-    {
-        return m_decorationPage;
-    }
+    /// The Rules page controller, for the search catalog in main.cpp.
     RuleController* rulesPage() const
     {
         return m_rulesPage;
     }
-    ShaderPresetBridge* animationPresets() const;
-    ShaderPresetBridge* surfacePresets() const;
-    ShaderPresetBridge* pointerPresets() const;
-    ShaderPresetBridge* overlayPresets() const;
+    /// The profile staging, which main.cpp gives the shell.
     ProfilePageController* profilesPage() const
     {
         return m_profilesPage.get();
     }
 
+    /// The ApplicationController that hosts the PageRegistry. main.cpp gives
+    /// it to the shell as `controller` for the sidebar, the breadcrumbs and
+    /// the footer.
     PhosphorControl::ApplicationController* app() const
     {
         return m_app.get();
@@ -649,24 +515,24 @@ public:
     }
 
     // ── Running window picker (async flow) ──────────────────────────────────
-    // The QML picker dialog calls requestRunningWindows() and binds to
-    // runningWindowsAvailable(list) — no blocking D-Bus round-trip. Cache
+    // The picker dialog calls requestRunningWindows() through the
+    // RunningWindows part and listens to its available(list) signal, with no
+    // blocking D-Bus round-trip. Cache
     // invalidation and the client-side timeout: see the definition in
     // settingscontroller_session.cpp.
-    Q_INVOKABLE void requestRunningWindows();
-    Q_INVOKABLE QVariantList cachedRunningWindows() const
+    void requestRunningWindows();
+    QVariantList cachedRunningWindows() const
     {
         return m_cachedRunningWindows;
     }
 
     // ── Config export/import ────────────────────────────────────────────────
-    Q_INVOKABLE bool exportAllSettings(const QString& filePath);
-    Q_INVOKABLE bool importAllSettings(const QString& filePath);
+    bool exportAllSettings(const QString& filePath);
+    bool importAllSettings(const QString& filePath);
 
     // ── Screen state query ─────────────────────────────────────────────────
     // The Overview page reaches the screen state and assignment methods below
-    // through its `assignments` part (ScreenAssignments), so they are not
-    // Q_INVOKABLE.
+    // through its `assignments` part (ScreenAssignments).
     QVariantList getScreenStates() const;
     /// The live scrolling strip of @p screenId as zone maps for LayoutThumbnail
     /// (relativeGeometry + zoneNumber per tile, plus the StripPreviewKey tab
@@ -707,9 +573,6 @@ public:
                                 const QString& templateId);
     void stageAssignmentEntry(const QString& screenName, int virtualDesktop, const QString& activityId, int mode,
                               const QString& snappingLayoutId, const QString& tilingAlgorithmId);
-    /// A true unstage. No QML page calls it today and it is kept deliberately;
-    /// the reasoning is on the definition in settingscontroller_session.cpp.
-    Q_INVOKABLE void removeStagedAssignment(const QString& screenName, int virtualDesktop, const QString& activityId);
 
     // ── Ordering helpers (staged — flushed to settings on save) ────────────
     // The Priority pages reach the resolved order, the moves and the resets
@@ -724,31 +587,27 @@ public:
     void resetSnappingOrder();
     void resetTilingOrder();
     void resetScrollingOrder();
-    Q_INVOKABLE bool hasCustomSnappingOrder() const;
-    Q_INVOKABLE bool hasCustomTilingOrder() const;
-    Q_INVOKABLE bool hasCustomScrollingOrder() const;
-    Q_INVOKABLE QStringList effectiveSnappingOrder() const;
-    Q_INVOKABLE QStringList effectiveTilingOrder() const;
-    Q_INVOKABLE QStringList effectiveScrollingOrder() const;
+    bool hasCustomSnappingOrder() const;
+    bool hasCustomTilingOrder() const;
+    bool hasCustomScrollingOrder() const;
+    QStringList effectiveSnappingOrder() const;
+    QStringList effectiveTilingOrder() const;
+    QStringList effectiveScrollingOrder() const;
 
     // ── Algorithm helpers ────────────────────────────────────────────────────
-    // Q_PROPERTY for reactive QML bindings; Q_INVOKABLE retained for legacy
-    // imperative call sites (wizard preview refresh, etc).
-    Q_PROPERTY(QVariantList availableAlgorithms READ availableAlgorithms NOTIFY availableAlgorithmsChanged)
-    Q_INVOKABLE QVariantList availableAlgorithms() const;
-    Q_INVOKABLE QVariantList generateAlgorithmPreview(const QString& algorithmId, int windowCount, double splitRatio,
-                                                      int masterCount, const QVariantMap& customParams) const;
-    Q_INVOKABLE QVariantList generateAlgorithmDefaultPreview(const QString& algorithmId) const;
-    Q_INVOKABLE void openAlgorithmsFolder();
-    Q_INVOKABLE QString createNewAlgorithm(const QString& name, const QString& baseTemplate,
-                                           const QVariantMap& capabilities);
-    Q_INVOKABLE bool importAlgorithm(const QString& filePath);
-    Q_INVOKABLE static QString algorithmIdFromLayoutId(const QString& layoutId);
-    Q_INVOKABLE void openAlgorithm(const QString& algorithmId);
-    Q_INVOKABLE void openLayoutFile(const QString& layoutId);
-    Q_INVOKABLE bool deleteAlgorithm(const QString& algorithmId);
-    Q_INVOKABLE bool duplicateAlgorithm(const QString& algorithmId);
-    Q_INVOKABLE bool exportAlgorithm(const QString& algorithmId, const QString& destPath);
+    // AlgorithmCatalog forwards these, with availableAlgorithmsChanged.
+    QVariantList availableAlgorithms() const;
+    QVariantList generateAlgorithmPreview(const QString& algorithmId, int windowCount, double splitRatio,
+                                          int masterCount, const QVariantMap& customParams) const;
+    QVariantList generateAlgorithmDefaultPreview(const QString& algorithmId) const;
+    void openAlgorithmsFolder();
+    QString createNewAlgorithm(const QString& name, const QString& baseTemplate, const QVariantMap& capabilities);
+    bool importAlgorithm(const QString& filePath);
+    void openAlgorithm(const QString& algorithmId);
+    void openLayoutFile(const QString& layoutId);
+    bool deleteAlgorithm(const QString& algorithmId);
+    bool duplicateAlgorithm(const QString& algorithmId);
+    bool exportAlgorithm(const QString& algorithmId, const QString& destPath);
 
     // NOTE: customParamsForAlgorithm / setCustomParam / customParamChanged
     // have moved to AlgorithmTuning.
@@ -758,21 +617,20 @@ public:
 
     // ── Virtual screen configuration ──────────────────────────────────────────
     // The Virtual Screens page reaches these through its `virtualScreens`
-    // part (VirtualScreenStaging), so they are not Q_INVOKABLE.
+    // part (VirtualScreenStaging).
     QVariantList getVirtualScreenConfig(const QString& physicalScreenId) const;
     // No immediate apply/remove pair, deliberately: every writer goes through
     // the staging methods below, so a virtual-screen edit lands on the same
-    // Apply / Discard footer as everything else. The two direct Q_INVOKABLEs
-    // that used to sit here had no caller and bypassed the staging entirely.
+    // Apply / Discard footer as everything else.
     // ── Staged virtual screen configuration (flushed on Apply) ──────────────
     void stageVirtualScreenConfig(const QString& physicalScreenId, const QVariantList& screens);
     void stageVirtualScreenRemoval(const QString& physicalScreenId);
     bool hasUnsavedVirtualScreenConfig(const QString& physicalScreenId) const;
     QVariantList getStagedVirtualScreenConfig(const QString& physicalScreenId) const;
 
-    Q_INVOKABLE void load();
-    Q_INVOKABLE void save();
-    Q_INVOKABLE void defaults();
+    void load();
+    void save();
+    void defaults();
 
     /// Why a reset or save refused, carried by `pageResetFailed` and
     /// `configWriteFailed`. These are stable tokens the shell branches on to
@@ -790,7 +648,11 @@ public:
     /// `configWriteFailed`.
     static constexpr QLatin1String ReasonConfigNotWritten{"config-not-written"};
 
+    /// The config file a save or reset failure names when it could not be read.
     QString configFilePath() const;
+    /// config.json could not be read, so the pages show a stand-in (defaults,
+    /// for an app started on a broken file), Reset is refused and Save writes
+    /// only the parts kept outside that file, until it is repaired.
     bool configUnreadable() const
     {
         return m_configUnreadable;
@@ -1126,8 +988,9 @@ private:
     void adoptOnDiskState();
 
     /// Shared tail of the two KZones import entry points: stash the layout to
-    /// auto-select, schedule the layout refresh, report count and message to QML,
-    /// and return the count both Q_INVOKABLEs hand back.
+    /// auto-select, schedule the layout refresh, report count and message
+    /// through kzonesImportFinished, and return the count both entry points
+    /// hand back.
     int finishKZonesImport(const KZonesImporter::ImportResult& result);
 
     /// Single Rule store shared by m_settings (disable lists) and the
@@ -1547,9 +1410,9 @@ private:
     QString m_currentActivity;
 
     // Last-received running-windows list (async window picker).
-    // Populated by onRunningWindowsAvailable. QML reads this via
-    // cachedRunningWindows() for the initial paint while a fresh
-    // request is in flight.
+    // Populated by onRunningWindowsAvailable. The picker reads it through
+    // the RunningWindows part for the initial paint while a fresh request
+    // is in flight.
     QVariantList m_cachedRunningWindows;
 
     // Client-side timeout for the async window picker. Started on

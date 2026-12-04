@@ -326,7 +326,6 @@ int main(int argc, char* argv[])
     auto* localizedContext = new PhosphorLocalizedContext(&engine);
     engine.rootContext()->setContextObject(localizedContext);
 
-    engine.rootContext()->setContextProperty(QStringLiteral("settingsController"), &controller);
     engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), controller.settings());
     engine.rootContext()->setContextProperty(QStringLiteral("hostSettings"), controller.hostSettings());
     engine.rootContext()->setContextProperty(QStringLiteral("searchController"), searchController.get());

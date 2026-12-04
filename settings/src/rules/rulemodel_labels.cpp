@@ -279,7 +279,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         const QString algo = action.params.value(PhosphorRules::ActionParam::Algorithm).toString();
         // Algorithms are wire tokens (`bsp`, `grid`, …). The dedicated
         // tilingAlgorithm lookup knows about autotile entries — the
-        // RuleController wires it from settingsController.layouts,
+        // RuleController wires it from the layouts of SettingsController,
         // which contains the displayName ("Binary Split") for each algorithm.
         // An empty token (hand-edited rule; the validator refuses it) keeps the
         // bare label rather than a dangling "Tiling: ", as SetSnappingLayout does.

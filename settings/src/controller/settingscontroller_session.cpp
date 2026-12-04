@@ -109,39 +109,9 @@ void SettingsController::stageScrollingTemplate(const QString& screenName, int v
     setNeedsSave(true);
 }
 
-// Removes any staged entry for the (screen × desktop × activity) assignment
-// context — a true unstage, so on Apply the context's daemon-side assignment is
-// left untouched.
-//
-// No QML page calls this today. It is kept as the staging surface's inverse:
-// stageAssignmentEntry is the only way in, and a page that stages a pick and
-// then wants to take it back (rather than stage the opposite) has no other
-// route. Deleting it would leave the surface one-way.
-void SettingsController::removeStagedAssignment(const QString& screenName, int virtualDesktop,
-                                                const QString& activityId)
-{
-    m_staging.removeStagedAssignment(screenName, virtualDesktop, activityId);
-    // Same bookkeeping as stageAssignmentEntry. Removing a staged entry can
-    // leave the staging map empty, but dirtiness here is page-level, not a count
-    // of staged entries: the user interacted with the page, and Apply flushes
-    // whatever remains, an empty map being a no-op. Nothing in this controller
-    // flips needsSave back to false short of save()/load(), so setNeedsSave(true)
-    // is the coherent mirror of the other staging mutators.
-    setNeedsSave(true);
-}
-
 // ═══════════════════════════════════════════════════════════════════════════════
 // Path helpers exposed to QML
 // ═══════════════════════════════════════════════════════════════════════════════
-
-QString SettingsController::urlToLocalFile(const QUrl& url) const
-{
-    // QUrl::toLocalFile handles percent-decoding, embedded query/fragment,
-    // and uses the canonical scheme-strip path that QtDBus/QFile interop
-    // already relies on. Replaces the ad-hoc regex pattern previously
-    // duplicated in QML file-picker callbacks.
-    return url.toLocalFile();
-}
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Quick layout slots (D-Bus to daemon)

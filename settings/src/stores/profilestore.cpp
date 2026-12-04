@@ -1292,7 +1292,7 @@ bool ProfileStore::activateProfile(const QString& id)
 bool ProfileStore::exportProfile(const QString& id, const QString& destLocalPath)
 {
     // Every other user-path boundary in the settings app funnels through this
-    // before opening. urlToLocalFile yields an empty string for a non-local
+    // before opening. FileUrl.toLocalFile yields an empty string for a non-local
     // save target, and the sanitiser rejects a relative or traversing one.
     const QString destPath = Utils::sanitizeIOPath(destLocalPath);
     if (destPath.isEmpty()) {
@@ -1333,7 +1333,7 @@ QString ProfileStore::importProfile(const QString& sourcePathOrUrl)
     // Every refusal below toasts its reason. The Profiles page relies on that
     // and shows no failure banner of its own, so a silent return here would
     // leave a failed import with no feedback at all. An empty argument is what
-    // urlToLocalFile hands over for a file dialog pick that is not a local file.
+    // FileUrl.toLocalFile hands over for a file dialog pick that is not a local file.
     if (sourcePathOrUrl.isEmpty()) {
         Q_EMIT toastRequested(PhosphorI18n::tr("That file is not a readable profile."));
         return QString();

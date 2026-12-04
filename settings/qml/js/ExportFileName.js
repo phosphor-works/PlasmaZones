@@ -15,7 +15,7 @@ function _strip(text) {
  * Characters a file system refuses are stripped rather than escaped, and so
  * are the URL-significant ones (#, %): the host splices the result into a
  * file URL (`dialog.currentFolder + "/" + name`) and reads it back through
- * urlToLocalFile, so an unescaped # would parse as a fragment and silently
+ * FileUrl.toLocalFile, so an unescaped # would parse as a fragment and silently
  * cut the name short. Everything else, non-ASCII letters included, is kept,
  * because the name is the user's own.
  *

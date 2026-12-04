@@ -1594,37 +1594,7 @@ SettingsController::SettingsController(QObject* parent)
     refreshActivities();
 }
 
-OverlaysPageController* SettingsController::overlaysPage() const
-{
-    return m_overlaysPage.get();
-}
-
-AlgorithmTuning* SettingsController::algorithmTuning() const
-{
-    return m_algorithmTuning.get();
-}
-
 // setActivePage / dirty-tracking / external-edit methods live in
 // settingscontroller_pagestate.cpp.
-
-ShaderPresetBridge* SettingsController::animationPresets() const
-{
-    return m_animationPresets.get();
-}
-
-ShaderPresetBridge* SettingsController::surfacePresets() const
-{
-    return m_surfacePresets.get();
-}
-
-ShaderPresetBridge* SettingsController::pointerPresets() const
-{
-    return m_pointerPresets.get();
-}
-
-ShaderPresetBridge* SettingsController::overlayPresets() const
-{
-    return m_overlayPresets.get();
-}
 
 } // namespace PlasmaZones

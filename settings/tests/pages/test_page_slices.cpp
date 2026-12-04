@@ -9,7 +9,8 @@
  * ShortcutRecorder forwards to the functions that SettingsController gives
  * it. These cases drive it with fakes, check that each page gets the parts
  * that its QML reads, that every chord recorder is given its part, and that
- * the whole QML tree is free of settingsController.
+ * the whole QML tree is free of settingsController, and that the controller
+ * stays out of QML.
  */
 
 #include <QDirIterator>
@@ -208,6 +209,20 @@ private Q_SLOTS:
         }
         QVERIFY2(files >= 100, qPrintable(QString::number(files)));
         QVERIFY2(readers.isEmpty(), qPrintable(readers.join(QLatin1String(", "))));
+    }
+
+    /// QML does not see SettingsController: main.cpp sets no context property
+    /// for it, and it declares no property or invokable for QML.
+    void controller_isNotAQmlSurface()
+    {
+        const QString main = readSource(QStringLiteral("settings/src/main.cpp"));
+        QVERIFY(!main.isEmpty());
+        QVERIFY(!main.contains(QStringLiteral("\"settingsController\"")));
+        QVERIFY(!main.contains(QStringLiteral("QVariant::fromValue<QObject*>(&controller)")));
+        const QString header = readSource(QStringLiteral("settings/src/controller/settingscontroller.h"));
+        QVERIFY(header.contains(QStringLiteral("class SettingsController : public QObject")));
+        QVERIFY(!header.contains(QStringLiteral("Q_PROPERTY(")));
+        QVERIFY(!header.contains(QStringLiteral("Q_INVOKABLE")));
     }
 };
 

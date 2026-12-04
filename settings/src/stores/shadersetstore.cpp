@@ -584,7 +584,7 @@ bool ShaderSetStore::exportSet(const QString& name, const QString& destLocalPath
         return false;
     }
     // Every other user-path boundary in the settings app funnels through this
-    // before opening. urlToLocalFile yields an empty string for a non-local
+    // before opening. FileUrl.toLocalFile yields an empty string for a non-local
     // save target, and the sanitiser rejects a relative or traversing one.
     const QString destPath = Utils::sanitizeIOPath(destLocalPath);
     if (destPath.isEmpty()) {
