@@ -740,6 +740,10 @@ void PlasmaZonesEffect::slotWindowActivated(KWin::EffectWindow* w)
     if (!m_decorationExclusionRuleSet.isEmpty()) {
         m_decorationExclusionEvaluator.clearCache();
     }
+    // The SnapToZone slice for the geometry lock matches on the same fields.
+    if (!m_snapZoneRuleSet.isEmpty()) {
+        m_snapZoneRuleEvaluator.clearCache();
+    }
 
     // Re-resolve every window's border against the new focus state so the
     // active window picks up the active colour and the rest the inactive one.
