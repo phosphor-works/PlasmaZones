@@ -8,7 +8,7 @@ import org.kde.kirigami as Kirigami
 /**
  * @brief Read-only monitor overview strip at the top of RulesPage.
  *
- * Iterates `settingsController.screens` so the visual treatment (icon +
+ * Iterates the screen list of the host page so the visual treatment (icon +
  * displayLabel + Primary badge) matches the canonical `DisplayMap`
  * used elsewhere in the app. Per-monitor rule data comes from
  * `RuleController.monitorOverview(screens)`, whose tiles are keyed by each
@@ -21,7 +21,7 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: overview
 
-    /// The full screen list from `settingsController.screens` — drives the
+    /// The full screen list of the host page (the daemon's screens): drives the
     /// list of tiles and supplies the rich metadata (displayLabel,
     /// connectorName, isPrimary, width/height).
     required property var screens

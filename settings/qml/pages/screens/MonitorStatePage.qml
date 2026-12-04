@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.phosphor.control
 
 /**
  * @brief Monitor State dashboard — current mode and layout per monitor.
@@ -14,12 +15,25 @@ import org.kde.kirigami as Kirigami
 SettingsFlickable {
     id: root
 
+    // PageHost sets both before the page's bindings run, because this page's
+    // registry entry passes context (PageRegistry::Entry::passesContext).
+    // settingsApp is declared even though this page does not read it: PageHost
+    // passes it to every such page.
+    required property QtObject controller
+    required property ApplicationController settingsApp
+
+    // The parts of the page: the screens and their physical ids, the layout
+    // and desktop catalog, and the state and staged assignment of each screen.
+    readonly property QtObject scope: root.controller.parts.scope
+    readonly property QtObject catalog: root.controller.parts.catalog
+    readonly property QtObject assignments: root.controller.parts.assignments
+
     // Bridge for LayoutComboBox — exposes only what it accesses.
     // The `layouts` property binding auto-generates a `layoutsChanged` signal,
     // which LayoutComboBox's Connections target listens for.
     readonly property QtObject _layoutBridge: QtObject {
         readonly property string defaultAutotileAlgorithm: appSettings.defaultAutotileAlgorithm
-        readonly property var layouts: settingsController.layouts
+        readonly property var layouts: root.catalog.layouts
         readonly property string defaultLayoutId: appSettings.defaultLayoutId
         // LayoutComboBox's effectiveDefaultLayoutId reads this on its
         // layoutFilter === 2 arm (the scrolling dropdown below is the one
@@ -59,7 +73,7 @@ SettingsFlickable {
     readonly property real _selectedScreenAspectRatio: {
         void _revision;
         void _screenStates;
-        var screens = settingsController.screens;
+        var screens = root.scope.screens;
         var target = _selectedScreen;
         if (!target) {
             var state = _currentState();
@@ -82,10 +96,10 @@ SettingsFlickable {
     // physical ids (extractPhysicalId is idempotent for an already-physical
     // id, so this also matches a physical selection against a virtual child).
     function _screenAspectRatioFor(screens, target, byPhysicalId) {
-        var wanted = byPhysicalId ? settingsController.physicalScreenId(target) : target;
+        var wanted = byPhysicalId ? root.scope.physicalScreenId(target) : target;
         for (var i = 0; i < screens.length; i++) {
             var nm = screens[i].name || "";
-            var candidate = byPhysicalId ? settingsController.physicalScreenId(nm) : nm;
+            var candidate = byPhysicalId ? root.scope.physicalScreenId(nm) : nm;
             if (!candidate || candidate !== wanted)
                 continue;
 
@@ -106,7 +120,7 @@ SettingsFlickable {
         if (!visible)
             return;
 
-        _screenStates = settingsController.getScreenStates();
+        _screenStates = root.assignments.readScreenStates();
         _revision++;
     }
 
@@ -132,10 +146,10 @@ SettingsFlickable {
         // the "unable to retrieve monitor state" warning on a live screen.
         // extractPhysicalId is idempotent for an already-physical id, so the
         // symmetric compare still matches everything the one-sided one did.
-        var wanted = settingsController.physicalScreenId(target);
+        var wanted = root.scope.physicalScreenId(target);
         for (var j = 0; j < _screenStates.length; j++) {
             var sid = _screenStates[j].screenId || "";
-            if (sid && settingsController.physicalScreenId(sid) === wanted)
+            if (sid && root.scope.physicalScreenId(sid) === wanted)
                 return _screenStates[j];
         }
         // The selected screen has no reported state. Return null so the
@@ -224,9 +238,9 @@ SettingsFlickable {
             // does not carry, so the template dropdown stages through its own
             // call below and an untouched dropdown stages nothing at all,
             // leaving the daemon's slot exactly as it found it.
-            settingsController.stageAssignmentEntry(target, desktop, activity, stateView.localMode, siblingSnapping, siblingTiling);
+            root.assignments.stageEntry(target, desktop, activity, stateView.localMode, siblingSnapping, siblingTiling);
             if (stateView.localTemplateTouched)
-                settingsController.stageScrollingTemplate(target, desktop, activity, stateView.localTemplateId);
+                root.assignments.stageTemplate(target, desktop, activity, stateView.localTemplateId);
             return;
         }
         if (stateView.isTiling) {
@@ -248,7 +262,7 @@ SettingsFlickable {
                 // algorithm keeps FOLLOWING the global default (never frozen
                 // to today's value), and the combo honestly keeps showing
                 // "Default".
-                settingsController.stageAssignmentEntry(target, desktop, activity, stateView.localMode, siblingSnapping, "");
+                root.assignments.stageEntry(target, desktop, activity, stateView.localMode, siblingSnapping, "");
                 return;
             }
 
@@ -273,24 +287,24 @@ SettingsFlickable {
                 // the layout slot while keeping the mode pin and the
                 // sibling, and the daemon accepts a bare mode exactly as it
                 // does for Scrolling above.
-                settingsController.stageAssignmentEntry(target, desktop, activity, stateView.localMode, "", siblingTiling);
+                root.assignments.stageEntry(target, desktop, activity, stateView.localMode, "", siblingTiling);
                 return;
             }
 
             snapping = layoutId;
             tiling = siblingTiling;
         }
-        settingsController.stageAssignmentEntry(target, desktop, activity, stateView.localMode, snapping, tiling);
+        root.assignments.stageEntry(target, desktop, activity, stateView.localMode, snapping, tiling);
     }
 
     contentHeight: content.implicitHeight
     clip: true
     // Pick the monitor BEFORE the first state read. _autoSelectScreen reads
-    // only settingsController.screens, so it needs nothing from _refresh, and
+    // only root.scope.screens, so it needs nothing from _refresh, and
     // selecting afterwards moved the shown state a second time — a second
     // blocking round of the staged-entry and strip-preview reads at startup.
     Component.onCompleted: {
-        if (!_selectedScreen && settingsController.screens.length > 0)
+        if (!_selectedScreen && root.scope.screens.length > 0)
             _autoSelectScreen();
 
         _refresh();
@@ -306,7 +320,7 @@ SettingsFlickable {
 
     // Auto-select primary monitor, fallback to first.
     function _autoSelectScreen() {
-        var screens = settingsController.screens || [];
+        var screens = root.scope.screens || [];
         for (var i = 0; i < screens.length; i++) {
             if (screens[i].isPrimary) {
                 _selectedScreen = screens[i].name || "";
@@ -320,29 +334,33 @@ SettingsFlickable {
     // True if `id` is still a connected output (physical-id aware, so a
     // physically-present screen with virtual children still matches).
     function _screenStillPresent(id) {
-        var arr = settingsController.screens || [];
+        var arr = root.scope.screens || [];
         for (var i = 0; i < arr.length; i++) {
             var nm = arr[i].name || "";
-            if (nm === id || settingsController.physicalScreenId(nm) === id)
+            if (nm === id || root.scope.physicalScreenId(nm) === id)
                 return true;
         }
         return false;
     }
 
     Connections {
-        target: settingsController
+        target: root.scope
 
         function onScreensChanged() {
             // Drop a selection whose output was unplugged, then re-pick.
             if (root._selectedScreen !== "" && !root._screenStillPresent(root._selectedScreen))
                 root._selectedScreen = "";
-            if (root._selectedScreen === "" && settingsController.screens.length > 0)
+            if (root._selectedScreen === "" && root.scope.screens.length > 0)
                 root._autoSelectScreen();
             root._refresh();
         }
+    }
+
+    Connections {
+        target: root.catalog
 
         function onLayoutsChanged() {
-            // _layoutBridge.layouts is bound to settingsController.layouts and refreshes on
+            // _layoutBridge.layouts is bound to the catalog layouts and refreshes on
             // its own layoutsChanged; only the dependent view needs a nudge.
             root._refresh();
         }
@@ -354,6 +372,10 @@ SettingsFlickable {
         function onActivitiesChanged() {
             root._refresh();
         }
+    }
+
+    Connections {
+        target: root.assignments
 
         function onScreenLayoutChanged() {
             root._refresh();
@@ -371,7 +393,7 @@ SettingsFlickable {
             if (!root.visible)
                 return;
 
-            root._screenStates = settingsController.screenStates;
+            root._screenStates = root.assignments.screenStates;
             root._revision++;
         }
 
@@ -382,7 +404,7 @@ SettingsFlickable {
         // onScreenStateChanged, which re-initializes both the local values and
         // the flags from whatever survived. Same handler VirtualScreensPage
         // uses for the same reason.
-        function onDirtyPagesChanged() {
+        function onStagingChanged() {
             root._refresh();
         }
 
@@ -390,7 +412,7 @@ SettingsFlickable {
         // arrow) along the selected screen's resolved strip axis, and a
         // per-monitor StripAxis override changes that answer without touching
         // anything else this page reads.
-        function onPerScreenOverridesChanged() {
+        function onStripAxisChanged() {
             root._revision++;
         }
 
@@ -420,7 +442,7 @@ SettingsFlickable {
         // Monitor picker (spatial map; always a specific monitor, no "All")
         DisplayMap {
             Layout.fillWidth: true
-            appSettings: settingsController
+            appSettings: root.scope
             showAll: false
             physicalOnly: false
             selectedScreenName: root._selectedScreen
@@ -441,7 +463,7 @@ SettingsFlickable {
             Layout.fillWidth: true
             type: Kirigami.MessageType.Information
             text: i18n("No monitors are connected.")
-            visible: settingsController.screens.length === 0
+            visible: root.scope.screens.length === 0
         }
 
         // Daemon offline / no state message
@@ -452,7 +474,7 @@ SettingsFlickable {
             // daemonRunning covers the daemon dying with a last good read still
             // on screen: the states survive the death, so screenState alone
             // would keep the page looking live.
-            visible: settingsController.screens.length > 0 && (stateView.screenState === null || !settingsController.daemonRunning)
+            visible: root.scope.screens.length > 0 && (stateView.screenState === null || !root.assignments.daemonRunning)
         }
 
         // Current state for selected monitor
@@ -580,7 +602,7 @@ SettingsFlickable {
                     var state = root._currentState();
                     target = state ? (state.screenId || "") : "";
                 }
-                return settingsController.scrollingStripVerticalForScreen(target);
+                return root.assignments.stripVertical(target);
             }
 
             /// WHICH empty-strip state is in force: "" (the strip has
@@ -597,7 +619,7 @@ SettingsFlickable {
             /// last snapshot as live. A mode staged here but not applied
             /// (screenState.mode is what the daemon runs) means no strip yet.
             readonly property string scrollingEmptyReason: {
-                if (!settingsController.daemonRunning)
+                if (!root.assignments.daemonRunning)
                     return "daemon";
 
                 if (stateView.scrollingStripZones.length > 0)
@@ -653,7 +675,7 @@ SettingsFlickable {
                 // change nudges it with restart() rather than reading again.
                 if (!stateView.visible)
                     return;
-                var fresh = settingsController.getScrollingStripPreview(screenState.screenId || "");
+                var fresh = root.assignments.stripPreview(screenState.screenId || "");
                 // Assign only on a real change. The reply is a fresh
                 // QVariantList every tick, so a plain assignment always
                 // signals, and a JS-array model has no diffing: every beat
@@ -678,7 +700,7 @@ SettingsFlickable {
                 // value that cannot change without the strip changing. An
                 // empty reply (not scrolling, no blueprint, daemon down)
                 // leaves both at zero, which suppresses the line below.
-                const progress = settingsController.getScrollingBlueprintProgress(screenState.screenId || "");
+                const progress = root.assignments.blueprintProgress(screenState.screenId || "");
                 blueprintTotal = (progress && progress.total) || 0;
                 blueprintUsed = (progress && progress.used) || 0;
             }
@@ -756,7 +778,7 @@ SettingsFlickable {
             }
 
             Connections {
-                target: settingsController
+                target: root.assignments
 
                 // Only the screen on show: the daemon wakes every screen whose
                 // strip moves, and reading for a monitor nobody is looking at
@@ -789,7 +811,7 @@ SettingsFlickable {
                 // of the gate too: with the daemon gone every tick is a 500ms
                 // timeout on the GUI thread, forever, for a preview that
                 // cannot change.
-                running: settingsController.daemonRunning && stateView.visible && stateView.isScrolling && stateView.screenState !== null && (stateView.screenState.mode || 0) === 2
+                running: root.assignments.daemonRunning && stateView.visible && stateView.isScrolling && stateView.screenState !== null && (stateView.screenState.mode || 0) === 2
                 // Fire on the running transition too, so coming back to a
                 // hidden-then-shown page (or picking Scrolling in the mode
                 // toggle) repaints from one fresh read. This timer owns EVERY
@@ -836,7 +858,7 @@ SettingsFlickable {
                 // monitor, _selectedScreen is still empty while the state being
                 // shown is the first reported one, so reading the staged entry
                 // for the empty id would show the wrong monitor's pending edit.
-                var staged = settingsController.getStagedAssignment(screenState.screenId || "", desktop, activity);
+                var staged = root.assignments.stagedAssignment(screenState.screenId || "", desktop, activity);
                 if (Object.keys(staged).length > 0) {
                     // A staged entry carries the WHOLE context rule, so every
                     // slot in it is authoritative: a missing id is a pending

@@ -102,6 +102,7 @@ class NamedWorkspaces;
 #include "pages/perscreenoverrides.h"
 #include "pages/placementorder.h"
 #include "pages/quicklayoutslots.h"
+#include "pages/screenassignments.h"
 #include "pages/settingscatalog.h"
 #include "pages/settingsvaluesource.h"
 #include "pages/virtualscreenstaging.h"
@@ -645,13 +646,16 @@ public:
     Q_INVOKABLE bool importAllSettings(const QString& filePath);
 
     // ── Screen state query ─────────────────────────────────────────────────
-    Q_INVOKABLE QVariantList getScreenStates() const;
+    // The Overview page reaches the screen state and assignment methods below
+    // through its `assignments` part (ScreenAssignments), so they are not
+    // Q_INVOKABLE.
+    QVariantList getScreenStates() const;
     /// The live scrolling strip of @p screenId as zone maps for LayoutThumbnail
     /// (relativeGeometry + zoneNumber per tile, plus the StripPreviewKey tab
     /// fields on a tabbed column's tile), from org.phosphor_works.Placement.Scrolling. Empty
     /// when the screen has no strip right now (not scrolling, no windows,
     /// daemon down) — the Monitors page falls back to a static strip.
-    Q_INVOKABLE QVariantList getScrollingStripPreview(const QString& screenId) const;
+    QVariantList getScrollingStripPreview(const QString& screenId) const;
     /// How far @p screenId has worked through its scrolling template's seed
     /// blueprint, as {"total": int, "used": int}, fetched from
     /// org.phosphor_works.Placement.Scrolling. An EMPTY map when the screen is not
@@ -659,7 +663,7 @@ public:
     /// Monitors page renders the progress line only for a non-empty answer,
     /// so an absent daemon reads as "nothing to say" rather than "no starting
     /// columns".
-    Q_INVOKABLE QVariantMap getScrollingBlueprintProgress(const QString& screenId) const;
+    QVariantMap getScrollingBlueprintProgress(const QString& screenId) const;
     /// The staged (not yet applied) assignment for the (screen × desktop ×
     /// activity) context, as a map of only the fields that are actually staged.
     ///
@@ -670,8 +674,8 @@ public:
     /// must never insert an empty string expecting it to read back as a distinct clear
     /// state: there is no such state on this map. An absent "mode" means neither an
     /// explicit mode nor an inferable one was staged.
-    Q_INVOKABLE QVariantMap getStagedAssignment(const QString& screenName, int virtualDesktop = 0,
-                                                const QString& activityId = QString()) const;
+    QVariantMap getStagedAssignment(const QString& screenName, int virtualDesktop = 0,
+                                    const QString& activityId = QString()) const;
 
     // ── Atomic mode+layout staging (overview page) ──────────────────────────
     /// Stage the context's scrolling template slot. Orthogonal to
@@ -681,10 +685,10 @@ public:
     /// @p templateId takes a template UUID, an empty string (inherit the
     /// configured default) or PhosphorZones::NoScrollingTemplate (explicitly
     /// none).
-    Q_INVOKABLE void stageScrollingTemplate(const QString& screenName, int virtualDesktop, const QString& activityId,
-                                            const QString& templateId);
-    Q_INVOKABLE void stageAssignmentEntry(const QString& screenName, int virtualDesktop, const QString& activityId,
-                                          int mode, const QString& snappingLayoutId, const QString& tilingAlgorithmId);
+    void stageScrollingTemplate(const QString& screenName, int virtualDesktop, const QString& activityId,
+                                const QString& templateId);
+    void stageAssignmentEntry(const QString& screenName, int virtualDesktop, const QString& activityId, int mode,
+                              const QString& snappingLayoutId, const QString& tilingAlgorithmId);
     /// A true unstage. No QML page calls it today and it is kept deliberately;
     /// the reasoning is on the definition in settingscontroller_session.cpp.
     Q_INVOKABLE void removeStagedAssignment(const QString& screenName, int virtualDesktop, const QString& activityId);
@@ -732,7 +736,7 @@ public:
     // have moved to AlgorithmTuning.
 
     // ── Per-screen strip direction (MonitorStatePage) ───────────────────────────
-    Q_INVOKABLE bool scrollingStripVerticalForScreen(const QString& screenName) const;
+    bool scrollingStripVerticalForScreen(const QString& screenName) const;
 
     // ── Virtual screen configuration ──────────────────────────────────────────
     // The Virtual Screens page reaches these through its `virtualScreens`
@@ -1134,6 +1138,11 @@ private:
     /// The layouts, virtual desktops and activities, the `catalog` part of
     /// each page that shows names from them.
     SettingsCatalog* m_catalog = nullptr;
+    /// The Overview page (MonitorStatePage): a ConfigPage with no settings and
+    /// the parts `scope`, `catalog` and `assignments` (m_screenAssignments:
+    /// the state of each screen and the staged assignments).
+    ScreenAssignments* m_screenAssignments = nullptr;
+    ConfigPage* m_overviewPage = nullptr;
     /// The Profiles page: a ConfigPage with no settings and the parts
     /// `profiles` (the ProfileStore of m_profilesPage), `catalog`, `scope`,
     /// `animations`, `decorations` and `overlays` (the shader catalogs of the

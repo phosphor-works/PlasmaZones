@@ -600,6 +600,59 @@ SettingsController::SettingsController(QObject* parent)
     connect(this, &SettingsController::layoutsChanged, m_catalog, &SettingsCatalog::layoutsChanged);
     connect(this, &SettingsController::virtualDesktopsChanged, m_catalog, &SettingsCatalog::virtualDesktopsChanged);
     connect(this, &SettingsController::activitiesChanged, m_catalog, &SettingsCatalog::activitiesChanged);
+    // The Overview page. Its edits are staged assignments, not config: the
+    // controller keeps their dirty mark (the external-edit envelope of
+    // "overview"), Apply and Discard. A change of the dirty set covers an
+    // edit, an Apply, a Discard and a Reset, so the page reads its state again
+    // on it. A per-monitor override can change the strip axis.
+    ScreenAssignments::Access assignments;
+    assignments.daemonRunning = [this] {
+        return daemonRunning();
+    };
+    assignments.screenStates = [this] {
+        return screenStates();
+    };
+    assignments.readScreenStates = [this] {
+        return getScreenStates();
+    };
+    assignments.stripPreview = [this](const QString& screenId) {
+        return getScrollingStripPreview(screenId);
+    };
+    assignments.blueprintProgress = [this](const QString& screenId) {
+        return getScrollingBlueprintProgress(screenId);
+    };
+    assignments.stripVertical = [this](const QString& screenName) {
+        return scrollingStripVerticalForScreen(screenName);
+    };
+    assignments.stagedAssignment = [this](const QString& screenName, int desktop, const QString& activity) {
+        return getStagedAssignment(screenName, desktop, activity);
+    };
+    assignments.stageEntry = [this](const QString& screenName, int desktop, const QString& activity, int mode,
+                                    const QString& snapping, const QString& tiling) {
+        stageAssignmentEntry(screenName, desktop, activity, mode, snapping, tiling);
+    };
+    assignments.stageTemplate = [this](const QString& screenName, int desktop, const QString& activity,
+                                       const QString& templateId) {
+        stageScrollingTemplate(screenName, desktop, activity, templateId);
+    };
+    m_screenAssignments = new ScreenAssignments(std::move(assignments), this);
+    connect(this, &SettingsController::daemonRunningChanged, m_screenAssignments,
+            &ScreenAssignments::daemonRunningChanged);
+    connect(this, &SettingsController::screenStatesChanged, m_screenAssignments,
+            &ScreenAssignments::screenStatesChanged);
+    connect(this, &SettingsController::screenLayoutChanged, m_screenAssignments,
+            &ScreenAssignments::screenLayoutChanged);
+    connect(this, &SettingsController::scrollingStripChanged, m_screenAssignments,
+            &ScreenAssignments::scrollingStripChanged);
+    connect(this, &SettingsController::perScreenOverridesChanged, m_screenAssignments,
+            &ScreenAssignments::stripAxisChanged);
+    connect(this, &SettingsController::dirtyPagesChanged, m_screenAssignments, &ScreenAssignments::stagingChanged);
+    m_overviewPage =
+        new ConfigPage(QStringLiteral("overview"), *m_settingsValues, {},
+                       {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
+                        {QStringLiteral("catalog"), QVariant::fromValue<QObject*>(m_catalog)},
+                        {QStringLiteral("assignments"), QVariant::fromValue<QObject*>(m_screenAssignments)}},
+                       this);
     // The Virtual Screens page. Its state is staged, not config: the
     // controller keeps its dirty mark, Reset and Discard (the "virtualscreens"
     // branches of isPageDirty, resetPage and discardPage). A change of the
