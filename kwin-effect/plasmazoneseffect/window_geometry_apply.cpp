@@ -9,6 +9,7 @@
 
 #include "plasmazoneseffect.h"
 #include "placementstatement.h"
+#include "waylandnudgedecisions.h"
 
 #include "tilinghandler/tilinghandler.h"
 #include "handlers/screenchangehandler.h"
@@ -262,7 +263,6 @@ QRect PlasmaZonesEffect::constrainTileGeometry(KWin::EffectWindow* window, const
 quint64 PlasmaZonesEffect::beginGeometryCommand(KWin::EffectWindow* window)
 {
     const quint64 commandStamp = m_daemonGate.commandStamps.bump(window);
-    m_waylandTileNudgeActive.remove(window);
     if (auto prior = m_deferredGeometryReplay.find(window); prior != m_deferredGeometryReplay.end()) {
         disconnect(*prior);
         m_deferredGeometryReplay.erase(prior);
@@ -1104,13 +1104,13 @@ void PlasmaZonesEffect::applyWindowGeometry(KWin::EffectWindow* window, const QR
 void PlasmaZonesEffect::scheduleWaylandTileResizeNudge(KWin::EffectWindow* window, const QRect& target,
                                                        const QSize& committedBefore, quint64 commandStamp)
 {
-    // Some Wayland clients (notably winewayland.drv) ignore plain
-    // xdg_toplevel.configure(w, h) resizes unless a Wayland state flag
-    // (such as xdg_toplevel_state::tiled) accompanies the configure.
-    // Wait briefly so normal Wayland clients ack the plain moveResize untouched;
-    // only if the committed frame size has not moved at all, briefly enter
-    // KWin's quick-tile state while overriding the geometry to @p target in the
-    // same tick (zero half-screen flash), then untile and re-anchor at @p target.
+    // Some Wayland clients (notably winewayland.drv) ignore a plain
+    // xdg_toplevel.configure(w, h) unless a state such as
+    // xdg_toplevel_state::tiled comes with it. KWin sends a tiled state only
+    // for a window in one of its tiles. Normal clients answer the plain
+    // configure within 150 ms and are not touched. A client that refused it
+    // goes into KWin's quick tile for one configure that carries @p target, and
+    // leaves it 120 ms later (WaylandNudgeDecisions::verdict).
     if (!window || !window->isWaylandClient() || target.size() == committedBefore) {
         return;
     }
@@ -1130,60 +1130,70 @@ void PlasmaZonesEffect::scheduleWaylandTileResizeNudge(KWin::EffectWindow* windo
         }
         const QString wid = getWindowId(safeWindow.data());
         const QRect currentFrame = safeWindow->frameGeometry().toRect();
-        const QSize currentSize = currentFrame.size();
-        const int dw = qAbs(currentSize.width() - target.width());
-        const int dh = qAbs(currentSize.height() - target.height());
-        if (dw <= 2 && dh <= 2) {
-            // A Wayland client whose titlebar was stripped right after
-            // moveResize() can already match target.size() without sending a
-            // resize ack, stranding it at its pre-snap position. Commit the
-            // position directly via move().
-            if (currentFrame.topLeft() != target.topLeft()) {
-                qCInfo(lcEffect) << "Wayland client matched size but stayed at" << currentFrame.topLeft() << "for"
-                                 << wid << "- moving to" << target.topLeft();
-                const QRectF beforeMove = safeWindow->frameGeometry();
-                {
-                    const auto applyGuard = geometryApplyScope();
-                    kw->move(QPointF(target.topLeft()));
-                }
-                repaintSnapRegions(safeWindow.data(), beforeMove, target);
+        WaylandNudgeDecisions::Window input;
+        input.target = target.size();
+        input.targetOrigin = target.topLeft();
+        input.before = committedBefore;
+        input.committed = currentFrame.size();
+        input.committedOrigin = currentFrame.topLeft();
+        input.kwinTileHeld = kw->requestedTile() != nullptr;
+        input.resizable = kw->isResizable();
+        input.constrainedTarget = kw->constrainFrameSize(QSizeF(target.size())).toSize();
+        switch (WaylandNudgeDecisions::verdict(input)) {
+        case WaylandNudgeDecisions::Verdict::None:
+            return;
+        case WaylandNudgeDecisions::Verdict::Reanchor: {
+            // A Wayland client whose title bar was taken off right after
+            // moveResize() can already have the target size without a resize
+            // ack, so it stays at its position before the placement. move()
+            // commits the position.
+            qCInfo(lcEffect) << "Wayland client matched size but stayed at" << currentFrame.topLeft() << "for" << wid
+                             << ", moving to" << target.topLeft();
+            const QRectF beforeMove = safeWindow->frameGeometry();
+            {
+                const auto applyGuard = geometryApplyScope();
+                kw->move(QPointF(target.topLeft()));
             }
+            repaintSnapRegions(safeWindow.data(), beforeMove, target);
             return;
         }
-        // Do not fight Autotile's reactive centring pass if it already centred
-        // a fixed-size or min-size Wayland client inside this exact zone.
-        if (!wid.isEmpty() && m_tilingHandler->isCenteredInZone(wid, target)) {
-            return;
+        case WaylandNudgeDecisions::Verdict::Nudge:
+            break;
         }
-        // Only nudge if the client ignored the resize (allow small deltas from
-        // titlebar/border toggling right after placement, without fighting
-        // clients like aspect-locked PiP that actively resized toward target).
-        const bool sizeUnchanged = qAbs(currentSize.width() - committedBefore.width()) <= 16
-            && qAbs(currentSize.height() - committedBefore.height()) <= 48;
-        if (!sizeUnchanged || kw->requestedTile()) {
-            return;
-        }
-        qCInfo(lcEffect) << "Wayland client ignored non-tiled resize for" << wid << "committed=" << currentSize
-                         << "target=" << target << "- nudging via temporary KWin tile state";
+        // The autotile centring pass reads a refusal as a fixed size and
+        // centres the window in its tile, often before this timer. Arm it again
+        // for this tile, so that it reads the answer to the tiled configure: it
+        // centres the window again if the client refuses that too.
+        m_tilingHandler->rearmCentringForNudge(wid, target);
+        qCInfo(lcEffect) << "Wayland client ignored non-tiled resize for" << wid << "committed=" << currentFrame.size()
+                         << "target=" << target << ", nudging via temporary KWin tile state";
         m_waylandTileNudgeActive.insert(safeWindow.data());
         {
             const auto applyGuard = geometryApplyScope();
             kw->setQuickTileModeAtCurrentPosition(KWin::QuickTileFlag::Left);
             kw->moveResize(QRectF(target));
         }
-        QTimer::singleShot(120, this, [this, safeWindow, target, commandStamp]() {
+        QTimer::singleShot(120, this, [this, safeWindow]() {
             if (!safeWindow || safeWindow->isDeleted()) {
                 return;
             }
-            const bool wasActive = m_waylandTileNudgeActive.remove(safeWindow.data());
-            if (!wasActive || !m_daemonGate.commandStamps.isCurrent(safeWindow.data(), commandStamp)
-                || safeWindow->isUserMove() || safeWindow->isUserResize()) {
+            // The tile is the nudge's until this point, also when a newer
+            // command arrived in the 120 ms: nothing else takes a KWin tile off
+            // a snapped or autotiled window, and a tile left in place keeps the
+            // window as its member (TilingHandler::dropKWinTile).
+            if (!m_waylandTileNudgeActive.remove(safeWindow.data()) || safeWindow->isUserMove()
+                || safeWindow->isUserResize()) {
                 return;
             }
             KWin::Window* kwUntile = safeWindow->window();
-            if (!kwUntile) {
+            if (!kwUntile || !kwUntile->requestedTile()) {
                 return;
             }
+            // The geometry that the window is commanded to now: the nudge's
+            // target, a newer command, or the rect where the centring pass
+            // centred a client that refused the tiled configure too. The untile
+            // moves the window to KWin's restore rect, and this puts it back.
+            const QRectF commanded = kwUntile->moveResizeGeometry();
             const QRectF beforeUntile = safeWindow->frameGeometry();
             {
                 const auto applyGuard = geometryApplyScope();
@@ -1191,9 +1201,9 @@ void PlasmaZonesEffect::scheduleWaylandTileResizeNudge(KWin::EffectWindow* windo
                 if (kwUntile->requestedTile()) {
                     kwUntile->requestTile(nullptr);
                 }
-                kwUntile->moveResize(QRectF(target));
+                kwUntile->moveResize(commanded);
             }
-            repaintSnapRegions(safeWindow.data(), beforeUntile, target);
+            repaintSnapRegions(safeWindow.data(), beforeUntile, commanded.toRect());
         });
     });
 }

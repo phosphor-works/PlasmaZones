@@ -422,12 +422,20 @@ public:
     /// offered-column centring for good (F123).
     void cancelStripQuickTile(KWin::EffectWindow* w);
 
-    /// Whether the Wayland reactive centring pass already centred @p windowId
-    /// inside @p zone (e.g. a fixed-size or min-size Wayland client).
-    bool isCenteredInZone(const QString& windowId, const QRect& zone) const
+    /// Before the Wayland tile-resize nudge sends @p zone to a window that
+    /// refused it (PlasmaZonesEffect::scheduleWaylandTileResizeNudge): when the
+    /// centring pass centred @p windowId in @p zone, arm the pass for that tile
+    /// again, so that it reads the answer to the nudge. A window that the pass
+    /// did not centre there keeps its state.
+    void rearmCentringForNudge(const QString& windowId, const QRect& zone)
     {
         const auto it = m_centeredWaylandZones.constFind(windowId);
-        return it != m_centeredWaylandZones.constEnd() && it.value() == zone;
+        if (it == m_centeredWaylandZones.constEnd() || it.value() != zone) {
+            return;
+        }
+        m_centeredWaylandZones.remove(windowId);
+        m_centeredWaylandFrames.remove(windowId);
+        m_tileTargetZones[windowId] = zone;
     }
 
     /// What dropKWinTile found when it took a tile off: KWin's move-resize
