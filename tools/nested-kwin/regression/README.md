@@ -37,6 +37,8 @@ The exit status of run.sh:
 - PySide6 for `f345-caption-push`, `f1154`, `f1156`, `f1157` (with its xcb platform plugin for `f1157`), `f1182` and `f1333`.
 - Xwayland for flag X.
 - Flag F probes use `fakeinput/`. run.sh builds it into `<build>/regression-fakeinput` (Qt6 Gui and KWayland).
+- Flag U probes use `untiledclient/`. run.sh builds it into `<build>/regression-untiledclient` (a C compiler,
+  wayland-client, wayland-protocols and wayland-scanner).
 
 ## Probe names and flags
 
@@ -52,6 +54,7 @@ The flags in the tables:
 | X | Xwayland |
 | N | The permission checks of KWin are off. |
 | F | The fakeinput tool (includes N) |
+| U | The untiledclient test client |
 | S | Each output is 1600x900. |
 | W | Each output is 5120x1440 (32:9). |
 | K | Keep the state home of the previous probe (`after=NAME` runs NAME first). |
@@ -219,6 +222,9 @@ daemon died or was replaced.
 | f1381-login-autostart | 2, SK | in the login phase, two apps that KWin opens on Virtual-0 are restored to their snapped records on Virtual-1 (#1381) |
 | f1381-no-login-phase | 2, SK | control: with no login phase, the same two apps stay floating on Virtual-0 |
 | f1333-tile-self-resize | 1, S | a tiled Wayland window that resizes itself after it takes its tile, as Zen Browser does at launch, is put back in its tile once (#1333) |
+| fkeep-placement-snap / -tile / -scroll | 1, US (snap: UFS) | a window that a keepPlacement rule matches goes back to its zone, tile or column when it resizes itself or maximizes itself, and a window without the rule keeps the default of its mode. Snap: the lock stops after 6 put-backs, and a user resize stays (#1378) |
+| fkeep-placement-restart / -resnap | 1, US | the lock still holds a snapped window after a daemon restart, and after a scale change it holds the window in the resnapped zone (#1378) |
+| funtiled-nudge-snap / -supersede / -minimized / -tile / -scroll / -fixed | 1, US | a Wayland client that ignores a configure without a tiled state, as winewayland.drv does, fills its zone, tile or column. The KWin tile of the nudge goes after a newer command, a minimized window gets the nudge when it shows, and a fixed-size client gets no nudge (#1378) |
 | fdrag-float-keeps-size | 1, FS | with column width and window height on "Window decides", a resized floating window drag-inserted into the strip with the trigger held is a column at its size on both axes (the drop indicator, the popup drop and the adopted arm are not staged) |
 | fsplash-sibling-size-scroll / -tile / -snap | 1, S | a splash under the minimum window size that closes before its app's main window opens does not hand the main window its frame: on scrolling and tiling it is a column or a tile, on snapping it opens at its own size |
 | fresize-centred-edge | 1, FS | under Center focused column Always, two Meta+right drags of a lone column's left edge each land that edge at the release and grow the column by twice the drag; with Center short columns on, a drag of its bottom edge up and one of its top edge down each land that edge at the release and shrink the column by twice the drag |
