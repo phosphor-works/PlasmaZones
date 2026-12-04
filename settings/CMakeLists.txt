@@ -94,7 +94,6 @@ set(plasmazones_settings_SRCS
     src/controller/settingscontroller_pageregistration.cpp
     src/controller/settingscontroller_pagetopology.cpp
     src/controller/settingscontroller_layouts.cpp
-    src/controller/settingscontroller_rulelookups.cpp
     src/controller/settingscontroller_session.cpp
     # Whole-config export/import + KZones import (split from _session).
     src/controller/settingscontroller_transfer.cpp
@@ -317,6 +316,9 @@ set(plasmazones_settings_SRCS
     # test_rule_picker_options compiles them without the controller.
     src/rules/rulepickeroptions.h
     src/rules/rulepickeroptions.cpp
+    src/rules/rulelookups.h
+    src/rules/rulelookups.cpp
+    src/rules/rulelookups_install.cpp
     # QAbstractItemModel adapter that exposes a rule's match expression
     # to QtQuick.Controls.TreeView for read-only preview. Registered as a
     # QML type via the qt_add_qml_module call below.
