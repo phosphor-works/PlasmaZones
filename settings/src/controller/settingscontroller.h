@@ -329,36 +329,6 @@ public:
         return m_screenHelper.screens();
     }
 
-    // Virtual desktops / activities (reactive via D-Bus signals)
-
-    int virtualDesktopCount() const
-    {
-        return m_virtualDesktopCount;
-    }
-    QStringList virtualDesktopNames() const
-    {
-        return m_virtualDesktopNames;
-    }
-    bool activitiesAvailable() const
-    {
-        return m_activitiesAvailable;
-    }
-    QVariantList activities() const
-    {
-        return m_activities;
-    }
-    QString currentActivity() const
-    {
-        return m_currentActivity;
-    }
-
-    // Quick layout slots (D-Bus to daemon). @p wireMode is a QuickSlotMode*
-    // (settingscontroller_pagekeys.h), and a slot is 1..QUICK_LAYOUT_SLOT_COUNT.
-    // The Quick Shortcuts pages reach them through their QuickLayoutSlots part.
-    QString quickLayoutSlot(int wireMode, int slotNumber) const;
-    void setQuickLayoutSlot(int wireMode, int slotNumber, const QString& layoutId);
-    QString quickLayoutShortcut(int slotNumber) const;
-
     /// The Rules page controller, for the search catalog in main.cpp.
     RuleController* rulesPage() const
     {
@@ -399,18 +369,6 @@ public:
     MonitorScope* monitorScope() const
     {
         return m_monitorScope;
-    }
-
-    // ── Running window picker (async flow) ──────────────────────────────────
-    // The picker dialog calls requestRunningWindows() through the
-    // RunningWindows part and listens to its available(list) signal, with no
-    // blocking D-Bus round-trip. Cache
-    // invalidation and the client-side timeout: see the definition in
-    // settingscontroller_session.cpp.
-    void requestRunningWindows();
-    QVariantList cachedRunningWindows() const
-    {
-        return m_cachedRunningWindows;
     }
 
     // ── Screen state query ─────────────────────────────────────────────────
@@ -552,42 +510,14 @@ Q_SIGNALS:
     /// screen on it.
     void perScreenOverridesChanged();
 
-    // Virtual desktop / activity / assignment signals
-    void virtualDesktopsChanged();
-    void activitiesChanged();
+    // Assignment signals
     void screenLayoutChanged();
+    /// A quick layout slot of any mode changed: an edit, a reset, a discard
+    /// or a change in the daemon. Each QuickLayoutSlots part follows it.
     void quickLayoutSlotsChanged();
 
     // A wake-up, not a difference — contract in settingscontroller_dbuswire.cpp.
     void scrollingStripChanged(const QString& screenId);
-
-    /**
-     * @brief Fresh running-windows list has arrived from the daemon.
-     *
-     * Emitted in response to requestRunningWindows(). The @p windows list
-     * is a QVariantList of {windowClass, rawWindowClass, appName, caption,
-     * desktopFile} maps ready for QML consumption (RulePickerOptions::runningWindows). Also updates
-     * cachedRunningWindows() so later queries can read the last-seen value synchronously.
-     */
-    void runningWindowsAvailable(const QVariantList& windows);
-
-    /**
-     * @brief The running-windows request produced no data.
-     *
-     * Emitted by the client-side timeout timer when the KWin effect never
-     * answers a requestRunningWindows() call within RunningWindowsTimeoutMs
-     * (effect unloaded, crashed, or slow). ALSO emitted synchronously from
-     * requestRunningWindows() itself when the daemon is not running: the
-     * request is never dispatched at all, so waiting out the full timeout
-     * would only delay the same outcome.
-     *
-     * QML dialogs should surface an error state so the user can distinguish
-     * "no windows" from "daemon or effect not responding". Note:
-     * cachedRunningWindows() is empty by the time this fires — both paths
-     * invalidate the cache before emitting, so the signal always means
-     * "no data, refresh failed."
-     */
-    void runningWindowsTimedOut();
 
     // Internal forwarder for the Settings-NOTIFY meta-object loop —
     // see ctor for rationale (QMetaMethod::fromSignal vs indexOfSlot).
@@ -625,18 +555,13 @@ private Q_SLOTS:
     /// differs and keeps the last answer when the call fails. Does nothing
     /// while the daemon is not running, so no trigger D-Bus-activates it.
     void refreshScreenStates();
-    void onVirtualDesktopsChanged();
-    void onActivitiesChanged();
+    /// The catalog read the desktops again after a daemon signal: prune the
+    /// disabled-desktop entries of removed desktops, but only when the count
+    /// came from the daemon (@p fromDaemon).
+    void pruneDisabledDesktops(bool fromDaemon);
+    /// The same for the disabled-activity entries of removed activities.
+    void pruneDisabledActivities();
     void onScreenLayoutChanged(const QString& screenId, const QString& layoutId, int virtualDesktop);
-
-    /**
-     * @brief Handle SettingsService::runningWindowsAvailable D-Bus signal.
-     *
-     * Parses the JSON payload into a QVariantList of window maps, stores
-     * it in m_cachedRunningWindows, and emits the QML-facing
-     * runningWindowsAvailable(list) signal.
-     */
-    void onRunningWindowsAvailable(const QString& json);
 
     /// Daemon Rules.rulesChanged → reload m_localRuleStore so the
     /// in-process LayoutRegistry assignment cascade sees rule edits.
@@ -727,19 +652,6 @@ private:
     // membership for "rules" (= userRulesDirty), emitting dirtyPagesChanged on a
     // change. Called on every rule-model mutation and on revert/apply completion.
     void reconcileRuleBackedDirty();
-    /// Re-read the virtual-desktop count and names from the daemon. Returns
-    /// whether BOTH reads succeeded. A failed count read falls the member back to
-    /// 1 so QML stops rendering desktop indices the daemon no longer enumerates.
-    /// That fallback is a display value: any caller that destroys state on the
-    /// strength of the count (the disabled-desktop pruner) must check this return
-    /// first, or a daemon hiccup reads as "every desktop but the first is gone".
-    bool refreshVirtualDesktops();
-    /// Void by design, unlike its virtual-desktop twin: every failing branch
-    /// CLEARS the state it could not refresh, so the emptiness the pruner
-    /// already gates on carries the failure. A destructive caller that needs to
-    /// tell "no activities" from "could not ask" must give this a bool return.
-    void refreshActivities();
-
     /// Stage an empty layout id for every quick-layout slot of @p wireMode
     /// that currently holds one (a slot's default IS "no assignment"), setting
     /// @p stagedAny to whether anything was staged. False when the daemon's slot
@@ -1130,34 +1042,9 @@ private:
     /// child of `this` and survives until ~QObject — fine.
     std::unique_ptr<OverlaysPageController> m_overlaysPage;
 
-    // Virtual desktop / activity state
-    int m_virtualDesktopCount = 1;
-    /// Whether m_virtualDesktopCount came from the daemon, as opposed to the
-    /// display fallback of 1 a failed read leaves behind. Any caller that
-    /// REFUSES or DESTROYS on the strength of the count must gate on this.
-    bool m_virtualDesktopCountFromDaemon = false;
-    QStringList m_virtualDesktopNames;
     /// The dynamic workspaces state, the `workspaces` part of the Workspaces
     /// pages (a QObject child). It owns whether the feature runs.
     NamedWorkspaces* m_workspaces = nullptr;
-    bool m_activitiesAvailable = false;
-    QVariantList m_activities;
-    QString m_currentActivity;
-
-    // Last-received running-windows list (async window picker).
-    // Populated by onRunningWindowsAvailable. The picker reads it through
-    // the RunningWindows part for the initial paint while a fresh request
-    // is in flight.
-    QVariantList m_cachedRunningWindows;
-
-    // Client-side timeout for the async window picker. Started on
-    // requestRunningWindows(), stopped when the daemon's
-    // runningWindowsAvailable signal arrives. On expiry, we emit
-    // runningWindowsTimedOut() so the UI can give the user feedback
-    // instead of hanging indefinitely on an unloaded KWin effect.
-    QTimer m_runningWindowsTimeout;
-    static constexpr int RunningWindowsTimeoutMs = 3000;
-
     // The staged (not-yet-saved) assignments and quick layout slots, owned
     // by StagingService. Flushed by save() in a specific order (persistence →
     // Settings::save → D-Bus). The staged orders are owned by the three

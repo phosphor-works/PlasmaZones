@@ -940,6 +940,16 @@ target_link_libraries(test_layout_library_parts PRIVATE ${PZ_TEST_LAYOUT_STORE_L
 target_compile_definitions(test_layout_library_parts PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_layout_library_parts COMMAND test_layout_library_parts)
 
+# SettingsCatalog owns the virtual desktops and the activities: the state
+# from the daemon's replies, and the order of its signals.
+add_executable(test_settings_catalog
+    pages/test_settings_catalog.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/settingscatalog.cpp
+    ${PZ_TEST_LAYOUT_STORE_SOURCES}
+)
+target_link_libraries(test_settings_catalog PRIVATE ${PZ_TEST_LAYOUT_STORE_LIBS})
+add_test(NAME test_settings_catalog COMMAND test_settings_catalog)
+
 # LayoutStore owns the layout list: its transitions, the sort, the
 # ActiveLayout match options and a local load over a real registry.
 add_executable(test_layout_store
@@ -954,8 +964,9 @@ add_executable(test_rules_page_parts
     pages/test_rules_page_parts.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/runningwindows.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/screenassignments.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulepickeroptions.cpp
 )
-target_link_libraries(test_rules_page_parts PRIVATE Qt6::Test Qt6::Core)
+target_link_libraries(test_rules_page_parts PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core)
 target_compile_definitions(test_rules_page_parts PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_rules_page_parts COMMAND test_rules_page_parts)
 
@@ -990,7 +1001,6 @@ add_test(NAME test_settings_transfer COMMAND test_settings_transfer)
 add_executable(test_profiles_page_staging
     pages/test_profiles_page_staging.cpp
     ${_pz_config_page_srcs}
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/settingscatalog.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/profilepagecontroller.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore_diff.cpp

@@ -7,18 +7,34 @@
 #include <QString>
 #include <QVariantList>
 
+class QDBusMessage;
+
+#include "common/engineruntimenamespace.h"
+
+namespace PhosphorEngineRuntime {
+class Settings;
+}
+
 namespace PlasmaZones {
 
-class SettingsController;
+class LayoutStore;
+class StagingService;
+
+/// The quick layout slot @p slotNumber of @p wireMode from a getQuickLayoutSlot
+/// reply. Empty, with a warning, when the reply carried nothing usable. A
+/// successful reply for an empty slot carries one empty argument and gives
+/// an empty id with no warning.
+QString quickSlotFromReply(const QDBusMessage& reply, int wireMode, int slotNumber);
 
 /// The quick layout slots of one placement mode: the nine Meta+Alt+digit
 /// slots, each holding a layout of that mode. A Quick Shortcuts page gives it
 /// to QuickLayoutSlotsCard as its `quickLayoutSlots` part (ConfigPage::parts).
 ///
 /// The slots are not config. The daemon keeps them, and an edit stages in
-/// SettingsController until Save, so this part forwards to it. The part is
-/// also the source of LayoutComboBox, which reads `layouts`,
-/// `autoAssignAllLayouts` and `layoutsChanged`.
+/// StagingService until Save. The part reads the staged pick first, then the
+/// daemon's slot, and announces an edit with edited(). The part is also the
+/// source of LayoutComboBox, which reads `layouts`, `autoAssignAllLayouts`
+/// and `layoutsChanged`.
 class QuickLayoutSlots : public QObject
 {
     Q_OBJECT
@@ -32,7 +48,8 @@ class QuickLayoutSlots : public QObject
     Q_PROPERTY(bool autoAssignAllLayouts READ autoAssignAllLayouts NOTIFY autoAssignAllLayoutsChanged)
 
 public:
-    QuickLayoutSlots(SettingsController& controller, int mode, QObject* parent = nullptr);
+    QuickLayoutSlots(LayoutStore& layouts, const Settings& settings, StagingService& staging, int mode,
+                     QObject* parent = nullptr);
 
     int mode() const;
     QVariantList layouts() const;
@@ -52,11 +69,15 @@ Q_SIGNALS:
     void layoutsChanged();
     void autoAssignAllLayoutsChanged();
     /// A slot of any mode changed: an edit, a reset, a discard or a change in
-    /// the daemon.
+    /// the daemon. The owner of the staging emits it on each part.
     void slotsChanged();
+    /// setLayoutId staged an edit.
+    void edited();
 
 private:
-    SettingsController& m_controller;
+    LayoutStore& m_layouts;
+    const Settings& m_settings;
+    StagingService& m_staging;
     const int m_mode;
 };
 

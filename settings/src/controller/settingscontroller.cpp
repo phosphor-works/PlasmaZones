@@ -307,18 +307,6 @@ SettingsController::SettingsController(QObject* parent)
     // refreshes it again when the primary screen changes.
     m_layoutStore->refreshPrimaryScreenScale();
 
-    // Client-side timeout for the async window picker. If the daemon
-    // never fans out a runningWindowsAvailable signal (KWin effect
-    // unloaded, crashed, or slow), the timer fires runningWindowsTimedOut()
-    // so the UI can switch from a spinner to an error state.
-    m_runningWindowsTimeout.setSingleShot(true);
-    m_runningWindowsTimeout.setInterval(RunningWindowsTimeoutMs);
-    connect(&m_runningWindowsTimeout, &QTimer::timeout, this, [this]() {
-        qCWarning(PlasmaZones::lcCore) << "requestRunningWindows: no reply within" << RunningWindowsTimeoutMs
-                                       << "ms — KWin effect unresponsive?";
-        Q_EMIT runningWindowsTimedOut();
-    });
-
     // From here on Settings announces flips (m_configUnreadable was seeded at
     // the top of this constructor).
     connect(&m_settings, &Settings::configUnreadableChanged, this, &SettingsController::refreshConfigUnreadable);
@@ -334,36 +322,13 @@ SettingsController::SettingsController(QObject* parent)
                 m_generalController->rebaselineStartupSnapshots();
             }
             // Daemon just came online — reload all D-Bus-dependent data.
-            // LayoutStore::scheduleLoad() and ScreenHelper::refreshScreens() emit their
-            // own NOTIFY (layoutsChanged / screensChanged). refreshVirtualDesktops
-            // and refreshActivities do NOT: they are plain fetch helpers and the
-            // emit lives in their callers (onVirtualDesktopsChanged /
-            // onActivitiesChanged in settingscontroller_session.cpp). Without the
-            // emits below, everything the daemon just told us about desktops and
-            // activities sat in the members while QML kept rendering the
-            // daemon-down view — virtualDesktopCount / virtualDesktopNames and
-            // activitiesAvailable / activities / currentActivity all stayed stale
-            // until some unrelated signal happened along.
-            //
-            // Snapshot and compare rather than emitting flat: this fires on every
-            // daemon start, and the common case (a daemon restart that enumerates
-            // the same desktops and activities) must not churn every bound view.
+            // LayoutStore::scheduleLoad() and ScreenHelper::refreshScreens()
+            // emit their own NOTIFY (layoutsChanged / screensChanged).
             m_layoutStore->scheduleLoad();
             m_layoutStore->refreshPrimaryScreenScale();
-            const int desktopCountBefore = m_virtualDesktopCount;
-            const QStringList desktopNamesBefore = m_virtualDesktopNames;
-            refreshVirtualDesktops();
-            if (m_virtualDesktopCount != desktopCountBefore || m_virtualDesktopNames != desktopNamesBefore) {
-                Q_EMIT virtualDesktopsChanged();
-            }
-            const bool activitiesAvailableBefore = m_activitiesAvailable;
-            const QVariantList activitiesBefore = m_activities;
-            const QString currentActivityBefore = m_currentActivity;
-            refreshActivities();
-            if (m_activitiesAvailable != activitiesAvailableBefore || m_activities != activitiesBefore
-                || m_currentActivity != currentActivityBefore) {
-                Q_EMIT activitiesChanged();
-            }
+            // The catalog compares before and after, and announces only a
+            // desktop or activity list that changed.
+            m_catalog->refreshAfterDaemonStart();
             m_screenHelper.refreshScreens();
             scheduleScreenStatesRefresh();
         }
@@ -416,6 +381,18 @@ SettingsController::SettingsController(QObject* parent)
     // workspacesActive. Every workspace chord and slot target is a Settings
     // Q_PROPERTY, so the meta-object loop above already wires their dirty
     // tracking.
+    // The layouts, virtual desktops and activities that several pages show
+    // names from. It owns the desktops and the activities. When the daemon
+    // reports a change, the disabled entries of removed desktops and
+    // activities are pruned BEFORE the catalog announces the change: the
+    // two prune handlers are connected first.
+    m_catalog = new SettingsCatalog(*m_layoutStore, this);
+    connect(m_catalog, &SettingsCatalog::desktopsRefreshed, this, &SettingsController::pruneDisabledDesktops);
+    connect(m_catalog, &SettingsCatalog::activitiesRefreshed, this, &SettingsController::pruneDisabledActivities);
+    // currentActivityChanged lands in activitiesChanged too, and each
+    // screen's state names the current activity.
+    connect(m_catalog, &SettingsCatalog::activitiesChanged, this, &SettingsController::scheduleScreenStatesRefresh);
+    m_catalog->subscribeToDaemon(failedSubscriptions);
     m_workspaces = new NamedWorkspaces(
         m_settings, m_hostSettings,
         [this] {
@@ -424,11 +401,11 @@ SettingsController::SettingsController(QObject* parent)
             // app needs no KWin listener of its own. A count that did not come
             // from the daemon is the display fallback of 1 and says nothing
             // about the cap.
-            return m_virtualDesktopCountFromDaemon
-                && m_virtualDesktopCount >= PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap;
+            return m_catalog->virtualDesktopCountFromDaemon()
+                && m_catalog->virtualDesktopCount() >= PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap;
         },
         PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap, this);
-    connect(this, &SettingsController::virtualDesktopsChanged, m_workspaces, &NamedWorkspaces::atCapChanged);
+    connect(m_catalog, &SettingsCatalog::virtualDesktopsChanged, m_workspaces, &NamedWorkspaces::atCapChanged);
 
     // An external config reload parks while the user has unsaved edits, so it
     // drains on the same signal the dirty tracking above emits.
@@ -446,33 +423,6 @@ SettingsController::SettingsController(QObject* parent)
             return m_screenHelper.screens();
         },
         this);
-    // The layouts, virtual desktops and activities that several pages show
-    // names from. It reads this controller and follows its change signals.
-    m_catalog = new SettingsCatalog({[this] {
-                                         return layouts();
-                                     },
-                                     [this] {
-                                         return m_layoutStore->activeLayoutMatchOptions();
-                                     },
-                                     [this] {
-                                         return virtualDesktopCount();
-                                     },
-                                     [this] {
-                                         return virtualDesktopNames();
-                                     },
-                                     [this] {
-                                         return activitiesAvailable();
-                                     },
-                                     [this] {
-                                         return activities();
-                                     },
-                                     [this] {
-                                         return currentActivity();
-                                     }},
-                                    this);
-    connect(this, &SettingsController::layoutsChanged, m_catalog, &SettingsCatalog::layoutsChanged);
-    connect(this, &SettingsController::virtualDesktopsChanged, m_catalog, &SettingsCatalog::virtualDesktopsChanged);
-    connect(this, &SettingsController::activitiesChanged, m_catalog, &SettingsCatalog::activitiesChanged);
     // The app-wide state, as slices. Each slice reads and acts through this
     // controller and follows its signals, so the data keeps one owner. The
     // shell gets the whole object, and a page gets the slices it reads as
@@ -770,10 +720,16 @@ SettingsController::SettingsController(QObject* parent)
     // The Quick Shortcuts pages have no settings: the daemon keeps the slots,
     // and the dirty tracking of the staged slots is isPageDirty's.
     const auto quickShortcutsPage = [this](int wireMode) {
+        auto* slots = new QuickLayoutSlots(*m_layoutStore, m_settings, m_staging, wireMode, this);
+        // An edit of one mode marks the page dirty and refreshes the slot
+        // cards of every mode, as a reset, a discard or a daemon change does.
+        connect(slots, &QuickLayoutSlots::edited, this, [this] {
+            setNeedsSave(true);
+            Q_EMIT quickLayoutSlotsChanged();
+        });
+        connect(this, &SettingsController::quickLayoutSlotsChanged, slots, &QuickLayoutSlots::slotsChanged);
         return new ConfigPage(quickShortcutsPageId(wireMode), *m_settingsValues, {},
-                              {{QStringLiteral("quickLayoutSlots"),
-                                QVariant::fromValue<QObject*>(new QuickLayoutSlots(*this, wireMode, this))}},
-                              this);
+                              {{QStringLiteral("quickLayoutSlots"), QVariant::fromValue<QObject*>(slots)}}, this);
     };
     m_snappingShortcutsPage = quickShortcutsPage(QuickSlotModeSnapping);
     m_tilingShortcutsPage = quickShortcutsPage(QuickSlotModeTiling);
@@ -1240,17 +1196,12 @@ SettingsController::SettingsController(QObject* parent)
     connect(m_overlaysPage.get(), &OverlaysPageController::toastRequested, m_appState, &AppState::toastRequested);
     // The Rules page. RuleController stages the rules and is the page object,
     // so the catalogs and helpers that the rule editor reads are its parts.
-    m_runningWindows = new RunningWindows({.cached =
-                                               [this] {
-                                                   return cachedRunningWindows();
-                                               },
-                                           .request =
-                                               [this] {
-                                                   requestRunningWindows();
-                                               }},
-                                          this);
-    connect(this, &SettingsController::runningWindowsAvailable, m_runningWindows, &RunningWindows::available);
-    connect(this, &SettingsController::runningWindowsTimedOut, m_runningWindows, &RunningWindows::timedOut);
+    m_runningWindows = new RunningWindows(
+        [this] {
+            return m_daemonController.isRunning();
+        },
+        this);
+    m_runningWindows->subscribeToDaemon(failedSubscriptions);
     m_rulesPage->setParts({{QStringLiteral("catalog"), part(m_catalog)},
                            {QStringLiteral("scope"), part(m_monitorScope)},
                            {QStringLiteral("assignments"), part(m_screenAssignments)},
@@ -1357,8 +1308,8 @@ SettingsController::SettingsController(QObject* parent)
 
     // Initial loads
     m_layoutStore->scheduleLoad();
-    refreshVirtualDesktops();
-    refreshActivities();
+    m_catalog->refreshDesktops();
+    m_catalog->refreshActivities();
 }
 
 // setActivePage / dirty-tracking / external-edit methods live in

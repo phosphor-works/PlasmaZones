@@ -64,26 +64,40 @@ class TestRulesPageParts : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
-    void runningWindows_forwardsTheReadAndTheRequest()
+    /// With the daemon down, a request fails at once and leaves no list.
+    void runningWindows_requestWithNoDaemonTimesOutAtOnce()
     {
-        int requests = 0;
-        const QVariantList windows{QVariantMap{{QStringLiteral("windowClass"), QStringLiteral("org.kde.dolphin")}}};
-        RunningWindows part({.cached =
-                                 [windows] {
-                                     return windows;
-                                 },
-                             .request =
-                                 [&requests] {
-                                     ++requests;
-                                 }});
-        QCOMPARE(part.cached(), windows);
+        RunningWindows part([] {
+            return false;
+        });
+        QSignalSpy timedOut(&part, &RunningWindows::timedOut);
+        part.onDaemonAnswer(QStringLiteral(R"([{"windowClass":"org.kde.dolphin"}])"));
+        QCOMPARE(part.cached().size(), 1);
         part.request();
-        part.request();
-        QCOMPARE(requests, 2);
+        QCOMPARE(timedOut.count(), 1);
+        QVERIFY(part.cached().isEmpty());
+    }
 
-        RunningWindows empty({});
-        QCOMPARE(empty.cached(), QVariantList());
-        empty.request();
+    /// The daemon's answer becomes the cached list and is announced. No
+    /// case here sends a request with the daemon up: outside ctest's private
+    /// bus, that would reach the user's own daemon.
+    void runningWindows_answerIsCached()
+    {
+        RunningWindows part([] {
+            return true;
+        });
+        QSignalSpy available(&part, &RunningWindows::available);
+        part.onDaemonAnswer(QStringLiteral(R"([{"windowClass":"org.kde.dolphin","caption":"Home"}])"));
+        QCOMPARE(available.count(), 1);
+        const QVariantList windows = available.at(0).at(0).toList();
+        QCOMPARE(windows.size(), 1);
+        QCOMPARE(windows.at(0).toMap().value(QStringLiteral("windowClass")).toString(),
+                 QStringLiteral("org.kde.dolphin"));
+        QCOMPARE(part.cached(), windows);
+        // An unreadable answer gives an empty list, announced the same way.
+        part.onDaemonAnswer(QStringLiteral("not json"));
+        QCOMPARE(available.count(), 2);
+        QVERIFY(part.cached().isEmpty());
     }
 
     void assignments_scheduleRefreshForwards()
@@ -114,8 +128,8 @@ private Q_SLOTS:
         QVERIFY(text.contains(QStringLiteral("target: dialog.runningWindows")));
     }
 
-    /// SettingsController gives RuleController each part, forwards the
-    /// running-window signals, and registers the page with passesContext.
+    /// SettingsController gives RuleController each part, subscribes the
+    /// running windows, and registers the page with passesContext.
     void controller_givesThePartsAndRegistersThePage()
     {
         const QString ctor = readSource("settings/src/controller/settingscontroller.cpp");
@@ -124,12 +138,8 @@ private Q_SLOTS:
             QVERIFY2(ctor.contains(QStringLiteral("{QStringLiteral(\"") + name + QStringLiteral("\"), part(")),
                      qPrintable(name));
         }
-        QVERIFY(
-            ctor.contains(QStringLiteral("&SettingsController::runningWindowsAvailable, m_runningWindows, "
-                                         "&RunningWindows::available")));
-        QVERIFY(
-            ctor.contains(QStringLiteral("&SettingsController::runningWindowsTimedOut, m_runningWindows, "
-                                         "&RunningWindows::timedOut")));
+        // The part subscribes to the daemon's answer itself.
+        QVERIFY(ctor.contains(QStringLiteral("m_runningWindows->subscribeToDaemon(failedSubscriptions);")));
         QVERIFY(ctor.contains(QStringLiteral("assignments.scheduleRefresh = ")));
 
         const QString reg = readSource("settings/src/controller/settingscontroller_pageregistration.cpp");

@@ -15,8 +15,8 @@
  * of the app, the "profiles" entry of dirtyPageIds() (the list that a failed
  * Apply on close shows), and what Apply and Discard do with the pointer.
  *
- * They also check the shared catalog part (SettingsCatalog) with fakes, and
- * that the page QML reads its parts.
+ * They also check that the page QML reads its parts. test_settings_catalog
+ * covers the shared catalog part.
  */
 
 #include "common/engineruntimenamespace.h"
@@ -32,7 +32,6 @@
 #include "helpers/IsolatedConfigGuard.h"
 #include "pages/configpage.h"
 #include "pages/profilepagecontroller.h"
-#include "pages/settingscatalog.h"
 #include "pages/settingsvaluesource.h"
 #include "rules/rulecontroller.h"
 #include "stores/profilestore.h"
@@ -223,58 +222,6 @@ private Q_SLOTS:
                                    + QStringLiteral("\"), part(")),
                      part);
         }
-    }
-
-    /// The catalog reads each list through its function.
-    void catalog_readsItsFunctions()
-    {
-        const QVariantList layouts{QVariantMap{{QStringLiteral("id"), QStringLiteral("{a}")},
-                                               {QStringLiteral("displayName"), QStringLiteral("Columns")}}};
-        const QVariantList options{QVariantMap{{QStringLiteral("value"), QStringLiteral("scrolling:")}}};
-        const QVariantList activities{QVariantMap{{QStringLiteral("id"), QStringLiteral("act-1")}}};
-        SettingsCatalog catalog({[&] {
-                                     return layouts;
-                                 },
-                                 [&] {
-                                     return options;
-                                 },
-                                 [] {
-                                     return 2;
-                                 },
-                                 [] {
-                                     return QStringList{QStringLiteral("Main"), QStringLiteral("Chat")};
-                                 },
-                                 [] {
-                                     return true;
-                                 },
-                                 [&] {
-                                     return activities;
-                                 },
-                                 [] {
-                                     return QStringLiteral("act-1");
-                                 }});
-
-        QCOMPARE(catalog.property("layouts").toList(), layouts);
-        QCOMPARE(catalog.property("activeLayoutMatchOptions").toList(), options);
-        QCOMPARE(catalog.property("virtualDesktopCount").toInt(), 2);
-        QCOMPARE(catalog.property("virtualDesktopNames").toStringList(),
-                 (QStringList{QStringLiteral("Main"), QStringLiteral("Chat")}));
-        QVERIFY(catalog.property("activitiesAvailable").toBool());
-        QCOMPARE(catalog.property("activities").toList(), activities);
-        QCOMPARE(catalog.property("currentActivity").toString(), QStringLiteral("act-1"));
-    }
-
-    /// With no functions, the catalog is empty.
-    void catalog_emptyAccess_isSafe()
-    {
-        SettingsCatalog catalog({});
-        QVERIFY(catalog.layouts().isEmpty());
-        QVERIFY(catalog.activeLayoutMatchOptions().isEmpty());
-        QCOMPARE(catalog.virtualDesktopCount(), 0);
-        QVERIFY(catalog.virtualDesktopNames().isEmpty());
-        QVERIFY(!catalog.activitiesAvailable());
-        QVERIFY(catalog.activities().isEmpty());
-        QVERIFY(catalog.currentActivity().isEmpty());
     }
 
     /// The page reads its store and the row reads its catalogs from the
