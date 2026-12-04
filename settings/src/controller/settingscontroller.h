@@ -746,17 +746,6 @@ private Q_SLOTS:
     void reloadLocalRuleStore(bool persisted);
 
 private:
-    /// Install the RuleController's label resolvers and its two zone
-    /// enumerators (settingscontroller_rulelookups.cpp). Called once from the
-    /// ctor after m_rulesPage and the layout registry exist. The overlay shader
-    /// registry is built after it, which its resolver null-guards; the zone
-    /// enumerators run at install and publish at once.
-    void installRuleLabelLookups();
-    /// Re-emit the rule model's label-derived roles; connected to every
-    /// upstream change a resolver reads (screens, activities, layouts, zone
-    /// options, desktop names, named workspaces, the three shader
-    /// registries).
-    void refreshRuleLabels();
     /// The actions of the `library` part, each one a call of this controller
     /// (settingscontroller_layouts.cpp). Ctor-only.
     LayoutLibrary::Access layoutLibraryAccess();

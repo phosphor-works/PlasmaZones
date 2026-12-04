@@ -880,6 +880,14 @@ target_link_libraries(test_rule_controller
 )
 add_test(NAME test_rule_controller COMMAND test_rule_controller)
 
+# The label functions behind the rule list's summaries.
+add_executable(test_rule_lookups
+    rules/test_rule_lookups.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/rules/rulelookups.cpp
+)
+target_link_libraries(test_rule_lookups PRIVATE Qt6::Test Qt6::Core PhosphorRules::PhosphorRules plasmazones_core)
+add_test(NAME test_rule_lookups COMMAND test_rule_lookups)
+
 # The last pages read app-wide slices and helpers as parts, and no QML file
 # reads the settingsController context property.
 add_executable(test_page_slices

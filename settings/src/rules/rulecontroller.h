@@ -68,7 +68,7 @@ class RuleController : public PhosphorControl::PageController
     /// sorted for display. The SnapToZone "Zone names" picker offers these; the
     /// rule resolves against whichever layout is active on the placement screen
     /// at open time, so this is a suggestion list, not a constraint. Filled by
-    /// the provider SettingsController installs (setZoneNamesProvider) and
+    /// the provider RuleLookups::install sets (setZoneNamesProvider) and
     /// re-read on refreshZoneLists(); empty until then.
     Q_PROPERTY(QStringList zoneNames READ zoneNames NOTIFY zoneNamesChanged)
     /// Every zone of every layout on disk, for the `Zone` match condition's
@@ -76,7 +76,7 @@ class RuleController : public PhosphorControl::PageController
     /// `{ id: zone UUID (braced), displayName: "<layout> — <zone>", zoneName,
     /// layoutName, layoutOrder }`, ordered by layout name and then zone number
     /// (RulePickerOptions::zoneMatchOptions builds it). The id is the wire
-    /// value a Zone leaf stores. Filled by the provider SettingsController installs
+    /// value a Zone leaf stores. Filled by the provider RuleLookups::install sets
     /// (setZoneMatchOptionsProvider) and re-read on refreshZoneLists(); empty
     /// until then.
     Q_PROPERTY(QVariantList zoneMatchOptions READ zoneMatchOptions NOTIFY zoneMatchOptionsChanged)
@@ -110,8 +110,8 @@ public:
 
     /// Wire the id → display-name lookups used by the model's `matchSummary`
     /// / `actionSummary` and by the controller's own `monitorOverview`
-    /// summary. The lookups SettingsController installs capture `this` and
-    /// read its live state every call. Install-once: when that state changes,
+    /// summary. The lookups that RuleLookups::install sets read their sources
+    /// live on every call. Install-once: when that state changes,
     /// the parent calls `RuleModel::refreshLabels()` on the model to re-emit
     /// the label roles — re-installing the lookups would just churn the
     /// closures without changing behaviour.
@@ -120,8 +120,8 @@ public:
     /// snappingLayout, tilingAlgorithm, shaderEffect, animationEvent,
     /// overlayShader, decorationPack, curve) must be wired for the model to render rich
     /// `matchSummary` / `actionSummary` cells — a missing lookup falls back
-    /// to printing the raw id/UUID. SettingsController installs every one but
-    /// the curve resolver from its constructor (installRuleLabelLookups);
+    /// to printing the raw id/UUID. RuleLookups::install sets every one but
+    /// the curve resolver (rules/rulelookups.h);
     /// the rules page installs the curve resolver from QML
     /// (setCurveLabelResolver).
     void setScreenLookup(RuleModel::LabelLookup fn);
@@ -138,23 +138,23 @@ public:
     /// Algorithm token ("bsp", …) → display label resolver for SetTilingAlgorithm actions.
     void setTilingAlgorithmLookup(RuleModel::LabelLookup fn);
     /// Effect id ("dissolve", …) → display name resolver for
-    /// OverrideAnimationShader actions. SettingsController wires this from the
+    /// OverrideAnimationShader actions. RuleLookups wires this from the
     /// animation shader registry (the same source the rule editor's shader
     /// picker uses), so the list renders "Dissolve" rather than the raw id.
     void setShaderEffectLookup(RuleModel::LabelLookup fn);
     /// Animation profile path ("window.open") → event display name resolver
     /// for the per-event animation overrides (OverrideAnimationShader /
     /// Timing / Curve), so a rule overriding two events summarises them
-    /// distinctly. SettingsController wires this from the animations page
+    /// distinctly. RuleLookups wires this from the animations page
     /// controller's event taxonomy.
     void setAnimationEventLookup(RuleModel::LabelLookup fn);
     /// Surface-pack id → display name resolver for OverrideDecorationChain
-    /// actions. SettingsController wires this from the surface shader
+    /// actions. RuleLookups wires this from the surface shader
     /// registry (the source the decoration pages' pack picker reads), so the
     /// list renders "Frosted Glass" rather than the raw id.
     void setDecorationPackLookup(RuleModel::LabelLookup fn);
     /// Overlay shader id → display name resolver for OverrideOverlayShader
-    /// actions. SettingsController wires this from the overlay/snapping shader
+    /// actions. RuleLookups wires this from the overlay/snapping shader
     /// registry (the source the rule editor's overlay-shader picker uses), so
     /// the list renders the friendly name rather than the raw id.
     void setOverlayShaderLookup(RuleModel::LabelLookup fn);

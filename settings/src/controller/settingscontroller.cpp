@@ -18,6 +18,7 @@
 #include <PhosphorWorkspaces/WorkspaceReconciler.h>
 
 #include "pages/namedworkspaces.h"
+#include "rules/rulelookups.h"
 #include "pages/pagedata.h"
 #include "settingscontroller_pagekeys.h"
 #include "pages/scrollingconstants.h"
@@ -163,53 +164,14 @@ SettingsController::~SettingsController()
     // RuleController it borrows is still alive.
 
     // Tear down the RuleController's label lookups while the state they
-    // read (m_layouts, m_activities, m_screenHelper and the rest) is still
+    // read (the catalog, the scope, the registries and the rest) is still
     // alive. Members destruct in reverse declaration order BEFORE ~QObject
-    // tears down child QObjects — so by the time ~RuleController runs as
-    // part of the QObject teardown, that state is already gone. Any
-    // model-signal slot that reaches a lookup during teardown would deref
-    // destroyed state. The label helpers (leafLabel in
-    // rulemodel_matchlabels.cpp, actionLabel in rulemodel_labels.cpp) treat
-    // empty lookups as identity, so clearing here is the safe contract.
+    // tears down child QObjects, so by the time ~RuleController runs as part
+    // of the QObject teardown, that state is already gone. Any model-signal
+    // slot that reaches a lookup during teardown would deref destroyed
+    // state.
     if (m_rulesPage) {
-        m_rulesPage->setScreenLookup({});
-        m_rulesPage->setActivityLookup({});
-        m_rulesPage->setZoneLookup({});
-        // The zone-name and zone-option providers capture `this` and walk
-        // m_localLayoutManager; clear them for the same reason (the
-        // controller keeps their last lists).
-        m_rulesPage->setZoneNamesProvider({});
-        m_rulesPage->setZoneMatchOptionsProvider({});
-        m_rulesPage->setVirtualDesktopLookup({});
-        m_rulesPage->setWorkspaceLookup({});
-        m_rulesPage->setSnappingLayoutLookup({});
-        m_rulesPage->setTilingAlgorithmLookup({});
-        // The shader resolver captures `this` and reaches m_animationShaderRegistry;
-        // clear it too so the cleared set covers every lookup THIS controller
-        // installs (the curve resolver is QML-installed and captures only
-        // RuleController-owned state, so it is deliberately left alone).
-        m_rulesPage->setShaderEffectLookup({});
-        // The event resolver reaches m_animationsPage (a QObject child); clear
-        // it for the same reason.
-        m_rulesPage->setAnimationEventLookup({});
-        // The overlay-shader resolver reaches m_overlayShaderRegistry — clear it
-        // too for the same symmetry.
-        m_rulesPage->setOverlayShaderLookup({});
-        // The decoration-pack resolver captures `this` and dereferences
-        // m_surfaceShaderRegistry (a QObject child of this, destroyed during
-        // ~QObject teardown); clear it too so a deferred dataChanged during
-        // teardown can't run the lookup against the dangling registry.
-        m_rulesPage->setDecorationPackLookup({});
-        // The default-assignment provider reads m_settings and
-        // m_localLayoutManager. The colour-scheme one captures nothing, and
-        // is cleared too so the overview's inputs go together.
-        m_rulesPage->setDefaultAssignmentProvider({});
-        m_rulesPage->setColorSchemeProvider({});
-        // Re-emit the label roles once against the now-empty (identity)
-        // lookups, so anything that paints during teardown reads raw ids
-        // consistently rather than a mix of resolved and raw labels.
-        if (m_rulesPage->model())
-            m_rulesPage->model()->refreshLabels();
+        RuleLookups::clear(*m_rulesPage);
     }
 
     // Drop the preset bridges, then the store. This is what makes the
@@ -1119,11 +1081,9 @@ SettingsController::SettingsController(QObject* parent)
         syncSurface();
         syncPointer();
         // Overlay is NOT seeded here: m_overlayShaderRegistry does not exist
-        // yet. It is built after installRuleLabelLookups(), further down this
-        // ctor, so seeding it from this block only ever hit its own null guard
-        // and every overlay pack's shipped presets stayed invisible to the
-        // settings UI. It is seeded, and its reload edge connected,
-        // immediately after that registry is built.
+        // yet. It is built after the Profiles page, further down this ctor, so seeding it from this block only ever hit
+        // its own null guard and every overlay pack's shipped presets stayed invisible to the settings UI. It is
+        // seeded, and its reload edge connected, immediately after that registry is built.
 
         connect(m_animationShaderRegistry, &PhosphorAnimationShaders::AnimationShaderRegistry::effectsChanged, this,
                 syncAnimation);
@@ -1221,11 +1181,6 @@ SettingsController::SettingsController(QObject* parent)
     // participate in the framework's Save/Discard.
     m_profilesPage = std::make_unique<ProfilePageController>(m_settings, *m_rulesPage, this);
 
-    // The rule-list label lookups, the two zone enumerators the rule editor's
-    // pickers read, and the refreshes that keep them live. Installed exactly
-    // once; see settingscontroller_rulelookups.cpp for the full set.
-    installRuleLabelLookups();
-
     // Overlay shader registry — settings-side mirror of the daemon's. The
     // PlasmaZones::ShaderRegistry subclass auto-wires the standard system
     // + user search paths (`plasmazones/overlays`), so no extra path
@@ -1239,12 +1194,22 @@ SettingsController::SettingsController(QObject* parent)
     // tears it down BEFORE the borrowed layout registry. It does take a QObject
     // parent as well; see its construction below for what that is for.
     m_overlayShaderRegistry = new PlasmaZones::ShaderRegistry(this);
-    // Overlay-pack rescans change id→name mappings the OverrideOverlayShader
-    // rule labels resolve live — refresh them like the animation and surface
-    // registries (connected here rather than in installRuleLabelLookups because
-    // the registry is built after that call).
-    connect(m_overlayShaderRegistry, &PhosphorShaders::ShaderRegistry::shadersChanged, this,
-            &SettingsController::refreshRuleLabels);
+
+    // The rule-list label lookups, the two zone enumerators the rule editor's
+    // pickers read, and the refreshes that keep them live. Installed exactly
+    // once, after the last registry that they read (rules/rulelookups.h).
+    RuleLookups::install(*m_rulesPage,
+                         {
+                             .catalog = *m_catalog,
+                             .scope = *m_monitorScope,
+                             .workspaces = *m_workspaces,
+                             .settings = m_settings,
+                             .layouts = *m_localLayoutManager,
+                             .animationShaders = *m_animationShaderRegistry,
+                             .animations = *m_animationsPage,
+                             .overlayShaders = *m_overlayShaderRegistry,
+                             .surfaceShaders = *m_surfaceShaderRegistry,
+                         });
 
     // Seed the overlay family's pack-declared presets, and re-seed on every
     // rescan. This lives here rather than with the other three families because
