@@ -304,8 +304,9 @@ A change of `ConfigSchemaVersion` is the one exception.
   desktops, the takeover of the stock shortcuts, and the graphics API and GPU of the Rendering group.
   `libs/plasmazones-core/src/common/hostsettings.{h,cpp}` declares them through the host settings extension
   (`HostSettingsExtension`), which `initPlasmaZonesHost()` installs at the start of each `main`. `HostSettings`
-  serves them. The daemon adds the ones that the D-Bus settings registry serves with
-  `SettingsService::registerHostSetting`. A new setting for KWin or for plasmazonesd only goes there.
+  serves them. `HostSettings::registerWith` adds the ones that the D-Bus settings registry serves, through
+  `SettingsService::registerHostSetting`, and the daemon calls it on each `init()`. A new setting for KWin or for
+  plasmazonesd only goes there.
 - The editor keeps its own settings in `EditorController`, because it is a separate process.
 
 ### Add a setting

@@ -15,6 +15,7 @@
 
 namespace PhosphorEngineRuntime {
 class Settings;
+class SettingsService;
 } // namespace PhosphorEngineRuntime
 
 namespace PlasmaZones {
@@ -71,6 +72,13 @@ public:
     /// @param settings The engine settings that store these keys. Not owned;
     ///        outlives this object.
     explicit HostSettings(Settings* settings, QObject* parent = nullptr);
+
+    /// Serve these settings through @p service's registry, for getSetting,
+    /// setSetting and the schema calls, under the names bus clients such as
+    /// the KWin effect ask for. The service is rebuilt on every
+    /// EngineRuntime::init(), so plasmazonesd calls this with each one. This
+    /// object must outlive every call made through @p service's registry.
+    void registerWith(SettingsService* service);
 
     bool workspacesManageKWinPerOutput() const;
     void setWorkspacesManageKWinPerOutput(bool consented);
