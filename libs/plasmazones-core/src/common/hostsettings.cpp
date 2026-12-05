@@ -52,7 +52,7 @@ void appendHostSchema(PhosphorConfig::Schema& schema)
          QStringLiteral("When the Focused animation plays, and on which part of the window. It can play on every "
                         "focus change, or only when a window comes to the front over a window that covered it. In "
                         "the last case it can play on the whole window or only on the part that was covered. Any other "
-                        "value means the default, which plays on the whole window only when it was covered."),
+                        "value means the default, which plays on every focus change."),
          [](const QVariant& v) {
              return QVariant(HostSettings::normalizeFocusedMode(v.toString()));
          },
@@ -306,7 +306,7 @@ QString HostSettings::normalizeRenderingBackend(const QString& raw)
 
 QString HostSettings::defaultFocusedMode()
 {
-    return QStringLiteral("covered");
+    return QStringLiteral("always");
 }
 
 const QStringList& HostSettings::focusedModeOptions()

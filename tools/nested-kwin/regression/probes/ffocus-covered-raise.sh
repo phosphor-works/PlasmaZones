@@ -17,9 +17,9 @@
 #   then puts the tree back. To focus a window before it is raised, as raise on release and auto
 #   raise do, one script focuses it while it is kept below and then lets it back up. To lower a
 #   window without a focus change, a script keeps it below.
-# Asserts: in a fresh session the mode is covered. After the effect loads again while b covers a,
-#   raising a over b starts one leg on a, with no mode change from the daemon. So the effect takes
-#   its first stack when it loads. Control, at always, swapping focus between the side-by-side
+# Asserts: in a fresh session the mode is always, the default. At covered, after the effect loads
+#   again while b covers a, raising a over b starts one leg on a, with no later mode change from the
+#   daemon. So the effect takes its first stack when it learns the mode. Control, at always, swapping focus between the side-by-side
 #   windows starts a leg per swap. The daemon refuses a mode it does not know. At covered, the same
 #   swaps start none, raising a over b while b covers it starts one on a, raising b back over a
 #   starts one, and focusing a first and raising it after starts one on a. Lowering b under a while
@@ -51,8 +51,9 @@ sleep 1.5
 echo "staged: a $(geo a) | b $(geo b)"
 [ -n "$(geo a)" ] && [ -n "$(geo b)" ] || stage_fail "a window never mapped"
 
-echo "== default, a raised over b after the effect loads again"
-check "the mode in a fresh session" "$(PZ org.phosphor_works.Placement.Settings.getSetting animationFocusedMode)" = covered
+echo "== covered, a raised over b after the effect loads again"
+check "the mode in a fresh session" "$(PZ org.phosphor_works.Placement.Settings.getSetting animationFocusedMode)" = always
+gsetting_ok animationFocusedMode "<'covered'>"
 activate b 1
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect kwin_effect_plasmazones >/dev/null
 sleep 1
@@ -64,8 +65,8 @@ sleep 4
     || stage_fail "the effect did not load again"
 emark
 activate a 1
-check "legs started by raising a over b at the default" "$(focuslegs)" -eq 1
-check "raises played on a at the default" "$(raised a)" -eq 1
+check "legs started by raising a over b after the load" "$(focuslegs)" -eq 1
+check "raises played on a after the load" "$(raised a)" -eq 1
 
 gsetting_ok animationFocusedMode "<'always'>"
 moveto b 800 100

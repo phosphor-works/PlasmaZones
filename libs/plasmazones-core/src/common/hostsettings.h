@@ -121,8 +121,8 @@ public:
     /// for them are SettingsValueLabels'.
     static const QStringList& renderingBackendOptions();
     static QString normalizeRenderingBackend(const QString& raw);
-    /// "covered": the Focused animation plays only when the window that gets
-    /// the focus comes to the front over a window that covered part of it.
+    /// "always": the Focused animation plays on every focus change, as it did
+    /// before the setting existed.
     static QString defaultFocusedMode();
     /// The legal Focused modes, in the order pickers offer them:
     ///  - "always": every focus change, the whole window.

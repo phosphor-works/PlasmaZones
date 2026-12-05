@@ -3661,9 +3661,9 @@ private:
     // Animations.FocusedMode, a PlasmaZones host setting. In the Covered and
     // Revealed modes the window focus animation plays only for a window that
     // gets the focus and comes to the front over one that covered it, which
-    // m_raiseTracker decides from the activations and the restacks. Covered
+    // m_raiseTracker decides from the activations and the restacks. Always
     // until the daemon answers, which is the setting's default.
-    RaiseDecisions::FocusedMode m_focusedMode = RaiseDecisions::FocusedMode::Covered;
+    RaiseDecisions::FocusedMode m_focusedMode = RaiseDecisions::FocusedMode::Always;
     // Pairs each focus change with its raise. Its keys are EffectWindow
     // addresses, only compared, never dereferenced, and forgotten on
     // windowDeleted so a recycled address cannot read as a window that was

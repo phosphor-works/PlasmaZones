@@ -44,11 +44,11 @@ inline WindowKey keyOf(const void* window)
 /// Animations.FocusedMode host setting (HostSettings::focusedModeOptions has
 /// the tokens).
 enum class FocusedMode {
-    /// On every focus change, over the whole window. The behavior from before
-    /// the setting existed.
+    /// On every focus change, over the whole window. The default, and the
+    /// behavior from before the setting existed.
     Always,
     /// Only when the window that gets the focus comes to the front over a
-    /// window that covered part of it, over the whole window. The default.
+    /// window that covered part of it, over the whole window.
     Covered,
     /// As Covered, but the animation runs only on the part that was covered and
     /// fades out over RevealFeatherPx past the covering windows' edges.
@@ -56,18 +56,18 @@ enum class FocusedMode {
 };
 
 /// The mode for a setting token. Anything the effect does not know, such as a
-/// newer daemon's token, plays as Covered, the setting's default. The daemon
+/// newer daemon's token, plays as Always, the setting's default. The daemon
 /// normalizes case and whitespace before it stores a token, so this compares
 /// exactly.
 inline FocusedMode parseFocusedMode(QStringView token)
 {
-    if (token == u"always") {
-        return FocusedMode::Always;
+    if (token == u"covered") {
+        return FocusedMode::Covered;
     }
     if (token == u"revealed") {
         return FocusedMode::Revealed;
     }
-    return FocusedMode::Covered;
+    return FocusedMode::Always;
 }
 
 /// The focus leg plays when FocusRaiseTracker pairs a focus change with a
