@@ -114,6 +114,9 @@ PointerDriver::PointerDriver(const PointerDriveOptions& options, const QSize& ca
     , m_canvas(canvasDevicePx)
     , m_scale(scale > 0.0 ? scale : 1.0)
 {
+    // A render gives the same frames on each run: the seeds of its clicks
+    // come from a fixed generator, and each click still has its own.
+    m_history.setSeedGenerator(1);
 }
 
 void PointerDriver::applyPackContract(const PhosphorPointerShaders::PointerShaderEffect& effect)
