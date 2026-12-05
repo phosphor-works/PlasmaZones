@@ -70,6 +70,19 @@ private Q_SLOTS:
     void init()
     {
         QTest::failOnWarning(QRegularExpression(QStringLiteral("Cannot stack|(\\.(qml|js)|<Unknown File>):\\d+")));
+        // The engine prints this when a creation that it counted never ended.
+        // While such a count is open, the engine also holds back each binding
+        // error, so the check above would no longer see one.
+        //
+        // Qt 6.12 leaves a count open when an asynchronous build stops after a
+        // binding of a control reads its deferred `background` or
+        // `contentItem`, and before the control completes. The org.kde.desktop
+        // controls make such reads. A build stops when its Loader goes, and a
+        // row stops when a model change removes it. So the scenarios let a
+        // build that is still running finish before they start the next one,
+        // and they do not change the model of a build while it runs.
+        QTest::failOnWarning(
+            QRegularExpression(QStringLiteral("in the process of being created at engine destruction")));
     }
 
     void theMenuRowsFollowTheModelInOrder_data()
