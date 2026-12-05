@@ -3,22 +3,22 @@
 
 #include "settingslaunchcontroller.h"
 #include "settingsappadaptor.h"
-#include "controller/settingscontroller.h"
+#include "services/pageregistry.h"
 
 #include "common/appidentity.h"
 
 namespace PlasmaZones {
 
-SettingsLaunchController::SettingsLaunchController(SettingsController* controller, QObject* parent)
+SettingsLaunchController::SettingsLaunchController(PageRegistry* pages, QObject* parent)
     : QObject(parent)
-    , m_controller(controller)
+    , m_pages(pages)
     , m_singleInstance(
           std::make_unique<SingleInstanceService>(SingleInstanceIds{PlasmaZones::AppIdentity::Settings::ServiceName,
                                                                     PlasmaZones::AppIdentity::Settings::ObjectPath,
                                                                     PlasmaZones::AppIdentity::Settings::Interface},
                                                   this))
 {
-    Q_ASSERT(m_controller);
+    Q_ASSERT(m_pages);
     // Parent the adaptor to `this`. SingleInstanceService stored `this` as its
     // export object in the init list above, but it only dereferences it later
     // during claim() — by which point the adaptor below has been attached, so
@@ -40,7 +40,7 @@ void SettingsLaunchController::handleSetActivePage(const QString& page)
     // (the D-Bus method name is unchanged for compatibility). Route through
     // navigateTo so a forwarded `--setting` reveals the target; a
     // fragment-free string behaves exactly like setActivePage.
-    m_controller->navigateTo(page);
+    m_pages->navigateTo(page);
 }
 
 } // namespace PlasmaZones

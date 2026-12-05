@@ -3,7 +3,7 @@
 
 /**
  * @file test_page_owned_config_keys.cpp
- * @brief Ownership invariants for SettingsController::pageOwnedConfigKeys.
+ * @brief Ownership invariants for pageOwnedConfigKeys.
  *
  * The manifest maps each settings leaf page to the (group, key) pairs it
  * edits, and it drives the breadcrumb kebab's per-page Reset and Discard plus
@@ -43,7 +43,7 @@
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
-#include "controller/settingscontroller.h"
+#include "pages/pagetopology.h"
 #include "controller/settingscontroller_pagekeys.h"
 
 using namespace PlasmaZones;
@@ -94,7 +94,7 @@ const QSet<QString>& deliberatelyUnowned()
 QSet<QString> ownedKeys()
 {
     QSet<QString> owned;
-    const auto& manifest = SettingsController::pageOwnedConfigKeys();
+    const auto& manifest = pageOwnedConfigKeys();
     for (auto it = manifest.constBegin(); it != manifest.constEnd(); ++it) {
         for (const Settings::ConfigKey& pair : it.value()) {
             owned.insert(qualify(pair.first, pair.second));
@@ -131,7 +131,7 @@ private Q_SLOTS:
     /// means one page's Discard silently reverts the other page's edit.
     void everyKeyHasAtMostOneOwner()
     {
-        const auto& manifest = SettingsController::pageOwnedConfigKeys();
+        const auto& manifest = pageOwnedConfigKeys();
         QHash<QString, QString> owner;
         QStringList duplicates;
         for (auto it = manifest.constBegin(); it != manifest.constEnd(); ++it) {
@@ -161,7 +161,7 @@ private Q_SLOTS:
     void everyOwnedKeyIsSchemaDeclared()
     {
         const PhosphorConfig::Schema schema = buildSettingsSchema();
-        const auto& manifest = SettingsController::pageOwnedConfigKeys();
+        const auto& manifest = pageOwnedConfigKeys();
         QStringList undeclared;
         for (auto it = manifest.constBegin(); it != manifest.constEnd(); ++it) {
             for (const Settings::ConfigKey& pair : it.value()) {
@@ -330,7 +330,7 @@ private Q_SLOTS:
     {
         const QSet<QString> owned = ownedKeys();
 
-        const auto& exempt = SettingsController::resetExemptModeEnableKeys();
+        const auto& exempt = resetExemptModeEnableKeys();
 #ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         QCOMPARE(exempt.size(), 4);
 #else
@@ -366,7 +366,7 @@ private Q_SLOTS:
     void resetExemptConsentKeysAreOwnedAndComplete()
     {
         const QSet<QString> owned = ownedKeys();
-        const auto& exempt = SettingsController::resetExemptConsentKeys();
+        const auto& exempt = resetExemptConsentKeys();
 #ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
         QCOMPARE(exempt.size(), 1);
         const QString consent =
@@ -374,8 +374,7 @@ private Q_SLOTS:
         QCOMPARE(qualify(exempt.first().first, exempt.first().second), consent);
         QVERIFY2(owned.contains(consent), qPrintable(consent));
         // Owned by the page whose Reset it is exempt from.
-        const Settings::ConfigKeyList behaviorKeys =
-            SettingsController::pageOwnedConfigKeys().value(QStringLiteral("workspaces-behavior"));
+        const Settings::ConfigKeyList behaviorKeys = pageOwnedConfigKeys().value(QStringLiteral("workspaces-behavior"));
         QVERIFY(behaviorKeys.contains(
             Settings::ConfigKey{ConfigDefaults::workspacesBehaviorGroup(), HostSettings::manageKWinPerOutputKey()}));
 #else
@@ -395,8 +394,7 @@ private Q_SLOTS:
     void workspacesShortcutsPageOwnsEveryWorkspaceChord()
     {
         const PhosphorConfig::Schema schema = buildSettingsSchema();
-        const Settings::ConfigKeyList pageKeys =
-            SettingsController::pageOwnedConfigKeys().value(QStringLiteral("workspaces-shortcuts"));
+        const Settings::ConfigKeyList pageKeys = pageOwnedConfigKeys().value(QStringLiteral("workspaces-shortcuts"));
         QSet<QString> pageOwned;
         for (const Settings::ConfigKey& pair : pageKeys) {
             pageOwned.insert(qualify(pair.first, pair.second));
@@ -442,7 +440,7 @@ private Q_SLOTS:
     /// button over keys the build cannot show.
     void workspaceKeysHaveNoOwnerWithoutTheFeature()
     {
-        const auto& manifest = SettingsController::pageOwnedConfigKeys();
+        const auto& manifest = pageOwnedConfigKeys();
         for (const QString& page : {QStringLiteral("workspaces-behavior"), QStringLiteral("workspaces-named"),
                                     QStringLiteral("workspaces-shortcuts")}) {
             QVERIFY2(!manifest.contains(page), qPrintable(page));
@@ -475,7 +473,7 @@ private Q_SLOTS:
     {
         const QSet<QString> owned = ownedKeys();
 
-        const auto& exempt = SettingsController::resetExemptDefaultSelectionKeys();
+        const auto& exempt = resetExemptDefaultSelectionKeys();
         QCOMPARE(exempt.size(), 2);
         QSet<QString> exemptQualified;
         QStringList dangling;

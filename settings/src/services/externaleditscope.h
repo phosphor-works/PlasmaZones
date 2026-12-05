@@ -1,10 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// RAII envelope around SettingsController::beginExternalEdit /
-// endExternalEdit. Extracted from settingscontroller.h, which re-includes this
-// header so consumers that already `#include "settings/controller/settingscontroller.h"` pick the
-// scope up transitively without any call-site change.
+// RAII envelope around PageRegistry::beginExternalEdit / endExternalEdit.
 
 #pragma once
 
@@ -12,25 +9,21 @@
 
 namespace PlasmaZones {
 
-class SettingsController;
+class PageRegistry;
 
 /// RAII envelope for begin/end external-edit pairs. The reference
-/// member implicitly deletes copy/move so the scope is unique.
-///
-/// Implementation lives in `externaleditscope.h` itself (header-only
-/// inline) — the bodies are two-line forwards to public methods on
-/// SettingsController, so the only build cost is the forward
-/// declaration above.
+/// member implicitly deletes copy/move so the scope is unique. The bodies
+/// are one-line forwards to PageRegistry.
 class ExternalEditScope
 {
 public:
-    ExternalEditScope(SettingsController& owner, const QString& page);
+    ExternalEditScope(PageRegistry& owner, const QString& page);
     ~ExternalEditScope();
     ExternalEditScope(const ExternalEditScope&) = delete;
     ExternalEditScope& operator=(const ExternalEditScope&) = delete;
 
 private:
-    SettingsController& m_owner;
+    PageRegistry& m_owner;
 };
 
 } // namespace PlasmaZones

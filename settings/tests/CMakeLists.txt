@@ -27,7 +27,7 @@ include_directories(
 # plasmazones_core's PUBLIC link.
 add_executable(test_page_owned_config_keys
     test_page_owned_config_keys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
@@ -36,11 +36,27 @@ target_link_libraries(test_page_owned_config_keys PRIVATE Qt6::Test Qt6::Core Qt
     PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
 add_test(NAME test_page_owned_config_keys COMMAND test_page_owned_config_keys)
 
+# PageRegistry owns the active page, the mode and the dirty marks. Compiled
+# like the test above, with the registry and a real ApplicationController.
+add_executable(test_page_registry
+    services/test_page_registry.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pageadapter.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
+)
+target_link_libraries(test_page_registry PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
+    PhosphorControl::PhosphorControl PhosphorRules::PhosphorRules
+    PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
+add_test(NAME test_page_registry COMMAND test_page_registry)
+
 # The animation event pages and Animations > Presets: the list of their ids,
 # the registration and the QML agree. Compiled like the test above.
 add_executable(test_animation_controller_pages
     pages/test_animation_controller_pages.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
@@ -54,7 +70,7 @@ add_test(NAME test_animation_controller_pages COMMAND test_animation_controller_
 # registration and the QML agree. Compiled like the test above.
 add_executable(test_decoration_surface_pages
     pages/test_decoration_surface_pages.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
@@ -940,7 +956,7 @@ add_executable(test_layout_library_parts
     ${PROJECT_SOURCE_DIR}/settings/src/services/algorithmservice.cpp
     # isLibraryPage, and what the page keys link with.
     ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
     ${PZ_TEST_LAYOUT_STORE_SOURCES}
 )

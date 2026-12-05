@@ -33,17 +33,18 @@ namespace PlasmaZones {
 /// on exit (not a hard clear), so nesting is safe and an exception escaping the
 /// scope cannot strand the flag raised.
 ///
-/// Two flags use it. Raising SettingsController::m_loading suppresses
+/// Three flags use it. Raising SettingsController::m_loading suppresses
 /// onSettingsPropertyChanged, so a reset/discard's own writes do not mark the
-/// page dirty again; raising m_settingActivePage refuses a reentrant
-/// setActivePage. Both wrap a body that synchronously runs arbitrary QML page
-/// construction, which is exactly why the restore has to be unconditional.
+/// page dirty again. PageRegistry raises m_navigating for the same reason
+/// while it announces a new page, and m_settingActivePage to refuse a
+/// reentrant setActivePage. They wrap a body that synchronously runs arbitrary
+/// QML page construction, which is exactly why the restore has to be
+/// unconditional.
 ///
-/// DEFINED HERE, not in a .cpp: it is constructed from three TUs
-/// (settingscontroller_pagestate.cpp, settingscontroller_pagereset.cpp and
-/// settingscontroller_lifecycle.cpp), and a TU-local copy in one of them only
-/// ever linked because CMAKE_UNITY_BUILD merged the files into one batch. Same
-/// rationale as SettingsController::DirtyEmitScope.
+/// DEFINED HERE, not in a .cpp: it is constructed from several TUs, and a
+/// TU-local copy in one of them only ever linked because CMAKE_UNITY_BUILD
+/// merged the files into one batch. Same rationale as
+/// PageRegistry::BatchScope.
 class ScopedFlag
 {
 public:
@@ -128,9 +129,9 @@ constexpr int QUICK_LAYOUT_SLOT_COUNT = PhosphorProtocol::Service::QuickLayoutSl
 /// never dirty; the one config write their context menu performs (set the
 /// family's default) is attributed to the page that owns the key through an
 /// external-edit envelope. Consumers: isPageDirty's never-dirty early return,
-/// dirtyScopeFor's hoist count (settingscontroller_pagetopology.cpp), and —
-/// through the SettingsController::isLibraryPage Q_INVOKABLE bridge — the
-/// window-scoped layoutOperationFailed fallback in Main.qml.
+/// dirtyScopeFor's hoist count (services/pageregistry.cpp), and — through
+/// LayoutLibrary::isLibraryPage — the window-scoped layoutOperationFailed
+/// fallback in Main.qml.
 bool isLibraryPage(const QString& page);
 
 /// Every animation leaf shares one staging domain and one ShaderProfileTree

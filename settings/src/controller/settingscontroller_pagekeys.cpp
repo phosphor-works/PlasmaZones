@@ -15,7 +15,7 @@
 #include "settingscontroller_pagekeys.h"
 #include "common/engineruntimenamespace.h"
 
-#include "settingscontroller.h"
+#include "pages/pagetopology.h"
 #include "pages/pagedata.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -82,12 +82,6 @@ bool isLibraryPage(const QString& page)
         || page == QLatin1String("scrolling-templates");
 }
 
-// QML bridge for the predicate above; see the header note on the Q_INVOKABLE.
-bool SettingsController::isLibraryPage(const QString& page) const
-{
-    return PlasmaZones::isLibraryPage(page);
-}
-
 // Every animation leaf shares the single AnimationsPageController staging domain
 // AND the single ShaderProfileTree key, but Reset/Discard/dirty are NOT
 // whole-tree: each surface leaf owns one event-path subtree (see
@@ -98,7 +92,7 @@ bool SettingsController::isLibraryPage(const QString& page) const
 // wiping the others (mirrors the decoration domain below).
 bool isAnimationPage(const QString& page)
 {
-    return SettingsController::pageGroupChildren().value(QStringLiteral("animations")).contains(page);
+    return pageGroupChildren().value(QStringLiteral("animations")).contains(page);
 }
 
 const QStringList& animationControllerPageIds()
@@ -166,7 +160,7 @@ const Settings::ConfigKeyList& animationConfigKeys()
 // library leaves act on the whole editable tree.
 bool isDecorationPage(const QString& page)
 {
-    return SettingsController::pageGroupChildren().value(QStringLiteral("decorations")).contains(page);
+    return pageGroupChildren().value(QStringLiteral("decorations")).contains(page);
 }
 
 // decorationSurfaceRoot / decorationPathInRoot / decorationRootDiffers moved

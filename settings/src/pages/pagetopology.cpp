@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Static sidebar parent/child topology accessors for SettingsController:
+// The static topology of the settings pages:
 //   * pageGroupChildren()    — parent id → set of leaf child ids (dirtiness
 //     propagation up collapsed categories).
 //   * pageOwnedConfigKeys()  — leaf id → (group, key) manifest (per-page
@@ -11,24 +11,19 @@
 //     ids whose settings it re-hosts (dirty/reset delegation).
 //
 // Virtual-parent → leaf resolution and the simple/advanced tiering both
-// derive from the live PageRegistry now (resolveToLeaf in the sibling
-// _pagestate.cpp; per-page tiers declared at registration in
-// _pageregistration.cpp) — there is no static redirect table or simple-mode
-// allowlist to keep in sync.
-//
-// All methods here are members of PlasmaZones::SettingsController. Same class
-// as the sibling settingscontroller_pageregistration.cpp, separate translation
-// unit, no API change.
+// derive from the live page registry (PageRegistry::resolveToLeaf; per-page
+// tiers declared at registration in
+// controller/settingscontroller_pageregistration.cpp), so there is no static
+// redirect table or simple-mode allowlist to keep in sync.
 
-#include "settingscontroller.h"
+#include "pagetopology.h"
 #include "common/engineruntimenamespace.h"
-#include "settingscontroller_pagekeys.h"
+#include "controller/settingscontroller_pagekeys.h"
+#include "common/hostsettings.h"
 #include "pages/pagedata.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Logging.h>
-
-#include <PhosphorControl/PageRegistry.h>
 
 #include <QHash>
 #include <QSet>
@@ -37,7 +32,7 @@
 
 namespace PlasmaZones {
 
-const QHash<QString, QSet<QString>>& SettingsController::pageGroupChildren()
+const QHash<QString, QSet<QString>>& pageGroupChildren()
 {
     // Single source of truth: parent name → set of leaf child page
     // names. Used by `isPageDirty` to propagate dirty state from a
@@ -219,7 +214,7 @@ const QHash<QString, QSet<QString>>& SettingsController::pageGroupChildren()
     return groups;
 }
 
-const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConfigKeys()
+const QHash<QString, Settings::ConfigKeyList>& pageOwnedConfigKeys()
 {
     // Per-page config-key manifest driving the breadcrumb kebab's Reset /
     // Discard actions. Each leaf lists the (group, key) pairs it edits; a
@@ -347,7 +342,7 @@ const QHash<QString, Settings::ConfigKeyList>& SettingsController::pageOwnedConf
     return manifest;
 }
 
-const Settings::ConfigKeyList& SettingsController::resetExemptModeEnableKeys()
+const Settings::ConfigKeyList& resetExemptModeEnableKeys()
 {
     // The feature enable master switches behind a sidebar toggle. Owned by
     // their feature's main page (see the snapping-overlay-behavior manifest
@@ -374,7 +369,7 @@ const Settings::ConfigKeyList& SettingsController::resetExemptModeEnableKeys()
     return keys;
 }
 
-const Settings::ConfigKeyList& SettingsController::resetExemptConsentKeys()
+const Settings::ConfigKeyList& resetExemptConsentKeys()
 {
     // Consent the user gave through a confirmation, not a settings row. The
     // ManageKWinPerOutput latch records that PlasmaZones may turn on KWin's
@@ -396,7 +391,7 @@ const Settings::ConfigKeyList& SettingsController::resetExemptConsentKeys()
     return keys;
 }
 
-const QHash<QString, QStringList>& SettingsController::simplePageBackingPages()
+const QHash<QString, QStringList>& simplePageBackingPages()
 {
     // The condensed SimpleOnly pages host cards whose config keys are owned
     // by the advanced pages listed here. snapping-simple surfaces the drag
@@ -449,13 +444,13 @@ const QHash<QString, QStringList>& SettingsController::simplePageBackingPages()
         }
         return true;
     }();
-    Q_ASSERT_X(acyclic, "SettingsController::simplePageBackingPages",
+    Q_ASSERT_X(acyclic, "simplePageBackingPages",
                "A backing page is itself a backing key; the Reset/Discard delegation would recurse forever.");
     Q_UNUSED(acyclic)
     return backing;
 }
 
-const Settings::ConfigKeyList& SettingsController::resetExemptDefaultSelectionKeys()
+const Settings::ConfigKeyList& resetExemptDefaultSelectionKeys()
 {
     // The two cross-page default selections. Owned by snapping-window-behavior
     // and scrolling-columns (see their manifest comments) so the library
@@ -474,7 +469,7 @@ const Settings::ConfigKeyList& SettingsController::resetExemptDefaultSelectionKe
     return keys;
 }
 
-const QSet<QString>& SettingsController::validPageNames()
+const QSet<QString>& validPageNames()
 {
     // Keep in sync with the `regPage` / `regVirtual` registrations in
     // `buildApplicationController` in the sibling _pageregistration.cpp — every
@@ -549,84 +544,6 @@ const QSet<QString>& SettingsController::validPageNames()
         QStringLiteral("animations-shaders"),
     };
     return pages;
-}
-
-namespace {
-
-// Visible pages under `parentId` that the rail can render as a row of their
-// own (a non-empty qmlSource), counted only up to `limit` so the caller can ask
-// "more than one?" without walking a whole subtree. Library pages are skipped:
-// they are never dirty and own no resettable state (isLibraryPage), so they
-// neither need dirtyScopeFor's hoist nor block it — counting them would stop
-// the condensed pages' hoist the moment a library leaf sits beside them, which
-// is exactly the topology the per-mode page split created. Every OTHER
-// navigable leaf still counts, which is what keeps the hoist from crossing a
-// surface that speaks for its own config (e.g. window-appearance under
-// appearance).
-int visibleNavigableCount(const PhosphorControl::PageRegistry& registry, const QString& parentId, int limit,
-                          int depth = 0)
-{
-    // The real tree is four levels deep at most; 8 is deliberate slack (2x) so
-    // the bound never trips on a valid registry and only makes a malformed or
-    // cyclic one terminate instead of spinning.
-    if (depth > 8) {
-        return limit;
-    }
-    int n = 0;
-    const auto children = registry.visibleChildPages(parentId);
-    for (const PhosphorControl::PageRegistry::Entry& child : children) {
-        if (!child.qmlSource.isEmpty() && !isLibraryPage(child.id)) {
-            ++n;
-        }
-        if (n >= limit) {
-            return n;
-        }
-        n += visibleNavigableCount(registry, child.id, limit - n, depth + 1);
-        if (n >= limit) {
-            return n;
-        }
-    }
-    return n;
-}
-
-} // namespace
-
-QString SettingsController::activeDirtyScope() const
-{
-    return dirtyScopeFor(m_activePage);
-}
-
-QString SettingsController::dirtyScopeFor(const QString& pageId) const
-{
-    if (m_app == nullptr || m_app->registry() == nullptr || !m_app->registry()->hasPage(pageId)) {
-        return pageId;
-    }
-    const PhosphorControl::PageRegistry& registry = *m_app->registry();
-    // Only a CONDENSED surface hoists. A page that exists in both modes speaks
-    // for itself in both, so widening its scope would badge it for edits it
-    // cannot show and its own Reset/Discard cannot reach — which is the defect
-    // this function exists to remove, not to relocate. `snapping-layouts` is
-    // the case that proves it: it is visible in simple mode alongside the
-    // condensed snapping page, and an ungated walk up to `snapping` would
-    // badge the library for staged snapping edits it has no control over.
-    if (registry.entry(pageId).visibility != PhosphorControl::PageRegistry::PageVisibility::SimpleOnly) {
-        return pageId;
-    }
-    QString scope = pageId;
-    for (int hop = 0; hop < 8; ++hop) {
-        const QString parent = registry.parentIdOf(scope);
-        // Only ids pageGroupChildren knows aggregate a subtree. isPageDirty and
-        // discardPage both dispatch on that map, so stopping here keeps the
-        // scope to something they can actually act on.
-        if (parent.isEmpty() || !pageGroupChildren().contains(parent)) {
-            break;
-        }
-        if (visibleNavigableCount(registry, parent, 2) != 1) {
-            break;
-        }
-        scope = parent;
-    }
-    return scope;
 }
 
 } // namespace PlasmaZones

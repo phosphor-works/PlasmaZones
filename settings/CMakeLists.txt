@@ -92,7 +92,6 @@ set(plasmazones_settings_SRCS
     # page registry → per-domain CRUD.
     src/controller/settingscontroller_lifecycle.cpp
     src/controller/settingscontroller_pageregistration.cpp
-    src/controller/settingscontroller_pagetopology.cpp
     src/controller/settingscontroller_session.cpp
     # Whole-config export/import + KZones import (split from _session).
     # Per-screen autotile/scrolling/zone-selector/strip-selector/gap
@@ -130,6 +129,12 @@ set(plasmazones_settings_SRCS
     # RAII begin/endExternalEdit wrapper, extracted from settingscontroller.h.
     src/services/externaleditscope.h
     src/services/externaleditscope.cpp
+    # The active page, the mode and the dirty marks, over the static page
+    # topology.
+    src/services/pageregistry.h
+    src/services/pageregistry.cpp
+    src/pages/pagetopology.h
+    src/pages/pagetopology.cpp
     # Per-page sub-controllers — hang off SettingsController as child QObjects,
     # exposing the Q_PROPERTY surface for a single settings page each.
     src/pages/animationspagecontroller.h

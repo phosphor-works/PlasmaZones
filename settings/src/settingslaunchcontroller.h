@@ -11,14 +11,14 @@
 
 namespace PlasmaZones {
 
-class SettingsController;
+class PageRegistry;
 
 /**
  * @brief Owns the settings app's D-Bus single-instance lifecycle.
  *
- * Mirror of `EditorLaunchController`: splits transport concerns (D-Bus name
- * ownership, forwarded launch dispatch) off of `SettingsController`, which
- * stays focused on its domain (settings data, page state, layouts, screens).
+ * Mirror of `EditorLaunchController`: keeps the transport concerns (D-Bus name
+ * ownership, forwarded launch dispatch) apart from the page state, which it
+ * reaches only through `PageRegistry`.
  *
  * Owns:
  *   - The `SingleInstanceService` RAII handle for `org.phosphor_works.Facet`
@@ -26,10 +26,10 @@ class SettingsController;
  *   - `handleSetActivePage()` — the forwarded-launch entry point that a second
  *     launcher invokes via `SettingsAppAdaptor::setActivePage`.
  *
- * Holds a non-owning pointer to the real `SettingsController`. The controller
- * must outlive this object (main.cpp guarantees this by declaring the
- * controller first and the launcher second, so reverse destruction order
- * tears down the launcher while the controller is still alive).
+ * Holds a non-owning pointer to the `PageRegistry`. The registry must outlive
+ * this object (main.cpp guarantees this by declaring the controller that owns
+ * it first and the launcher second, so reverse destruction order tears down
+ * the launcher while the registry is still alive).
  */
 class SettingsLaunchController : public QObject
 {
@@ -37,11 +37,11 @@ class SettingsLaunchController : public QObject
 
 public:
     /**
-     * @param controller The settings controller this launcher forwards to.
-     *                   Must outlive this object.
+     * @param pages  The page registry this launcher navigates.
+     *               Must outlive this object.
      * @param parent     Optional QObject parent.
      */
-    explicit SettingsLaunchController(SettingsController* controller, QObject* parent = nullptr);
+    explicit SettingsLaunchController(PageRegistry* pages, QObject* parent = nullptr);
     ~SettingsLaunchController() override;
 
     /**
@@ -58,13 +58,13 @@ public:
      *
      * Called by `SettingsAppAdaptor::setActivePage` when a second launcher
      * hands off its CLI arg over D-Bus. Delegates to
-     * `SettingsController::setActivePage`. Does NOT try to raise the window:
+     * `PageRegistry::navigateTo`. Does NOT try to raise the window:
      * programmatic focus-steal is unreliable on Wayland (see PR #314).
      */
     void handleSetActivePage(const QString& page);
 
 private:
-    SettingsController* m_controller; ///< Non-owning; must outlive this object.
+    PageRegistry* m_pages; ///< Non-owning; must outlive this object.
     std::unique_ptr<SingleInstanceService> m_singleInstance;
 };
 

@@ -406,7 +406,8 @@ SettingsController::SettingsController(QObject* parent)
 
     // An external config reload parks while the user has unsaved edits, so it
     // drains on the same signal the dirty tracking above emits.
-    connect(this, &SettingsController::dirtyPagesChanged, this, &SettingsController::maybeDrainPendingExternalReload);
+    connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, this,
+            &SettingsController::maybeDrainPendingExternalReload);
 
     // The pages whose settings are data (pagedata.h) bind them through one
     // value source. The Editor.* settings lack Q_PROPERTY on Settings, so the
@@ -428,15 +429,15 @@ SettingsController::SettingsController(QObject* parent)
     slices.dirty = {
         .needsSave =
             [this] {
-                return needsSave();
+                return m_pages->hasDirtyPages();
             },
         .dirtyPages =
             [this] {
-                return dirtyPages();
+                return m_pages->dirtyPages();
             },
         .activeScope =
             [this] {
-                return activeDirtyScope();
+                return m_pages->activeDirtyScope();
             },
         .isPageDirty =
             [this](const QString& page) {
@@ -444,7 +445,7 @@ SettingsController::SettingsController(QObject* parent)
             },
         .scopeFor =
             [this](const QString& page) {
-                return dirtyScopeFor(page);
+                return m_pages->dirtyScopeFor(page);
             },
         .supportsReset =
             [this](const QString& page) {
@@ -458,11 +459,11 @@ SettingsController::SettingsController(QObject* parent)
     slices.edits = {
         .beginExternal =
             [this](const QString& page) {
-                beginExternalEdit(page);
+                m_pages->beginExternalEdit(page);
             },
         .endExternal =
             [this] {
-                endExternalEdit();
+                m_pages->endExternalEdit();
             },
         .resetPage =
             [this](const QString& page) {
@@ -480,15 +481,15 @@ SettingsController::SettingsController(QObject* parent)
     slices.view = {
         .advancedMode =
             [this] {
-                return advancedMode();
+                return m_pages->advancedMode();
             },
         .setAdvancedMode =
             [this](bool advanced) {
-                setAdvancedMode(advanced);
+                m_pages->setAdvancedMode(advanced);
             },
         .navigateTo =
             [this](const QString& address) {
-                navigateTo(address);
+                m_pages->navigateTo(address);
             },
     };
     m_settingsTransfer = new SettingsTransfer(m_settings, this);
@@ -513,11 +514,12 @@ SettingsController::SettingsController(QObject* parent)
     };
     slices.whatsNew = loadWhatsNewHistory();
     m_appState = new AppState(std::move(slices), &m_daemonController, this);
-    connect(this, &SettingsController::dirtyPagesChanged, m_appState->dirty(), &DirtyState::dirtyPagesChanged);
-    connect(this, &SettingsController::activeDirtyScopeChanged, m_appState->dirty(), &DirtyState::activeScopeChanged);
+    connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, m_appState->dirty(), &DirtyState::dirtyPagesChanged);
+    connect(m_pages.get(), &PageRegistry::activeDirtyScopeChanged, m_appState->dirty(),
+            &DirtyState::activeScopeChanged);
     connect(this, &SettingsController::pageResetFailed, m_appState->edits(), &EditActions::resetFailed);
     connect(this, &SettingsController::pageDiscardFailed, m_appState->edits(), &EditActions::discardFailed);
-    connect(this, &SettingsController::advancedModeChanged, m_appState->view(), &ViewState::advancedModeChanged);
+    connect(m_pages.get(), &PageRegistry::advancedModeChanged, m_appState->view(), &ViewState::advancedModeChanged);
     connect(this, &SettingsController::configUnreadableChanged, m_appState->configFile(),
             &ConfigFileState::unreadableChanged);
     connect(this, &SettingsController::configWriteFailed, m_appState->configFile(), &ConfigFileState::writeFailed);
@@ -544,7 +546,7 @@ SettingsController::SettingsController(QObject* parent)
             &ScreenAssignments::daemonRunningChanged);
     connect(this, &SettingsController::perScreenOverridesChanged, m_screenAssignments,
             &ScreenAssignments::stripAxisChanged);
-    connect(this, &SettingsController::dirtyPagesChanged, m_screenAssignments, &ScreenAssignments::stagingChanged);
+    connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, m_screenAssignments, &ScreenAssignments::stagingChanged);
     m_overviewPage =
         new ConfigPage(QStringLiteral("overview"), *m_settingsValues, {},
                        {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
@@ -560,7 +562,7 @@ SettingsController::SettingsController(QObject* parent)
     connect(m_virtualScreenStaging, &VirtualScreenStaging::edited, this, [this] {
         setNeedsSave(true);
     });
-    connect(this, &SettingsController::dirtyPagesChanged, m_virtualScreenStaging,
+    connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, m_virtualScreenStaging,
             &VirtualScreenStaging::stagingChanged);
     m_virtualScreensPage =
         new ConfigPage(QStringLiteral("virtualscreens"), *m_settingsValues, {},
@@ -835,7 +837,7 @@ SettingsController::SettingsController(QObject* parent)
     // becomes false (commit/revert do that explicitly) — that would
     // race with `setNeedsSave(false)` in load()/save().
     connect(m_animationsPage, &AnimationsPageController::pendingChangesChanged, this, [this]() {
-        if (m_loading || m_saving || !m_animationsPage->hasPendingChanges())
+        if (loading() || m_saving || !m_animationsPage->hasPendingChanges())
             return;
         // An animations pending-change flip can fire from a daemon-side
         // profile-file watcher or registry repopulation, not just from the
@@ -851,11 +853,12 @@ SettingsController::SettingsController(QObject* parent)
         // happened, not always on the General sub-page. The daemon-
         // file-watcher case (user off the animations tree) still
         // falls back to "animations-general" as a stable parent.
+        const QString activePage = m_pages->activePage();
         const QString animationsTarget =
-            m_activePage.startsWith(QLatin1String("animations-")) ? m_activePage : QStringLiteral("animations-general");
-        beginExternalEdit(animationsTarget);
+            activePage.startsWith(QLatin1String("animations-")) ? activePage : QStringLiteral("animations-general");
+        m_pages->beginExternalEdit(animationsTarget);
         setNeedsSave(true);
-        endExternalEdit();
+        m_pages->endExternalEdit();
     });
 
     // Surface shader registry — settings-side mirror of the daemon's /
@@ -988,7 +991,7 @@ SettingsController::SettingsController(QObject* parent)
     // repopulation is instead handled by the rulesLoaded / revertFinished
     // connections below, which fire AFTER the re-baseline.
     const auto reattributeRuleDirty = [this]() {
-        if (m_loading || m_saving)
+        if (loading() || m_saving)
             return;
         reconcileRuleBackedDirty();
     };
@@ -1242,7 +1245,7 @@ SettingsController::SettingsController(QObject* parent)
         // A daemon-driven screen refresh that fires while load()/save() is
         // batching its own state-transitions must not flip the page dirty
         // — the same guard every other dirty-tracking path uses.
-        if (m_loading || m_saving)
+        if (loading() || m_saving)
             return;
         setNeedsSave(true);
     });

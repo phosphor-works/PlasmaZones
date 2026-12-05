@@ -335,7 +335,7 @@ QSet<QString> allAnchorsIn(const QString& qmlPath)
     return out;
 }
 
-/// Every page id inside SettingsController::validPageNames()'s body, or an
+/// Every page id inside validPageNames()'s body, or an
 /// empty set with @p why set when the slice could not be taken.
 ///
 /// Sliced to the FUNCTION BODY rather than scanned whole-file: the same file
@@ -351,13 +351,13 @@ QSet<QString> allAnchorsIn(const QString& qmlPath)
 /// kind of parse rots.
 QSet<QString> validPageIds(QString* why)
 {
-    const QString topology = stripLineComments(
-        readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pagetopology.cpp")));
+    const QString topology =
+        stripLineComments(readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/pages/pagetopology.cpp")));
     if (topology.isEmpty()) {
-        *why = QStringLiteral("settingscontroller_pagetopology.cpp unreadable");
+        *why = QStringLiteral("pagetopology.cpp unreadable");
         return {};
     }
-    const int bodyStart = topology.indexOf(QStringLiteral("SettingsController::validPageNames()"));
+    const int bodyStart = topology.indexOf(QStringLiteral("validPageNames()"));
     const int braceStart = bodyStart >= 0 ? topology.indexOf(QLatin1Char('{'), bodyStart) : -1;
     const int bodyEnd = braceStart >= 0 ? topology.indexOf(QStringLiteral("};"), braceStart) : -1;
     if (bodyEnd <= braceStart) {

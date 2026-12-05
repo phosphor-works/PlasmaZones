@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "externaleditscope.h"
-#include "controller/settingscontroller.h"
+#include "services/pageregistry.h"
 
 namespace PlasmaZones {
 
-ExternalEditScope::ExternalEditScope(SettingsController& owner, const QString& page)
+ExternalEditScope::ExternalEditScope(PageRegistry& owner, const QString& page)
     : m_owner(owner)
 {
     m_owner.beginExternalEdit(page);
