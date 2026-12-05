@@ -3,6 +3,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import "../../js/MenuInsert.js" as MenuInsert
 
 /**
  * @brief Context menu for a layout / autotile-algorithm card.
@@ -154,11 +155,13 @@ Menu {
             id: aspectRatioItemInstantiator
 
             model: layoutContextMenu._aspectRatioOptions
+            // Items can finish out of order when the menu is built
+            // asynchronously (see MenuInsert.js).
             onObjectAdded: function (index, object) {
-                aspectRatioSubMenu.insertItem(index, object);
+                MenuInsert.insertInOrder(aspectRatioSubMenu, aspectRatioItemInstantiator, index, object, null);
             }
             onObjectRemoved: function (index, object) {
-                aspectRatioSubMenu.removeItem(object);
+                MenuInsert.remove(aspectRatioSubMenu, object);
             }
 
             delegate: ItemDelegate {
@@ -205,33 +208,36 @@ Menu {
         layoutContextMenu.layout = nextLayout;
         var wantKind = (layoutContextMenu.isAutotile || layoutContextMenu.isTemplate) ? "autotile" : "snap";
         if (wantKind !== layoutContextMenu._aspectRatioMenuKind) {
-            if (wantKind === "snap") {
-                var markerIdx = -1;
-                for (var k = 0; k < layoutContextMenu.count; k++) {
-                    if (layoutContextMenu.itemAt(k) === aspectRatioMarker) {
-                        markerIdx = k;
-                        break;
-                    }
-                }
-                if (markerIdx >= 0)
-                    layoutContextMenu.insertMenu(markerIdx + 1, aspectRatioSubMenu);
-                else
-                    layoutContextMenu.addMenu(aspectRatioSubMenu);
-            } else {
-                // takeMenu(), NOT removeMenu(): removeMenu destroys the
-                // Menu, so the next snap-layout show would insert null and
-                // the submenu would be gone for good. takeMenu transfers
-                // ownership back to us and keeps aspectRatioSubMenu alive.
-                for (var m = 0; m < layoutContextMenu.count; m++) {
-                    if (layoutContextMenu.menuAt(m) === aspectRatioSubMenu) {
-                        layoutContextMenu.takeMenu(m);
-                        break;
-                    }
-                }
-            }
+            // The menu can still be visible here, closing, when a second card
+            // is right-clicked, so the change keeps its current item.
+            MenuInsert.keepCurrent(layoutContextMenu, function () {
+                layoutContextMenu._reconcileAspectRatioMenu(wantKind);
+            });
             layoutContextMenu._aspectRatioMenuKind = wantKind;
         }
         layoutContextMenu.popup();
+    }
+
+    // Inserts or takes the aspect-ratio submenu for the kind of layout.
+    function _reconcileAspectRatioMenu(wantKind) {
+        if (wantKind === "snap") {
+            var markerIdx = MenuInsert.indexIn(layoutContextMenu, aspectRatioMarker);
+            if (markerIdx >= 0)
+                layoutContextMenu.insertMenu(markerIdx + 1, aspectRatioSubMenu);
+            else
+                layoutContextMenu.addMenu(aspectRatioSubMenu);
+            return;
+        }
+        // takeMenu(), NOT removeMenu(): removeMenu destroys the
+        // Menu, so the next snap-layout show would insert null and
+        // the submenu would be gone for good. takeMenu transfers
+        // ownership back to us and keeps aspectRatioSubMenu alive.
+        for (var m = 0; m < layoutContextMenu.count; m++) {
+            if (layoutContextMenu.menuAt(m) === aspectRatioSubMenu) {
+                layoutContextMenu.takeMenu(m);
+                break;
+            }
+        }
     }
 
     MenuItem {
@@ -261,21 +267,13 @@ Menu {
         // height collapse, belt and braces against the Menu keeping a slot
         // for an invisible item).
         model: layoutContextMenu._cachedScreens
+        // The per-screen items go after Edit, in the order of the screens,
+        // also when the menu is built asynchronously (see MenuInsert.js).
         onObjectAdded: function (index, object) {
-            // Insert relative to the Edit marker — a future
-            // MenuItem inserted before Edit would otherwise shift
-            // the per-screen entries to the wrong slot.
-            let editPos = 0;
-            for (var k = 0; k < layoutContextMenu.count; k++) {
-                if (layoutContextMenu.itemAt(k) === editMenuItem) {
-                    editPos = k;
-                    break;
-                }
-            }
-            layoutContextMenu.insertItem(editPos + 1 + index, object);
+            MenuInsert.insertInOrder(layoutContextMenu, screenItemInstantiator, index, object, editMenuItem);
         }
         onObjectRemoved: function (index, object) {
-            layoutContextMenu.removeItem(object);
+            MenuInsert.remove(layoutContextMenu, object);
         }
 
         delegate: ItemDelegate {
@@ -286,7 +284,10 @@ Menu {
             // template mode is screen-agnostic (openEditorForScrollingTemplate
             // takes no screen argument; the strip opens under the cursor).
             visible: !layoutContextMenu.isTemplate
-            height: visible ? implicitHeight : 0
+            // Not `visible ? implicitHeight : 0`: removeItem() takes the item
+            // out of the menu, which makes it invisible, and a height that
+            // reads `visible` then loops while the menu lays out.
+            height: layoutContextMenu.isTemplate ? 0 : implicitHeight
             text: i18n("Edit on %1", (modelData && modelData.displayLabel) || (modelData && modelData.name) || "")
             icon.name: (modelData && modelData.isPrimary) ? "starred-symbolic" : "monitor"
             onClicked: {

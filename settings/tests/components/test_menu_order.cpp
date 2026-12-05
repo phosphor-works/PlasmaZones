@@ -1,17 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// FilterMenuButton, loaded from the source tree: the rows of its menu follow
-// `groups` in order (checkbox rows, a separator between groups, a separator
-// and Reset at the end), with no QML or item-stacking warning. The button is
-// built again and again in an asynchronous Loader, as the settings pages are,
-// while `groups` changes and the menu opens and closes. Rows that an
-// asynchronous build finishes out of order must still go to their place.
+// The menus whose rows come from an Instantiator, loaded from the source tree:
+// their rows follow their models in order, with no QML or item-stacking
+// warning. Each scenario builds a menu again and again in an asynchronous
+// Loader, as the settings app does, while the model changes and the menu opens
+// and closes. Rows that an asynchronous build finishes out of order must still
+// go to their place.
 
 #include <QFileInfo>
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <QQmlIncubationController>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QRegularExpression>
@@ -21,12 +22,16 @@
 
 namespace {
 
-// i18nc() as the settings app's QML calls it, for a test engine with no
-// translations.
+// i18n() and i18nc() as the settings app's QML calls them, for a test engine
+// with no translations.
 class I18nStub : public QObject
 {
     Q_OBJECT
 public:
+    Q_INVOKABLE QString i18n(const QString& text, const QVariant& a = {}, const QVariant& b = {}) const
+    {
+        return i18nc(QString(), text, a, b);
+    }
     Q_INVOKABLE QString i18nc(const QString&, const QString& text, const QVariant& a = {}, const QVariant& b = {}) const
     {
         QString out = text;
@@ -42,7 +47,7 @@ public:
 
 } // namespace
 
-class TestFilterMenuOrder : public QObject
+class TestMenuOrder : public QObject
 {
     Q_OBJECT
 
@@ -67,14 +72,24 @@ private Q_SLOTS:
         QTest::failOnWarning(QRegularExpression(QStringLiteral("Cannot stack|(\\.(qml|js)|<Unknown File>):\\d+")));
     }
 
-    void theMenuRowsFollowTheGroupsInOrder()
+    void theMenuRowsFollowTheModelInOrder_data()
     {
+        QTest::addColumn<QString>("scenario");
+        // The filter rows follow `groups`.
+        QTest::newRow("FilterMenuButton") << QStringLiteral("FilterMenuOrderScenario.qml");
+        // The "Edit on" items follow the screens, after Edit, and the
+        // aspect-ratio items follow the aspect-ratio classes.
+        QTest::newRow("LayoutContextMenu") << QStringLiteral("LayoutContextMenuOrderScenario.qml");
+    }
+
+    void theMenuRowsFollowTheModelInOrder()
+    {
+        QFETCH(QString, scenario);
         QQmlEngine engine;
         I18nStub i18n;
         engine.rootContext()->setContextObject(&i18n);
         QQmlComponent component(
-            &engine,
-            QUrl::fromLocalFile(QStringLiteral(P_SOURCE_DIR "/settings/tests/components/FilterMenuOrderScenario.qml")));
+            &engine, QUrl::fromLocalFile(QStringLiteral(P_SOURCE_DIR "/settings/tests/components/") + scenario));
         std::unique_ptr<QObject> root(component.create());
         QVERIFY2(root, qPrintable(component.errorString()));
         auto* const window = qobject_cast<QQuickWindow*>(root.get());
@@ -88,6 +103,9 @@ private Q_SLOTS:
         root->setProperty("running", true);
 
         QTRY_VERIFY_WITH_TIMEOUT(root->property("finished").toBool(), 120000);
+        // The last build of the menu finishes before the window, and with it
+        // the incubation controller, goes.
+        QTRY_COMPARE(engine.incubationController()->incubatingObjectCount(), 0);
         // The last check runs on the turn after the last step.
         QTest::qWait(50);
         const QStringList failures = root->property("failures").toStringList();
@@ -95,5 +113,5 @@ private Q_SLOTS:
     }
 };
 
-QTEST_MAIN(TestFilterMenuOrder)
-#include "test_filter_menu_order.moc"
+QTEST_MAIN(TestMenuOrder)
+#include "test_menu_order.moc"

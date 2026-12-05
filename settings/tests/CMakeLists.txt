@@ -1127,13 +1127,14 @@ target_link_libraries(test_combo_popup_delegates PRIVATE Qt6::Test Qt6::Core Qt6
 target_compile_definitions(test_combo_popup_delegates PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_combo_popup_delegates COMMAND test_combo_popup_delegates)
 
-# FilterMenuButton from the source tree, built in an asynchronous Loader: its
-# menu rows follow its groups in order.
-add_executable(test_filter_menu_order components/test_filter_menu_order.cpp)
-target_link_libraries(test_filter_menu_order PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick
+# The menus with rows from an Instantiator (FilterMenuButton, LayoutContextMenu),
+# from the source tree and built in an asynchronous Loader: their rows follow
+# their models in order.
+add_executable(test_menu_order components/test_menu_order.cpp)
+target_link_libraries(test_menu_order PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick
     Qt6::QuickControls2)
-target_compile_definitions(test_filter_menu_order PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
-add_test(NAME test_filter_menu_order COMMAND test_filter_menu_order)
+target_compile_definitions(test_menu_order PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
+add_test(NAME test_menu_order COMMAND test_menu_order)
 
 # ─── ABOVE THIS LINE: ADD NEW TESTS ───
 # The isolation reads the TESTS of this folder, so a test registered below it

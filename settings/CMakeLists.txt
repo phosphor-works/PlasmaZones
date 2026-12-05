@@ -707,6 +707,7 @@ qt_add_qml_module(plasmazones-settings
         ${_pz_settings_qml}/components/SettingsFlickable.qml
         ${_pz_settings_qml}/js/AlgorithmCapabilities.js
         ${_pz_settings_qml}/js/SearchAnchorHelpers.js
+        ${_pz_settings_qml}/js/MenuInsert.js
         ${_pz_settings_qml}/js/PresetList.js
         ${_pz_settings_qml}/components/SettingsButtonGroup.qml
         # The sentinel-fallback colour surface: the inner control (swatch,
