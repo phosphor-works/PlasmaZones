@@ -59,19 +59,11 @@ SettingsFlickable {
         // No page-level info banner: the mode pages carry their explanation
         // in row descriptions, and this page does the same. The two
         // InlineMessages below are true WARNINGS, hidden in the normal state.
-        Kirigami.InlineMessage {
+        // The consent warning is part of the plasmazones module.
+        KWinPerOutputConsentMessage {
             Layout.fillWidth: true
-            type: Kirigami.MessageType.Warning
-            text: i18n("Dynamic workspaces need KWin to switch virtual desktops independently on each monitor. PlasmaZones can turn on KWin's per-output virtual desktops setting when you save. It never turns the setting back off.")
-            visible: root.controller.values.workspacesEnabled && !root.workspaces.active
-
-            actions: [
-                Kirigami.Action {
-                    text: i18n("Turn On KWin Setting")
-                    icon.name: "dialog-ok-apply"
-                    onTriggered: hostSettings.workspacesManageKWinPerOutput = true
-                }
-            ]
+            featureEnabled: root.controller.values.workspacesEnabled
+            featureActive: root.workspaces.active
         }
 
         Kirigami.InlineMessage {
@@ -145,22 +137,8 @@ SettingsFlickable {
 
                 SettingsSeparator {}
 
-                // The six actions are the daemon's kwinDesktopActions()
-                // (daemon/workspaces.cpp); the text names them because the
-                // user has to find them in System Settings to check or undo.
-                SettingsRow {
-                    title: i18n("Replace KWin desktop shortcuts")
-                    searchAnchor: "workspacesRebindKWinShortcuts"
-                    description: i18n("While dynamic workspaces are on, clear the shortcuts of six KWin actions that step through every monitor's desktops at once: Switch One Desktop Up, Switch One Desktop Down, Switch One Desktop to the Left, Switch One Desktop to the Right, Walk Through Desktops and Walk Through Desktops (Reverse). The workspace focus shortcuts use the Up and Down chords instead. KWin gets its shortcuts back when the feature is turned off.")
-
-                    SettingsSwitch {
-                        accessibleName: i18n("Replace KWin desktop shortcuts")
-                        checked: hostSettings.workspacesRebindKWinShortcuts
-                        onToggled: function (newValue) {
-                            hostSettings.workspacesRebindKWinShortcuts = newValue;
-                        }
-                    }
-                }
+                // A row of the plasmazones module.
+                KWinDesktopShortcutsRow {}
             }
         }
     }

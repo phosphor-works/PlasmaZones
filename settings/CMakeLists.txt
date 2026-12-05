@@ -499,6 +499,7 @@ qt_add_qml_module(plasmazones-settings
         ${_pz_settings_qml}/dialogs/KeyboardShortcutOverlay.qml
         ${_pz_settings_qml}/components/GlobalSearchField.qml
         ${_pz_settings_qml}/GeneralPage.qml
+        ${_pz_settings_qml}/RenderingCard.qml
         # Snapping, organised by subject (Overlay / Zone Selector / Window),
         # each with a Behavior page. The overlay's own appearance and its
         # shader assignments moved out to Appearance → Overlays (grouped
@@ -603,6 +604,8 @@ qt_add_qml_module(plasmazones-settings
         ${_pz_settings_qml}/pages/screens/VirtualScreensPage.qml
         ${_pz_settings_qml}/pages/screens/VirtualScreenPreview.qml
         ${_pz_settings_qml}/pages/workspaces/WorkspacesBehaviorPage.qml
+        ${_pz_settings_qml}/pages/workspaces/KWinDesktopShortcutsRow.qml
+        ${_pz_settings_qml}/pages/workspaces/KWinPerOutputConsentMessage.qml
         ${_pz_settings_qml}/pages/workspaces/NamedWorkspacesPage.qml
         ${_pz_settings_qml}/pages/workspaces/NamedWorkspaceRow.qml
         ${_pz_settings_qml}/pages/workspaces/WorkspacesShortcutsPage.qml
@@ -626,6 +629,7 @@ qt_add_qml_module(plasmazones-settings
         ${_pz_settings_qml}/pages/screens/MonitorScopeChip.qml
         ${_pz_settings_qml}/pages/layouts/LayoutGridDelegate.qml
         ${_pz_settings_qml}/pages/layouts/LayoutManageCard.qml
+        ${_pz_settings_qml}/pages/layouts/KZonesImportLabels.qml
         ${_pz_settings_qml}/pages/layouts/LayoutFilterBar.qml
         ${_pz_settings_qml}/js/LayoutFilterLogic.js
         # Shared group/sort infrastructure (Layouts + Rules pages)

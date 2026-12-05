@@ -29,6 +29,9 @@ import org.plasmazones.settings
 SettingsFlickable {
     id: root
 
+    // The labels of the KZones import, from the plasmazones module.
+    readonly property KZonesImportLabels kzonesLabels: KZonesImportLabels {}
+
     // Capture the context property so child components can access it via root.settingsBridge
     readonly property var settingsBridge: appSettings
     // The page object (a ConfigPage with no settings) and its parts: the
@@ -660,7 +663,7 @@ SettingsFlickable {
     FileDialog {
         id: kzonesFileDialog
 
-        title: i18n("Import KZones Layout File")
+        title: kzonesLabels.fileDialogTitle
         nameFilters: [i18n("JSON files (*.json)"), i18n("All files (*)")]
         fileMode: FileDialog.OpenFile
         onAccepted: {

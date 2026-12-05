@@ -106,12 +106,12 @@ private Q_SLOTS:
         }
     }
 
-    /// Each anchor of the data is a row of the page, of its OSD card or of
-    /// the shared window filter card.
+    /// Each anchor of the data is a row of the page, of its OSD card, of its
+    /// Rendering card or of the shared window filter card.
     void anchors_areRowsOfThePage()
     {
         const QString text = readQml("GeneralPage.qml") + readQml("pages/decoration/OsdCard.qml")
-            + readQml("components/WindowFilterCard.qml");
+            + readQml("RenderingCard.qml") + readQml("components/WindowFilterCard.qml");
         QVERIFY(!text.isEmpty());
         for (const PhosphorControl::ConfigEntry& entry : generalPageEntries()) {
             QVERIFY2(text.contains(QStringLiteral("searchAnchor: \"") + entry.anchor + QLatin1Char('"')),
@@ -122,7 +122,8 @@ private Q_SLOTS:
     }
 
     /// The page reads the `general` part and the options of the page. The
-    /// OSD card takes the page as `controller` and reads no settingsController.
+    /// OSD card and the Rendering card take the page as `controller` and read
+    /// no settingsController.
     void qml_readsThePage()
     {
         const QString page = readQml("GeneralPage.qml");
@@ -132,10 +133,13 @@ private Q_SLOTS:
         QVERIFY(page.contains(QStringLiteral("controller: root.controller")));
         QVERIFY(!osd.contains(QStringLiteral("settingsController")));
         QVERIFY(!page.contains(QStringLiteral("valueOptions")));
+        const QString rendering = readQml("RenderingCard.qml");
+        QVERIFY(rendering.contains(QStringLiteral("required property QtObject controller")));
+        QVERIFY(!rendering.contains(QStringLiteral("settingsController")));
         for (const char* anchor : kChoiceAnchors) {
             const QString call =
                 QStringLiteral("controller.options(\"") + QLatin1String(anchor) + QStringLiteral("\")");
-            QVERIFY2(page.contains(call) || osd.contains(call), anchor);
+            QVERIFY2(page.contains(call) || osd.contains(call) || rendering.contains(call), anchor);
         }
         // Every other read of the page object goes through the part.
         static const QRegularExpression direct(QStringLiteral("root\\.controller\\.(?!parts\\b|options\\()"));

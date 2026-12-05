@@ -30,6 +30,9 @@ import org.plasmazones.settings
 SettingsCard {
     id: root
 
+    // The labels of the KZones import, from the plasmazones module.
+    readonly property KZonesImportLabels kzonesLabels: KZonesImportLabels {}
+
     // 0 = Snapping Layouts, 1 = Auto Tile Algorithms, 2 = Scrolling Templates.
     // Required, matching LayoutBrowserPage: a silent default would hand a
     // forgetful future host the snapping strings and the KZones import menu.
@@ -128,14 +131,14 @@ SettingsCard {
                     MenuSeparator {}
 
                     MenuItem {
-                        text: i18n("Import from KZones")
+                        text: kzonesLabels.importFromKZones
                         icon.name: "document-import"
                         enabled: importMenu._hasKZonesConfig
                         onTriggered: root.requestImportFromKZones()
                     }
 
                     MenuItem {
-                        text: i18n("Import KZones File…")
+                        text: kzonesLabels.importKZonesFile
                         icon.name: "document-open-folder"
                         onTriggered: root.requestImportKZonesFile()
                     }

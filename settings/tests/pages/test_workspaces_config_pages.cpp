@@ -142,11 +142,13 @@ private Q_SLOTS:
         QCOMPARE(settings.workspacesMaximizedOwnWorkspace(), !before);
     }
 
-    /// The anchors of the Behavior rows are bound in the page, and their
-    /// section is the Behavior card.
+    /// The anchors of the Behavior rows are bound in the page or in the row
+    /// of the plasmazones module that it holds, and their section is the
+    /// Behavior card.
     void behavior_anchorsAreThePageAnchors()
     {
-        const QString text = readQml(QStringLiteral("WorkspacesBehaviorPage.qml"));
+        const QString text = readQml(QStringLiteral("WorkspacesBehaviorPage.qml"))
+            + readQml(QStringLiteral("KWinDesktopShortcutsRow.qml"));
         QVERIFY(!text.isEmpty());
         for (const PhosphorControl::ConfigEntry& e : workspacesBehaviorPageEntries()) {
             if (e.section.isEmpty()) {

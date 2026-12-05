@@ -220,7 +220,10 @@ private Q_SLOTS:
         QVERIFY(text.contains(QStringLiteral("function onFailed(reason)")));
         QVERIFY(text.contains(QStringLiteral("target: root.transfer")));
         QVERIFY(hasSignal(SettingsTransfer::staticMetaObject, "failed"));
-        QVERIFY(text.contains(QStringLiteral("root.daemon.running")));
+        // The Rendering card reads the daemon slice that the page gives it.
+        QVERIFY(text.contains(QStringLiteral("daemon: root.daemon")));
+        QVERIFY(readSource(QStringLiteral("settings/qml/RenderingCard.qml"))
+                    .contains(QStringLiteral("root.daemon.running")));
     }
 
     /// No QML file reads the settingsController context property.
