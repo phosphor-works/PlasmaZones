@@ -17,6 +17,9 @@ Window {
     id: win
 
     property int step: 0
+    // The step at which the current build started. A build takes its model
+    // from this step, so the model does not change while the build runs.
+    property int buildStep: 0
     property var failures: []
     property bool finished: false
     // Set by the test once the engine has an incubation controller.
@@ -112,8 +115,8 @@ Window {
             id: host
 
             property alias menu: menu
-            property var screens: win.screensFor(win.step)
-            property var labels: win.labelsFor(win.step)
+            property var screens: win.screensFor(win.buildStep)
+            property var labels: win.labelsFor(win.buildStep)
 
             anchors.fill: parent
 
@@ -143,7 +146,12 @@ Window {
                 return;
             }
             if (win.step % 7 === 0) {
+                // A build that is still running finishes first, then the
+                // next build starts (see test_menu_order.cpp).
+                ld.asynchronous = false;
                 ld.active = false;
+                ld.asynchronous = true;
+                win.buildStep = win.step;
                 ld.active = true;
                 return;
             }
