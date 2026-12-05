@@ -33,6 +33,11 @@ struct Offered
 const QString Screen = QStringLiteral("DP-1");
 const QString Other = QStringLiteral("DP-2");
 
+void tile(PlacementRecord& record, const QString& windowId, const QString& screenId)
+{
+    record.write({windowId, PlacementMode::Tiled, PlacementEdges::Write::Mark, screenId});
+}
+
 } // namespace
 
 class TestStripRetire : public QObject
@@ -44,21 +49,21 @@ private Q_SLOTS:
     {
         QHash<QString, Placement> delta{{QStringLiteral("a"), {1}}, {QStringLiteral("b"), {2}}};
         const QHash<QString, QString> recorded{{QStringLiteral("a"), Screen}, {QStringLiteral("b"), Other}};
-        PhosphorCompositor::BorderState border;
-        QVERIFY(StripRetire::retireRelocations(delta, recorded, border, Screen));
+        PlacementRecord placement;
+        QVERIFY(StripRetire::retireRelocations(delta, recorded, placement, Screen));
         QVERIFY(!delta.contains(QStringLiteral("a")));
         QVERIFY(delta.contains(QStringLiteral("b")));
     }
 
     // The fallback is NOT ORed in: a window recorded on another screen keeps
-    // its relocation even when a stale tiled bucket still names this screen.
-    void recordedScreenWinsOverAStaleBucket()
+    // its relocation even when a stale placement record still names this screen.
+    void recordedScreenWinsOverAStaleRecord()
     {
         QHash<QString, Placement> delta{{QStringLiteral("a"), {1}}};
         const QHash<QString, QString> recorded{{QStringLiteral("a"), Other}};
-        PhosphorCompositor::BorderState border;
-        border.tiledWindowsByScreen[Screen].insert(QStringLiteral("a"));
-        QVERIFY(!StripRetire::retireRelocations(delta, recorded, border, Screen));
+        PlacementRecord placement;
+        tile(placement, QStringLiteral("a"), Screen);
+        QVERIFY(!StripRetire::retireRelocations(delta, recorded, placement, Screen));
         QVERIFY(delta.contains(QStringLiteral("a")));
     }
 
@@ -67,10 +72,10 @@ private Q_SLOTS:
     void noRecordedScreenFallsBackToTiledMembership()
     {
         QHash<QString, Placement> delta{{QStringLiteral("a"), {1}}, {QStringLiteral("b"), {2}}};
-        PhosphorCompositor::BorderState border;
-        border.tiledWindowsByScreen[Screen].insert(QStringLiteral("a"));
-        border.tiledWindowsByScreen[Other].insert(QStringLiteral("b"));
-        QVERIFY(StripRetire::retireRelocations(delta, {}, border, Screen));
+        PlacementRecord placement;
+        tile(placement, QStringLiteral("a"), Screen);
+        tile(placement, QStringLiteral("b"), Other);
+        QVERIFY(StripRetire::retireRelocations(delta, {}, placement, Screen));
         QVERIFY(!delta.contains(QStringLiteral("a")));
         QVERIFY(delta.contains(QStringLiteral("b")));
     }
@@ -85,10 +90,10 @@ private Q_SLOTS:
         QHash<QString, Commanded> commanded{{QStringLiteral("a"), {10}}, {QStringLiteral("b"), {20}}};
         QHash<QString, Offered> offered{{QStringLiteral("a"), {100}}, {QStringLiteral("b"), {200}}};
         const QHash<QString, QString> recorded{{QStringLiteral("a"), Screen}, {QStringLiteral("b"), Other}};
-        PhosphorCompositor::BorderState border;
+        PlacementRecord placement;
 
         QVERIFY(StripRetire::retireForStripChange(
-            StripRetire::WindowStripMaps<Placement, Commanded, Offered>{delta, commanded, offered}, recorded, border,
+            StripRetire::WindowStripMaps<Placement, Commanded, Offered>{delta, commanded, offered}, recorded, placement,
             Screen));
         QVERIFY(!delta.contains(QStringLiteral("a")));
         QVERIFY(delta.contains(QStringLiteral("b")));
@@ -101,8 +106,8 @@ private Q_SLOTS:
     void nothingToRetireAnswersFalse()
     {
         QHash<QString, Placement> delta;
-        PhosphorCompositor::BorderState border;
-        QVERIFY(!StripRetire::retireRelocations(delta, {}, border, Screen));
+        PlacementRecord placement;
+        QVERIFY(!StripRetire::retireRelocations(delta, {}, placement, Screen));
     }
 
     // A full repaint only when relocations went and no strip motion did: the

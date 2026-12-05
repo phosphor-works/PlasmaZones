@@ -446,7 +446,7 @@ void TilingHandler::slotWindowMinimizedChanged(KWin::EffectWindow* w)
             }
 
             m_minimizeFloatedWindows.insert(windowId);
-            m_minimizeFloatMarks.recordPeers(windowId, TilingStateHelpers::tiledOnScreen(m_border, screenId));
+            m_minimizeFloatMarks.recordPeers(windowId, m_effect->m_placement.windowsOn(PlacementMode::Tiled, screenId));
 
             qCInfo(lcEffect) << "Autotile: window minimized (after debounce), floating:" << windowId << "on"
                              << screenId;
@@ -535,7 +535,7 @@ void TilingHandler::slotWindowMinimizedChanged(KWin::EffectWindow* w)
     // same goes for one carried across screens while minimized, whose frame
     // is a tile on the screen it left.
     const bool layoutChanged = m_minimizeFloatMarks.isDisplaced(windowId)
-        || m_minimizeFloatMarks.peersChanged(windowId, TilingStateHelpers::tiledOnScreen(m_border, screenId));
+        || m_minimizeFloatMarks.peersChanged(windowId, m_effect->m_placement.windowsOn(PlacementMode::Tiled, screenId));
     if (layoutChanged || m_minimizeFloatMarks.isUntiled(windowId)) {
         qCInfo(lcEffect) << "Autotile: window unminimized"
                          << (layoutChanged ? "(layout changed while minimized)," : "(claimed at announce),")

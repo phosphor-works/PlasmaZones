@@ -228,11 +228,8 @@ QStringList TilingHandler::stripMembersOn(const QString& screenId) const
         if (!PhosphorIdentity::VirtualScreenId::samePhysical(scrollScreen, screenId)) {
             continue;
         }
-        const auto bucket = m_border.tiledWindowsByScreen.constFind(scrollScreen);
-        if (bucket != m_border.tiledWindowsByScreen.constEnd()) {
-            for (const QString& windowId : bucket.value()) {
-                members.append(windowId);
-            }
+        for (const QString& windowId : m_effect->m_placement.windowsOn(PlacementMode::Tiled, scrollScreen)) {
+            members.append(windowId);
         }
     }
     return members;

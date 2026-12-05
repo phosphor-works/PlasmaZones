@@ -7,7 +7,6 @@
 #include "handlers/desktoparrivalparks.h"
 #include "handlers/instantrestoredecisions.h"
 
-#include <PhosphorCompositor/TilingState.h>
 #include <PhosphorEngine/EngineTypes.h>
 #include <PhosphorProtocol/ZoneTypes.h>
 
@@ -30,30 +29,20 @@ class EffectWindow;
 
 namespace PlasmaZones {
 
-// Targeted using-declarations, not a namespace-wide directive: headers must
-// not leak the whole PhosphorCompositor namespace into every includer.
-// (Re-declaring the same alias/using in a sibling header is well-formed.)
-using PhosphorCompositor::BorderState;
-namespace TilingStateHelpers = PhosphorCompositor::TilingStateHelpers;
-
 class PlasmaZonesEffect;
 
 /**
  * @brief Handles snapping integration for PlasmaZones.
  *
- * The snap-mode counterpart to TilingHandler. Owns the snap-side tiled
- * tracking (m_border, parallel to TilingHandler::m_border) for
- * snap-committed windows. The tracking set feeds the IsSnapped rule field;
- * per-window border appearance and title-bar (borderless) state are resolved
- * from rules and applied via the effect's DecorationManager — this handler
- * does not touch decorations or resolve appearance itself.
+ * The snap-mode counterpart to TilingHandler. Whether snapping holds a
+ * window is not kept here: markWindowSnapped and clearWindowSnapped write the
+ * effect's placement record (PlasmaZonesEffect::writePlacement), which every
+ * mode shares, and which runs the border rebuild and the rule re-resolve.
+ * This handler keeps only snapping's own data around that fact (the restore
+ * cache, the restart candidates, the desktop-arrival parks, the minimize
+ * floats). Per-window border appearance and title-bar (borderless) state are
+ * resolved from rules and applied via the effect's DecorationManager.
  * Delegates window lookups back to the effect through the m_effect back-pointer.
- *
- * Built on the shared PhosphorCompositor BorderState + TilingStateHelpers so
- * snap and autotile share one standardized tracking mechanism. The effect's
- * membership resolver (resolveSurfacePathFor) reads isTiledWindow() here
- * alongside TilingHandler's so each window resolves to the decoration surface
- * path of the mode that manages it.
  */
 class SnapHandler : public QObject
 {
@@ -62,15 +51,16 @@ class SnapHandler : public QObject
 public:
     explicit SnapHandler(PlasmaZonesEffect* effect, QObject* parent = nullptr);
 
-    // ── Snap border-state lifecycle (mirrors TilingHandler's set) ──
+    // ── Snapping's writes of the placement record ──
 
-    /// Record @p windowId as snap-committed on @p screenId (idempotent) and
-    /// (re)draw its border. Title-bar hiding is driven by rules.
+    /// Record @p windowId as snapped on @p screenId (idempotent) through the
+    /// placement record, which (re)draws its border and re-resolves its rules
+    /// on a flip. Title-bar hiding is driven by rules.
     void markWindowSnapped(const QString& windowId, const QString& screenId);
-    /// Drop @p windowId from the snap set on every screen, remove its border,
-    /// and clear its zone-cache entry (the IsSnapped / Zone rule-fact source)
-    /// so placement-scoped rules re-resolve immediately. Title-bar restores
-    /// flow through the rule path.
+    /// Take @p windowId out of snapping on every screen through the placement
+    /// record, after clearing its zone-cache entry (the IsSnapped / Zone
+    /// rule-fact source), so placement-scoped rules re-resolve immediately.
+    /// Title-bar restores flow through the rule path.
     void clearWindowSnapped(const QString& windowId);
     /// Drop all snap tiled-tracking bookkeeping. Physical title-bar restores
     /// are the DecorationManager's job — teardown callers pair this with
@@ -282,14 +272,6 @@ public:
         m_pendingUnminimizeUnfloat.cancel(windowId);
     }
 
-    // ── Tiled-membership accessor — delegates to shared TilingStateHelpers ──
-    // The snapped-window set feeds the IsSnapped rule field; per-window border
-    // appearance and title-bar hiding are resolved from rules, not this state.
-    bool isTiledWindow(const QString& windowId) const
-    {
-        return TilingStateHelpers::isTiledWindow(m_border, windowId);
-    }
-
 public Q_SLOTS:
     // Snap D-Bus signal handlers, connected in
     // PlasmaZonesEffect::connectNavigationSignals (receiver = the SnapHandler
@@ -389,23 +371,20 @@ private:
     PlasmaZonesEffect* m_effect;
     // Snapping focus-follows-mouse (Snapping.Behavior.FocusFollowsMouse). When
     // on, moving the cursor over a snapped window activates it. Mirrors autotile
-    // FFM but scoped to the snap BorderState tiled set instead of autotile screens.
+    // FFM but scoped to the windows snapping holds instead of autotile screens.
     bool m_focusFollowsMouse = false;
-    // Snapping's own managed-window border state, parallel to
-    // TilingHandler::m_border. Populated at snap commit, cleared on
-    // float / unsnap / close.
+    // Whether snapping holds a window is in the effect's placement record.
     //
-    // KEYING WARNING: this set is per-SCREEN, but the daemon's snap membership
-    // is per-(screen, desktop, activity). It stays correct ONLY because every
-    // mutation is per-window (mark/clear at commit funnels) — there is no
-    // batch diff. Never add an "untile whatever is absent from this batch"
-    // cleanup here without gating on isOnCurrentDesktop AND
-    // isOnCurrentActivity: a window absent from the current context's batch
-    // is usually snapped in a SIBLING desktop's or activity's state, and
-    // clearing it flips the tiled appearance scope and restores its title
-    // bar mid-switch (the autotile #808 bug; see the gated diff in
-    // tilinghandler/tiling.cpp onComplete).
-    BorderState m_border;
+    // KEYING WARNING: the record is per-SCREEN, but the daemon's snap
+    // membership is per-(screen, desktop, activity). Snapping's half stays
+    // correct ONLY because every write is per-window (mark/clear at commit
+    // funnels) — there is no batch diff. Never add an "untile whatever is
+    // absent from this batch" cleanup for snapping without gating on
+    // isOnCurrentDesktop AND isOnCurrentActivity: a window absent from the
+    // current context's batch is usually snapped in a SIBLING desktop's or
+    // activity's state, and clearing it flips the tiled appearance scope and
+    // restores its title bar mid-switch (the autotile #808 bug; see the gated
+    // diff in tilinghandler/untilediff.cpp).
     // Single-shot instant-restore latency cache (appId → saved zone geometry +
     // screen), populated on daemon-ready and consumed on window-open.
     QHash<QString, QList<CachedSnapRestore>> m_restoreCache;

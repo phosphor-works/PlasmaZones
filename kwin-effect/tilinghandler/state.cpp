@@ -64,7 +64,7 @@ void TilingHandler::clearTiledTracking()
     // Bookkeeping only. Physical title-bar restores are the
     // DecorationManager's job — teardown callers pair this with
     // DecorationManager::restoreAll().
-    m_border.tiledWindowsByScreen.clear();
+    m_effect->m_placement.forgetAll(PlacementMode::Tiled);
     // The tile cascade's completion (untile diff, raises, decorations) checks
     // only the global epoch, so a teardown bumps it here too; the successor's
     // bring-up bumps it again, harmlessly (F405). No announce of the dead
@@ -506,7 +506,7 @@ void TilingHandler::retireStripScopedState(const QString& screenId)
     const bool droppedAny = StripRetire::retireForStripChange(
         StripRetire::WindowStripMaps<ScrollVisualPlacement, ScrollCommandedRect, ScrollOfferedColumn>{
             m_effect->m_scrollVisualDelta, m_effect->m_scrollCommandedRects, m_effect->m_scrollOfferedColumn},
-        m_notifiedWindowScreens, m_border, screenId);
+        m_notifiedWindowScreens, m_effect->m_placement, screenId);
     // The strip's view spring is strip-scoped for the same reason and is the
     // other half of a parked column's drawn position: its offset accumulated
     // from the OUTGOING strip's travel, and a parked column on the incoming one

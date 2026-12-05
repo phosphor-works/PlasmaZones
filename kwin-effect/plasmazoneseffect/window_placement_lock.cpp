@@ -118,8 +118,7 @@ void PlasmaZonesEffect::runPlacementLockCheck(KWin::EffectWindow* window)
     if (!in.locked) {
         return;
     }
-    in.placed =
-        !isWindowFloating(windowId) && (isWindowMarkedSnapped(windowId) || m_tilingHandler->isTiledWindow(windowId));
+    in.placed = !isWindowFloating(windowId) && m_placement.isPlaced(windowId);
     in.frame = window->frameGeometry().toRect();
     in.requested = kw->moveResizeGeometry().toRect().size();
     in.maximized = kw->requestedMaximizeMode() != KWin::MaximizeRestore;
@@ -170,7 +169,7 @@ void PlasmaZonesEffect::runPlacementLockCheck(KWin::EffectWindow* window)
     s.lastReassertMs = nowMs;
     qCInfo(lcEffect) << "Placement lock puts" << windowId << "back from" << in.frame
                      << (verdict == Verdict::Unmaximize ? "(maximized)" : "") << "to" << target;
-    const bool autotileWayland = window->isWaylandClient() && m_tilingHandler->isTiledWindow(windowId)
+    const bool autotileWayland = window->isWaylandClient() && isWindowMarkedTiled(windowId)
         && !m_tilingHandler->isScrollingScreen(m_tilingHandler->notifiedScreenFor(windowId));
     // Bracketed like every other apply, and not a new command: the window keeps
     // its stamp, so a batch entry already scheduled for it still lands, as for

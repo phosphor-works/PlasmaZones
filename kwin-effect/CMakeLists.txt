@@ -249,6 +249,7 @@ add_library(plasmazones_effect_claims STATIC
     tilinghandler/claimledger.cpp
     tilinghandler/claimledger.h
     tilinghandler/stripretire.h
+    plasmazoneseffect/placementrecord.h
     plasmazoneseffect/windowlayersnapshot.h
     plasmazoneseffect/chordbuttonhold.h
 )

@@ -905,9 +905,9 @@ void PlasmaZonesEffect::loadCachedSettings()
     // keyed by surface path (window.tiled / window.snapped / window.floating).
     // The appearance-owned "border" base pack is prepended by updateWindowDecoration
     // from the config/rule resolution above; this tree contributes the packs the
-    // user chained on top. The autotile/snap BorderState is still maintained (it
-    // drives MEMBERSHIP — which windows are tiled/snapped — and the daemon's
-    // retile insets), but does not feed appearance.
+    // user chained on top. The placement record still drives MEMBERSHIP (which
+    // windows are tiled or snapped, so which surface path each resolves to),
+    // but does not feed appearance.
     //
     // On change: drop every compiled pack (a chain edit may reference a new pack,
     // and per-pack param VALUES are baked at compile time so they must recompile)

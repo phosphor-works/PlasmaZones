@@ -164,7 +164,7 @@ void TilingHandler::demoteWindowsForDesktopSwitch(const QSet<QString>& removed,
             // its old zone and clamp it onto that zone's output.
             dropCenteringTarget(windowId);
             // The tiled FACT goes too. This screen has left the managed set,
-            // but TilingStateHelpers would still record the window as tiled, so
+            // but the placement record would still hold the window as tiled, so
             // the IsTiled rule field stays true and a tiled-scoped border or
             // title-bar rule keeps applying to a window this handler no longer
             // manages — with no invalidateRuleCacheForStateChange for the flip.

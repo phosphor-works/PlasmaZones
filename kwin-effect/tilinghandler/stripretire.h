@@ -10,7 +10,7 @@
 // and this one must stay free of KWin so the unit tests can link it
 // (phosphor-works/workspace#26).
 
-#include <PhosphorCompositor/TilingState.h>
+#include "plasmazoneseffect/placementrecord.h"
 
 #include <QHash>
 #include <QString>
@@ -32,14 +32,13 @@ namespace PlasmaZones::StripRetire {
 ///
 /// The fallback is deliberately NOT ORed in for windows that DO have a recorded
 /// screen, which is the tempting spelling and is wrong in a way that does not
-/// heal. screenForTiledWindow returns the first matching bucket in hash order,
-/// and those buckets go stale — outputchange.cpp says so at its own
-/// recorded-screen fallback, which exists for exactly that case. A window that
-/// has moved to another screen but still sits in this one's bucket would lose
-/// its relocation here, and nothing would put it back: the only writer of that
-/// map is the tile-batch apply, the other screen's strip did not change so no
-/// batch is coming, and the damage the caller issues is scoped to THIS output,
-/// so the window would not even be repainted where it actually is.
+/// heal. The placement record's screen can go stale — outputchange.cpp says so
+/// at its own recorded-screen fallback, which exists for exactly that case. A
+/// window that has moved to another screen but is still recorded on this one
+/// would lose its relocation here, and nothing would put it back: the only
+/// writer of that map is the tile-batch apply, the other screen's strip did not
+/// change so no batch is coming, and the damage the caller issues is scoped to
+/// THIS output, so the window would not even be repainted where it actually is.
 ///
 /// Also not scrollTrackedScreenFor, which looks like the right helper and is
 /// not: it is impure (it reports clip loss as a side effect) and both of its
@@ -48,7 +47,7 @@ namespace PlasmaZones::StripRetire {
 /// window and this loop would drop nothing at all.
 template<typename Placement>
 bool retireRelocations(QHash<QString, Placement>& visualDelta, const QHash<QString, QString>& notifiedScreens,
-                       const PhosphorCompositor::BorderState& border, const QString& screenId)
+                       const PlacementRecord& placement, const QString& screenId)
 {
     bool droppedAny = false;
     for (auto it = visualDelta.begin(); it != visualDelta.end();) {
@@ -56,7 +55,7 @@ bool retireRelocations(QHash<QString, Placement>& visualDelta, const QHash<QStri
         const auto recordedIt = notifiedScreens.constFind(windowId);
         const bool onThisScreen = recordedIt != notifiedScreens.constEnd()
             ? *recordedIt == screenId
-            : PhosphorCompositor::TilingStateHelpers::screenForTiledWindow(border, windowId) == screenId;
+            : placement.holdsOn(windowId, PlacementMode::Tiled, screenId);
         if (onThisScreen) {
             it = visualDelta.erase(it);
             droppedAny = true;
@@ -88,10 +87,10 @@ struct WindowStripMaps
 /// check (test_strip_retire), and not an edit that no test can see.
 template<typename Placement, typename Commanded, typename Offered>
 bool retireForStripChange(WindowStripMaps<Placement, Commanded, Offered> maps,
-                          const QHash<QString, QString>& notifiedScreens, const PhosphorCompositor::BorderState& border,
+                          const QHash<QString, QString>& notifiedScreens, const PlacementRecord& placement,
                           const QString& screenId)
 {
-    return retireRelocations(maps.visualDelta, notifiedScreens, border, screenId);
+    return retireRelocations(maps.visualDelta, notifiedScreens, placement, screenId);
 }
 
 /// Whether the retire owes a full repaint. The strip's view spring is the

@@ -1066,7 +1066,39 @@ bool PlasmaZonesEffect::hasDecorationTreeContent() const
 
 bool PlasmaZonesEffect::isWindowMarkedSnapped(const QString& windowId) const
 {
-    return m_snapHandler->isTiledWindow(windowId);
+    return m_placement.holds(windowId, PlacementMode::Snapped);
+}
+
+bool PlasmaZonesEffect::isWindowMarkedTiled(const QString& windowId) const
+{
+    return m_placement.holds(windowId, PlacementMode::Tiled);
+}
+
+void PlasmaZonesEffect::writePlacement(const PlacementWrite& write)
+{
+    const PlacementEdges::Actions actions = m_placement.write(write);
+    switch (actions.decoration) {
+    case PlacementEdges::Decoration::Keep:
+        break;
+    case PlacementEdges::Decoration::Refresh: {
+        // Border overlays are visual-only, so an off-desktop window is left as
+        // it is (consistent with updateAllDecorations): the desktopChanged ->
+        // updateAllDecorations connection rebuilds its border when its desktop
+        // is shown. Exact id: the fuzzy appId fallback must not decorate a
+        // same-app sibling under this id.
+        KWin::EffectWindow* w = findWindowById(write.windowId);
+        if (w && getWindowId(w) == write.windowId && isOnOwnOutputCurrentDesktop(w)) {
+            updateWindowDecoration(write.windowId, w);
+        }
+        break;
+    }
+    case PlacementEdges::Decoration::Reconcile:
+        reconcileDecorationOnPlacementFlip(write.windowId);
+        break;
+    }
+    if (actions.reresolveRules) {
+        invalidateRuleCacheForStateChange(write.windowId);
+    }
 }
 
 QString PlasmaZonesEffect::resolveSurfacePathFor(const QString& windowId) const
@@ -1093,16 +1125,14 @@ QString PlasmaZonesEffect::resolveSurfacePathFor(const QString& windowId, KWin::
         break;
     }
 
-    // MEMBERSHIP-only resolution: isTiledWindow tests bucket membership, and the
-    // resolved profile's enabledChain() (an empty chain = no decoration) is the
-    // sole render gate (see updateWindowDecoration) — there is no separate show-border
-    // gate. Autotile-first precedence; falls back to window.floating for an
-    // unmanaged window.
-    if (m_tilingHandler->isTiledWindow(windowId)) {
-        return PhosphorSurfaceShaders::decorationWindowTiledPath();
-    }
-    if (m_snapHandler->isTiledWindow(windowId)) {
-        return PhosphorSurfaceShaders::decorationWindowSnappedPath();
+    // MEMBERSHIP-only resolution: the placement record says which mode holds
+    // the window, and the resolved profile's enabledChain() (an empty chain =
+    // no decoration) is the sole render gate (see updateWindowDecoration) —
+    // there is no separate show-border gate. A window that no mode holds takes
+    // window.floating.
+    if (const std::optional<PlacementMode> mode = m_placement.modeOf(windowId)) {
+        return *mode == PlacementMode::Tiled ? PhosphorSurfaceShaders::decorationWindowTiledPath()
+                                             : PhosphorSurfaceShaders::decorationWindowSnappedPath();
     }
     return PhosphorSurfaceShaders::decorationWindowFloatingPath();
 }

@@ -10,7 +10,6 @@
 
 #include "plasmazoneseffect.h"
 
-#include "tilinghandler/tilinghandler.h"
 #include "shader_resolve.h"
 #include "window_query.h"
 #include "compositor/effectlogging.h"
@@ -73,13 +72,14 @@ bool PlasmaZonesEffect::windowMatchesAppearanceScope(const QString& scope, KWin:
         return true;
     }
     if (scope == WAS::Tiled) {
-        // A window occupying a snap zone OR managed by the autotile engine. Use
-        // each engine's render-marked set (populated synchronously on commit),
-        // NOT the NavigationHandler zone cache: markWindowSnapped builds the border
-        // synchronously before the async windowStateChanged that fills that cache
-        // lands, so reading it here would miss a just-snapped window's default
-        // border until the next full sweep. The autotile half is already symmetric.
-        return isWindowMarkedSnapped(windowId) || m_tilingHandler->isTiledWindow(windowId);
+        // A window that any placement mode holds: a snap zone, the autotile
+        // stack or the scroll strip. Read the placement record (written
+        // synchronously on commit), NOT the NavigationHandler zone cache:
+        // markWindowSnapped builds the border synchronously before the async
+        // windowStateChanged that fills that cache lands, so reading it here
+        // would miss a just-snapped window's default border until the next
+        // full sweep.
+        return m_placement.isPlaced(windowId);
     }
     if (scope == WAS::Normal) {
         return windowTypeFor(w) == PhosphorProtocol::WindowType::Normal && !windowIsTransient(w);

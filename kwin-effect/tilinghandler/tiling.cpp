@@ -1279,9 +1279,8 @@ void TilingHandler::slotWindowsTileRequested(const PhosphorProtocol::TileRequest
             // gap and are dropped by the enter branch. No capture in own fullscreen (column rect).
             const bool inOwnFullscreen = isInOwnFullscreen(snap.window, snap.windowId, snap.isWindowedFullscreen);
             // Read before the mark below: whether this entry enters the screen's tiling.
-            const auto tiledHere = m_border.tiledWindowsByScreen.constFind(snap.screenId);
-            const bool entersTiling = !inOwnFullscreen
-                && (tiledHere == m_border.tiledWindowsByScreen.constEnd() || !tiledHere->contains(snap.windowId));
+            const bool entersTiling =
+                !inOwnFullscreen && !m_effect->m_placement.holdsOn(snap.windowId, PlacementMode::Tiled, snap.screenId);
             // Not on a heartbeat view tick for a window already tiled here: the
             // tick re-commits every column at pointer rate, and the capture
             // has nothing to take from a window that entered tiling at an

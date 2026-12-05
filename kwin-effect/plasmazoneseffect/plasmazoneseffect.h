@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include <PhosphorCompositor/TilingState.h>
 #include <PhosphorCompositor/DecorationDefaults.h>
 #include <PhosphorCompositor/DecorationManager.h>
 #include <PhosphorCompositor/ICompositorBridge.h>
@@ -35,6 +34,7 @@
 #include "effect_state.h"
 #include "pixelsizedecisions.h"
 #include "placementlockdecisions.h"
+#include "placementrecord.h"
 #include "placementstatement.h"
 #include "raisedecisions.h"
 #include "kwincompat.h" // KWinCompat::PaintResult — the paint hooks' return type per KWin version
@@ -95,11 +95,9 @@ namespace PlasmaZones {
 // Targeted using-declarations, not a namespace-wide directive: headers must
 // not leak the whole PhosphorCompositor namespace into every includer.
 // (Re-declaring the same alias/using in a sibling header is well-formed.)
-using PhosphorCompositor::BorderState;
 using PhosphorCompositor::DecorationManager;
 using PhosphorCompositor::ICompositorBridge;
 using PhosphorCompositor::ParsedTrigger;
-namespace TilingStateHelpers = PhosphorCompositor::TilingStateHelpers;
 namespace TriggerParser = PhosphorCompositor::TriggerParser;
 
 // Per-call state carried into paintShaderTransitionWindow; defined in
@@ -879,9 +877,22 @@ private:
      * Its frame geometry is the zone rect, NOT a free-floating position — callers
      * that capture "pre-tile / float-back" geometry must skip such windows even on
      * fast paths, or the snap zone poisons the autotile float-back (per-mode float
-     * independence). Backed by the shared snap BorderState tiled set.
+     * independence). Reads the placement record (m_placement).
      */
     bool isWindowMarkedSnapped(const QString& windowId) const;
+    /// True if the tile engine of the window's screen holds it: the autotile
+    /// stack or the scroll strip. Reads the placement record (m_placement).
+    bool isWindowMarkedTiled(const QString& windowId) const;
+    /// The record of which mode holds each window (placementrecord.h).
+    const PlacementRecord& placementRecord() const
+    {
+        return m_placement;
+    }
+    /// The one write path of the placement record: apply @p write, then run
+    /// what PlacementEdges::actionsFor answers for it (the border rebuild and
+    /// the rule re-resolve). SnapHandler and TilingHandler write only through
+    /// this.
+    void writePlacement(const PlacementWrite& write);
 
     /// @p preTeardownScreenId: the window's screen resolved BEFORE
     /// onWindowClosed wiped the scroll tracking override — re-deriving here
@@ -1388,6 +1399,10 @@ private:
     // ═══════════════════════════════════════════════════════════════════════════════
     // Helper class instances
     // ═══════════════════════════════════════════════════════════════════════════════
+    /// Which mode holds each window. Declared before the handlers, which read
+    /// it until they are destroyed. Written only by writePlacement and the
+    /// handlers' bookkeeping-only forgets (a closed window, a teardown).
+    PlacementRecord m_placement;
     std::unique_ptr<TilingHandler> m_tilingHandler;
     std::unique_ptr<SnapHandler> m_snapHandler;
 
@@ -2414,11 +2429,11 @@ private:
     /// lookup (shellSurfaceKindFor: Panel → "shell.panel", AppletPopup →
     /// "shell.appletPopup") — that branch is what routes the foreign shell
     /// surfaces onto their baseline-isolated subtree. Everything else
-    /// resolves by MEMBERSHIP:
-    ///   • autotile member (TilingStateHelpers::isTiledWindow) → "window.tiled"
-    ///   • else snap member (SnapHandler::isTiledWindow)         → "window.snapped"
-    ///   • else                                                  → "window.floating"
-    /// Autotile-first precedence. The resolved profile's enabledChain() (an
+    /// resolves by the mode that the placement record (m_placement) gives:
+    ///   • Tiled (the autotile stack or the scroll strip) → "window.tiled"
+    ///   • Snapped                                        → "window.snapped"
+    ///   • no mode                                        → "window.floating"
+    /// The resolved profile's enabledChain() (an
     /// empty chain = no decoration) is the sole render gate (see
     /// updateWindowDecoration); there is no separate show-border gate.
     /// The id-only form looks the window up via findWindowByIdExact; callers
