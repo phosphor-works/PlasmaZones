@@ -5,13 +5,11 @@
 // Manages page navigation, layout CRUD (via D-Bus), screen info, and owns
 // the shared Settings instance and the page controllers.
 //
-// QML does not see this object. It builds the ConfigPages and gives each page
-// the parts that it reads, and it builds AppState, the app-wide slices that
-// main.cpp gives the shell. Each part and slice forwards to this class through
-// an Access struct of std::function. The implementation is split across
-// settingscontroller_*.cpp, same shape as daemon.h. Long comment blocks belong
-// on the definition in the matching settingscontroller_*.cpp when they will
-// not fit here.
+// QML does not see this object. It builds the services, the ConfigPages with
+// the parts that each page reads, and AppState, the app-wide slices that
+// main.cpp gives the shell. SettingsSession (services/settingssession.h) owns
+// the load, the save and the dirty tracking. Page registration is
+// settingscontroller_pageregistration.cpp.
 
 #pragma once
 
@@ -105,6 +103,7 @@ class NamedWorkspaces;
 #include "pages/virtualscreenstaging.h"
 #include "services/externaleditscope.h"
 #include "services/pageregistry.h"
+#include "services/settingssession.h"
 #include "pages/pagetopology.h"
 #include "pages/generalpagecontroller.h"
 #include "pages/profilepagecontroller.h"
@@ -137,49 +136,12 @@ public:
     {
         return m_pages.get();
     }
-    /// Returns true if the page (or any child, for parent categories like "snapping" /
-    /// "tiling") has unsaved changes. For pages in the per-page config manifest (@ref
-    /// pageOwnedConfigKeys) the answer is value-based — any owned key differing from the
-    /// committed baseline — which stays correct across a per-page Discard/Reset. The
-    /// ordering, shortcuts, virtual-screens, animation and decoration pages are
-    /// value-based too, each against its own staged state, and the condensed simple pages
-    /// (@ref simplePageBackingPages) answer with the union of their backing pages. Only a
-    /// page in none of those groups falls back to its mark in PageRegistry.
-    bool isPageDirty(const QString& page) const;
-
-    // ── Per-page Reset / Discard (kebab menu in the breadcrumb row) ──────────
-    /// True when @p page can be reset to defaults: config-manifest pages (schema
-    /// defaults — this includes the Windows appearance page, whose Windows.* /
-    /// Gaps.* keys are plain config), the ordering pages (drop the custom order),
-    /// the shortcuts pages (unassign every quick slot), the virtual screens page
-    /// (unsplit every monitor), the animation pages (clear overrides + reset
-    /// animation keys), the decoration pages (clear their surface root), the
-    /// condensed simple pages (delegate to their backing pages), and the parent
-    /// categories (reset every resettable leaf of the group), which simple mode
-    /// reaches through activeDirtyScope.
-    bool pageSupportsReset(const QString& page) const;
-
-    /// True when @p page can discard its own unsaved edits. Byte-identical to
-    /// pageSupportsReset today; kept separate so the two kebab items can diverge.
-    bool pageSupportsDiscard(const QString& page) const;
-    /// Reset every config key owned by @p page to its schema default, staged
-    /// for the user to Save or Discard (never persisted here). Manifest pages
-    /// (including Windows appearance) reset their keys; the ordering / shortcuts /
-    /// virtual-screens / animation / decoration pages reset through their own
-    /// staged machinery; a condensed simple page delegates to each backing page,
-    /// which resets those pages' FULL key sets (wider than the subset the simple
-    /// page shows — see the pageSupportsReset definition); a parent category
-    /// resets its group's resettable leaves. No-op for a page with none of those.
-    void resetPage(const QString& page);
-
-    /// Revert every config key owned by @p page to the committed baseline,
-    /// dropping that page's unsaved edits while leaving other pages untouched.
-    /// Handles the same special pages as resetPage (condensed simple pages
-    /// included, with the same widened scope), plus parent categories
-    /// (discards every discardable child leaf, skipping the simple pages whose
-    /// backing pages are siblings in that set). No-op only for a page with
-    /// neither a manifest entry, a special-case branch, nor a child group.
-    void discardPage(const QString& page);
+    /// The session: load, save, defaults, the value truth of each page, and
+    /// Reset and Discard.
+    SettingsSession* session() const
+    {
+        return m_session.get();
+    }
 
     bool daemonRunning() const
     {
@@ -258,84 +220,10 @@ public:
     // NOTE: customParamsForAlgorithm / setCustomParam / customParamChanged
     // have moved to AlgorithmTuning.
 
-    void load();
-    void save();
-    void defaults();
-
-    /// Why a reset or save refused, carried by `pageResetFailed` and
-    /// `configWriteFailed`. These are stable tokens the shell branches on to
-    /// pick wording, not user-facing text: i18n lives in QML in this tree.
-    static constexpr QLatin1String ReasonDaemonUnreachable{"daemon-unreachable"};
-    static constexpr QLatin1String ReasonOverridesNotCleared{"overrides-not-cleared"};
-    /// The cleared configuration could not be written, so nothing was reset.
-    /// Raised by the global `defaults()` with an EMPTY page id — a factory reset
-    /// is not scoped to a page.
-    static constexpr QLatin1String ReasonResetNotWritten{"reset-not-written"};
-    /// The config file could not be read, so it was not overwritten. Carried
-    /// by `pageResetFailed` (a factory reset) and `configWriteFailed`.
-    static constexpr QLatin1String ReasonConfigUnreadable{"config-unreadable"};
-    /// The config file could be read but the write failed. Carried by
-    /// `configWriteFailed`.
-    static constexpr QLatin1String ReasonConfigNotWritten{"config-not-written"};
-
-    /// The config file a save or reset failure names when it could not be read.
-    QString configFilePath() const;
-    /// config.json could not be read, so the pages show a stand-in (defaults,
-    /// for an app started on a broken file), Reset is refused and Save writes
-    /// only the parts kept outside that file, until it is repaired.
-    bool configUnreadable() const
-    {
-        return m_configUnreadable;
-    }
-
 Q_SIGNALS:
-    /// Emitted after a `save()` call has fully completed, including the
-    /// deferred `singleShot(0)` reset of the internal `m_saving` guard
-    /// that drains lingering daemon broadcasts. Consumers that need to
-    /// chain post-save bookkeeping (e.g. SettingsStagingDomain's async
-    /// applyResult emission) MUST wait for this signal rather than
-    /// inspecting state on `save()` return — the m_saving flag is still
-    /// set when save() returns and a second apply can race the open
-    /// window otherwise.
-    void savingFinished();
     void daemonRunningChanged();
     void layoutsChanged();
     void availableAlgorithmsChanged();
-    /// Save could not apply the staged assignments. The `library` part
-    /// forwards it with the failures of the layout actions.
-    void layoutOperationFailed(const QString& reason);
-    /// Emitted when `resetPage` refuses, and (with an empty page id) when the
-    /// factory reset `defaults()` does, for `ReasonResetNotWritten` or
-    /// `ReasonConfigUnreadable`. resetPage returns void and stages nothing on
-    /// that path, so without this the page reconciles CLEAN and the refusal is
-    /// indistinguishable from a page already at its defaults. Its two
-    /// branches emit it for unrelated reasons the shell must word differently:
-    ///   * `ReasonDaemonUnreachable` — a value resetPage must READ first is
-    ///     unavailable, currently the daemon's quick-layout slot map.
-    ///   * `ReasonOverridesNotCleared` — a WRITE was refused: an animation or decoration
-    ///     override could not be cleared (an async discard still owns the snapshot map,
-    ///     or a file could not be removed), with the daemon fine.
-    /// @p reason is one of the Reason* constants above, NOT user-facing text:
-    /// the shell wires i18n in QML and branches on the token.
-    void pageResetFailed(const QString& page, const QString& reason);
-    /// Emitted when `save()` could not write the config file. The values stay
-    /// staged and the footer stays lit; this is the word that says why.
-    /// @p reason is ReasonConfigUnreadable or ReasonConfigNotWritten.
-    void configWriteFailed(const QString& reason);
-    void configUnreadableChanged();
-    /// The PlasmaZones service started, found config.json unreadable and
-    /// moved it aside (ConfigMigration's Quarantine), so it and this app now
-    /// run without it (on defaults, or on what it migrated from a legacy INI
-    /// file). @p backupPath is where the old file went.
-    void configQuarantined(const QString& backupPath);
-    /// Emitted when `discardPage` refuses — the Discard analogue of
-    /// pageResetFailed. The animation branch reconciles value-based, so a
-    /// refused revert leaves the page BADGED with no other word. The only
-    /// refusal is a WRITE that could not complete, so `reason` is always
-    /// `ReasonOverridesNotCleared`. Since schema v8 the animation revert has
-    /// no failure mode a user can reach — it refuses only with no settings
-    /// object at all — so this is effectively a wiring-bug signal there.
-    void pageDiscardFailed(const QString& page, const QString& reason);
     void screensChanged();
     /// Emitted whenever any per-screen override map changes (set or clear,
     /// any domain). MonitorStatePage re-reads the strip direction of the
@@ -346,101 +234,16 @@ Q_SIGNALS:
     /// or a change in the daemon. Each QuickLayoutSlots part follows it.
     void quickLayoutSlotsChanged();
 
-    // Internal forwarder for the Settings-NOTIFY meta-object loop —
-    // see ctor for rationale (QMetaMethod::fromSignal vs indexOfSlot).
-    void _settingsPropertyNotifyForwarder();
-
-private Q_SLOTS:
-    void onExternalSettingsChanged();
-    /// The daemon's editorSettingsChanged: at least one Editor.* key moved.
-    /// They all live in the config store, so the edit-preserving store reload
-    /// adopts them whether or not this process has unsaved edits, without the
-    /// full reload (rules, layouts, screens) onExternalSettingsChanged runs.
-    /// When other keys moved too, settingsChanged follows and its handler
-    /// adopts everything, so this one is queued a turn and skipped then.
-    void onExternalEditorSettingsChanged();
-    /// The daemon's LayoutRegistry.daemonReady: its startup, including the
-    /// config migration that may move an unreadable config.json aside, is
-    /// done. If this app is holding a stand-in for an unreadable file, look
-    /// at it again now.
-    void onDaemonReady();
-    void onSettingsPropertyChanged();
-    /// Dirty-marks like onSettingsPropertyChanged but for edits whose value
-    /// no page manifest can see (the per-screen overrides): latches the
-    /// value-based dirty reconcile off until the next clean transition.
-    void onValueBlindSettingsChanged();
-    /// The catalog read the desktops again after a daemon signal: prune the
-    /// disabled-desktop entries of removed desktops, but only when the count
-    /// came from the daemon (@p fromDaemon).
-    void pruneDisabledDesktops(bool fromDaemon);
-    /// The same for the disabled-activity entries of removed activities.
-    void pruneDisabledActivities();
-
-    /// Daemon Rules.rulesChanged → reload m_localRuleStore so the
-    /// in-process LayoutRegistry assignment cascade sees rule edits.
-    void reloadLocalRuleStore(bool persisted);
-
 private:
-    void setNeedsSave(bool needs);
-    /// Reload the config store from disk keeping every unsaved edit
-    /// (Settings::reloadPreservingLocalEdits) with dirty tracking suppressed,
-    /// then let value truth re-decide the dirty pages. Shared by both
-    /// external-change slots.
-    void adoptExternalConfigKeepingEdits();
-    /// Re-read Settings::configUnreadable() into the property, announcing a
-    /// change, and note the quarantine copies that exist when it turns on.
-    /// Connected to Settings::configUnreadableChanged, which every path that
-    /// reads or writes config.json emits through.
-    void refreshConfigUnreadable();
-    /// Reload deferred by onExternalSettingsChanged() while edits were
-    /// pending — fire it once the app is fully clean again. Connected to
-    /// dirtyPagesChanged in the ctor: that is the one signal every
-    /// clean-transition path emits (footer save/discard, per-page kebab
-    /// Discard, the virtual-screens discard branch).
-    void maybeDrainPendingExternalReload();
-    // Sync the dirty mark of @p page to its value-based dirty state
-    // (isPageDirty) after a per-page Reset/Discard, emitting dirtyPagesChanged
-    // when it flips so the footer's global needsSave stays consistent. Used for
-    // any page whose isPageDirty is value-based — manifest, ordering, shortcuts,
-    // animation and decoration pages.
-    //
-    // ALSO cascades to any condensed simple page backed by @p page (see
-    // simplePageBackingPages): reverting a backing page must clear the stale
-    // entry on the simple leaf the edit was attributed to while the user was
-    // in simple mode. Both syncs share one dirtyPagesChanged emit.
-    void reconcilePageDirty(const QString& page);
-    // Batched variant for shared-domain groups (animation / decoration leaves):
-    // reconciles every listed page but emits dirtyPagesChanged at most once,
-    // matching the discard paths' single-emit discipline.
-    void reconcilePagesDirty(const QSet<QString>& pages);
-    // Value-based dirty attribution for the Rules page (the only page backed by
-    // the RuleController model now that appearance is config): set the dirty
-    // mark of "rules" (= userRulesDirty), emitting dirtyPagesChanged on a
-    // change. Called on every rule-model mutation and on revert/apply completion.
-    void reconcileRuleBackedDirty();
-    /// Stage an empty layout id for every quick-layout slot of @p wireMode
-    /// that currently holds one (a slot's default IS "no assignment"), setting
-    /// @p stagedAny to whether anything was staged. False when the daemon's slot
-    /// map could not be read, and then NOTHING is staged: an error map reads the
-    /// same as "all slots already unassigned", so reporting success would show a
-    /// clean page for a reset that never happened. Shared by per-page Reset and
-    /// defaults() — quick slots are daemon-backed, so Settings::reset() cannot
-    /// clear them. @p wireMode is an AssignmentEntry::Mode value on the wire (see
-    /// the QuickSlotMode* constants in settingscontroller_pagekeys.h).
-    bool stageQuickSlotClears(int wireMode, bool& stagedAny);
-
-    /// Adopt whatever is on disk as the session's state: reload settings and the
-    /// local rule store, re-fetch the daemon's rules into the rules page, refresh
-    /// screens and layouts, and drop every staged edit. Shared by load() (the
-    /// Discard path) and the config-import success path, which need exactly the
-    /// same thing done to the in-memory session. The whole body runs under
-    /// m_loading, and the caller owns the trailing setNeedsSave(false).
-    ///
-    void adoptOnDiskState();
-
     /// The active page, the mode and the dirty marks. Declared FIRST so it
     /// outlives every member whose teardown can still mark a page.
     std::unique_ptr<PageRegistry> m_pages = std::make_unique<PageRegistry>();
+    /// The services that the session reads, filled as each one is built.
+    SettingsSession::Services m_sessionServices;
+    /// The load, the save and the dirty tracking. Declared right after the
+    /// registry, so that like the registry it outlives every member whose
+    /// teardown can still announce an edit.
+    std::unique_ptr<SettingsSession> m_session;
 
     /// Single Rule store shared by m_settings (disable lists) and the
     /// LayoutRegistry. Declared before the rest so it outlives all borrowers.
@@ -684,36 +487,6 @@ private:
 
     DaemonController m_daemonController;
     ScreenHelper m_screenHelper;
-    bool m_saving = false;
-    bool m_loading = false;
-    /// True while a load, a reset or a navigation runs: the settings NOTIFYs
-    /// then are not edits.
-    bool loading() const
-    {
-        return m_loading || m_pages->navigating();
-    }
-    /// A daemon settingsChanged broadcast arrived while local edits were
-    /// pending. onExternalSettingsChanged() adopted the untouched config keys
-    /// at once and deferred the full reload (rules, layouts, staging) instead
-    /// of clobbering the edits. Drained (one queued reload) by
-    /// maybeDrainPendingExternalReload() when the app next transitions to
-    /// fully clean; cleared without a reload by save(), whose whole-schema
-    /// flush supersedes the external state the reload would have adopted.
-    bool m_pendingExternalReload = false;
-    /// An editorSettingsChanged adoption is queued for the next event-loop
-    /// turn; onExternalSettingsChanged clears it, since it adopts a superset.
-    bool m_editorAdoptionQueued = false;
-    bool m_configUnreadable = false;
-    /// The quarantine copies of config.json that existed when it was found
-    /// unreadable, so onDaemonReady can tell which one a daemon start made.
-    QHash<QString, QDateTime> m_quarantineCopiesWhenUnreadable;
-    /// The quarantine copies of @p configPath with their change times.
-    static QHash<QString, QDateTime> quarantineCopyStamps(const QString& configPath);
-    /// Coalesces onSettingsPropertyChanged()'s queued dirty-set reconcile
-    /// (one per event-loop turn) so a value edited back to its committed
-    /// state drops its dirty mark instead of stranding needsSave().
-    bool m_dirtyReconcileQueued = false;
-    void scheduleDirtyReconcile();
     // Daemon-independent layout source, which LayoutStore reads.
     // PhosphorZones::LayoutRegistry opens its own assignments backend + scans the standard
     // layouts directory; the bundle's composite aggregates manual + autotile
@@ -826,13 +599,6 @@ private:
     std::unique_ptr<ProfilePageController> m_profilesPage;
 
     void buildApplicationController();
-    /// The order of the Priority page @p page, or null for another page.
-    PlacementOrder* placementOrderFor(const QString& page) const;
-
-    /// Wire daemon D-Bus broadcast subscriptions. Failed connects are
-    /// appended to @p failedSubscriptions for one batched ctor warning.
-    /// Defined in settingscontroller_dbuswire.cpp.
-    void wireDaemonSubscriptions(QStringList& failedSubscriptions);
 };
 
 } // namespace PlasmaZones

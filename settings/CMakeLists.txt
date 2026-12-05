@@ -86,25 +86,16 @@ set(plasmazones_settings_SRCS
     src/utils/registryshaderpreviewbackend.h
     src/controller/settingscontroller.h
     src/controller/settingscontroller.cpp
-    # SettingsController's sub-domain methods live in sibling .cpp files
-    # compiled into the same target — same class, multiple translation units,
-    # no API change. Order matches reading order: construction → lifecycle →
-    # page registry → per-domain CRUD.
-    src/controller/settingscontroller_lifecycle.cpp
+    # Page construction and registration with the ApplicationController.
     src/controller/settingscontroller_pageregistration.cpp
-    src/controller/settingscontroller_session.cpp
-    # Whole-config export/import + KZones import (split from _session).
-    # Per-screen autotile/scrolling/zone-selector/strip-selector/gap
-    # override wrappers.
-    # Virtual-screen lifecycle methods (getVirtualScreenConfig +
-    # apply/remove/stage variants).
-    # D-Bus subscription wiring (wireDaemonSubscriptions + reloadLocal
-    # RuleStore).
-    src/controller/settingscontroller_dbuswire.cpp
-    # Active-page navigation + per-page dirty tracking + external-edit envelope.
-    src/controller/settingscontroller_pagestate.cpp
-    # Per-page Reset/Discard, split from pagestate at the 1150-line ceiling.
-    src/controller/settingscontroller_pagereset.cpp
+    # The session: load, save, defaults, the dirty tracking and the value
+    # truth of each page, Reset and Discard of a page, and the prune of
+    # removed desktops and activities.
+    src/services/settingssession.h
+    src/services/settingssession.cpp
+    src/services/settingssession_pagestate.cpp
+    src/services/settingssession_pagereset.cpp
+    src/services/settingssession_prune.cpp
     # Page-class predicates + shared-domain key lists both halves need (was an
     # anonymous namespace in pagestate; internal linkage cannot span two TUs).
     src/controller/settingscontroller_pagekeys.h
@@ -208,6 +199,7 @@ set(plasmazones_settings_SRCS
     # The app-wide state as slices, and the two QML singletons of stateless
     # helpers (file URLs and the window geometry).
     src/appstate/appstate.h
+    src/appstate/isettingssession.h
     src/appstate/appstate.cpp
     src/appstate/settingstransfer.h
     src/appstate/settingstransfer.cpp
@@ -273,7 +265,7 @@ set(plasmazones_settings_SRCS
     # PhosphorControl integration scaffold. PageAdapter wraps existing
     # plain-QObject page controllers so they can be registered with
     # PhosphorControl::PageRegistry without changing each controller's
-    # inheritance. SettingsStagingDomain bridges SettingsController's
+    # inheritance. SettingsStagingDomain bridges SettingsSession's
     # central needsSave/save()/load() to the framework's StagingDomain
     # contract. Both are scaffolding for the in-progress settings/src
     # migration onto phosphor-libs/libs/phosphor-control.

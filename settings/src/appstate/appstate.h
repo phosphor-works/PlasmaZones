@@ -8,22 +8,24 @@
 #include <QStringList>
 #include <QVariantList>
 
+#include "isettingssession.h"
 #include "settingstransfer.h"
 #include "whatsnewhistory.h"
 
-#include <functional>
-
 namespace PlasmaZones {
+
+class PageRegistry;
 
 // The app-wide state of the settings app, as slices. Each slice is a group of
 // data that pages read together, with the actions that change it. A page gets
 // only the slices that it reads, as parts of its ConfigPage. The shell
 // (Main.qml) gets the whole AppState.
 //
-// A slice either owns its data (WhatsNew) or takes its reads and its actions
-// as functions from the owner, which emits the change signals. Either way the
-// data has one owner, and a test can give fakes or plain data. A property is
-// data and has no side effect. An action is a Q_INVOKABLE function.
+// A slice owns its data (WhatsNew) or holds the service that owns it: the
+// PageRegistry (the active page, the mode, the dirty marks) and the session
+// (the value truth and the config file). The data has one owner, and a test
+// gives a real PageRegistry and a fake session. A property is data and has
+// no side effect. An action is a Q_INVOKABLE function.
 
 /// The unsaved changes: whether a Save has anything to write, which pages are
 /// dirty, and the scope that the Reset and Discard of the active page act on.
@@ -40,18 +42,8 @@ class DirtyState : public QObject
     Q_PROPERTY(QString activeScope READ activeScope NOTIFY activeScopeChanged)
 
 public:
-    struct Access
-    {
-        std::function<bool()> needsSave;
-        std::function<QStringList()> dirtyPages;
-        std::function<QString()> activeScope;
-        std::function<bool(const QString&)> isPageDirty;
-        std::function<QString(const QString&)> scopeFor;
-        std::function<bool(const QString&)> supportsReset;
-        std::function<bool(const QString&)> supportsDiscard;
-    };
-
-    explicit DirtyState(Access access, QObject* parent = nullptr);
+    /// Follows the dirty set and the active scope of @p pages.
+    DirtyState(const PageRegistry& pages, const ISettingsSession& session, QObject* parent = nullptr);
 
     bool needsSave() const;
     QStringList dirtyPages() const;
@@ -69,7 +61,8 @@ Q_SIGNALS:
     void activeScopeChanged();
 
 private:
-    Access m_access;
+    const PageRegistry& m_pages;
+    const ISettingsSession& m_session;
 };
 
 /// The actions that change settings outside one page: the external edit
@@ -79,16 +72,7 @@ class EditActions : public QObject
     Q_OBJECT
 
 public:
-    struct Access
-    {
-        std::function<void(const QString&)> beginExternal;
-        std::function<void()> endExternal;
-        std::function<void(const QString&)> resetPage;
-        std::function<void(const QString&)> discardPage;
-        std::function<void()> resetAll;
-    };
-
-    explicit EditActions(Access access, QObject* parent = nullptr);
+    EditActions(PageRegistry& pages, ISettingsSession& session, QObject* parent = nullptr);
 
     /// Starts an edit that a control outside @p page makes on the settings of
     /// @p page, so that the edit marks @p page dirty. Each call needs one
@@ -110,7 +94,8 @@ Q_SIGNALS:
     void discardFailed(const QString& page, const QString& reason);
 
 private:
-    Access m_access;
+    PageRegistry& m_pages;
+    ISettingsSession& m_session;
 };
 
 /// What the window shows: the simple or the advanced mode, and the action that
@@ -123,14 +108,8 @@ class ViewState : public QObject
     Q_PROPERTY(bool advancedMode READ advancedMode NOTIFY advancedModeChanged)
 
 public:
-    struct Access
-    {
-        std::function<bool()> advancedMode;
-        std::function<void(bool)> setAdvancedMode;
-        std::function<void(const QString&)> navigateTo;
-    };
-
-    explicit ViewState(Access access, QObject* parent = nullptr);
+    /// Follows the mode of @p pages.
+    explicit ViewState(PageRegistry& pages, QObject* parent = nullptr);
 
     bool advancedMode() const;
 
@@ -145,7 +124,7 @@ Q_SIGNALS:
     void advancedModeChanged();
 
 private:
-    Access m_access;
+    PageRegistry& m_pages;
 };
 
 /// The health of the config file: where it is, and whether it can be read.
@@ -159,13 +138,7 @@ class ConfigFileState : public QObject
     Q_PROPERTY(bool unreadable READ unreadable NOTIFY unreadableChanged)
 
 public:
-    struct Access
-    {
-        std::function<QString()> path;
-        std::function<bool()> unreadable;
-    };
-
-    explicit ConfigFileState(Access access, QObject* parent = nullptr);
+    explicit ConfigFileState(const ISettingsSession& session, QObject* parent = nullptr);
 
     QString path() const;
     bool unreadable() const;
@@ -179,7 +152,7 @@ Q_SIGNALS:
     void quarantined(const QString& backupPath);
 
 private:
-    Access m_access;
+    const ISettingsSession& m_session;
 };
 
 /// The release history and what the user has not seen of it yet. It owns the
@@ -218,8 +191,8 @@ private:
 };
 
 /// The one app-wide state object: the slices above, and the daemon. It holds
-/// no data of its own. The owner gives the functions of each slice, and the
-/// release history that the WhatsNew slice owns.
+/// no data of its own. The owner gives the services that the slices hold, and
+/// the release history that the WhatsNew slice owns.
 class AppState : public QObject
 {
     Q_OBJECT
@@ -235,19 +208,10 @@ class AppState : public QObject
     Q_PROPERTY(PlasmaZones::WhatsNew* whatsNew READ whatsNew CONSTANT)
 
 public:
-    struct Slices
-    {
-        DirtyState::Access dirty;
-        EditActions::Access edits;
-        ViewState::Access view;
-        /// The `transfer` slice. Not owned. Null when the owner has none.
-        SettingsTransfer* transfer = nullptr;
-        ConfigFileState::Access configFile;
-        WhatsNewHistory whatsNew;
-    };
-
-    /// Makes the slices from @p slices. @p daemon is not owned.
-    AppState(Slices slices, QObject* daemon, QObject* parent = nullptr);
+    /// Makes the slices over @p pages and @p session. @p transfer (null when
+    /// the owner has none) and @p daemon are not owned.
+    AppState(PageRegistry& pages, ISettingsSession& session, SettingsTransfer* transfer, WhatsNewHistory whatsNew,
+             QObject* daemon, QObject* parent = nullptr);
 
     DirtyState* dirty() const;
     EditActions* edits() const;

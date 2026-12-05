@@ -9,9 +9,9 @@
 namespace PlasmaZones {
 
 class PageRegistry;
-class SettingsController;
+class SettingsSession;
 
-/// PhosphorControl::StagingDomain that wraps SettingsController's existing
+/// PhosphorControl::StagingDomain that wraps SettingsSession's existing
 /// save()/load() lifecycle so the framework's UnsavedChangesFooter can
 /// trigger them.
 ///
@@ -24,7 +24,7 @@ class SettingsStagingDomain : public PhosphorControl::StagingDomain
     Q_OBJECT
 
 public:
-    SettingsStagingDomain(SettingsController* controller, PageRegistry* pages, QObject* parent = nullptr);
+    SettingsStagingDomain(SettingsSession* session, PageRegistry* pages, QObject* parent = nullptr);
     ~SettingsStagingDomain() override;
 
     bool isDirty() const override;
@@ -32,14 +32,14 @@ public:
     void discard() override;
 
 private:
-    QPointer<SettingsController> m_controller;
+    QPointer<SettingsSession> m_session;
     /// Last value of isDirty() observed by the dirtyPagesChanged
     /// forwarder lambda. Used to gate the framework-facing dirtyChanged
     /// emit so per-page transitions that do not flip the global
     /// needsSave() bool do not spuriously re-fire it.
     bool m_lastDirty = false;
     /// Re-entrancy guard for apply()/discard(). A second invocation
-    /// while the controller's save()/load() is still flushing would
+    /// while the session's save()/load() is still flushing would
     /// run against stale staging state — short-circuit until the
     /// outer call returns.
     bool m_inFlight = false;

@@ -910,9 +910,15 @@ add_executable(test_page_slices
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/appstate.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/settingstransfer.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/whatsnewhistory.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
-target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core Qt6::DBus plasmazones_core
-    PhosphorFsLoader::PhosphorFsLoader PhosphorShortcuts::PhosphorShortcuts PhosphorRules::PhosphorRules)
+target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::DBus plasmazones_core
+    PhosphorFsLoader::PhosphorFsLoader PhosphorShortcuts::PhosphorShortcuts PhosphorRules::PhosphorRules
+    PhosphorControl::PhosphorControl PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
 target_compile_definitions(test_page_slices PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_page_slices COMMAND test_page_slices)
 
@@ -975,6 +981,42 @@ add_executable(test_settings_catalog
 target_link_libraries(test_settings_catalog PRIVATE ${PZ_TEST_LAYOUT_STORE_LIBS})
 add_test(NAME test_settings_catalog COMMAND test_settings_catalog)
 
+# SettingsSession owns the load, the save and the dirty tracking: what an
+# edit marks, and what a load, a save, a factory reset and an external change
+# do to the marks, over real services and no daemon.
+add_executable(test_settings_session
+    services/test_settings_session.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_pagestate.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_pagereset.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_prune.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingsedits.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/stagingservice.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/settingscatalog.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/namedworkspaces.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/placementorder.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/virtualscreenstaging.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/utils/virtualscreenutils.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/utils/screenhelper.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/utils/screenprovider.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/animationpagescope.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/decorationpagescope.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/profilepagecontroller.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore_diff.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/stores/profilestore_revert.cpp
+    ${_pz_config_page_srcs}
+    ${PZ_TEST_LAYOUT_STORE_SOURCES}
+)
+target_link_libraries(test_settings_session PRIVATE ${PZ_TEST_LAYOUT_STORE_LIBS} pz_test_animations_ctrl
+    pz_test_shader_sets pz_test_rule_controller Qt6::Qml PhosphorControl::PhosphorControl
+    PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
+add_test(NAME test_settings_session COMMAND test_settings_session)
+
 # LayoutStore owns the layout list: its transitions, the sort, the
 # ActiveLayout match options and a local load over a real registry.
 add_executable(test_layout_store
@@ -1003,9 +1045,15 @@ add_executable(test_app_state
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/whatsnewhistory.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/fileurl.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/appstate/windowgeometry.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
 target_link_libraries(test_app_state PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml Qt6::DBus plasmazones_core
-    PhosphorFsLoader::PhosphorFsLoader PhosphorRules::PhosphorRules)
+    PhosphorFsLoader::PhosphorFsLoader PhosphorRules::PhosphorRules PhosphorControl::PhosphorControl
+    PhosphorWorkspaces::PhosphorWorkspaces PhosphorConfig::PhosphorConfig)
 target_compile_definitions(test_app_state PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 add_test(NAME test_app_state COMMAND test_app_state)
 

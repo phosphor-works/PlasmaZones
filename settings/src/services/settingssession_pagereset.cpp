@@ -1,26 +1,29 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Per-page Reset and Discard for SettingsController:
+// Per-page Reset and Discard of SettingsSession:
 //   * pageSupportsReset / pageSupportsDiscard — which kebab items to offer
 //   * resetPage    — write schema defaults for the page's owned state
 //   * discardPage  — drop the page's staged edits back to the baseline
 //
-// Split out of settingscontroller_pagestate.cpp when that file passed the
-// 1150-line ceiling. The two halves divide cleanly by job: _pagestate.cpp
-// answers "what is dirty and which page am I on", this file answers "put this
-// one page back". The page-class predicates and shared-domain key lists both
-// halves need live in settingscontroller_pagekeys.h.
-//
-// Same class as settingscontroller.cpp, separate TU, no API change.
+// settingssession_pagestate.cpp answers "what is dirty", this file answers
+// "put this one page back". The page-class predicates and shared-domain key
+// lists both halves need live in settingscontroller_pagekeys.h.
 
-#include "settingscontroller.h"
+#include "settingssession.h"
 #include "common/engineruntimenamespace.h"
 
 #include "pages/animationpagescope.h"
 #include "pages/decorationpagescope.h"
 #include "utils/dbusutils.h"
-#include "settingscontroller_pagekeys.h"
+#include "pages/animationspagecontroller.h"
+#include "pages/placementorder.h"
+#include "pages/virtualscreenstaging.h"
+#include "services/externaleditscope.h"
+#include "services/pageregistry.h"
+#include "services/stagingservice.h"
+#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagetopology.h"
 
 #include <PhosphorEngineRuntime/Logging.h>
 
@@ -102,7 +105,7 @@ bool restoreScopeToBaseline(Tree& current, const Tree& baseline, InScope&& inSco
 
 } // namespace
 
-bool SettingsController::pageSupportsReset(const QString& page) const
+bool SettingsSession::pageSupportsReset(const QString& page) const
 {
     // Config-manifest pages write schema defaults (this includes the Windows
     // appearance page, whose Windows.* + Gaps.* keys are in the manifest); ordering
@@ -135,7 +138,7 @@ bool SettingsController::pageSupportsReset(const QString& page) const
         || pageGroupChildren().contains(page);
 }
 
-bool SettingsController::pageSupportsDiscard(const QString& page) const
+bool SettingsSession::pageSupportsDiscard(const QString& page) const
 {
     // Discard accepts exactly what Reset does: every resettable leaf PLUS the
     // parent categories. Both resetPage and discardPage now have a
@@ -148,7 +151,7 @@ bool SettingsController::pageSupportsDiscard(const QString& page) const
     return pageSupportsReset(page);
 }
 
-bool SettingsController::stageQuickSlotClears(int wireMode, bool& stagedAny)
+bool SettingsSession::stageQuickSlotClears(int wireMode, bool& stagedAny)
 {
     stagedAny = false;
     // Fetch the whole map in ONE D-Bus call. The per-slot accessors fall through
@@ -177,20 +180,20 @@ bool SettingsController::stageQuickSlotClears(int wireMode, bool& stagedAny)
         // Staged value wins over the daemon's, matching the per-slot accessors'
         // precedence.
         QString current;
-        if (!m_staging.stagedQuickSlot(wireMode, slot, current))
+        if (!m_s.staging->stagedQuickSlot(wireMode, slot, current))
             current = allSlots.value(QString::number(slot)).toString();
         // An already-empty slot needs no change, so resetting an all-default
         // page stages nothing (the page stays clean) and Save flushes no no-op
         // clears.
         if (current.isEmpty())
             continue;
-        m_staging.stageQuickSlot(wireMode, slot, QString());
+        m_s.staging->stageQuickSlot(wireMode, slot, QString());
         stagedAny = true;
     }
     return true;
 }
 
-void SettingsController::resetPage(const QString& page)
+void SettingsSession::resetPage(const QString& page)
 {
     // Manifest-owned pages FIRST, mirroring isPageDirty and discardPage. A page
     // can belong to a shared-domain GROUP (animations / decorations) yet own its
@@ -231,7 +234,7 @@ void SettingsController::resetPage(const QString& page)
             // reconcile `page`'s dirty state explicitly below.
             {
                 const ScopedFlag loadingScope(m_loading);
-                m_settings.resetKeys(keys);
+                m_s.settings->resetKeys(keys);
             }
             reconcilePageDirty(page);
             return;
@@ -245,7 +248,7 @@ void SettingsController::resetPage(const QString& page)
         const auto& backing = simplePageBackingPages();
         const auto backingIt = backing.constFind(page);
         if (backingIt != backing.constEnd()) {
-            const PageRegistry::BatchScope batch(*m_pages);
+            const PageRegistry::BatchScope batch(*m_s.pages);
             for (const QString& backingPage : *backingIt) {
                 // Release-build half of the acyclic invariant asserted at
                 // simplePageBackingPages(): a backing page that is itself a
@@ -305,8 +308,8 @@ void SettingsController::resetPage(const QString& page)
         // itself clean — a failed reset indistinguishable from a successful one.
         // The Settings map is local, is the same state save() writes back, and
         // has no failure mode to confuse with an empty result.
-        m_virtualScreenStaging->stageUnsplitAll(m_settings.virtualScreenConfigs());
-        m_pages->syncDirtyMembership(page, m_virtualScreenStaging->hasStaged());
+        m_s.virtualScreens->stageUnsplitAll(m_s.settings->virtualScreenConfigs());
+        m_s.pages->syncDirtyMembership(page, m_s.virtualScreens->hasStaged());
         // Unconditional emit, deliberately against the emit-on-change rule (as
         // setPendingAnchor is, for the same kind of reason). The dirty-set
         // membership may well be unchanged, but clearVirtualScreenConfigs() +
@@ -316,7 +319,7 @@ void SettingsController::resetPage(const QString& page)
         // editor showing the pre-reset split whenever the page was already
         // dirty. If this page ever gains its own refresh signal, move the
         // re-read onto it and gate this emit.
-        m_pages->announceDirtyPages();
+        m_s.pages->announceDirtyPages();
         return;
     }
 
@@ -341,42 +344,42 @@ void SettingsController::resetPage(const QString& page)
         {
             const ScopedFlag loadingScope(m_loading);
             if (scope.kind == AnimationPageScope::ConfigOnly) {
-                m_settings.resetKeys(animationGeneralConfigKeys());
+                m_s.settings->resetKeys(animationGeneralConfigKeys());
             } else if (scope.kind == AnimationPageScope::EventSubtree) {
                 // Files first. -1 means the clear did not complete (refused
                 // mid-discard, or a file could not be removed): leave the shader
                 // tree and the General keys un-reset so the page stays visibly
                 // dirty for a retry rather than reporting a half-done reset as
                 // clean, and tell the user why via pageResetFailed below.
-                if (m_animationsPage != nullptr
-                    && m_animationsPage->clearOverridesUnder(
-                           animationScopedTimingPaths(scope, m_animationsPage->storedTimingPaths()))
+                if (m_s.animations != nullptr
+                    && m_s.animations->clearOverridesUnder(
+                           animationScopedTimingPaths(scope, m_s.animations->storedTimingPaths()))
                         < 0) {
                     failed = true;
                 }
                 if (!failed) {
                     // Shader tree: clear only this scope's overrides (the stored
                     // default for an event subtree is "no overrides").
-                    PhosphorAnimationShaders::ShaderProfileTree tree = m_settings.shaderProfileTree();
+                    PhosphorAnimationShaders::ShaderProfileTree tree = m_s.settings->shaderProfileTree();
                     if (clearOverridesInScope(tree, [&scope](const QString& path) {
                             return animationPathInScope(path, scope);
                         })) {
-                        m_settings.setShaderProfileTree(tree);
+                        m_s.settings->setShaderProfileTree(tree);
                     }
                     // A page hosting the global timing / filter cards resets those
                     // keys too (the condensed simple page). Deliberately the
                     // General key list, NOT animationConfigKeys: the shader-tree
                     // key is per-event state already handled per scope above.
                     if (scope.includeGeneralKeys) {
-                        m_settings.resetKeys(animationGeneralConfigKeys());
+                        m_s.settings->resetKeys(animationGeneralConfigKeys());
                     }
                 }
             } else {
                 // WholeTree library leaf: both per-event trees plus every animation key.
-                if (m_animationsPage != nullptr && m_animationsPage->clearAllOverrides() < 0) {
+                if (m_s.animations != nullptr && m_s.animations->clearAllOverrides() < 0) {
                     failed = true;
                 } else {
-                    m_settings.resetKeys(animationConfigKeys());
+                    m_s.settings->resetKeys(animationConfigKeys());
                 }
             }
         }
@@ -408,17 +411,17 @@ void SettingsController::resetPage(const QString& page)
             const ScopedFlag loadingScope(m_loading);
             const QString root = decorationSurfaceRoot(page);
             if (root.isEmpty()) {
-                m_settings.resetKeys(decorationConfigKeys());
+                m_s.settings->resetKeys(decorationConfigKeys());
             } else {
                 // Only this root's overrides go; the stored default for a surface
                 // subtree is "no user overrides", and the write path strips
                 // whatever seed-injected entries the merged read view carried, so
                 // the seeds re-surface on the next read.
-                PhosphorSurfaceShaders::DecorationProfileTree tree = m_settings.decorationProfileTree();
+                PhosphorSurfaceShaders::DecorationProfileTree tree = m_s.settings->decorationProfileTree();
                 if (clearOverridesInScope(tree, [&root](const QString& path) {
                         return decorationPathInRoot(path, root);
                     })) {
-                    m_settings.setDecorationProfileTree(tree);
+                    m_s.settings->setDecorationProfileTree(tree);
                 }
             }
         }
@@ -447,7 +450,7 @@ void SettingsController::resetPage(const QString& page)
     const auto& groups = pageGroupChildren();
     const auto git = groups.constFind(page);
     if (git != groups.constEnd()) {
-        const PageRegistry::BatchScope batch(*m_pages);
+        const PageRegistry::BatchScope batch(*m_s.pages);
         for (const QString& child : *git) {
             if (pageSupportsReset(child) && !simplePageBackingPages().contains(child) && !groups.contains(child))
                 resetPage(child);
@@ -461,14 +464,14 @@ void SettingsController::resetPage(const QString& page)
     qCWarning(PlasmaZones::lcCore) << "resetPage: no config manifest or child group for page" << page;
 }
 
-void SettingsController::discardPage(const QString& page)
+void SettingsSession::discardPage(const QString& page)
 {
     const auto& manifest = pageOwnedConfigKeys();
     const auto it = manifest.constFind(page);
     if (it != manifest.constEnd()) {
         {
             const ScopedFlag loadingScope(m_loading);
-            m_settings.discardKeys(*it);
+            m_s.settings->discardKeys(*it);
         }
         // Every owned key is back at the committed baseline, so the page is clean.
         reconcilePageDirty(page);
@@ -482,7 +485,7 @@ void SettingsController::discardPage(const QString& page)
         const auto& backing = simplePageBackingPages();
         const auto backingIt = backing.constFind(page);
         if (backingIt != backing.constEnd()) {
-            const PageRegistry::BatchScope batch(*m_pages);
+            const PageRegistry::BatchScope batch(*m_s.pages);
             for (const QString& backingPage : *backingIt) {
                 // Same acyclic guard as resetPage's delegation above.
                 if (backing.contains(backingPage))
@@ -505,8 +508,8 @@ void SettingsController::discardPage(const QString& page)
     // fall back to the daemon's saved slots.
     if (isShortcutsPage(page)) {
         const int wireMode = quickSlotModeForPage(page);
-        if (m_staging.hasStagedQuickSlots(wireMode)) {
-            m_staging.clearQuickSlots(wireMode);
+        if (m_s.staging->hasStagedQuickSlots(wireMode)) {
+            m_s.staging->clearQuickSlots(wireMode);
             Q_EMIT quickLayoutSlotsChanged();
         }
         reconcilePageDirty(page);
@@ -517,11 +520,11 @@ void SettingsController::discardPage(const QString& page)
     // falls back to the daemon's saved configs. The Discard menu item is only
     // enabled while staged edits exist, so there is always something to clear.
     if (page == QLatin1String("virtualscreens")) {
-        m_virtualScreenStaging->clear();
-        m_pages->syncDirtyMembership(page, false);
+        m_s.virtualScreens->clear();
+        m_s.pages->syncDirtyMembership(page, false);
         // Always emit so the page's dirtyPagesChanged handler re-reads the
         // reverted config, even if other pages keep the global flag dirty.
-        m_pages->announceDirtyPages();
+        m_s.pages->announceDirtyPages();
         return;
     }
 
@@ -559,11 +562,11 @@ void SettingsController::discardPage(const QString& page)
         {
             const ScopedFlag loadingScope(m_loading);
             if (scope.kind == AnimationPageScope::ConfigOnly) {
-                m_settings.discardKeys(animationGeneralConfigKeys());
+                m_s.settings->discardKeys(animationGeneralConfigKeys());
             } else if (scope.kind == AnimationPageScope::EventSubtree) {
-                if (m_animationsPage != nullptr
-                    && !m_animationsPage->revertPendingUnder(
-                        animationScopedTimingPaths(scope, m_animationsPage->storedTimingPaths()))) {
+                if (m_s.animations != nullptr
+                    && !m_s.animations->revertPendingUnder(
+                        animationScopedTimingPaths(scope, m_s.animations->storedTimingPaths()))) {
                     failed = true;
                 }
                 // Gated on the timing half having landed, the same way
@@ -577,28 +580,28 @@ void SettingsController::discardPage(const QString& page)
                     // Shader tree: restore only this scope's paths to their baseline value
                     // (re-add / change / remove), leaving the other surfaces' staged
                     // edits. Covered by the scope opened above.
-                    PhosphorAnimationShaders::ShaderProfileTree current = m_settings.shaderProfileTree();
+                    PhosphorAnimationShaders::ShaderProfileTree current = m_s.settings->shaderProfileTree();
                     const PhosphorAnimationShaders::ShaderProfileTree baseline =
-                        m_settings.committedShaderProfileTree();
+                        m_s.settings->committedShaderProfileTree();
                     if (restoreScopeToBaseline(current, baseline, [&scope](const QString& path) {
                             return animationPathInScope(path, scope);
                         })) {
-                        m_settings.setShaderProfileTree(current);
+                        m_s.settings->setShaderProfileTree(current);
                     }
                     // A page hosting the global timing / filter cards discards those
                     // keys too (the condensed simple page), mirroring its reset scope.
                     if (scope.includeGeneralKeys)
-                        m_settings.discardKeys(animationGeneralConfigKeys());
+                        m_s.settings->discardKeys(animationGeneralConfigKeys());
                 }
             } else {
                 // WholeTree library leaf. Same gate as the subtree branch and
                 // as resetPage: a refused revert must not leave half the leaf
                 // reverted.
-                if (m_animationsPage != nullptr && !m_animationsPage->revertPending()) {
+                if (m_s.animations != nullptr && !m_s.animations->revertPending()) {
                     failed = true;
                 }
                 if (!failed) {
-                    m_settings.discardKeys(animationConfigKeys());
+                    m_s.settings->discardKeys(animationConfigKeys());
                 }
             }
         }
@@ -628,15 +631,15 @@ void SettingsController::discardPage(const QString& page)
             const ScopedFlag loadingScope(m_loading);
             const QString root = decorationSurfaceRoot(page);
             if (root.isEmpty()) {
-                m_settings.discardKeys(decorationConfigKeys());
+                m_s.settings->discardKeys(decorationConfigKeys());
             } else {
-                PhosphorSurfaceShaders::DecorationProfileTree current = m_settings.decorationProfileTree();
+                PhosphorSurfaceShaders::DecorationProfileTree current = m_s.settings->decorationProfileTree();
                 const PhosphorSurfaceShaders::DecorationProfileTree baseline =
-                    m_settings.committedDecorationProfileTree();
+                    m_s.settings->committedDecorationProfileTree();
                 if (restoreScopeToBaseline(current, baseline, [&root](const QString& path) {
                         return decorationPathInRoot(path, root);
                     })) {
-                    m_settings.setDecorationProfileTree(current);
+                    m_s.settings->setDecorationProfileTree(current);
                 }
             }
         }
@@ -670,7 +673,7 @@ void SettingsController::discardPage(const QString& page)
     // skipped for the same release-build reason the backing-page branch skips a
     // backing key: values are leaf ids today, but a future nested group would
     // otherwise recurse forever.
-    const PageRegistry::BatchScope batch(*m_pages);
+    const PageRegistry::BatchScope batch(*m_s.pages);
     for (const QString& child : *git) {
         if (pageSupportsDiscard(child) && !simplePageBackingPages().contains(child) && !groups.contains(child))
             discardPage(child);

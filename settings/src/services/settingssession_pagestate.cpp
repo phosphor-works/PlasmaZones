@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Per-page dirty tracking for SettingsController: the value truth of each
+// Per-page dirty tracking of SettingsSession: the value truth of each
 // page and the hooks that turn settings changes into dirty marks.
 //   * onSettings/ExternalSettingsChanged, onExternalEditorSettingsChanged,
 //     adoptExternalConfigKeepingEdits — NOTIFY → dirty / reload hooks
@@ -12,18 +12,23 @@
 //
 // The active page, the mode, the marks themselves and the external-edit
 // stack are PageRegistry's (services/pageregistry.h). Per-page Reset/Discard
-// is the sibling settingscontroller_pagereset.cpp; the page-class predicates
+// is the sibling settingssession_pagereset.cpp; the page-class predicates
 // and shared-domain key lists both halves use live in
 // settingscontroller_pagekeys.h.
-//
-// Same class as settingscontroller.cpp, separate TU, no API change.
 
-#include "settingscontroller.h"
+#include "settingssession.h"
 #include "common/engineruntimenamespace.h"
 
 #include "pages/animationpagescope.h"
 #include "pages/decorationpagescope.h"
-#include "settingscontroller_pagekeys.h"
+#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagetopology.h"
+#include "pages/animationspagecontroller.h"
+#include "pages/placementorder.h"
+#include "pages/virtualscreenstaging.h"
+#include "rules/rulecontroller.h"
+#include "services/pageregistry.h"
+#include "services/stagingservice.h"
 
 #include <PhosphorEngineRuntime/ConfigMigration.h>
 
@@ -38,7 +43,7 @@
 
 namespace PlasmaZones {
 
-void SettingsController::onSettingsPropertyChanged()
+void SettingsSession::onSettingsPropertyChanged()
 {
     // isAnnouncingPaletteChange(): a runtime ApplicationPaletteChange
     // (Settings::eventFilter) fires the zone-color NOTIFYs for the colours
@@ -49,7 +54,7 @@ void SettingsController::onSettingsPropertyChanged()
     // isAnnouncingReload(): values adopted from disk by an edit-preserving
     // reload, including one run from inside a composite setter, are someone
     // else's change, not an edit made here.
-    if (!m_saving && !loading() && !m_settings.isAnnouncingPaletteChange() && !m_settings.isAnnouncingReload()) {
+    if (!m_saving && !loading() && !m_s.settings->isAnnouncingPaletteChange() && !m_s.settings->isAnnouncingReload()) {
         setNeedsSave(true);
         // A value edited BACK to its committed state would otherwise strand
         // its page in the dirty marks forever — nothing else reconciles on a
@@ -69,7 +74,7 @@ void SettingsController::onSettingsPropertyChanged()
     }
 }
 
-void SettingsController::onValueBlindSettingsChanged()
+void SettingsSession::onValueBlindSettingsChanged()
 {
     // A per-screen override edit: dirties like any other change, but its
     // value lives outside every page manifest, so value-based reconciliation
@@ -79,30 +84,30 @@ void SettingsController::onValueBlindSettingsChanged()
     // AFTER the mark and only when something is actually tracked, so
     // setNeedsSave's virtual-node early return cannot strand the latch with
     // an empty dirty set.
-    if (!m_saving && !loading() && !m_settings.isAnnouncingPaletteChange() && !m_settings.isAnnouncingReload()) {
+    if (!m_saving && !loading() && !m_s.settings->isAnnouncingPaletteChange() && !m_s.settings->isAnnouncingReload()) {
         setNeedsSave(true);
-        m_pages->setValueBlindDirty();
+        m_s.pages->setValueBlindDirty();
     }
 }
 
-void SettingsController::scheduleDirtyReconcile()
+void SettingsSession::scheduleDirtyReconcile()
 {
-    if (m_pages->valueBlindDirty() || m_dirtyReconcileQueued) {
+    if (m_s.pages->valueBlindDirty() || m_dirtyReconcileQueued) {
         return;
     }
     m_dirtyReconcileQueued = true;
     QTimer::singleShot(0, this, [this]() {
         m_dirtyReconcileQueued = false;
-        if (m_saving || loading() || m_pages->valueBlindDirty()) {
+        if (m_saving || loading() || m_s.pages->valueBlindDirty()) {
             return;
         }
         // A copy: reconcilePagesDirty changes the marks while it iterates
         // its argument.
-        reconcilePagesDirty(m_pages->markedPages());
+        reconcilePagesDirty(m_s.pages->markedPages());
     });
 }
 
-void SettingsController::onExternalSettingsChanged()
+void SettingsSession::onExternalSettingsChanged()
 {
     // An external change that arrives while this process is saving is dropped,
     // not deferred: it cannot be told apart from the daemon's echo of the save
@@ -141,7 +146,7 @@ void SettingsController::onExternalSettingsChanged()
     load();
 }
 
-void SettingsController::onExternalEditorSettingsChanged()
+void SettingsSession::onExternalEditorSettingsChanged()
 {
     // Same echo rule as onExternalSettingsChanged: a Save of the Editor page
     // reloads the daemon, whose answer arrives while m_saving is still held.
@@ -164,21 +169,21 @@ void SettingsController::onExternalEditorSettingsChanged()
     });
 }
 
-void SettingsController::onDaemonReady()
+void SettingsSession::onDaemonReady()
 {
-    if (!m_settings.configUnreadable()) {
+    if (!m_s.settings->configUnreadable()) {
         return;
     }
     adoptExternalConfigKeepingEdits();
-    if (m_settings.configUnreadable()) {
+    if (m_s.settings->configUnreadable()) {
         return;
     }
     // Readable now, either because the user repaired it or because the
     // daemon's migration moved it aside. Only the second leaves a quarantine
     // copy that was not there when the file was found unreadable, and then
     // nothing else says where the old file went.
-    const QHash<QString, QDateTime> copies = quarantineCopyStamps(m_settings.configFilePath());
-    const QStringList names = ConfigMigration::quarantineCopies(m_settings.configFilePath());
+    const QHash<QString, QDateTime> copies = quarantineCopyStamps(m_s.settings->configFilePath());
+    const QStringList names = ConfigMigration::quarantineCopies(m_s.settings->configFilePath());
     for (auto it = names.crbegin(); it != names.crend(); ++it) {
         // New by name, or by change time: a copy the user removed frees its
         // name, and the next quarantine reuses it.
@@ -190,7 +195,7 @@ void SettingsController::onDaemonReady()
     }
 }
 
-QHash<QString, QDateTime> SettingsController::quarantineCopyStamps(const QString& configPath)
+QHash<QString, QDateTime> SettingsSession::quarantineCopyStamps(const QString& configPath)
 {
     // The change time moves on a rename, which is how a quarantine copy is
     // made, so it tells a reused name from the old copy that held it.
@@ -202,41 +207,41 @@ QHash<QString, QDateTime> SettingsController::quarantineCopyStamps(const QString
     return stamps;
 }
 
-void SettingsController::adoptExternalConfigKeepingEdits()
+void SettingsSession::adoptExternalConfigKeepingEdits()
 {
     {
         // Held across the reload: its NOTIFYs are adoption, not user edits.
         const ScopedFlag loadingScope(m_loading);
-        m_settings.reloadPreservingLocalEdits();
+        m_s.settings->reloadPreservingLocalEdits();
     }
     // An adopted value can make a local edit equal its new baseline, so let
     // value truth re-decide which pages are still dirty.
     scheduleDirtyReconcile();
 }
 
-void SettingsController::refreshConfigUnreadable()
+void SettingsSession::refreshConfigUnreadable()
 {
-    const bool unreadable = m_settings.configUnreadable();
+    const bool unreadable = m_s.settings->configUnreadable();
     if (m_configUnreadable != unreadable) {
         m_configUnreadable = unreadable;
         if (unreadable) {
-            m_quarantineCopiesWhenUnreadable = quarantineCopyStamps(m_settings.configFilePath());
+            m_quarantineCopiesWhenUnreadable = quarantineCopyStamps(m_s.settings->configFilePath());
         }
         Q_EMIT configUnreadableChanged();
     }
 }
 
-void SettingsController::setNeedsSave(bool needs)
+void SettingsSession::setNeedsSave(bool needs)
 {
     // Mark the page that the edit belongs to, or clear every mark.
     if (needs) {
-        m_pages->markEdited();
+        m_s.pages->markEdited();
     } else {
-        m_pages->clearDirty();
+        m_s.pages->clearDirty();
     }
 }
 
-void SettingsController::maybeDrainPendingExternalReload()
+void SettingsSession::maybeDrainPendingExternalReload()
 {
     // Drain a reload that onExternalSettingsChanged() deferred while edits
     // were pending. Wired to dirtyPagesChanged (the one signal every
@@ -251,10 +256,10 @@ void SettingsController::maybeDrainPendingExternalReload()
         return;
     }
     m_pendingExternalReload = false;
-    QTimer::singleShot(0, this, &SettingsController::onExternalSettingsChanged);
+    QTimer::singleShot(0, this, &SettingsSession::onExternalSettingsChanged);
 }
 
-bool SettingsController::isPageDirty(const QString& page) const
+bool SettingsSession::isPageDirty(const QString& page) const
 {
     // Manifest-backed leaf: value-based — dirty iff any owned config key
     // differs from the committed baseline. This stays correct across a
@@ -264,7 +269,7 @@ bool SettingsController::isPageDirty(const QString& page) const
     const auto ownedIt = manifest.constFind(page);
     if (ownedIt != manifest.constEnd()) {
         for (const auto& gk : *ownedIt) {
-            if (m_settings.isKeyModified(gk.first, gk.second))
+            if (m_s.settings->isKeyModified(gk.first, gk.second))
                 return true;
         }
         return false;
@@ -303,13 +308,13 @@ bool SettingsController::isPageDirty(const QString& page) const
     // Quick Shortcuts pages: dirty iff a quick-slot edit is staged for the
     // mode. Same shared-classifier gate as the ordering pages above.
     if (isShortcutsPage(page)) {
-        return m_staging.hasStagedQuickSlots(quickSlotModeForPage(page));
+        return m_s.staging->hasStagedQuickSlots(quickSlotModeForPage(page));
     }
 
     // Virtual Screens page: dirty iff any physical screen has a staged
     // virtual-screen edit (a split or a removal).
     if (page == QLatin1String("virtualscreens")) {
-        return m_virtualScreenStaging->hasStaged();
+        return m_s.virtualScreens->hasStaged();
     }
 
     // Animation pages share one staging domain and one ShaderProfileTree key, but
@@ -323,32 +328,32 @@ bool SettingsController::isPageDirty(const QString& page) const
         const AnimationPageScope scope = animationPageScope(page);
         if (scope.kind == AnimationPageScope::ConfigOnly) {
             for (const auto& gk : animationGeneralConfigKeys()) {
-                if (m_settings.isKeyModified(gk.first, gk.second))
+                if (m_s.settings->isKeyModified(gk.first, gk.second))
                     return true;
             }
             return false;
         }
         if (scope.kind == AnimationPageScope::EventSubtree) {
-            if (m_animationsPage != nullptr
-                && m_animationsPage->hasScopedPendingOverrides(
-                    animationScopedTimingPaths(scope, m_animationsPage->storedTimingPaths())))
+            if (m_s.animations != nullptr
+                && m_s.animations->hasScopedPendingOverrides(
+                    animationScopedTimingPaths(scope, m_s.animations->storedTimingPaths())))
                 return true;
             // A page hosting the global timing / filter cards is also dirty
             // when those keys diverge (the condensed simple page).
             if (scope.includeGeneralKeys) {
                 for (const auto& gk : animationGeneralConfigKeys()) {
-                    if (m_settings.isKeyModified(gk.first, gk.second))
+                    if (m_s.settings->isKeyModified(gk.first, gk.second))
                         return true;
                 }
             }
-            return shaderTreeScopeDiffers(m_settings.shaderProfileTree(), m_settings.committedShaderProfileTree(),
+            return shaderTreeScopeDiffers(m_s.settings->shaderProfileTree(), m_s.settings->committedShaderProfileTree(),
                                           scope);
         }
         // WholeTree library leaves (presets / motion sets / shaders).
-        if (m_animationsPage != nullptr && m_animationsPage->hasPendingChanges())
+        if (m_s.animations != nullptr && m_s.animations->hasPendingChanges())
             return true;
         for (const auto& gk : animationConfigKeys()) {
-            if (m_settings.isKeyModified(gk.first, gk.second))
+            if (m_s.settings->isKeyModified(gk.first, gk.second))
                 return true;
         }
         return false;
@@ -366,11 +371,11 @@ bool SettingsController::isPageDirty(const QString& page) const
     if (isDecorationPage(page)) {
         const QString root = decorationSurfaceRoot(page);
         if (!root.isEmpty()) {
-            return decorationRootDiffers(m_settings.decorationProfileTree(),
-                                         m_settings.committedDecorationProfileTree(), root);
+            return decorationRootDiffers(m_s.settings->decorationProfileTree(),
+                                         m_s.settings->committedDecorationProfileTree(), root);
         }
         for (const auto& gk : decorationConfigKeys()) {
-            if (m_settings.isKeyModified(gk.first, gk.second))
+            if (m_s.settings->isKeyModified(gk.first, gk.second))
                 return true;
         }
         return false;
@@ -393,7 +398,7 @@ bool SettingsController::isPageDirty(const QString& page) const
     if (isLibraryPage(page))
         return false;
 
-    if (m_pages->isMarked(page))
+    if (m_s.pages->isMarked(page))
         return true;
     // Parent / virtual-parent category: dirty if any child leaf in
     // the group is dirty. Single direct-membership lookup against
@@ -425,25 +430,25 @@ bool SettingsController::isPageDirty(const QString& page) const
     return false;
 }
 
-PlacementOrder* SettingsController::placementOrderFor(const QString& page) const
+PlacementOrder* SettingsSession::placementOrderFor(const QString& page) const
 {
     // Dispatched on the SHARED classifier, so adding a fourth ordering page is
     // a new enumerator this switch must answer for, rather than a page that
     // quietly falls into another mode's order.
     switch (orderingPageKind(page)) {
     case OrderingPageKind::Snapping:
-        return m_snappingOrder;
+        return m_s.snappingOrder;
     case OrderingPageKind::Tiling:
-        return m_tilingOrder;
+        return m_s.tilingOrder;
     case OrderingPageKind::Scrolling:
-        return m_scrollingOrder;
+        return m_s.scrollingOrder;
     case OrderingPageKind::None:
         break;
     }
     return nullptr;
 }
 
-void SettingsController::reconcilePagesDirty(const QSet<QString>& pages)
+void SettingsSession::reconcilePagesDirty(const QSet<QString>& pages)
 {
     // Batched reconcilePageDirty: adjust every page's dirty mark
     // against its value-based truth, then emit dirtyPagesChanged AT MOST once —
@@ -458,7 +463,7 @@ void SettingsController::reconcilePagesDirty(const QSet<QString>& pages)
     // value-based truth, whichever backing page led us to it.
     bool changed = false;
     const auto sync = [this, &changed](const QString& p) {
-        if (m_pages->syncDirtyMembership(p, isPageDirty(p))) {
+        if (m_s.pages->syncDirtyMembership(p, isPageDirty(p))) {
             changed = true;
         }
     };
@@ -471,11 +476,11 @@ void SettingsController::reconcilePagesDirty(const QSet<QString>& pages)
         }
     }
     if (changed) {
-        m_pages->announceDirtyPages();
+        m_s.pages->announceDirtyPages();
     }
 }
 
-void SettingsController::reconcilePageDirty(const QString& page)
+void SettingsSession::reconcilePageDirty(const QString& page)
 {
     // Match the dirty mark to the value-based truth for this manifest page,
     // then cascade to any condensed simple page backed by it: a revert on
@@ -484,7 +489,7 @@ void SettingsController::reconcilePageDirty(const QString& page)
     // the user was in simple mode). Batched into one NOTIFY.
     bool changed = false;
     const auto sync = [this, &changed](const QString& p) {
-        if (m_pages->syncDirtyMembership(p, isPageDirty(p))) {
+        if (m_s.pages->syncDirtyMembership(p, isPageDirty(p))) {
             changed = true;
         }
     };
@@ -495,21 +500,21 @@ void SettingsController::reconcilePageDirty(const QString& page)
             sync(it.key());
     }
     if (changed) {
-        m_pages->announceDirtyPages();
+        m_s.pages->announceDirtyPages();
     }
 }
 
-void SettingsController::reconcileRuleBackedDirty()
+void SettingsSession::reconcileRuleBackedDirty()
 {
-    if (m_rulesPage == nullptr)
+    if (m_s.rules == nullptr)
         return;
     // The Rules page stages user rules into the shared RuleController model;
     // attribute its dirty state from the value-based user-rules query so a user-rule
     // edit badges Rules even when the shared dirty bit does not transition. (The
     // Windows appearance page is a plain config page now — its dirtiness comes from
     // the config manifest via isPageDirty, not from the rule model.)
-    if (m_pages->syncDirtyMembership(QStringLiteral("rules"), m_rulesPage->userRulesDirty())) {
-        m_pages->announceDirtyPages();
+    if (m_s.pages->syncDirtyMembership(QStringLiteral("rules"), m_s.rules->userRulesDirty())) {
+        m_s.pages->announceDirtyPages();
     }
 }
 

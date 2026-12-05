@@ -30,6 +30,7 @@
 
 #include "appstate/appstate.h"
 #include "appstate/whatsnewhistory.h"
+#include "services/pageregistry.h"
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -74,100 +75,52 @@ QStringList versions(const QVariantList& entries)
     return out;
 }
 
-/// The data and the log of a fake owner.
-struct FakeOwner
+/// A fake session: the value truth and the config file are plain data, and
+/// each action is logged.
+struct FakeSession : ISettingsSession
 {
-    bool needsSave = false;
-    QStringList dirtyPages;
-    QString activeScope;
-    bool advanced = false;
+    QStringList dirty;
     QStringList calls;
 
-    AppState::Slices slices()
+    bool isPageDirty(const QString& page) const override
     {
-        AppState::Slices s;
-        s.dirty = {
-            .needsSave =
-                [this] {
-                    return needsSave;
-                },
-            .dirtyPages =
-                [this] {
-                    return dirtyPages;
-                },
-            .activeScope =
-                [this] {
-                    return activeScope;
-                },
-            .isPageDirty =
-                [this](const QString& page) {
-                    return dirtyPages.contains(page);
-                },
-            .scopeFor =
-                [](const QString& page) {
-                    return page == QLatin1String("snapping-simple") ? QStringLiteral("snapping") : page;
-                },
-            .supportsReset =
-                [](const QString& page) {
-                    return page == QLatin1String("general");
-                },
-            .supportsDiscard =
-                [](const QString& page) {
-                    return page == QLatin1String("general") || page == QLatin1String("snapping");
-                },
-        };
-        s.edits = {
-            .beginExternal =
-                [this](const QString& page) {
-                    calls << QStringLiteral("begin:") + page;
-                },
-            .endExternal =
-                [this] {
-                    calls << QStringLiteral("end");
-                },
-            .resetPage =
-                [this](const QString& page) {
-                    calls << QStringLiteral("reset:") + page;
-                },
-            .discardPage =
-                [this](const QString& page) {
-                    calls << QStringLiteral("discard:") + page;
-                },
-            .resetAll =
-                [this] {
-                    calls << QStringLiteral("resetAll");
-                },
-        };
-        s.view = {
-            .advancedMode =
-                [this] {
-                    return advanced;
-                },
-            .setAdvancedMode =
-                [this](bool value) {
-                    advanced = value;
-                    calls << QStringLiteral("advanced:%1").arg(value);
-                },
-            .navigateTo =
-                [this](const QString& address) {
-                    calls << QStringLiteral("navigate:") + address;
-                },
-        };
-        s.configFile = {
-            .path =
-                [] {
-                    return QStringLiteral("/home/u/.config/plasmazones/config.json");
-                },
-            .unreadable =
-                [] {
-                    return true;
-                },
-        };
-        s.whatsNew = {QVariantList{QVariantMap{{QStringLiteral("version"), QStringLiteral("4.0.0")}}},
-                      QStringLiteral("3.9.0"), 2, QStringLiteral("4.0.0")};
-        return s;
+        return dirty.contains(page);
+    }
+    bool pageSupportsReset(const QString& page) const override
+    {
+        return page == QLatin1String("general");
+    }
+    bool pageSupportsDiscard(const QString& page) const override
+    {
+        return page == QLatin1String("general") || page == QLatin1String("snapping");
+    }
+    void resetPage(const QString& page) override
+    {
+        calls << QStringLiteral("reset:") + page;
+    }
+    void discardPage(const QString& page) override
+    {
+        calls << QStringLiteral("discard:") + page;
+    }
+    void defaults() override
+    {
+        calls << QStringLiteral("resetAll");
+    }
+    QString configFilePath() const override
+    {
+        return QStringLiteral("/home/u/.config/plasmazones/config.json");
+    }
+    bool configUnreadable() const override
+    {
+        return true;
     }
 };
+
+WhatsNewHistory sampleHistory()
+{
+    return {QVariantList{QVariantMap{{QStringLiteral("version"), QStringLiteral("4.0.0")}}}, QStringLiteral("3.9.0"), 2,
+            QStringLiteral("4.0.0")};
+}
 
 /// The names of the required properties declared in @p qml, in order.
 QStringList requiredProperties(const QString& qml)
@@ -189,59 +142,76 @@ class TestAppState : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
-    void dirty_forwardsTheReads()
+    /// The dirty set and the scopes are the registry's, the value truth and
+    /// the Reset and Discard support the session's.
+    void dirty_readsTheRegistryAndTheSession()
     {
-        FakeOwner owner;
-        AppState state(owner.slices(), nullptr);
+        PageRegistry pages;
+        FakeSession session;
+        AppState state(pages, session, nullptr, sampleHistory(), nullptr);
         DirtyState* dirty = state.dirty();
         QVERIFY(dirty);
+        QSignalSpy dirtySpy(dirty, &DirtyState::dirtyPagesChanged);
         QCOMPARE(dirty->needsSave(), false);
-        owner.needsSave = true;
-        owner.dirtyPages = {QStringLiteral("general")};
-        owner.activeScope = QStringLiteral("general");
+        pages.setActivePage(QStringLiteral("general"));
+        pages.markEdited();
+        session.dirty = {QStringLiteral("general")};
+        QCOMPARE(dirtySpy.count(), 1);
         QCOMPARE(dirty->needsSave(), true);
         QCOMPARE(dirty->dirtyPages(), QStringList{QStringLiteral("general")});
-        QCOMPARE(dirty->activeScope(), QStringLiteral("general"));
+        QCOMPARE(dirty->activeScope(), pages.activeDirtyScope());
         QVERIFY(dirty->isPageDirty(QStringLiteral("general")));
         QVERIFY(!dirty->isPageDirty(QStringLiteral("snapping")));
-        QCOMPARE(dirty->scopeFor(QStringLiteral("snapping-simple")), QStringLiteral("snapping"));
+        QCOMPARE(dirty->scopeFor(QStringLiteral("snapping-simple")),
+                 pages.dirtyScopeFor(QStringLiteral("snapping-simple")));
         QVERIFY(dirty->supportsReset(QStringLiteral("general")));
         QVERIFY(!dirty->supportsReset(QStringLiteral("snapping")));
         QVERIFY(dirty->supportsDiscard(QStringLiteral("snapping")));
     }
 
-    void edits_callTheOwner()
+    /// The external edit goes to the registry, Reset and Discard to the
+    /// session.
+    void edits_actOnTheRegistryAndTheSession()
     {
-        FakeOwner owner;
-        AppState state(owner.slices(), nullptr);
+        PageRegistry pages;
+        FakeSession session;
+        AppState state(pages, session, nullptr, sampleHistory(), nullptr);
         EditActions* edits = state.edits();
-        edits->beginExternal(QStringLiteral("snapping"));
+        pages.setActivePage(QStringLiteral("general"));
+        edits->beginExternal(QStringLiteral("tiling-algorithm"));
+        pages.markEdited();
         edits->endExternal();
+        QCOMPARE(pages.dirtyPages(), QStringList{QStringLiteral("tiling-algorithm")});
         edits->resetPage(QStringLiteral("general"));
         edits->discardPage(QStringLiteral("tiling"));
         edits->resetAll();
-        QCOMPARE(owner.calls,
-                 (QStringList{QStringLiteral("begin:snapping"), QStringLiteral("end"), QStringLiteral("reset:general"),
-                              QStringLiteral("discard:tiling"), QStringLiteral("resetAll")}));
+        QCOMPARE(session.calls,
+                 (QStringList{QStringLiteral("reset:general"), QStringLiteral("discard:tiling"),
+                              QStringLiteral("resetAll")}));
     }
 
-    void view_readsAndActs()
+    void view_readsAndActsOnTheRegistry()
     {
-        FakeOwner owner;
-        AppState state(owner.slices(), nullptr);
+        PageRegistry pages;
+        FakeSession session;
+        AppState state(pages, session, nullptr, sampleHistory(), nullptr);
         ViewState* view = state.view();
-        QCOMPARE(view->advancedMode(), false);
-        view->setAdvancedMode(true);
-        QCOMPARE(view->advancedMode(), true);
+        QSignalSpy modeSpy(view, &ViewState::advancedModeChanged);
+        const bool before = view->advancedMode();
+        QCOMPARE(before, pages.advancedMode());
+        view->setAdvancedMode(!before);
+        QCOMPARE(pages.advancedMode(), !before);
+        QCOMPARE(view->advancedMode(), !before);
+        QCOMPARE(modeSpy.count(), 1);
         view->navigateTo(QStringLiteral("general#rendering"));
-        QCOMPARE(owner.calls,
-                 (QStringList{QStringLiteral("advanced:1"), QStringLiteral("navigate:general#rendering")}));
+        QCOMPARE(pages.activePage(), QStringLiteral("general"));
     }
 
     void configFileAndWhatsNew_forward()
     {
-        FakeOwner owner;
-        AppState state(owner.slices(), nullptr);
+        PageRegistry pages;
+        FakeSession session;
+        AppState state(pages, session, nullptr, sampleHistory(), nullptr);
         QCOMPARE(state.configFile()->path(), QStringLiteral("/home/u/.config/plasmazones/config.json"));
         QVERIFY(state.configFile()->unreadable());
         QCOMPARE(state.whatsNew()->entries().size(), 1);
@@ -368,15 +338,11 @@ private Q_SLOTS:
         QCOMPARE(latestWhatsNewVersion({}), QString());
     }
 
-    /// A slice with no function for a read gives the default value, not a
-    /// crash.
-    void slice_withNoAccess_isEmpty()
+    void appState_withNoTransfer_hasNone()
     {
-        AppState state({}, nullptr);
-        QCOMPARE(state.dirty()->needsSave(), false);
-        QCOMPARE(state.dirty()->activeScope(), QString());
-        QCOMPARE(state.view()->advancedMode(), false);
-        state.edits()->resetAll();
+        PageRegistry pages;
+        FakeSession session;
+        AppState state(pages, session, nullptr, sampleHistory(), nullptr);
         QCOMPARE(state.transfer(), nullptr);
         QCOMPARE(state.daemon(), nullptr);
     }
@@ -384,7 +350,9 @@ private Q_SLOTS:
     void appState_givesTheDaemonAndConstantSlices()
     {
         QObject daemon;
-        AppState state({}, &daemon);
+        PageRegistry pages;
+        FakeSession session;
+        AppState state(pages, session, nullptr, sampleHistory(), &daemon);
         QCOMPARE(state.daemon(), &daemon);
         const QMetaObject& meta = AppState::staticMetaObject;
         for (const char* name : {"dirty", "edits", "view", "daemon", "transfer", "configFile", "whatsNew"}) {
@@ -499,26 +467,35 @@ private Q_SLOTS:
         QVERIFY(mainQml.contains(QStringLiteral("target: window.appState.dirty")));
     }
 
-    /// SettingsController forwards each signal of the owners to its slice.
-    void controller_forwardsTheSignals()
+    /// The composition forwards each signal of the session to its slice. The
+    /// slices that hold the registry follow its signals themselves.
+    void controller_forwardsTheSessionSignals()
     {
         const QString ctor = readSource("settings/src/controller/settingscontroller.cpp");
         for (const char* forward :
-             {"&PageRegistry::dirtyPagesChanged, m_appState->dirty(), &DirtyState::dirtyPagesChanged",
-              "&DirtyState::activeScopeChanged", "&EditActions::resetFailed", "&EditActions::discardFailed",
-              "&ViewState::advancedModeChanged", "&SettingsTransfer::imported", "&ConfigFileState::unreadableChanged",
-              "&ConfigFileState::writeFailed", "&ConfigFileState::quarantined",
+             {"&SettingsSession::pageResetFailed, m_appState->edits(), &EditActions::resetFailed",
+              "&SettingsSession::pageDiscardFailed, m_appState->edits(), &EditActions::discardFailed",
+              "&SettingsTransfer::imported, m_session.get(), &SettingsSession::adoptImportedFiles",
+              "&ConfigFileState::unreadableChanged", "&ConfigFileState::writeFailed", "&ConfigFileState::quarantined",
               "&AnimationsPageController::toastRequested, m_appState, &AppState::toastRequested",
               "&DecorationPageController::toastRequested, m_appState, &AppState::toastRequested",
               "&OverlaysPageController::toastRequested, m_appState, &AppState::toastRequested"}) {
             QVERIFY2(ctor.contains(QLatin1String(forward)), forward);
+        }
+        const QString slices = readSource("settings/src/appstate/appstate.cpp");
+        for (const char* follow : {"&PageRegistry::dirtyPagesChanged, this, &DirtyState::dirtyPagesChanged",
+                                   "&PageRegistry::activeDirtyScopeChanged, this, &DirtyState::activeScopeChanged",
+                                   "&PageRegistry::advancedModeChanged, this, &ViewState::advancedModeChanged"}) {
+            QVERIFY2(slices.contains(QLatin1String(follow)), follow);
         }
     }
 
     /// The slices emit what the shell listens to.
     void slices_emitTheirSignals()
     {
-        AppState state({}, nullptr);
+        PageRegistry pages;
+        FakeSession session;
+        AppState state(pages, session, nullptr, sampleHistory(), nullptr);
         QSignalSpy dirtySpy(state.dirty(), &DirtyState::dirtyPagesChanged);
         Q_EMIT state.dirty()->dirtyPagesChanged();
         QCOMPARE(dirtySpy.count(), 1);
