@@ -164,7 +164,10 @@ void PointerDecorationPass::pushFrameUniforms(KWin::GLShader* shader, const Poin
     if (loc.uPointerFlags >= 0) {
         // .y is the same reach the damage rect is inflated by, so a pack can
         // clamp its own extents to the edge it will actually be clipped at.
-        shader->setUniform(loc.uPointerFlags, QVector4D(hasCursorSprite ? 1.0f : 0.0f, reachDevicePx, 0.0f, 0.0f));
+        // .zw are the seeds of the last press and release, drawn once for
+        // each by the sampler.
+        shader->setUniform(loc.uPointerFlags,
+                           QVector4D(hasCursorSprite ? 1.0f : 0.0f, reachDevicePx, state.pressSeed, state.releaseSeed));
     }
     // uPointerTrail[0..31]. Entries past the filled count are pushed as ZERO
     // rather than skipped: the contract promises them zero, and a skipped
