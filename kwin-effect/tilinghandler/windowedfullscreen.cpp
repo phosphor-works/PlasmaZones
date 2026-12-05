@@ -317,6 +317,15 @@ bool TilingHandler::interceptMaximizeRequest(KWin::EffectWindow* w)
                          << "— not a tiled window, KWin keeps the request";
         return false;
     }
+    // A window that a keepPlacement rule holds in its tile or column does not
+    // take a maximize that the app or the title bar asks for, as on a snapping
+    // screen: KWin keeps the request, and the placement lock undoes it. The
+    // engine's own maximize verb does not come through here.
+    if (m_effect->placementLockHolds(w)) {
+        qCInfo(lcEffect) << "Maximize interception: declining" << windowId
+                         << ": the placement lock keeps it in its place";
+        return false;
+    }
     // The screen the strip placed it on, not wherever it sits this instant.
     // A window mid-way through a cross-screen move has already been notified
     // for its destination, and that is the strip whose focused column the
