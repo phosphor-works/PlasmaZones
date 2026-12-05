@@ -84,10 +84,10 @@ set(plasmazones_settings_SRCS
     src/search/searchproviders.h
     src/search/searchproviders.cpp
     src/utils/registryshaderpreviewbackend.h
-    src/controller/settingscontroller.h
-    src/controller/settingscontroller.cpp
+    src/app/compositionroot.h
+    src/app/compositionroot.cpp
     # Page construction and registration with the ApplicationController.
-    src/controller/settingscontroller_pageregistration.cpp
+    src/app/compositionroot_pages.cpp
     # The session: load, save, defaults, the dirty tracking and the value
     # truth of each page, Reset and Discard of a page, and the prune of
     # removed desktops and activities.
@@ -98,18 +98,18 @@ set(plasmazones_settings_SRCS
     src/services/settingssession_prune.cpp
     # Page-class predicates + shared-domain key lists both halves need (was an
     # anonymous namespace in pagestate; internal linkage cannot span two TUs).
-    src/controller/settingscontroller_pagekeys.h
-    src/controller/settingscontroller_pagekeys.cpp
+    src/pages/pagekeys.h
+    src/pages/pagekeys.cpp
     # The dynamic-workspaces surface: feature gate, cap banner, named list,
     # workspace-name rule and the chord-recorder helpers.
     # The connection of every edit signal of Settings to dirty tracking.
-    src/controller/settingsedits.h
-    src/controller/settingsedits.cpp
+    src/services/settingsedits.h
+    src/services/settingsedits.cpp
     # The cached getScreenStates answer and its refresh bookkeeping (coalescing,
     # request numbering, keep-last-on-error), split out so it unit-tests
     # without D-Bus.
-    src/controller/screenstatescache.h
-    src/controller/screenstatescache.cpp
+    src/pages/screenstatescache.h
+    src/pages/screenstatescache.cpp
     # Pure page→root scoping helpers for the animation and decoration domains
     # (root dispatch, prefix match, scoped tree diff), split from pagestate so
     # they unit-test without the whole settings-app object graph.
@@ -117,7 +117,7 @@ set(plasmazones_settings_SRCS
     src/pages/animationpagescope.cpp
     src/pages/decorationpagescope.h
     src/pages/decorationpagescope.cpp
-    # RAII begin/endExternalEdit wrapper, extracted from settingscontroller.h.
+    # RAII begin/endExternalEdit wrapper.
     src/services/externaleditscope.h
     src/services/externaleditscope.cpp
     # The active page, the mode and the dirty marks, over the static page
@@ -126,7 +126,7 @@ set(plasmazones_settings_SRCS
     src/services/pageregistry.cpp
     src/pages/pagetopology.h
     src/pages/pagetopology.cpp
-    # Per-page sub-controllers — hang off SettingsController as child QObjects,
+    # Per-page sub-controllers: child QObjects of the composition root,
     # exposing the Q_PROPERTY surface for a single settings page each.
     src/pages/animationspagecontroller.h
     src/pages/animationspagecontroller.cpp
@@ -326,7 +326,7 @@ set(plasmazones_settings_SRCS
     src/utils/triggerutils.cpp
     src/utils/virtualscreenutils.h
     src/utils/virtualscreenutils.cpp
-    # Service / utility modules extracted from SettingsController.
+    # Service and utility modules.
     src/utils/kzonesimporter.h
     src/utils/kzonesimporter.cpp
     src/services/stagingservice.h

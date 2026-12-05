@@ -12,7 +12,7 @@
 // pages are animation pages" is what stops the dirty check and the reset from
 // ever disagreeing about a page's class.
 
-#include "settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 #include "common/engineruntimenamespace.h"
 
 #include "pages/pagetopology.h"
@@ -147,7 +147,7 @@ const Settings::ConfigKeyList& animationConfigKeys()
 // AnimationPageScope / animationPageScope / animationPathUnderAny /
 // animationPathInScope / animationScopedBuiltInPaths / shaderTreeScopeDiffers
 // moved to animationpagescope.{h,cpp}: pure page→event-root scoping logic
-// with no SettingsController dependency, split out for the same reason the
+// with no dependency on the composition root, split out for the same reason the
 // decoration equivalents were (direct unit-testability without building the
 // whole settings-app object graph).
 
@@ -165,7 +165,7 @@ bool isDecorationPage(const QString& page)
 
 // decorationSurfaceRoot / decorationPathInRoot / decorationRootDiffers moved
 // to decorationpagescope.{h,cpp}: they are pure page→root scoping logic with
-// no SettingsController dependency, split out so the root dispatch and
+// no dependency on the composition root, split out so the root dispatch and
 // root-scoped diffing are directly unit-testable
 // (tests/settings/test_decoration_page_scope.cpp) without constructing
 // the whole settings-app object graph.

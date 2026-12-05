@@ -13,12 +13,12 @@
 // Virtual-parent → leaf resolution and the simple/advanced tiering both
 // derive from the live page registry (PageRegistry::resolveToLeaf; per-page
 // tiers declared at registration in
-// controller/settingscontroller_pageregistration.cpp), so there is no static
+// app/compositionroot_pages.cpp), so there is no static
 // redirect table or simple-mode allowlist to keep in sync.
 
 #include "pagetopology.h"
 #include "common/engineruntimenamespace.h"
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 #include "common/hostsettings.h"
 #include "pages/pagedata.h"
 

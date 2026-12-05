@@ -1,15 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Central controller for the standalone settings application.
-// Manages page navigation, layout CRUD (via D-Bus), screen info, and owns
-// the shared Settings instance and the page controllers.
-//
-// QML does not see this object. It builds the services, the ConfigPages with
-// the parts that each page reads, and AppState, the app-wide slices that
-// main.cpp gives the shell. SettingsSession (services/settingssession.h) owns
-// the load, the save and the dirty tracking. Page registration is
-// settingscontroller_pageregistration.cpp.
+// The composition root of the standalone settings application. It builds and
+// owns the shared Settings instance, the services, the page controllers and
+// the ConfigPages with the parts that each page reads, and AppState, the
+// app-wide slices that main.cpp gives the shell. SettingsSession
+// (services/settingssession.h) owns the load, the save and the dirty
+// tracking. Page registration is app/compositionroot_pages.cpp.
 
 #pragma once
 
@@ -49,10 +46,10 @@ class ShaderPresetStore;
 
 namespace PhosphorRules {
 // Forward-declared for the `std::unique_ptr<RuleStore>` member
-// below. The complete type is needed only in settingscontroller.cpp
+// below. The complete type is needed only in compositionroot.cpp
 // (where m_localRuleStore is constructed); pulling
 // <PhosphorRules/RuleStore.h> into the header would force
-// every consumer of this controller to re-parse the RuleStore
+// every consumer of this header to re-parse the RuleStore
 // dependency graph.
 class RuleStore;
 class RuleStoreWatcher;
@@ -118,19 +115,19 @@ class NamedWorkspaces;
 
 namespace PlasmaZones {
 
-class SettingsController : public QObject
+/// The composition root of the settings app. It builds the services, the
+/// ConfigPages with their parts, AppState and the ApplicationController, and
+/// connects them. It owns them for the life of the app. It is not a QObject:
+/// it has no signal, no slot and no data of its own. QML does not see it.
+class CompositionRoot
 {
-    Q_OBJECT
-
 public:
-    explicit SettingsController(QObject* parent = nullptr);
-    ~SettingsController() override;
+    CompositionRoot();
+    ~CompositionRoot();
 
-    /// True when a Save has something to write: a page is marked dirty.
-    bool needsSave() const
-    {
-        return m_pages->hasDirtyPages();
-    }
+    CompositionRoot(const CompositionRoot&) = delete;
+    CompositionRoot& operator=(const CompositionRoot&) = delete;
+
     /// Which page is shown and which pages are dirty.
     PageRegistry* pageRegistry() const
     {
@@ -143,11 +140,6 @@ public:
         return m_session.get();
     }
 
-    bool daemonRunning() const
-    {
-        return m_daemonController.isRunning();
-    }
-
     Settings* settings()
     {
         return &m_settings;
@@ -157,22 +149,10 @@ public:
     {
         return &m_hostSettings;
     }
-    /// The merged layout list. LayoutStore owns it, and layoutsChanged
-    /// forwards its change signal.
-    QVariantList layouts() const;
     /// The layouts of this app and the actions on them.
     LayoutStore* layoutStore() const
     {
         return m_layoutStore.get();
-    }
-
-    /// The scrolling kind vocabularies and value bounds, for a page that has
-    /// no ConfigPage yet. See scrollingConstants() (pages/scrollingconstants.h).
-    QVariantMap scrollingConstants() const;
-
-    QVariantList screens() const
-    {
-        return m_screenHelper.screens();
     }
 
     /// The Rules page controller, for the search catalog in main.cpp.
@@ -217,24 +197,12 @@ public:
         return m_monitorScope;
     }
 
-    // NOTE: customParamsForAlgorithm / setCustomParam / customParamChanged
-    // have moved to AlgorithmTuning.
-
-Q_SIGNALS:
-    void daemonRunningChanged();
-    void layoutsChanged();
-    void availableAlgorithmsChanged();
-    void screensChanged();
-    /// Emitted whenever any per-screen override map changes (set or clear,
-    /// any domain). MonitorStatePage re-reads the strip direction of the
-    /// screen on it.
-    void perScreenOverridesChanged();
-
-    /// A quick layout slot of any mode changed: an edit, a reset, a discard
-    /// or a change in the daemon. Each QuickLayoutSlots part follows it.
-    void quickLayoutSlotsChanged();
-
 private:
+    /// The parent of the pages and parts that the root builds, and the
+    /// context of the connections that it makes. Declared FIRST, so it is
+    /// destroyed LAST: its children go after every member below, in the order
+    /// they were built, and its connections are cut before them.
+    QObject m_owner;
     /// The active page, the mode and the dirty marks. Declared FIRST so it
     /// outlives every member whose teardown can still mark a page.
     std::unique_ptr<PageRegistry> m_pages = std::make_unique<PageRegistry>();
@@ -295,7 +263,7 @@ private:
     /// it, so the page stays dirty while a profile activation is staged.
     ConfigPage* m_profilesConfigPage = nullptr;
     /// Per-page sub-controllers: expose the Q_PROPERTY surface for a single
-    /// settings page each. Parented to `this`, so Qt handles cleanup via
+    /// settings page each. Parented to m_owner, so Qt handles cleanup via
     /// ~QObject AFTER the member destructors below have run. Any
     /// sub-controller that borrows a unique_ptr member (e.g., the algorithm
     /// registry for AlgorithmTuning) must instead be declared as
@@ -424,8 +392,8 @@ private:
     /// probe).
     GeneralPageController* m_generalController = nullptr;
     ConfigPage* m_generalPage = nullptr;
-    /// Parented to `this` so Qt manages lifetime. Every consumer is also a child
-    /// of this controller, and `~QObject` deletes children in INSERTION order
+    /// Parented to m_owner so Qt manages lifetime. Every consumer is also a child
+    /// of m_owner, and `~QObject` deletes children in INSERTION order
     /// (QObjectPrivate::deleteChildren walks the child list front to back — it
     /// is not a reverse walk). This registry is constructed before
     /// m_animationsPage, so it is destroyed BEFORE the page, and the page's
@@ -439,7 +407,7 @@ private:
     /// Settings-side mirror of the daemon's/compositor's surface-shader
     /// registry — drives the Decoration page's per-surface pack chains. Same
     /// parent / construction-order situation as `m_animationShaderRegistry`
-    /// above: a QObject child of `this` constructed before `m_decorationPage`,
+    /// above: a QObject child of m_owner constructed before `m_decorationPage`,
     /// so insertion-order child deletion tears the registry down FIRST and the
     /// page's non-owned registry pointer dangles through its own destruction.
     /// Safe only while `~DecorationPageController` stays `= default`.
@@ -448,12 +416,12 @@ private:
     /// Settings-side mirror of the daemon's / compositor's pointer-pack
     /// registry — the pack family the `pointer` decoration surface draws from.
     /// Same parent / construction-order situation as the two registries above:
-    /// a QObject child of `this` constructed before the page controller that
+    /// a QObject child of m_owner constructed before the page controller that
     /// borrows it, so insertion-order child deletion tears the registry down
     /// FIRST and the page's non-owned registry pointer dangles through its own
     /// destruction. Safe only while that page's destructor stays `= default`.
     PhosphorPointerShaders::PointerShaderRegistry* m_pointerShaderRegistry = nullptr;
-    /// Rules page sub-controller. Parented to `this`; owns its
+    /// Rules page sub-controller. Parented to m_owner; owns its
     /// RuleModel internally. Constructed after m_animationsPage so its
     /// dirty-tracking connection is wired in the same ctor block.
     RuleController* m_rulesPage = nullptr;
@@ -514,7 +482,7 @@ private:
     std::unique_ptr<PhosphorZones::ScrollingTemplateStore> m_localTemplateStore;
     std::unique_ptr<PhosphorZones::LayoutRegistry> m_localLayoutManager;
     PhosphorLayout::LayoutSourceBundle m_localSources;
-    /// Owned here (not parented to `this`) so destruction runs via the
+    /// Owned here (not parented to m_owner) so destruction runs via the
     /// unique_ptr reset in reverse declaration order — BEFORE the
     /// m_localAlgorithmRegistry it borrows. A QObject-child parent would
     /// destroy the loader in ~QObject, which runs AFTER the registry
@@ -547,10 +515,10 @@ private:
     /// walked by `shaderEffectUsages` for the "Used in:" reverse-lookup), so it
     /// MUST be a `unique_ptr<>` declared AFTER that registry — the unique_ptr
     /// reset (member order), not ~QObject, drives its destruction before the
-    /// borrowed registry resets. Constructed with parent `this` so registerPage
+    /// borrowed registry resets. Constructed with parent m_owner so registerPage
     /// does not adopt it to the first-destroyed m_app (double-free on close).
     /// Borrows `m_overlayShaderRegistry` too, but that registry is a QObject
-    /// child of `this` and survives until ~QObject — fine.
+    /// child of m_owner and survives until ~QObject — fine.
     std::unique_ptr<OverlaysPageController> m_overlaysPage;
 
     /// The dynamic workspaces state, the `workspaces` part of the Workspaces
@@ -568,11 +536,11 @@ private:
     // after every page controller exists (so adapter registrations carry stable
     // pointers).
     //
-    // Declared as a unique_ptr (rather than QObject child of `this`) AFTER the
+    // Declared as a unique_ptr (rather than QObject child of m_owner) AFTER the
     // page sub-controllers above so reverse-order member destruction tears down
     // m_app FIRST, while every page it tracks is still alive. Nothing here
     // dangles either way — the PageRegistry holds QPointer<PageController> and
-    // ApplicationController null-compacts its domain list, and ~SettingsController
+    // ApplicationController null-compacts its domain list, and ~CompositionRoot
     // already destroys m_profilesPage with m_app up. The ordering is for
     // determinism: m_app unregisters its tracked domains against live objects
     // instead of leaving the teardown order to self-nulling handles.
@@ -587,15 +555,14 @@ private:
     /// As a plain child it would have gone the other way — ~QObject deletes
     /// children in construction order, m_rulesPage first, leaving the store
     /// holding a dangling reference for the rest of teardown. Still
-    /// constructed with parent `this`, because registerDomain adopts a parentless
-    /// domain to m_app, which is destroyed first and would double-free it.
+    /// constructed with parent m_owner, because registerDomain adopts a
+    /// parentless domain to m_app, which is destroyed first and would
+    /// double-free it.
     /// Registered via registerDomain so its active-pointer staging
     /// participates in the framework's Save/Discard, and attached to the
     /// "profiles" page (m_profilesConfigPage), which is why it is declared
-    /// AFTER m_app:
-    /// reverse member order then destroys this controller first, with m_app still up
-    /// to unregister it, exactly as the old explicit delete at the top of the
-    /// destructor body did.
+    /// AFTER m_app: reverse member order then destroys this staging controller
+    /// first, with m_app still up to unregister it.
     std::unique_ptr<ProfilePageController> m_profilesPage;
 
     void buildApplicationController();

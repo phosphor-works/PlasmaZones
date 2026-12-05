@@ -114,7 +114,7 @@ QSet<QString> handlersFor(const QString& text, const QString& target)
 }
 
 /// The two services that the library forwards to, over the in-process
-/// registries as SettingsController builds them. Construct inside an
+/// registries as the composition root builds them. Construct inside an
 /// IsolatedConfigGuard.
 struct Services
 {
@@ -256,14 +256,14 @@ private Q_SLOTS:
         QVERIFY2(checked >= 30, qPrintable(QString::number(checked)));
     }
 
-    /// SettingsController builds the parts over the services, gives the
+    /// The composition root builds the parts over the services, gives the
     /// shell the library and the scope, and registers the three pages with
     /// passesContext.
     void controller_wiresThePages()
     {
-        const QString ctor = readSource(QStringLiteral("settings/src/controller/settingscontroller.cpp"));
-        QVERIFY(ctor.contains(QStringLiteral("new LayoutLibrary(*m_layoutStore, *m_algorithmService, this)")));
-        QVERIFY(ctor.contains(QStringLiteral("new AlgorithmCatalog(*m_algorithmService, this)")));
+        const QString ctor = readSource(QStringLiteral("settings/src/app/compositionroot.cpp"));
+        QVERIFY(ctor.contains(QStringLiteral("new LayoutLibrary(*m_layoutStore, *m_algorithmService, &m_owner)")));
+        QVERIFY(ctor.contains(QStringLiteral("new AlgorithmCatalog(*m_algorithmService, &m_owner)")));
         // Save reports a failed assignment apply through the library too.
         QVERIFY(ctor.contains(QStringLiteral("&SettingsSession::layoutOperationFailed, m_layoutLibrary")));
         for (const char* name : {"catalog", "library", "algorithms", "order"}) {
@@ -273,8 +273,7 @@ private Q_SLOTS:
             QVERIFY2(ctor.contains(QLatin1String(mode) + QStringLiteral(");")), mode);
         }
 
-        const QString reg =
-            readSource(QStringLiteral("settings/src/controller/settingscontroller_pageregistration.cpp"));
+        const QString reg = readSource(QStringLiteral("settings/src/app/compositionroot_pages.cpp"));
         for (const char* member : {"m_snappingLayoutsPage", "m_tilingLibraryPage", "m_scrollingTemplatesPage"}) {
             const int at = reg.indexOf(QStringLiteral("regPage(%1, ").arg(QLatin1String(member)));
             QVERIFY2(at >= 0, member);

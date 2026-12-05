@@ -113,11 +113,11 @@ private Q_SLOTS:
         QVERIFY(text.contains(QStringLiteral("target: dialog.runningWindows")));
     }
 
-    /// SettingsController gives RuleController each part, subscribes the
+    /// The composition root gives RuleController each part, subscribes the
     /// running windows, and registers the page with passesContext.
     void controller_givesThePartsAndRegistersThePage()
     {
-        const QString ctor = readSource("settings/src/controller/settingscontroller.cpp");
+        const QString ctor = readSource("settings/src/app/compositionroot.cpp");
         QVERIFY(ctor.contains(QStringLiteral("m_rulesPage->setParts(")));
         for (const QString& name : partNames()) {
             QVERIFY2(ctor.contains(QStringLiteral("{QStringLiteral(\"") + name + QStringLiteral("\"), part(")),
@@ -127,7 +127,7 @@ private Q_SLOTS:
         QVERIFY(ctor.contains(QStringLiteral("m_runningWindows->subscribeToDaemon(failedSubscriptions);")));
         QVERIFY(ctor.contains(QStringLiteral("m_screenAssignments->subscribeToDaemon(failedSubscriptions);")));
 
-        const QString reg = readSource("settings/src/controller/settingscontroller_pageregistration.cpp");
+        const QString reg = readSource("settings/src/app/compositionroot_pages.cpp");
         const int at = reg.indexOf(QStringLiteral("regPage(m_rulesPage, "));
         QVERIFY(at >= 0);
         const int end = reg.indexOf(QStringLiteral(";"), at);

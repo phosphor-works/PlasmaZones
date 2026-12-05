@@ -38,7 +38,7 @@ class DecorationPreviewController;
 class PointerPreviewController;
 
 /// Q_INVOKABLE surface for the "Decoration" drill-down settings pages
-/// (exposed to QML through SettingsController's `decorationPage` Q_PROPERTY;
+/// (exposed to QML as a part of the Decoration pages;
 /// this class declares invokables + signals, plus the one `setsBridge`
 /// property that hands QML the decoration-set store).
 ///
@@ -63,7 +63,7 @@ class PointerPreviewController;
 /// NOTE that NO settings page binds "": the Decoration nav has no General surface
 /// page because there is no meaningful global default (borders and title bars are
 /// window-only, and the daemon surfaces default to no decoration — see
-/// settingscontroller_pageregistration.cpp). The baseline is reachable over D-Bus
+/// app/compositionroot_pages.cpp). The baseline is reachable over D-Bus
 /// and from tests, and the resolve walk-up honours it, but the UI edits the
 /// category root cards ("window", "osd", "popup", "shell") instead. Decoration SETS
 /// deliberately neither capture nor apply a baseline for the same reason: an
@@ -74,11 +74,11 @@ class PointerPreviewController;
 /// All mutators read the tree from `ISettings::decorationProfileTree()`,
 /// mutate, and write back through `setDecorationProfileTree()`. That
 /// setter's NOTIFY (`decorationProfileTreeChanged`) is routed by
-/// `SettingsController`'s meta-object loop into the active page's dirty
+/// the meta-object loop of `SettingsSession` into the active page's dirty
 /// flag — so this controller carries NO per-page staged state:
 /// `isDirty()` / `apply()` / `discard()` are no-ops, exactly like
 /// `GeneralPageController`. Apply /
-/// Discard / Defaults are driven globally by `SettingsController`.
+/// Discard / Defaults are driven globally by `SettingsSession`.
 class DecorationPageController : public PhosphorControl::PageController
 {
     Q_OBJECT
@@ -136,7 +136,7 @@ public:
 
     // ── PhosphorControl::StagingDomain contract ───────────────────────────
     // No per-page staged state — mutations write straight to Settings and
-    // the global SettingsController dirty loop tracks them (see class doc).
+    // the global SettingsSession dirty loop tracks them (see class doc).
     bool isDirty() const override
     {
         return false;

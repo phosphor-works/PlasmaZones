@@ -15,11 +15,11 @@ include_directories(
     ${PROJECT_BINARY_DIR}/settings
 )
 
-# Ownership invariants for SettingsController's per-page config manifest.
+# Ownership invariants for the per-page config manifest.
 # Source lives under settings/ rather than config/, because it compiles the
 # settings app's page-topology TU. It is grouped under this banner because
 # what it asserts is config-key ownership, and there is no settings/ banner.
-# Compiles the page-topology and page-keys TUs directly (SettingsController
+# Compiles the page-topology and page-keys TUs directly (the composition root
 # lives in the settings executable, not a library) and only ever calls their
 # static accessors, so no moc/vtable for the class itself is needed. The
 # page-keys TU reads the workspace types, and the test walks the PhosphorConfig
@@ -28,7 +28,7 @@ include_directories(
 add_executable(test_page_owned_config_keys
     test_page_owned_config_keys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
 target_link_libraries(test_page_owned_config_keys PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
@@ -44,7 +44,7 @@ add_executable(test_page_registry
     ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
 target_link_libraries(test_page_registry PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
@@ -57,7 +57,7 @@ add_test(NAME test_page_registry COMMAND test_page_registry)
 add_executable(test_animation_controller_pages
     pages/test_animation_controller_pages.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
 target_link_libraries(test_animation_controller_pages PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
@@ -71,7 +71,7 @@ add_test(NAME test_animation_controller_pages COMMAND test_animation_controller_
 add_executable(test_decoration_surface_pages
     pages/test_decoration_surface_pages.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
 target_link_libraries(test_decoration_surface_pages PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
@@ -81,10 +81,10 @@ target_compile_definitions(test_decoration_surface_pages PRIVATE "P_SOURCE_DIR=\
 add_test(NAME test_decoration_surface_pages COMMAND test_decoration_surface_pages)
 
 # Every edit signal of Settings reaches the dirty tracking of
-# SettingsController, the HostSettings keys included. The helper lives in the
+# SettingsSession, the HostSettings keys included. The helper lives in the
 # settings executable, so the test compiles it.
 add_executable(test_settings_edits test_settings_edits.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingsedits.cpp)
+    ${PROJECT_SOURCE_DIR}/settings/src/services/settingsedits.cpp)
 target_link_libraries(test_settings_edits PRIVATE Qt6::Test Qt6::Core plasmazones_core)
 add_test(NAME test_settings_edits COMMAND test_settings_edits)
 
@@ -913,7 +913,7 @@ add_executable(test_page_slices
     ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
 target_link_libraries(test_page_slices PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::DBus plasmazones_core
@@ -944,7 +944,7 @@ set(PZ_TEST_LAYOUT_STORE_LIBS Qt6::Test Qt6::Core Qt6::Gui Qt6::DBus plasmazones
 set(PZ_TEST_SCREEN_ASSIGNMENTS_SOURCES
     ${PROJECT_SOURCE_DIR}/settings/src/pages/screenassignments.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/settingscatalog.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/screenstatescache.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/screenstatescache.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/stagingservice.cpp
     ${PZ_TEST_LAYOUT_STORE_SOURCES}
 )
@@ -961,7 +961,7 @@ add_executable(test_layout_library_parts
     ${PROJECT_SOURCE_DIR}/settings/src/pages/placementorder.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/algorithmservice.cpp
     # isLibraryPage, and what the page keys link with.
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
     ${PZ_TEST_LAYOUT_STORE_SOURCES}
@@ -990,8 +990,8 @@ add_executable(test_settings_session
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_pagestate.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_pagereset.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_prune.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingsedits.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/services/settingsedits.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/stagingservice.cpp
@@ -1048,7 +1048,7 @@ add_executable(test_app_state
     ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/externaleditscope.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagetopology.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/settingscontroller_pagekeys.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/pagekeys.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pages/pagedata.cpp
 )
 target_link_libraries(test_app_state PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml Qt6::DBus plasmazones_core
@@ -1148,7 +1148,7 @@ target_link_libraries(test_rule_picker_options
 add_test(NAME test_rule_picker_options COMMAND test_rule_picker_options)
 
 # Decoration page→root scoping helpers (decorationpagescope.{h,cpp}): the pure
-# dispatch/prefix/diff logic behind SettingsController's per-page decoration
+# dispatch/prefix/diff logic behind the composition root's per-page decoration
 # Reset/Discard/dirty branches, compiled directly (it lives in the
 # plasmazones-settings executable). Pure QString + DecorationProfileTree — no
 # controller construction needed.
@@ -1189,8 +1189,8 @@ add_test(NAME test_animation_page_scope COMMAND test_animation_page_scope)
 # D-Bus dependency, so the test drives it directly.
 add_executable(test_screen_states_cache
     test_screen_states_cache.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/screenstatescache.h
-    ${PROJECT_SOURCE_DIR}/settings/src/controller/screenstatescache.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/screenstatescache.h
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/screenstatescache.cpp
 )
 target_link_libraries(test_screen_states_cache
     PRIVATE

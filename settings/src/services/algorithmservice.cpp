@@ -193,8 +193,8 @@ AlgorithmService::AlgorithmService(Settings& settings, PhosphorTiles::AlgorithmR
     , m_loader(&loader)
 {
     // When scripted algorithms change (hot-reload), notify UI consumers.
-    // Forwarded to SettingsController via a signal-to-signal connect in its
-    // constructor so QML's availableAlgorithmsChanged binding stays stable.
+    // The composition root connects it to each consumer that follows the
+    // algorithm list.
     connect(m_loader, &PhosphorTiles::ScriptedAlgorithmLoader::algorithmsChanged, this,
             &AlgorithmService::availableAlgorithmsChanged);
 }
@@ -202,10 +202,10 @@ AlgorithmService::AlgorithmService(Settings& settings, PhosphorTiles::AlgorithmR
 AlgorithmService::~AlgorithmService()
 {
     // Disconnect all pending algorithm registration watchers. The registry
-    // is owned by SettingsController (m_localAlgorithmRegistry) and is
+    // is owned by the composition root (m_localAlgorithmRegistry) and is
     // destroyed after this destructor body runs thanks to the reverse-order
     // member-destruction invariant (AlgorithmService unique_ptr declared
-    // AFTER the registry unique_ptr in SettingsController). Eager disconnect
+    // AFTER the registry unique_ptr in CompositionRoot). Eager disconnect
     // keeps the window between here and ~unique_ptr closed so any in-flight
     // watcher signal queued mid-destruction cannot fire into a
     // half-destructed service.

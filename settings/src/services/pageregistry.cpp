@@ -3,7 +3,7 @@
 
 #include "pageregistry.h"
 
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 #include "pages/pagetopology.h"
 
 #include <PhosphorControl/ApplicationController.h>

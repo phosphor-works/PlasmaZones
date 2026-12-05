@@ -192,7 +192,12 @@ public:
     /// signal into a value-blind edit. Call once, before the pages that bind
     /// Settings connect, so that an edit is marked before they rebind.
     void connectSettingsEdits();
-    /// Subscribes to the daemon's settings, readiness and rule broadcasts.
+    /// An edit of the quick layout slots of one mode: marks the page and
+    /// announces the change, so that the slot cards of every mode refresh.
+    void markQuickLayoutSlotsEdited();
+
+    /// Subscribes to the daemon's settings, readiness, rule and quick layout
+    /// slot broadcasts.
     /// Each failed subscription is appended to @p failed.
     void subscribeToDaemon(QStringList& failed);
 
@@ -260,7 +265,8 @@ Q_SIGNALS:
     /// run without it (on defaults, or on what it migrated from a legacy INI
     /// file). @p backupPath is where the old file went.
     void configQuarantined(const QString& backupPath);
-    /// A Reset, a Discard or the factory reset staged quick layout slots.
+    /// A quick layout slot of any mode changed: an edit, a reset, a discard
+    /// or a change in the daemon. Each QuickLayoutSlots part follows it.
     void quickLayoutSlotsChanged();
 
     /// Internal forwarder for the Settings-NOTIFY meta-object loop — see
@@ -316,7 +322,7 @@ private:
     /// clean page for a reset that never happened. Shared by per-page Reset and
     /// defaults() — quick slots are daemon-backed, so Settings::reset() cannot
     /// clear them. @p wireMode is an AssignmentEntry::Mode value on the wire (see
-    /// the QuickSlotMode* constants in settingscontroller_pagekeys.h).
+    /// the QuickSlotMode* constants in pages/pagekeys.h).
     bool stageQuickSlotClears(int wireMode, bool& stagedAny);
     /// The order of the Priority page @p page, or null for another page.
     PlacementOrder* placementOrderFor(const QString& page) const;

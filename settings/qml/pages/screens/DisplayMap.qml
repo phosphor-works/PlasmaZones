@@ -33,7 +33,7 @@ ColumnLayout {
     // (variant list), `physicalScreenId(name)` and `physicalScreenResolution(id)`
     // (Q_INVOKABLE), plus the `screensChanged` signal the override-dot refresh
     // below relies on. The `scope` part of a per-monitor page (MonitorScope)
-    // and SettingsController satisfy all of these.
+    // satisfies all of these.
     required property var appSettings
     // When true, collapse virtual screens ("id/vs:0") to their physical
     // parent — per-monitor settings groups always scope by physical output.

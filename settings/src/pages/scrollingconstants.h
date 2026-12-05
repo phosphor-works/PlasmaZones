@@ -9,7 +9,7 @@ namespace PlasmaZones {
 
 /// The scrolling kind vocabularies, steps and value bounds, from
 /// ConfigDefaults. See the definition for what the map holds and why.
-/// SettingsController::scrollingConstants gives it to the pages that do not
+/// The composition root gives it to the pages that do not
 /// have a ConfigPage yet, and a scrolling ConfigPage gives it as its
 /// `scrollingConstants` part.
 QVariantMap scrollingConstants();

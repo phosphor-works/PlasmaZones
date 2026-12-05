@@ -22,7 +22,7 @@ class Settings;
 
 namespace PlasmaZones {
 
-/// Algorithm registry / loader surface extracted from SettingsController.
+/// The algorithm registry and loader surface of the settings app.
 ///
 /// Owns the Q_INVOKABLE-facing helpers for the scripted-algorithm lifecycle:
 ///   * Catalog queries (availableAlgorithms, generateAlgorithmPreview,
@@ -35,15 +35,14 @@ namespace PlasmaZones {
 ///     times out after 10 s via algorithmOperationFailed.
 ///
 /// Does NOT own the registry or the scripted-algorithm loader — those stay
-/// as `std::unique_ptr` members on SettingsController. The service holds raw
-/// pointers passed in at construction time. SettingsController must declare
+/// as `std::unique_ptr` members of CompositionRoot. The service holds raw
+/// pointers passed in at construction time. CompositionRoot must declare
 /// the `std::unique_ptr<AlgorithmService>` AFTER the registry / loader so
 /// reverse-order member destruction tears down the service (disconnecting
 /// its watchers) BEFORE the borrowed registry / loader unique_ptrs reset.
 ///
-/// Signals are forwarded to SettingsController via signal-to-signal connects
-/// so QML-facing SettingsController::availableAlgorithmsChanged /
-/// ::algorithmCreated / ::algorithmOperationFailed remain the public surface.
+/// The composition root connects availableAlgorithmsChanged straight to each
+/// consumer that follows the algorithm list.
 class AlgorithmService : public QObject
 {
     Q_OBJECT

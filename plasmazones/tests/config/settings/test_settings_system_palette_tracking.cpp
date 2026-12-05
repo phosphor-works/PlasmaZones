@@ -108,7 +108,7 @@ private Q_SLOTS:
 
         QSignalSpy highlightSpy(&settings, &Settings::highlightColorChanged);
 
-        // There is no SettingsController unit-test target, so the controller
+        // The session has its own test (test_settings_session), but the session
         // side of the phantom-dirty fix (onSettingsPropertyChanged early-
         // returns while the flag is up) is covered here by pinning the flag
         // contract it depends on: isAnnouncingPaletteChange() must be TRUE

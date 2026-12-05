@@ -53,7 +53,7 @@ QString addRule(RuleController& controller, const QVariantMap& match, const QVar
     return controller.addRuleFromJson(rule);
 }
 
-/// A `SettingsController::screens` entry. A zero size leaves the device-pixel
+/// A `ScreenHelper::screens` entry. A zero size leaves the device-pixel
 /// keys out, as ScreenHelper does when the daemon answered none. @p known is
 /// ScreenHelper's `pixelSizeKnown`: false for the daemon's estimate.
 QVariantMap screenJson(const QString& name, int pixelWidth = 0, int pixelHeight = 0, bool known = true)

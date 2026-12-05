@@ -871,7 +871,7 @@ SettingsFlickable {
                     // A staged empty id collapses to key ABSENCE on the way in,
                     // so an absent key on a staged entry is the echo of a
                     // staged clear. getStagedAssignment's declaration in
-                    // settingscontroller.h is the authoritative statement.
+                    // services/stagingservice.h is the authoritative statement.
                     localLayoutCleared = staged.layoutId === undefined;
                     localAlgorithmCleared = staged.algorithmId === undefined;
                     // Both slots count as touched whenever an entry is staged,

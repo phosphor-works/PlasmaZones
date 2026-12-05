@@ -495,7 +495,7 @@ void EditorTemplateModel::beginWidthDrag()
 
 QVariantMap EditorTemplateModel::scrollingConstants() const
 {
-    // Editor-process sibling of SettingsController::scrollingConstants(),
+    // Editor-process sibling of PlasmaZones::scrollingConstants() in the settings app,
     // trimmed to the keys the template canvas and panel actually read. Same
     // spellings as the settings-side map so form logic stays portable
     // between the two processes.

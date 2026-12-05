@@ -37,7 +37,7 @@ import org.phosphor.control
  * falls back to.
  *
  * Every chord is checked against the other PlasmaZones global chords before
- * it is taken (SettingsController::workspaceShortcutConflict), so one chord
+ * it is taken (ShortcutRecorder::conflict), so one chord
  * never names two actions.
  */
 SettingsFlickable {

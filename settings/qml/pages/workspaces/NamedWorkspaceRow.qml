@@ -307,7 +307,7 @@ ExpandableRowDelegate {
             // the target monitor's own workspace count at the moment it
             // places the workspace, which is typically far lower and which
             // the settings app is never told (see
-            // SettingsController::workspacesDesktopCap). The control is
+            // NamedWorkspaces::desktopCap). The control is
             // therefore worded as a PREFERENCE (the tooltip says the number is
             // clamped to the monitor's list) rather than pretending the offered
             // range is all reachable.

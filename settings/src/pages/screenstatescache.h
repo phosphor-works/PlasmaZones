@@ -10,7 +10,7 @@
 namespace PlasmaZones {
 
 /// The settings app's copy of the daemon's getScreenStates answer, and the
-/// bookkeeping that keeps it current. SettingsController makes the D-Bus
+/// bookkeeping that keeps it current. ScreenAssignments makes the D-Bus
 /// call. This class decides what the replies do, so it unit-tests without a
 /// daemon: a burst of schedule() calls folds into one refreshDue(), each
 /// request is numbered so a reply to an older one still in flight is

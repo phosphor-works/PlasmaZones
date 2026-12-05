@@ -35,7 +35,7 @@ struct SingleInstanceIds
  * on destruction.
  *
  * Intended to be owned by the QObject it exports (e.g. an EditorController
- * or SettingsController); declaration order places the member dtor before
+ * or SettingsLaunchController); declaration order places the member dtor before
  * the QObject base dtor, so the D-Bus export is cleanly torn down while the
  * owner is still a valid QObject.
  *

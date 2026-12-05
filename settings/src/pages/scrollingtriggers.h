@@ -28,7 +28,7 @@ namespace PlasmaZones {
 /// sentinel, because canonicalWheelTriggerList drops it.
 ///
 /// Dirty tracking: all three lists are Q_PROPERTY on Settings, so the
-/// meta-object loop of SettingsController already drives the dirty mark. This
+/// meta-object loop of SettingsSession already drives the dirty mark. This
 /// object only forwards the change signals to QML, and caches the derived
 /// values so that they fire only when they change.
 class ScrollingTriggers : public QObject

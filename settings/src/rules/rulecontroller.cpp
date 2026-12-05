@@ -470,8 +470,8 @@ void RuleController::revert()
     // dropping the staged edits.
     //
     // Tag this fetch explicitly as fromRevert=true so the reply handler
-    // emits revertFinished. SettingsController connects a PERMANENT listener
-    // to it (settingscontroller.cpp, next to the rulesLoaded and applyResult
+    // emits revertFinished. The composition root connects a PERMANENT listener
+    // to it (app/compositionroot.cpp, next to the rulesLoaded and applyResult
     // ones) which re-derives the page's dirty state from userRulesDirty, so a
     // failed revert re-adds the "rules" entry that the surrounding
     // setNeedsSave(false) blanket-clear had dropped, and a successful one

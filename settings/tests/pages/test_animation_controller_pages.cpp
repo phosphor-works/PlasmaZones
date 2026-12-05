@@ -6,7 +6,7 @@
  * @brief The animation event pages and Animations > Presets, ConfigPages with
  *        the animations controller as their `shaders` part.
  *
- * SettingsController makes one ConfigPage for each id of
+ * The composition root makes one ConfigPage for each id of
  * animationControllerPageIds() and registers each one by its id. These cases
  * pin that the list, the registration and the QML agree: an id that the
  * registration names but the list does not have is a null page at startup,
@@ -20,8 +20,8 @@
 #include <QSet>
 #include <QTest>
 
-#include "controller/settingscontroller.h"
-#include "controller/settingscontroller_pagekeys.h"
+#include "app/compositionroot.h"
+#include "pages/pagekeys.h"
 
 using namespace PlasmaZones;
 
@@ -43,7 +43,7 @@ QList<std::pair<QString, QString>> registeredPages()
     static const QRegularExpression kCall(
         QStringLiteral("regPage\\(m_animationControllerPages\\.value\\(QStringLiteral\\(\"([^\"]+)\"\\)\\),"
                        "[^;]*?QStringLiteral\\(\"(pages/[^\"]+\\.qml)\"\\)"));
-    const QString src = readSource(QStringLiteral("src/controller/settingscontroller_pageregistration.cpp"));
+    const QString src = readSource(QStringLiteral("src/app/compositionroot_pages.cpp"));
     QList<std::pair<QString, QString>> out;
     auto it = kCall.globalMatch(src);
     while (it.hasNext()) {

@@ -8,7 +8,7 @@
 //
 // settingssession_pagestate.cpp answers "what is dirty", this file answers
 // "put this one page back". The page-class predicates and shared-domain key
-// lists both halves need live in settingscontroller_pagekeys.h.
+// lists both halves need live in pages/pagekeys.h.
 
 #include "settingssession.h"
 #include "common/engineruntimenamespace.h"
@@ -22,7 +22,7 @@
 #include "services/externaleditscope.h"
 #include "services/pageregistry.h"
 #include "services/stagingservice.h"
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 #include "pages/pagetopology.h"
 
 #include <PhosphorEngineRuntime/Logging.h>
@@ -43,7 +43,7 @@ namespace {
 
 // Reset/Discard-only helpers: nothing outside this TU uses them, so internal
 // linkage is the right default. (orderingPageKind / isShortcutsPage / ScopedFlag
-// are NOT here: they live in settingscontroller_pagekeys.h so the dirty check,
+// are NOT here: they live in pages/pagekeys.h so the dirty check,
 // the reset and the discard read one definition.)
 
 // The animation shader tree and the decoration profile tree are unrelated types

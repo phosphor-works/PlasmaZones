@@ -10,7 +10,7 @@
  * manifest that its data replaced, that the Behavior rows write through the
  * page, that NamedWorkspaces owns whether the feature runs and gives the
  * named list and the name rule, and that the page QML reads its parts and not
- * settingsController. SettingsController keeps the dirty mark, Reset and
+ * settingsController. SettingsSession keeps the dirty mark, Reset and
  * Discard of these pages (ConfigPage::isDirty is always false).
  */
 

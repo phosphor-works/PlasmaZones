@@ -78,7 +78,7 @@ QString translatedProseList(const QStringList& items)
     return joined;
 }
 
-/// The device-pixel size of @p screen (a `SettingsController::screens` map)
+/// The device-pixel size of @p screen (a `ScreenHelper::screens` map)
 /// when the daemon's rules see one: the compositor's report, or the seeded
 /// size, the one last accepted for that monitor in this session or an
 /// earlier one (`pixelSizeKnown`). The estimate the daemon's getScreenInfo
@@ -158,7 +158,7 @@ bool namesScreenPositively(const MatchExpression& match)
 }
 
 /// True when @p pin (a ScreenId condition's value) names @p screen (a
-/// `SettingsController::screens` map), ignoring case as the rule engine's
+/// `ScreenHelper::screens` map), ignoring case as the rule engine's
 /// Equals does: the screen's effective id, its stable id, or for a virtual
 /// screen the monitor it is part of. The last is how the daemon carries a
 /// monitor's rules to its virtual screens (the physical-id retry, run only
@@ -177,7 +177,7 @@ bool pinNamesScreen(const QString& pin, const QVariantMap& screen)
         && same(PhosphorIdentity::VirtualScreenId::extractPhysicalId(name));
 }
 
-/// A short name for @p screen (a `SettingsController::screens` map) to lead a
+/// A short name for @p screen (a `ScreenHelper::screens` map) to lead a
 /// sentence with: make and model, else the connector. displayLabel is not
 /// used because it carries the LOGICAL size, which would sit beside the
 /// device-pixel size the sentence states.

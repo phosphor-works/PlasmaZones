@@ -15,7 +15,7 @@ class SettingsLaunchController;
  *
  * Implements the `org.phosphor_works.Facet` interface documented in
  * `data/dbus/org.phosphor_works.Facet.xml`. Forwards calls to the parent
- * `SettingsLaunchController` so the `SettingsController` domain object stays
+ * `SettingsLaunchController` so the composition root stays
  * free of transport/Q_SCRIPTABLE concerns.
  *
  * Lifetime: constructed as a child of the launch controller; automatically

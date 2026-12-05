@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "searchproviders.h"
-#include "controller/settingscontroller.h"
+#include "services/layoutstore.h"
 #include "rules/rulecontroller.h"
 #include "pages/profilepagecontroller.h"
 #include "stores/profilestore.h"
@@ -20,11 +20,11 @@ namespace PlasmaZones {
 QVector<SearchEntry> LayoutsSearchProvider::searchEntries() const
 {
     QVector<SearchEntry> out;
-    if (m_controller == nullptr) {
+    if (m_source == nullptr) {
         return out;
     }
 
-    const QVariantList layouts = m_controller->layouts();
+    const QVariantList layouts = m_source->layouts();
     out.reserve(layouts.size());
     for (const QVariant& v : layouts) {
         const QVariantMap m = v.toMap();
@@ -67,13 +67,10 @@ QVector<SearchEntry> LayoutsSearchProvider::searchEntries() const
 QVector<SearchEntry> RulesSearchProvider::searchEntries() const
 {
     QVector<SearchEntry> out;
-    if (m_controller == nullptr) {
+    if (m_source == nullptr) {
         return out;
     }
-    RuleController* page = m_controller->rulesPage();
-    if (page == nullptr) {
-        return out;
-    }
+    RuleController* page = m_source;
     RuleModel* model = page->model();
     if (model == nullptr) {
         return out;
@@ -112,11 +109,11 @@ QVector<SearchEntry> RulesSearchProvider::searchEntries() const
 QVector<SearchEntry> ProfilesSearchProvider::searchEntries() const
 {
     QVector<SearchEntry> out;
-    if (m_controller == nullptr) {
+    if (m_source == nullptr) {
         return out;
     }
-    ProfilePageController* page = m_controller->profilesPage();
-    if (page == nullptr || page->bridge() == nullptr) {
+    const ProfilePageController* page = m_source;
+    if (page->bridge() == nullptr) {
         return out;
     }
 

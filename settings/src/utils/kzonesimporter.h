@@ -9,8 +9,8 @@
 namespace PlasmaZones::KZonesImporter {
 
 /// Result of a KZones → PlasmaZones import operation. Emitted back to
-/// QML via `SettingsController::kzonesImportFinished(count, message)`;
-/// the `pendingSelectLayoutId` is stashed on SettingsController so the
+/// QML via `LayoutLibrary::kzonesImportFinished(count, message)`;
+/// the `pendingSelectLayoutId` is stashed on LayoutStore so the
 /// next D-Bus-driven layout refresh selects the first imported layout.
 struct ImportResult
 {

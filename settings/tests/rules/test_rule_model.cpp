@@ -1191,7 +1191,7 @@ void TestRuleModel::animationOverridesSummariseWithTheirEvent()
     // The three per-event animation overrides key their slot on the event, so
     // one rule legitimately carries two of each; without the event in the
     // label the two summarise identically. The event resolver is the lookup
-    // SettingsController wires from the animations page; here it is a stub
+    // The composition root wires from the animations page; here it is a stub
     // that maps the path to a fixed word so the prefix is observable.
     Rule rule;
     rule.id = QUuid::createUuid();

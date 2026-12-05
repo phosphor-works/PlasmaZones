@@ -14,7 +14,7 @@ PageAdapter::~PageAdapter() = default;
 
 bool PageAdapter::isDirty() const
 {
-    // Dirty tracking is global in PlasmaZones — SettingsController.needsSave
+    // Dirty tracking is global in PlasmaZones. SettingsSession::needsSave
     // flows through SettingsStagingDomain (see settingsstagingdomain.h),
     // which is registered alongside these adapters on the same
     // ApplicationController. Adapter pages stay clean so the global dirty

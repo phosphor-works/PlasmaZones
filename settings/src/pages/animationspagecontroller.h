@@ -904,7 +904,7 @@ Q_SIGNALS:
     void stockSuppressedEventsChanged();
 
     /// Emitted whenever `hasPendingChanges()` may have flipped. The
-    /// SettingsController's slot calls `setNeedsSave(true)` when there
+    /// The slot that the composition root connects calls `setNeedsSave(true)` when there
     /// are pending changes; emits with `false`-equivalent state on
     /// commit/revert too so the slot can re-evaluate.
     void pendingChangesChanged();
@@ -922,21 +922,21 @@ public:
     // standard "Discard" button still reverts this session's changes. Dirty
     // state is VALUE-based: the live timing and shader trees compared against
     // their committed baselines, with no snapshot map to keep in step. Kept in
-    // its own block as the dedicated SettingsController integration surface.
+    // its own block as the dedicated SettingsSession integration surface.
 
     /// True iff there are unsaved changes the user could still discard.
     bool hasPendingChanges() const;
 
     /// Advance the committed baseline — every change so far is now "saved."
-    /// Called from apply(); SettingsController::save() deliberately does NOT
+    /// Called from apply(); SettingsSession::save() deliberately does NOT
     /// call it (that would double-dispatch, see
-    /// settingscontroller_lifecycle.cpp).
+    /// services/settingssession.cpp).
     void commitPending();
 
     /// Re-evaluate the value-based dirty state after an external commit point the
     /// controller cannot observe on its own — chiefly Settings::save()'s
     /// captureBaseline, which advances committedShaderProfileTree() without moving
-    /// the live tree (so no shaderProfileTreeChanged fires). SettingsController::
+    /// the live tree (so no shaderProfileTreeChanged fires). SettingsSession::
     /// save() calls this right after m_settings.save(); the dirtyChanged forwarder
     /// gates on an actual flip so a no-op refresh is free.
     void refreshDirtyState();
@@ -951,7 +951,7 @@ public:
     /// `ShaderSetStore::notifyLiveStateChanged()` so an OPEN page rebinds.
     ///
     /// @return true always. The signature is kept because
-    /// `SettingsController::load()` shares one shape across pages; there is no
+    /// `SettingsSession::load()` shares one shape across pages; there is no
     /// longer a partial-failure mode to report, since nothing here touches the
     /// filesystem.
     bool revertPending();

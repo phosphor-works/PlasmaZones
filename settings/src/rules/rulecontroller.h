@@ -39,10 +39,10 @@ namespace PlasmaZones {
  *      re-fetch leaves the page dirty rather than silently dropping the edits.
  *
  * Dirty-tracking + revert/commit mirror `AnimationsPageController`'s
- * pending-changes contract: `SettingsController` reconciles its dirty state
+ * pending-changes contract: `SettingsSession` reconciles its dirty state
  * value-based off `dirtyChanged` (reattributeRuleDirty), the framework's
  * StagingDomain drives `apply()` (which dispatches `asyncCommit`) and
- * `discard()`, and `SettingsController`'s load path drives `revert()`.
+ * `discard()`, and the load path of `SettingsSession` drives `revert()`.
  *
  * The controller is the only thing on the settings side that knows the D-Bus
  * shape; the model and QML never touch the wire.
@@ -233,7 +233,7 @@ public:
     /// would otherwise freeze the whole Settings window).
     ///
     /// This is the live save path: `apply()` (the StagingDomain slot
-    /// `SettingsController::save()` drives) dispatches through
+    /// `SettingsSession::save()` drives) dispatches through
     /// `asyncCommit(false)`, and the daemon-changed banner forces an
     /// overwrite via `asyncCommit(true)`. Refuses (emits
     /// `applyResult(false, …)`, leaves the page dirty) when
@@ -248,8 +248,8 @@ public:
     /// if the re-fetch succeeded; if the daemon is unreachable the staged
     /// edits are left in place (there is nothing authoritative to reload
     /// to), and `daemonReachable` is cleared so the page surfaces the
-    /// failure. Called by `SettingsController::adoptOnDiskState()` (load,
-    /// global Discard, settings import), `SettingsController::defaults()`,
+    /// failure. Called by `SettingsSession::adoptOnDiskState()` (load,
+    /// global Discard, settings import), `SettingsSession::defaults()`,
     /// and `discard()`.
     ///
     /// @note While the revert fetch is in flight, any in-QML edits to rules
@@ -264,7 +264,7 @@ public:
     ///
     /// Q_INVOKABLE so the "Discard and reload" affordance on the
     /// daemonChangedWhileDirty banner can drive it directly; the
-    /// revertFinished re-marking in SettingsController is wired off the
+    /// revertFinished re-marking in SettingsSession is wired off the
     /// signal, so it fires regardless of whether QML or load() calls this.
     Q_INVOKABLE void revert();
 
@@ -272,7 +272,7 @@ public:
     //
     // The Rules page stages into this model. This value-based query compares the
     // current model to the last daemon-synced snapshot (`m_savedRules`) so
-    // `SettingsController` can tell whether the staged rules differ.
+    // `SettingsSession` can tell whether the staged rules differ.
 
     /// True iff the (non-managed) user rules differ from the last synced
     /// snapshot, including order (drives the Rules page's dirty state).
@@ -291,7 +291,7 @@ public:
     /// settings side's reset of rules.json (the dropped per-mode disable
     /// rules) instead of writing its stale copy back on its next save. It
     /// creates and removes no rule. The daemon broadcasts rulesChanged only
-    /// when the reloaded set differs; SettingsController::defaults() pairs
+    /// when the reloaded set differs; SettingsSession::defaults() pairs
     /// this with revert() to reload the model.
     void resetManagedDefaults();
 
@@ -386,7 +386,7 @@ public:
     /// Read-only per-monitor summary for the overview strip. Each entry:
     /// `{ screenId, layoutName, engineEnabled, ruleCount, assigned, locked }`
     /// (`locked` is true when a LockContext rule locks the monitor's layout).
-    /// @p screens is the `SettingsController::screens` list (each a map with a
+    /// @p screens is the `ScreenHelper::screens` list (each a map with a
     /// `name` field, and a `screenId` fallback) so the overview can list every
     /// connected monitor — including ones with no rule at all (the "Not
     /// assigned" tile). Its `pixelWidth` / `pixelHeight` give the screen's
@@ -396,7 +396,7 @@ public:
     /// Every tile describes what the STAGED rules do to that screen in its
     /// current state: each rule's whole match is evaluated against a query
     /// built from the screen's shape, the colour-scheme provider, and the
-    /// matching @p screenStates entry (`SettingsController::screenStates`:
+    /// matching @p screenStates entry (`ScreenAssignments::screenStates`:
     /// `screenId`, `virtualDesktop`, `activity`, `tiledWindowCount`). The
     /// layout and lock come from the daemon's own slot resolvers
     /// (LayoutRegistry::resolveRuleSlots / resolveLockRule).
@@ -405,7 +405,7 @@ public:
 
     /// Plain-prose note on the current device-pixel size and nearest aspect
     /// ratio of each screen @p matchJson pins (RuleModel::screenIdsOf), read
-    /// from @p screens (the `SettingsController::screens` list). A pinned
+    /// from @p screens (the `ScreenHelper::screens` list). A pinned
     /// monitor split into virtual screens is named through each of them. The
     /// daemon retries a virtual screen against its monitor's rules only when
     /// the virtual screen's own rules fill no slot, and on that retry the
@@ -544,7 +544,7 @@ Q_SIGNALS:
     /// call (Discard). `success` is true iff the re-fetch landed and the
     /// staged edits were dropped; false on a D-Bus / daemon error, in which
     /// case the staged edits are intentionally preserved (the page stays
-    /// dirty). SettingsController holds a PERMANENT listener (its
+    /// dirty). The composition root holds a PERMANENT listener (its
     /// constructor) that re-derives the rule-backed pages' dirty state by
     /// value on every emission, so a failed revert re-badges the Rules page
     /// after the caller's `setNeedsSave(false)` blanket-clear and a

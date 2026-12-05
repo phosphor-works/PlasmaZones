@@ -127,7 +127,7 @@ void PlasmaZonesEffect::ensureSurfaceRegistryPaths()
     // overriding a bundled one ("border", "shadow") was silently shadowed in
     // the compositor while the daemon honoured it. Every sibling that feeds a
     // pack registry reverses for exactly this reason (shader_warmup.cpp,
-    // animationbootstrap.cpp, settingscontroller.cpp, ShaderRegistry).
+    // animationbootstrap.cpp, compositionroot.cpp, ShaderRegistry).
     QStringList paths;
     QStringList bases = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
     std::reverse(bases.begin(), bases.end());

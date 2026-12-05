@@ -413,7 +413,7 @@ bool AnimationsPageController::setShaderOverride(const QString& path, const QStr
 
     // Standard pattern: write through Settings::setShaderProfileTree.
     // The shaderProfileTreeJson Q_PROPERTY emits NOTIFY, the
-    // SettingsController meta-object loop catches it. No per-edit
+    // SettingsSession meta-object loop catches it. No per-edit
     // notify here, no snapshot, no custom dirty plumbing.
     ShaderProfile profile;
     profile.effectId = effectId;

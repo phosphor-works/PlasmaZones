@@ -97,8 +97,8 @@ void ScreenHelper::setMonitorDisabled(PhosphorZones::AssignmentEntry::Mode mode,
                                       bool disabled)
 {
     // Settings::setDisabledMonitors fires ISettings::disabledMonitorsChanged(mode)
-    // when the canonicalised list actually changes. SettingsController forwards
-    // that signal to QML, so ScreenHelper only needs to mark the page dirty.
+    // when the canonicalised list actually changes. The pages read
+    // that signal from Settings, so ScreenHelper only needs to mark the page dirty.
     const bool ok = setMonitorDisabledFor(m_settings, mode, screenName, disabled, [this]() {
         Q_EMIT needsSave();
     });

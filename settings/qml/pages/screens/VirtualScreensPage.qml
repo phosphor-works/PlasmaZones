@@ -517,7 +517,7 @@ SettingsFlickable {
     // per-page Reset/Discard of this page (which revert the staged VS configs
     // and change the dirty set even when other pages keep the global flag
     // dirty). The `virtualScreens` part emits stagingChanged on each change
-    // of the dirty set of SettingsController. Unconditional is safe: every editor mutation stages immediately
+    // of the dirty set of PageRegistry. Unconditional is safe: every editor mutation stages immediately
     // (_stageCurrentConfig), so _refreshConfig always reads back the staged
     // value that mirrors _pendingScreens — never clobbering an in-progress edit.
     Connections {

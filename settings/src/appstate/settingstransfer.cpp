@@ -687,7 +687,7 @@ bool SettingsTransfer::importAll(const QString& filePath)
         // One asymmetry worth knowing: the rules revert inside is ASYNC, so the
         // success toast is raised before it resolves. A failed re-fetch still
         // surfaces, through the permanent revertFinished listener in
-        // settingscontroller.cpp, which re-badges the Rules page rather than
+        // app/compositionroot.cpp, which re-badges the Rules page rather than
         // reporting through this return value.
         Q_EMIT imported();
     }

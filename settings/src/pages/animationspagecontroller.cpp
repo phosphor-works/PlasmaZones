@@ -55,7 +55,7 @@ AnimationsPageController::AnimationsPageController(PhosphorAnimationShaders::Ani
     // Id is the headless staging-domain identity, deliberately distinct from
     // the "animations" sidebar nav-parent. The controller is wired into the
     // framework via registerDomain() (NOT registerPage) — see the
-    // registration site in settingscontroller_pageregistration.cpp. Keeping
+    // registration site in app/compositionroot_pages.cpp. Keeping
     // the two ids separate means QML / D-Bus callers can address the nav
     // parent ("animations", which redirects to "animations-general") without
     // colliding with this staging controller's own identity.
@@ -540,7 +540,7 @@ void AnimationsPageController::commitPending()
     const bool had = hasPendingChanges();
     // No shader-tree flag to clear: tree dirtiness is value-based now. The tree's
     // committed baseline is refreshed by Settings::save() (captureBaseline), which
-    // runs in the same apply pass; SettingsController::save() calls
+    // runs in the same apply pass; SettingsSession::save() calls
     // refreshDirtyState() afterwards so this controller re-evaluates once the
     // baseline has caught up (apply() may run before the settings save in the
     // domain walk, leaving the tree transiently "divergent" here).
@@ -572,7 +572,7 @@ bool AnimationsPageController::revertPending()
     //
     // IMPORTANT CALLER CONTRACT: the in-memory trees on m_settings are NOT
     // reverted here — that state is owned by Settings and is refreshed only by
-    // a subsequent Settings::load(). SettingsController::discard() pairs
+    // a subsequent Settings::load(). SettingsSession::discardPage() pairs
     // discard() with a follow-up load(); any future direct caller MUST do the
     // same, otherwise hasPendingChanges() returns false while m_settings still
     // holds unsaved edits.

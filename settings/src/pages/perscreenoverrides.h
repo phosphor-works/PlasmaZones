@@ -26,7 +26,7 @@ namespace PlasmaZones {
 /// "position". Each section maps to one has and clear pair of Settings.
 ///
 /// The part does not mark a page dirty. Settings emits the change signal of
-/// the domain only when an override changes, and SettingsController marks the
+/// the domain only when an override changes, and SettingsSession marks the
 /// pages dirty from that signal. The part emits changed() from it too.
 class PerScreenOverrides : public QObject
 {

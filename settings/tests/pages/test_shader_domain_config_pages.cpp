@@ -12,7 +12,7 @@
  * their presets to the detail dialog of the shader browser. These cases pin that Overlays >
  * Layouts owns the same key as before it became data, and that each page
  * QML reads its parts from `controller` and no longer from
- * settingsController. SettingsController keeps the dirty mark, Reset and
+ * settingsController. SettingsSession keeps the dirty mark, Reset and
  * Discard of these pages (ConfigPage::isDirty is always false).
  */
 
@@ -57,7 +57,7 @@ private Q_SLOTS:
     }
 
     /// Each page QML takes its ConfigPage as `controller` and reads the
-    /// part that SettingsController gives it, with no settingsController.
+    /// part that the composition root gives it, with no settingsController.
     void pages_readTheirParts_data()
     {
         QTest::addColumn<QString>("path");

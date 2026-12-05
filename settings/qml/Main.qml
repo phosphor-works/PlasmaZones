@@ -13,7 +13,7 @@ import Phosphor.Components as Components
 // Top-level settings window. Chrome (sidebar, breadcrumbs, apply/discard
 // footer, "select a page" placeholder) comes from
 // PhosphorUi.SettingsAppWindow — driven by the PageRegistry that
-// SettingsController.app exposes. This file owns the PlasmaZones-specific
+// the composition root gives it as `controller`. This file owns the PlasmaZones-specific
 // glue that surrounds the chrome: the layout-context popup menu QML pages
 // reach via `window.layoutContextMenu`, the three-way unsaved-changes
 // dialog (Apply / Discard / Cancel — richer than the lib's plain
@@ -461,7 +461,7 @@ PhosphorUi.SettingsAppWindow {
     // rather than daemon config — it is settings-app-local UI state. The
     // default (no stored value yet) reads the controller's own default at
     // startup, so "what mode does a brand-new user get" is defined in ONE
-    // place: SettingsController::m_advancedMode. The stored value is pushed
+    // place: the advanced mode of PageRegistry. The stored value is pushed
     // into the controller at startup (Component.onCompleted below) and every
     // later controller-side flip writes back through the Connections below.
     Settings {
@@ -658,7 +658,7 @@ PhosphorUi.SettingsAppWindow {
     // shortcut) should still land in the right drill view rather than
     // leaving the sidebar showing a stale top-level / wrong-parent list.
     // The active page is the ApplicationController's currentPageId, which
-    // SettingsController keeps in step with its own in both directions.
+    // PageRegistry keeps in step with its own in both directions.
     Connections {
         function onCurrentPageIdChanged() {
             window._drillIntoActivePage();

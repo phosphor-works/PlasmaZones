@@ -40,9 +40,9 @@ class QuickLayoutSlots : public QObject
     Q_OBJECT
 
     /// The wire mode of the slots (QuickSlotMode* in
-    /// settingscontroller_pagekeys.h): 0 snapping, 1 tiling, 2 scrolling.
+    /// pages/pagekeys.h): 0 snapping, 1 tiling, 2 scrolling.
     Q_PROPERTY(int mode READ mode CONSTANT)
-    /// The layouts that a slot can hold, as SettingsController::layouts.
+    /// The layouts that a slot can hold, as LayoutStore::layouts.
     Q_PROPERTY(QVariantList layouts READ layouts NOTIFY layoutsChanged)
     /// Settings::autoAssignAllLayouts, for the badge of the layout previews.
     Q_PROPERTY(bool autoAssignAllLayouts READ autoAssignAllLayouts NOTIFY autoAssignAllLayoutsChanged)

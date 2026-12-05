@@ -17,7 +17,7 @@
  *     the other (the shared-tree failure this repo has already shipped once).
  *
  * The manifest's own header states both invariants and notes that a guard has
- * to link the whole SettingsController topology TU. This file is that guard.
+ * to link the whole composition root. This file is that guard.
  * It is scoped to what can be checked cheaply and exactly: the one-owner rule
  * across the WHOLE manifest, and complete coverage of a swept subset of
  * schema groups. everySweptSchemaKeyIsOwned lists the swept groups and why
@@ -44,7 +44,7 @@
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
 #include "pages/pagetopology.h"
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 
 using namespace PlasmaZones;
 

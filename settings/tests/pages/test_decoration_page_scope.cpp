@@ -5,7 +5,7 @@
  * @file test_decoration_page_scope.cpp
  * @brief Decoration page→root scoping helpers behind per-page Reset/Discard/dirty.
  *
- * Pins the pure logic SettingsController's decoration branches dispatch
+ * Pins the pure logic the composition root's decoration branches dispatch
  * through (decorationpagescope.{h,cpp}): the page→root mapping, the
  * root-prefix membership test, and the root-scoped tree diff. A wrong root,
  * a prefix off-by-one ("osdX" leaking into "osd"), or a diff that sees

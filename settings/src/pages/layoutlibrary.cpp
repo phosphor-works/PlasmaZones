@@ -3,7 +3,7 @@
 
 #include "layoutlibrary.h"
 
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 #include "services/algorithmservice.h"
 #include "services/layoutstore.h"
 

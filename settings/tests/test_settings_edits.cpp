@@ -4,7 +4,7 @@
 /**
  * @file test_settings_edits.cpp
  * @brief connectSettingsEdits(): every edit of a setting reaches the dirty
- *        tracking of SettingsController, a HostSettings key included.
+ *        tracking of SettingsSession, a HostSettings key included.
  */
 
 #include "common/engineruntimenamespace.h"
@@ -14,13 +14,13 @@
 
 #include <PhosphorEngineRuntime/Settings.h>
 #include "common/hostsettings.h"
-#include "controller/settingsedits.h"
+#include "services/settingsedits.h"
 #include "helpers/IsolatedConfigGuard.h"
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
 
-/// Stands in for SettingsController: its edited() signal is the sink.
+/// Stands in for SettingsSession: its edited() signal is the sink.
 class EditSink : public QObject
 {
     Q_OBJECT

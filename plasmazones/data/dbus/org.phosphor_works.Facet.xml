@@ -28,7 +28,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
                         value="Switch the running settings window to the given page identifier."/>
             <arg name="page" type="s" direction="in">
                 <annotation name="org.gtk.GDBus.DocString"
-                            value="Page ID (e.g. 'overview', 'snapping', 'tiling'). Must be in SettingsController::validPageNames()."/>
+                            value="Page ID (e.g. 'overview', 'snapping', 'tiling'). Must be in validPageNames() (settings/src/pages/pagetopology.h)."/>
             </arg>
         </method>
     </interface>

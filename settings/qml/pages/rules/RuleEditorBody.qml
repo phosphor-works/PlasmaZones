@@ -26,7 +26,7 @@ ColumnLayout {
 
     /// The RuleController — threaded into the recursive editors.
     required property var controller
-    /// The SettingsController bridge — threaded into the leaf and action
+    /// The page controller, threaded into the leaf and action
     /// editors so the picker-kind params (screen / activity / layout) can
     /// populate their dropdowns instead of showing raw ids.
     required property var appSettings

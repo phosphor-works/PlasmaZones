@@ -189,7 +189,7 @@ DecorationPageController::DecorationPageController(PhosphorSurfaceShaders::Surfa
                                                    PhosphorPointerShaders::PointerShaderRegistry* pointerRegistry,
                                                    QObject* parent)
     // "decoration-staging", not "decorations": the sidebar nav node owns the
-    // bare id (regVirtual in settingscontroller_pageregistration.cpp), and the
+    // bare id (regVirtual in app/compositionroot_pages.cpp), and the
     // staging controller stays independently addressable — same split as
     // AnimationsPageController's "animations-staging".
     : PhosphorControl::PageController(QStringLiteral("decoration-staging"), parent)

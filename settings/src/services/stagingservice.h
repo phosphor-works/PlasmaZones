@@ -31,13 +31,12 @@ namespace PlasmaZones {
 ///      (after `notifyReload`), flushed together by
 ///      `flushQuickSlotsToDaemon()`.
 ///
-/// Orchestrated by SettingsController's save lifecycle — callers are
+/// Orchestrated by the save lifecycle of SettingsSession — callers are
 /// expected to invoke the flush methods in the right order (persistence
 /// phase → Settings::save() → D-Bus delivery phase → notifyReload →
 /// remaining D-Bus phase). The staged virtual screen splits are owned by
 /// VirtualScreenStaging (pages/virtualscreenstaging.h). Ordering-staged state
-/// (snapping / tiling layout order) stays on SettingsController because it
-/// couples to per-page signal emissions.
+/// (snapping / tiling layout order) is PlacementOrder's (pages/placementorder.h).
 class StagingService
 {
 public:
@@ -67,7 +66,7 @@ public:
 
     StagingService() = default;
 
-    /// Reset all staged state. Called from SettingsController::load() +
+    /// Reset all staged state. Called from SettingsSession::load() +
     /// defaults() — the reload that follows will repopulate any saved
     /// values from Settings/D-Bus.
     void clearAll();
@@ -102,7 +101,7 @@ public:
         return !m_assignments.isEmpty();
     }
 
-    /// Flush all staged assignments to the daemon via D-Bus. SettingsController
+    /// Flush all staged assignments to the daemon via D-Bus. SettingsSession
     /// wraps this with `setSaveBatchMode(true)` + `applyAssignmentChanges` +
     /// `setSaveBatchMode(false)` to amortise the broadcast cost.
     ///
@@ -137,7 +136,7 @@ public:
     ///
     /// @param refusedTemplateIds Optional sink for the ids the pre-check
     /// refused. StagingService is not a QObject and cannot raise a signal, so
-    /// the caller owns telling the user; SettingsController::save() turns a
+    /// the caller owns telling the user; SettingsSession::save() turns a
     /// non-empty list into `layoutOperationFailed`. Untouched when nothing was
     /// refused.
     [[nodiscard]] bool flushAssignmentsToDaemon(const std::function<bool(const QString&)>& templateExists = {},
@@ -146,7 +145,7 @@ public:
     // ── Quick layout slots ────────────────────────────────────────────
 
     // Each takes the wire mode of the slot map (QuickSlotMode* in
-    // settingscontroller_pagekeys.h). An unknown mode has no slots: a write
+    // pages/pagekeys.h). An unknown mode has no slots: a write
     // to it does nothing, with a warning.
 
     void stageQuickSlot(int mode, int slotNumber, const QString& layoutId);

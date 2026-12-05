@@ -5,7 +5,7 @@
  * @file test_animation_page_scope.cpp
  * @brief Animation page→event-root scoping behind per-page Reset/Discard/dirty.
  *
- * Pins the pure logic SettingsController's animation branches dispatch
+ * Pins the pure logic the composition root's animation branches dispatch
  * through (animationpagescope.{h,cpp}): the page→roots mapping, the
  * include/exclude membership test, the built-in path filter, and the
  * scope-limited tree diff.

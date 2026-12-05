@@ -3,7 +3,7 @@
 
 #include "quicklayoutslots.h"
 
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 #include "services/layoutstore.h"
 #include "services/stagingservice.h"
 #include "utils/dbusutils.h"
