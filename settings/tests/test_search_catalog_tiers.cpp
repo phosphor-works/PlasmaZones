@@ -7,15 +7,14 @@
  *
  * A row's advanced-mode tier is declared in QML (`advancedOnly: true`, or a
  * `visible:` binding gated on `advancedMode`). The global search index is built
- * in C++ from searchcatalog.cpp, searchcatalog_animations.cpp and
- * searchcatalog_simple.cpp before any page is instantiated, so it cannot
- * read that declaration at runtime — the QML anchor registry is per-page and
+ * from the metadata of the modules (settings/modules/<module>.json) before any
+ * page is instantiated, so it cannot read that declaration at runtime — the QML anchor registry is per-page and
  * only populates once a page is built. The flag therefore has to be mirrored
  * into the catalogue by hand, and a hand-mirrored fact drifts.
  *
  * This test removes the drift: it parses the QML for anchors that sit inside an
- * advanced-gated block, parses the catalogue for the entries carrying
- * `advancedOnly=`, and fails when the two disagree in either direction. Getting
+ * advanced-gated block, reads the catalogue for the entries carrying
+ * `"AdvancedOnly": true`, and fails when the two disagree in either direction. Getting
  * it wrong is user-visible both ways: a missing flag skips the search UI's
  * automatic switch to advanced mode, so a simple-mode activation reveals a
  * collapsed row; a spurious one badges the result Advanced and needlessly
@@ -39,6 +38,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QList>
 #include <QRegularExpression>
 #include <QSet>
@@ -524,7 +526,7 @@ QString regPageId(const QString& firstArg)
 
 /// One registration call in buildApplicationController, resolved to the
 /// arguments the topology checks need. Both helpers share the same positional
-/// shape (page, parent, title, qmlFile, icon, collapsible, divider, visibility,
+/// shape (page, parent, qmlFile, icon, collapsible, divider, visibility,
 /// counterpartId), and regPage alone takes a trailing passesContext.
 struct Registration
 {
@@ -621,6 +623,72 @@ QString rootTypeSource(const QString& src, const QString& qmlDir)
     return it.hasNext() ? stripComments(readAll(it.next())) : QString();
 }
 
+/// One search entry of the modules, on the page that it lands on.
+struct CatalogueEntry
+{
+    QString page;
+    QString anchor;
+    bool advancedOnly = false;
+};
+
+/// The metadata of each module of the app (settings/modules/*.json).
+QList<QJsonObject> moduleMetadata()
+{
+    QList<QJsonObject> modules;
+    QDirIterator it(QStringLiteral(P_SOURCE_DIR "/settings/modules"), {QStringLiteral("*.json")}, QDir::Files);
+    while (it.hasNext()) {
+        modules.append(QJsonDocument::fromJson(readAll(it.next()).toUtf8()).object());
+    }
+    return modules;
+}
+
+/// The local page id of @p reference, `<module>:<page>`.
+QString localPage(const QString& reference)
+{
+    return reference.section(QLatin1Char(':'), -1);
+}
+
+/// Every search entry of the modules, as ModuleLabels seeds it: an entry on
+/// a page of its module, a row of a section that a module adds to the page
+/// of another module (on that page), and each such section itself, at the
+/// anchor that is its id.
+QList<CatalogueEntry> catalogueEntries()
+{
+    QList<CatalogueEntry> entries;
+    for (const QJsonObject& module : moduleMetadata()) {
+        QHash<QString, QString> targetOf;
+        for (const QJsonValue& value : module.value(QLatin1String("Extensions")).toArray()) {
+            const QJsonObject section = value.toObject();
+            const QString id = section.value(QLatin1String("Id")).toString();
+            targetOf.insert(id, localPage(section.value(QLatin1String("Target")).toString()));
+            entries.append({targetOf.value(id), id, false});
+        }
+        for (const QJsonValue& value : module.value(QLatin1String("Search")).toArray()) {
+            const QJsonObject item = value.toObject();
+            const QString extension = item.value(QLatin1String("Extension")).toString();
+            entries.append(
+                {extension.isEmpty() ? item.value(QLatin1String("Page")).toString() : targetOf.value(extension),
+                 item.value(QLatin1String("Anchor")).toString(), item.value(QLatin1String("AdvancedOnly")).toBool()});
+        }
+    }
+    return entries;
+}
+
+/// The ids of the pages that the modules give search keywords.
+QStringList keywordPageIds()
+{
+    QStringList ids;
+    for (const QJsonObject& module : moduleMetadata()) {
+        for (const QJsonValue& value : module.value(QLatin1String("Pages")).toArray()) {
+            const QJsonObject page = value.toObject();
+            if (!page.value(QLatin1String("Keywords")).toArray().isEmpty()) {
+                ids.append(page.value(QLatin1String("Id")).toString());
+            }
+        }
+    }
+    return ids;
+}
+
 } // namespace
 
 class TestSearchCatalogTiers : public QObject
@@ -631,15 +699,8 @@ private Q_SLOTS:
     void initTestCase()
     {
         m_qmlDir = QStringLiteral(P_SOURCE_DIR "/settings/qml");
-        m_catalog = QStringLiteral(P_SOURCE_DIR "/settings/src/search/searchcatalog.cpp");
-        // The catalogue is seeded from TWO TUs since the animation-event
-        // anchors split into their own file; every check below must parse the
-        // union or the split silently removes those entries from coverage.
-        m_catalogAnimations = QStringLiteral(P_SOURCE_DIR "/settings/src/search/searchcatalog_animations.cpp");
-        m_catalogSimple = QStringLiteral(P_SOURCE_DIR "/settings/src/search/searchcatalog_simple.cpp");
-        QVERIFY2(QFileInfo::exists(m_catalog), qPrintable(m_catalog));
-        QVERIFY2(QFileInfo::exists(m_catalogAnimations), qPrintable(m_catalogAnimations));
-        QVERIFY2(QFileInfo::exists(m_catalogSimple), qPrintable(m_catalogSimple));
+        // Every check below reads the entries of all modules.
+        QVERIFY2(moduleMetadata().size() >= 2, "settings/modules/*.json unreadable");
         QVERIFY2(QDir(m_qmlDir).exists(), qPrintable(m_qmlDir));
     }
 
@@ -888,31 +949,12 @@ private Q_SLOTS:
 
     void catalogueTiersMatchTheQml()
     {
-        const QString catalogSrc =
-            stripLineComments(readAll(m_catalog) + readAll(m_catalogAnimations) + readAll(m_catalogSimple));
-
         // Every (page, anchor) the catalogue marks advanced-only.
+        const QList<CatalogueEntry> entries = catalogueEntries();
         QSet<QString> flagged;
-        static const QRegularExpression kCall(
-            QStringLiteral("\\badd(?:Setting|Section)\\(\\s*search\\s*,\\s*QStringLiteral\\(\"([^\"]+)\"\\)\\s*,"
-                           "\\s*QStringLiteral\\(\"([^\"]+)\"\\)"));
-        auto it = kCall.globalMatch(catalogSrc);
-        while (it.hasNext()) {
-            const auto m = it.next();
-            // Scan to the end of this call and look for the flag.
-            int depth = 1;
-            int i = m.capturedEnd();
-            while (i < catalogSrc.size() && depth > 0) {
-                if (catalogSrc.at(i) == QLatin1Char('(')) {
-                    ++depth;
-                } else if (catalogSrc.at(i) == QLatin1Char(')')) {
-                    --depth;
-                }
-                ++i;
-            }
-            const QString body = catalogSrc.mid(m.capturedEnd(), i - m.capturedEnd());
-            if (body.contains(QLatin1String("advancedOnly=*/true"))) {
-                flagged.insert(m.captured(1) + QLatin1Char('/') + m.captured(2));
+        for (const CatalogueEntry& entry : entries) {
+            if (entry.advancedOnly) {
+                flagged.insert(entry.page + QLatin1Char('/') + entry.anchor);
             }
         }
 
@@ -928,56 +970,18 @@ private Q_SLOTS:
         // A catalogue entry may legitimately not exist for a given anchor, so
         // only compare against anchors the catalogue actually registers.
         QSet<QString> registered;
-        auto rit = kCall.globalMatch(catalogSrc);
-        while (rit.hasNext()) {
-            const auto m = rit.next();
-            registered.insert(m.captured(1) + QLatin1Char('/') + m.captured(2));
+        for (const CatalogueEntry& entry : entries) {
+            registered.insert(entry.page + QLatin1Char('/') + entry.anchor);
         }
-        // Vacuity guard, same shape as the ones in
-        // everyCataloguePageIdIsRegistered. `registered` is the intersection
-        // basis, so if kCall stops matching (a catalogue reformat, or a page id
-        // hoisted into a constant) it comes back empty, the intersect empties
+        // Vacuity guard: `registered` is the intersection basis, so if the
+        // catalogue stops being read it comes back empty, the intersect empties
         // `expected`, and both assertions below pass having compared nothing.
-        //
-        // Counted per call shape, not in total. kCall reaches addSetting and
-        // addSection through one alternation, so a reformat that broke only
-        // the addSection shape would still clear any combined floor on the
-        // strength of the addSetting hits alone. At least 250 addSetting and 75
-        // addSection calls today (re-measure with grep -c before touching
-        // the floors); the floors sit far enough below
-        // to catch a shape going dark while leaving generous room to prune
-        // entries.
-        const auto shapeCallCount = [&catalogSrc](const QString& shape) {
-            const QRegularExpression re(
-                QStringLiteral("\\badd%1\\(\\s*search\\s*,\\s*QStringLiteral\\(\"[^\"]+\"\\)\\s*,"
-                               "\\s*QStringLiteral\\(\"[^\"]+\"\\)")
-                    .arg(shape));
-            int count = 0;
-            auto sit = re.globalMatch(catalogSrc);
-            while (sit.hasNext()) {
-                sit.next();
-                ++count;
-            }
-            return count;
-        };
-        const int settingCalls = shapeCallCount(QStringLiteral("Setting"));
-        const int sectionCalls = shapeCallCount(QStringLiteral("Section"));
-        QVERIFY2(settingCalls > 170,
-                 qPrintable(QStringLiteral("catalogue parse matched only %1 addSetting calls — that call shape "
-                                           "changed and kCall no longer sees it")
-                                .arg(settingCalls)));
-        QVERIFY2(sectionCalls > 50,
-                 qPrintable(QStringLiteral("catalogue parse matched only %1 addSection calls — that call shape "
-                                           "changed and kCall no longer sees it")
-                                .arg(sectionCalls)));
-        // Floor at 200 against a measured count well past 250: comfortably above the vacuity
-        // point (a regex going dark yields 0, not 200) yet far enough below the
-        // real count that an ordinary catalogue prune cannot trip it and get
-        // misread as a broken regex.
+        // Floor at 200 against a measured count well past 250, far enough
+        // below it that an ordinary catalogue prune cannot trip it.
         QVERIFY2(
             registered.size() > 200,
             qPrintable(
-                QStringLiteral("catalogue parse yielded only %1 unique (page, anchor) pairs").arg(registered.size())));
+                QStringLiteral("catalogue read yielded only %1 unique (page, anchor) pairs").arg(registered.size())));
         // The intersect below is what makes "a catalogue entry may legitimately
         // not exist for a given anchor" safe, but it is also a silent drop: an
         // advanced-gated QML anchor the catalogue forgot entirely disappears
@@ -1036,15 +1040,15 @@ private Q_SLOTS:
 
         // pageId → the QML file that page renders. Both registration shapes
         // put the id first (directly, or via the controller member) and the
-        // QML file fourth.
+        // QML file third.
         QHash<QString, QString> pageIdToFile;
         const QList<QStringList> virtualCalls = callArgLists(regSrc, QStringLiteral("regVirtual"));
         for (const QStringList& args : virtualCalls) {
-            if (args.size() < 4) {
+            if (args.size() < 3) {
                 continue;
             }
             const QString id = stringLiteralIn(args.at(0));
-            const QString file = stringLiteralIn(args.at(3));
+            const QString file = stringLiteralIn(args.at(2));
             if (!id.isEmpty() && !file.isEmpty()) {
                 pageIdToFile.insert(id, QFileInfo(file).fileName());
             }
@@ -1052,7 +1056,7 @@ private Q_SLOTS:
         QStringList uncoveredMembers;
         const QList<QStringList> pageCalls = callArgLists(regSrc, QStringLiteral("regPage"));
         for (const QStringList& args : pageCalls) {
-            if (args.size() < 4) {
+            if (args.size() < 3) {
                 continue;
             }
             const QString id = regPageId(args.at(0));
@@ -1060,7 +1064,7 @@ private Q_SLOTS:
                 uncoveredMembers << args.at(0);
                 continue;
             }
-            const QString file = stringLiteralIn(args.at(3));
+            const QString file = stringLiteralIn(args.at(2));
             if (!file.isEmpty()) {
                 pageIdToFile.insert(id, QFileInfo(file).fileName());
             }
@@ -1120,19 +1124,12 @@ private Q_SLOTS:
         }
 
         // Every (pageId, anchor) the catalogue registers.
-        const QString catalogSrc =
-            stripLineComments(readAll(m_catalog) + readAll(m_catalogAnimations) + readAll(m_catalogSimple));
-        static const QRegularExpression kCall(
-            QStringLiteral("\\badd(?:Setting|Section)\\(\\s*search\\s*,\\s*QStringLiteral\\(\"([^\"]+)\"\\)\\s*,"
-                           "\\s*QStringLiteral\\(\"([^\"]+)\"\\)"));
         QStringList unknownAnchor;
         QStringList wrongPage;
         int pairs = 0;
-        auto cit = kCall.globalMatch(catalogSrc);
-        while (cit.hasNext()) {
-            const auto m = cit.next();
-            const QString pageId = m.captured(1);
-            const QString anchor = m.captured(2);
+        for (const CatalogueEntry& entry : catalogueEntries()) {
+            const QString& pageId = entry.page;
+            const QString& anchor = entry.anchor;
             ++pairs;
             const auto found = anchorToPageIds.constFind(anchor);
             if (found == anchorToPageIds.cend()) {
@@ -1154,7 +1151,7 @@ private Q_SLOTS:
                                       QStringList(found->cbegin(), found->cend()).join(QLatin1String(", ")));
             }
         }
-        QVERIFY2(pairs > 200, qPrintable(QStringLiteral("catalogue parse yielded only %1 pairs").arg(pairs)));
+        QVERIFY2(pairs > 200, qPrintable(QStringLiteral("catalogue read yielded only %1 pairs").arg(pairs)));
 
         // Reported separately: a missing anchor is a typo or a deleted row,
         // a wrong page is a row that moved. Both land the user on a page with
@@ -1177,40 +1174,29 @@ private Q_SLOTS:
     /// simple/advanced rework and nothing replaced it.
     void everyCataloguePageIdIsRegistered()
     {
-        const QString catalogSrc =
-            stripLineComments(readAll(m_catalog) + readAll(m_catalogAnimations) + readAll(m_catalogSimple));
         QString why;
         const QSet<QString> known = validPageIds(&why);
         QVERIFY2(!known.isEmpty(), qPrintable(why));
 
-        static const QRegularExpression kCall(
-            QStringLiteral("\\badd(?:Setting|Section)\\(\\s*search\\s*,\\s*QStringLiteral\\(\"([^\"]+)\"\\)"));
         QSet<QString> unregistered;
-        // setPageKeywords takes the page id directly. A stale id there costs
-        // the page its entire synonym list SILENTLY: the call never reaches
-        // classifyMode, so nothing warns and the page just stops answering to
-        // its synonyms.
-        static const QRegularExpression kKeywords(
-            QStringLiteral("\\bsetPageKeywords\\(\\s*QStringLiteral\\(\"([^\"]+)\"\\)"));
-        int keywordIds = 0;
-        auto kit = kKeywords.globalMatch(catalogSrc);
-        while (kit.hasNext()) {
-            const QString pageId = kit.next().captured(1);
-            ++keywordIds;
+        // A page keyword list takes the page id directly. A stale id there
+        // costs the page its entire synonym list SILENTLY: the list never
+        // reaches classifyMode, so nothing warns and the page just stops
+        // answering to its synonyms.
+        const QStringList keywordIds = keywordPageIds();
+        for (const QString& pageId : keywordIds) {
             if (!known.contains(pageId)) {
                 unregistered.insert(pageId);
             }
         }
-        // Same vacuity guard as the id slice: a regex that silently stops
-        // matching must fail loudly rather than validate nothing.
-        QVERIFY2(keywordIds > 20, // vacuity guard
-                 qPrintable(QStringLiteral("setPageKeywords parse yielded only %1 ids").arg(keywordIds)));
+        // Vacuity guard: a catalogue that stops being read must fail loudly
+        // rather than validate nothing.
+        QVERIFY2(keywordIds.size() > 20, // vacuity guard
+                 qPrintable(QStringLiteral("page keywords read for only %1 ids").arg(keywordIds.size())));
 
-        auto it = kCall.globalMatch(catalogSrc);
-        while (it.hasNext()) {
-            const QString pageId = it.next().captured(1);
-            if (!pageId.isEmpty() && !known.contains(pageId)) {
-                unregistered.insert(pageId);
+        for (const CatalogueEntry& entry : catalogueEntries()) {
+            if (!entry.page.isEmpty() && !known.contains(entry.page)) {
+                unregistered.insert(entry.page);
             }
         }
 
@@ -1241,11 +1227,11 @@ private Q_SLOTS:
         int leafCount = 0;
         const QList<QStringList> virtualCalls = callArgLists(registration, QStringLiteral("regVirtual"));
         for (const QStringList& args : virtualCalls) {
-            if (args.size() < 4) {
+            if (args.size() < 3) {
                 continue;
             }
             const QString id = stringLiteralIn(args.at(0));
-            const QString file = stringLiteralIn(args.at(3));
+            const QString file = stringLiteralIn(args.at(2));
             if (id.isEmpty() || file.isEmpty()) {
                 continue; // category header, not a rendered leaf
             }
@@ -1256,7 +1242,7 @@ private Q_SLOTS:
         }
         const QList<QStringList> pageCalls = callArgLists(registration, QStringLiteral("regPage"));
         for (const QStringList& args : pageCalls) {
-            if (args.size() < 4) {
+            if (args.size() < 3) {
                 continue;
             }
             const QString id = regPageId(args.at(0));
@@ -1290,50 +1276,42 @@ private Q_SLOTS:
     /// so one page contributing zero moves no total anyone would notice.
     void everyNavigableLeafPageHasCatalogueContent()
     {
-        const QString catalogSrc =
-            stripLineComments(readAll(m_catalog) + readAll(m_catalogAnimations) + readAll(m_catalogSimple));
         const QString registration =
             stripLineComments(readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/app/compositionroot_pages.cpp")));
-        QVERIFY2(!catalogSrc.isEmpty(), "search catalogue sources unreadable");
         QVERIFY2(!registration.isEmpty(), "app/compositionroot_pages.cpp unreadable");
 
-        // Pages that legitimately contribute nothing searchable. Empty today:
-        // every rendered leaf earns its way into the catalogue. Each future
+        // Pages whose search content is not in the metadata of a module. Each
         // entry should carry its reason, and an entry that stops being a
         // registered leaf FAILS below rather than silently exempting nothing,
         // so a rename cannot quietly widen the exemption. Category headers
         // need no entry here — they have no qmlFile and are filtered out
         // above.
-        const QSet<QString> exempt{};
+        // about: the page of the app shell, in no module. Its keywords are
+        // in searchcatalog.cpp.
+        const QSet<QString> exempt{QStringLiteral("about")};
 
         // Every id the catalogue mentions in any of its three registration
         // forms. A page needs only one to be findable.
         QSet<QString> covered;
-        static const QRegularExpression kEntry(
-            QStringLiteral("\\badd(?:Setting|Section)\\(\\s*search\\s*,\\s*QStringLiteral\\(\"([^\"]+)\"\\)"));
-        auto eit = kEntry.globalMatch(catalogSrc);
-        while (eit.hasNext()) {
-            covered.insert(eit.next().captured(1));
+        for (const CatalogueEntry& entry : catalogueEntries()) {
+            covered.insert(entry.page);
         }
-        static const QRegularExpression kKeywords(
-            QStringLiteral("\\bsetPageKeywords\\(\\s*QStringLiteral\\(\"([^\"]+)\"\\)"));
-        auto kit = kKeywords.globalMatch(catalogSrc);
-        while (kit.hasNext()) {
-            covered.insert(kit.next().captured(1));
+        for (const QString& pageId : keywordPageIds()) {
+            covered.insert(pageId);
         }
         QVERIFY2(covered.size() > 20,
-                 qPrintable(QStringLiteral("catalogue parse yielded only %1 page ids").arg(covered.size())));
+                 qPrintable(QStringLiteral("catalogue read yielded only %1 page ids").arg(covered.size())));
 
         QStringList silent;
         QStringList staleExemptions;
         QSet<QString> leaves;
         const QList<QStringList> virtualCalls = callArgLists(registration, QStringLiteral("regVirtual"));
         for (const QStringList& args : virtualCalls) {
-            if (args.size() < 4) {
+            if (args.size() < 3) {
                 continue;
             }
             const QString id = stringLiteralIn(args.at(0));
-            const QString file = stringLiteralIn(args.at(3));
+            const QString file = stringLiteralIn(args.at(2));
             if (id.isEmpty() || file.isEmpty()) {
                 continue; // category header, not a rendered leaf
             }
@@ -1341,7 +1319,7 @@ private Q_SLOTS:
         }
         const QList<QStringList> pageCalls = callArgLists(registration, QStringLiteral("regPage"));
         for (const QStringList& args : pageCalls) {
-            if (args.size() < 4) {
+            if (args.size() < 3) {
                 continue;
             }
             const QString id = regPageId(args.at(0));
@@ -1395,10 +1373,10 @@ private Q_SLOTS:
             Unparsed
         };
         const auto tierOf = [](const QStringList& args) {
-            if (args.size() <= 7) {
+            if (args.size() <= 6) {
                 return Tier::Always;
             }
-            const QString v = args.at(7);
+            const QString v = args.at(6);
             if (v.contains(QLatin1String("SimpleOnly"))) {
                 return Tier::SimpleOnly;
             }
@@ -1417,7 +1395,7 @@ private Q_SLOTS:
         QHash<QString, QString> counterpartOf;
         QHash<QString, Tier> tierById;
         for (const Registration& r : regs) {
-            if (r.id.isEmpty() || r.args.size() < 5) {
+            if (r.id.isEmpty() || r.args.size() < 4) {
                 problems << QStringLiteral("unparsable registration: %1").arg(r.args.join(QLatin1String(", ")));
                 continue;
             }
@@ -1437,13 +1415,13 @@ private Q_SLOTS:
 
             const Tier tier = tierOf(r.args);
             if (tier == Tier::Unparsed) {
-                problems << QStringLiteral("%1: unparsable visibility %2").arg(r.id, r.args.at(7));
+                problems << QStringLiteral("%1: unparsable visibility %2").arg(r.id, r.args.at(6));
             }
             tierById.insert(r.id, tier);
-            if (r.args.size() > 8 && !r.args.at(8).endsWith(QLatin1String("QString()"))) {
-                const QString counterpart = stringLiteralIn(r.args.at(8));
+            if (r.args.size() > 7 && !r.args.at(7).endsWith(QLatin1String("QString()"))) {
+                const QString counterpart = stringLiteralIn(r.args.at(7));
                 if (counterpart.isEmpty()) {
-                    problems << QStringLiteral("%1: unparsable counterpart %2").arg(r.id, r.args.at(8));
+                    problems << QStringLiteral("%1: unparsable counterpart %2").arg(r.id, r.args.at(7));
                 } else {
                     counterpartOf.insert(r.id, counterpart);
                 }
@@ -1503,22 +1481,22 @@ private Q_SLOTS:
         QStringList problems;
         int qmlPages = 0;
         for (const Registration& r : regs) {
-            if (r.id.isEmpty() || r.args.size() < 4) {
+            if (r.id.isEmpty() || r.args.size() < 3) {
                 problems << QStringLiteral("unparsable registration: %1").arg(r.args.join(QLatin1String(", ")));
                 continue;
             }
-            if (r.args.size() > 9) {
-                // Only regPage takes a tenth argument. Anything but a literal
+            if (r.args.size() > 8) {
+                // Only regPage takes a ninth argument. Anything but a literal
                 // bool there (a variable, a reordered call) is unreadable to
                 // this check and must fail rather than read as false.
-                const QString flag = r.args.at(9);
+                const QString flag = r.args.at(8);
                 if (flag.endsWith(QLatin1String("true"))) {
                     passing.insert(r.id);
                 } else if (!flag.endsWith(QLatin1String("false"))) {
                     problems << QStringLiteral("%1: unparsable passesContext %2").arg(r.id, flag);
                 }
             }
-            const QString file = stringLiteralIn(r.args.at(3));
+            const QString file = stringLiteralIn(r.args.at(2));
             if (file.isEmpty()) {
                 continue; // category header, no QML of its own
             }
@@ -1580,9 +1558,6 @@ private Q_SLOTS:
 
 private:
     QString m_qmlDir;
-    QString m_catalog;
-    QString m_catalogAnimations;
-    QString m_catalogSimple;
 };
 
 QTEST_MAIN(TestSearchCatalogTiers)

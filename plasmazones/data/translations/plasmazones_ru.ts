@@ -4292,12 +4292,6 @@
         <translation>При переполнении</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="701"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="66"/>
-        <source>Proportion of the screen</source>
-        <translation>Доля экрана</translation>
-    </message>
-    <message>
         <location filename="../../../libs/plasmazones-core/src/config/settingsvaluelabels.cpp" line="203"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="704"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="69"/>
@@ -5956,406 +5950,6 @@
         <translation>Раскладка прилипания на виртуальном рабочем столе</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="80"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="89"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="295"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="391"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="628"/>
-        <source>monitor</source>
-        <translation>экран</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="80"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="626"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="641"/>
-        <source>display</source>
-        <translation>дисплей</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="80"/>
-        <source>mode</source>
-        <translation>режим</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="81"/>
-        <source>active layout</source>
-        <translation>активная раскладка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="83"/>
-        <source>rendering</source>
-        <translation>отрисовка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="83"/>
-        <source>backend</source>
-        <translation>движок</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="83"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="333"/>
-        <source>opengl</source>
-        <translation>opengl</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="84"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="333"/>
-        <source>vulkan</source>
-        <translation>vulkan</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="85"/>
-        <source>backup</source>
-        <translation>резервная копия</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="85"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="101"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="108"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="114"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="147"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="253"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="280"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="298"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1048"/>
-        <source>export</source>
-        <translation>экспорт</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="86"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="101"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="107"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="114"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="146"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="253"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="280"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="298"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1050"/>
-        <source>import</source>
-        <translation>импорт</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="86"/>
-        <source>reset</source>
-        <translation>сброс</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="88"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="303"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="680"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="53"/>
-        <source>split</source>
-        <translation>разделение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="88"/>
-        <source>subdivide</source>
-        <translation>подразделение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="88"/>
-        <source>region</source>
-        <translation>область</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="99"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="134"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="142"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="301"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="50"/>
-        <source>layout</source>
-        <translation>раскладка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="99"/>
-        <source>zone</source>
-        <translation>зона</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="69"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="99"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="304"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1065"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1168"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1174"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1177"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="50"/>
-        <source>grid</source>
-        <translation>сетка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="100"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="145"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="158"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="244"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="278"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="297"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="707"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="720"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="726"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="730"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="72"/>
-        <source>preset</source>
-        <translation>предустановка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="112"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="159"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="189"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="192"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="708"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="721"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="727"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="731"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="73"/>
-        <source>template</source>
-        <translation>шаблон</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="100"/>
-        <source>aspect ratio</source>
-        <translation>соотношение сторон</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="122"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="142"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="213"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="327"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="607"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="32"/>
-        <source>overlay</source>
-        <translation>наложение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="65"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="122"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="177"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="607"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="969"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="973"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="32"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="34"/>
-        <source>trigger</source>
-        <translation>триггер</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="122"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="592"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="596"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="835"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="843"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="848"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="952"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1060"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1088"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1171"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="145"/>
-        <source>edge</source>
-        <translation>край</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="66"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="123"/>
-        <source>magnet</source>
-        <translation>магнит</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="65"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="100"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="123"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="131"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="134"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="204"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="304"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1168"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1171"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1180"/>
-        <source>snap</source>
-        <translation>прилипание</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="125"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="165"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="288"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="784"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="788"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="792"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="860"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="869"/>
-        <source>color</source>
-        <translation>цвет</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="125"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="445"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="449"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="453"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="465"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="496"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="500"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="513"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="515"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="784"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="788"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="792"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="860"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="869"/>
-        <source>colour</source>
-        <translation>цвет</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="125"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="302"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="865"/>
-        <source>opacity</source>
-        <translation>непрозрачность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="126"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="456"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="458"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="506"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="510"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="865"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1188"/>
-        <source>transparency</source>
-        <translation>прозрачность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="126"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="446"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="449"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="453"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="466"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="497"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="501"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="516"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="785"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="789"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="793"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="861"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="870"/>
-        <source>theme</source>
-        <translation>тема</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="126"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="259"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="283"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="288"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="462"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="485"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="488"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="572"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="870"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="874"/>
-        <source>border</source>
-        <translation>рамка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="128"/>
-        <source>zone selector</source>
-        <translation>выбор зоны</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="128"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="171"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="633"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1055"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1083"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="38"/>
-        <source>picker</source>
-        <translation>выбор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="128"/>
-        <source>chooser</source>
-        <translation>выбор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="129"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="171"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="213"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="231"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="265"/>
-        <source>popup</source>
-        <translation>всплывающее окно</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="131"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="174"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="199"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="203"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="207"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="259"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="288"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="715"/>
-        <source>window</source>
-        <translation>окно</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="66"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="131"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="172"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="176"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="207"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="836"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="845"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="850"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="32"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="186"/>
-        <source>drag</source>
-        <translation>перетаскивание</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="132"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="177"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="609"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="635"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="813"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="970"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="974"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="984"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1180"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="34"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="163"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="166"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="198"/>
-        <source>modifier</source>
-        <translation>модификатор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="132"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="138"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="186"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="192"/>
-        <source>key</source>
-        <translation>клавиша</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="135"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="183"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="188"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="295"/>
-        <source>priority</source>
-        <translation>приоритет</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="135"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="183"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="189"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="992"/>
-        <source>order</source>
-        <translation>порядок</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="135"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="183"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="189"/>
-        <source>precedence</source>
-        <translation>старшинство</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="52"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="137"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="185"/>
@@ -6383,436 +5977,9 @@
         <translation>горячая клавиша</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="137"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="185"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="191"/>
-        <source>keybind</source>
-        <translation>привязка клавиш</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="138"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="186"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="192"/>
-        <source>keyboard</source>
-        <translation>клавиатура</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="140"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="142"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="234"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="255"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="282"/>
-        <source>shader</source>
-        <translation>шейдер</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="78"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="140"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="255"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="182"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="184"/>
-        <source>effect</source>
-        <translation>эффект</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="140"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="276"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="284"/>
-        <source>glow</source>
-        <translation>свечение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="68"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="106"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="151"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="182"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="204"/>
-        <source>tile</source>
-        <translation>плитка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="107"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="151"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="182"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="399"/>
-        <source>tiling</source>
-        <translation>мозаичное размещение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="151"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="715"/>
-        <source>auto</source>
-        <translation>авто</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="152"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="290"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="587"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="590"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="595"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="602"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="762"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="769"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="893"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="98"/>
-        <source>gap</source>
-        <translation>зазор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="152"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="291"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="587"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="590"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="595"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="602"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1174"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1177"/>
-        <source>spacing</source>
-        <translation>интервал</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="68"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="105"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="154"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="182"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="49"/>
-        <source>algorithm</source>
-        <translation>алгоритм</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="69"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="154"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="49"/>
-        <source>bsp</source>
-        <translation>bsp</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="154"/>
-        <source>binary</source>
-        <translation>двоичный</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="155"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="49"/>
-        <source>spiral</source>
-        <translation>спираль</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="68"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="155"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="679"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="687"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="50"/>
-        <source>master</source>
-        <translation>главная область</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="155"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="981"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="984"/>
-        <source>stack</source>
-        <translation>стопка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="77"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="196"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="199"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="213"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="234"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="239"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="242"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="337"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="476"/>
-        <source>animation</source>
-        <translation>анимация</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="78"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="196"/>
-        <source>duration</source>
-        <translation>длительность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="77"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="196"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="244"/>
-        <source>easing</source>
-        <translation>плавность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="197"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="244"/>
-        <source>curve</source>
-        <translation>кривая</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="197"/>
-        <source>spring</source>
-        <translation>пружина</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="197"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="849"/>
-        <source>speed</source>
-        <translation>скорость</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="200"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="886"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="890"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="955"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="147"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="182"/>
-        <source>open</source>
-        <translation>открытие</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="200"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="182"/>
-        <source>close</source>
-        <translation>закрытие</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="200"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="184"/>
-        <source>minimize</source>
-        <translation>свернуть</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="203"/>
-        <source>movement</source>
-        <translation>перемещение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="205"/>
-        <source>maximize</source>
-        <translation>развернуть</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="207"/>
-        <source>dragging</source>
-        <translation>перетаскивание</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="208"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="186"/>
-        <source>move</source>
-        <translation>переместить</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="208"/>
-        <source>wobble</source>
-        <translation>колебание</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="208"/>
-        <source>physics</source>
-        <translation>физика</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="85"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="211"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="263"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="316"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="319"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="322"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="324"/>
-        <source>osd</source>
-        <translation>OSD</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="211"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="316"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="319"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="322"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="324"/>
-        <source>notification</source>
-        <translation>уведомление</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="211"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="263"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1036"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="265"/>
-        <source>on-screen display</source>
-        <translation>экранное сообщение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="215"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="188"/>
-        <source>desktop</source>
-        <translation>рабочий стол</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="215"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="319"/>
-        <source>virtual desktop</source>
-        <translation>виртуальный рабочий стол</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="216"/>
         <source>workspace</source>
         <translation>рабочая область</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="216"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="298"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="188"/>
-        <source>switch</source>
-        <translation>переключение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="216"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="66"/>
-        <source>peek</source>
-        <translation>заглянуть</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="217"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="66"/>
-        <source>show desktop</source>
-        <translation>показать рабочий стол</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="237"/>
-        <source>side panel</source>
-        <translation>боковая панель</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="229"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="237"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="267"/>
-        <source>panel</source>
-        <translation>панель</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="237"/>
-        <source>drawer</source>
-        <translation>выдвижная панель</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="239"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="270"/>
-        <source>widget</source>
-        <translation>виджет</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="242"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="301"/>
-        <source>editor</source>
-        <translation>редактор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="242"/>
-        <source>layout editor</source>
-        <translation>редактор раскладок</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="245"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="251"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="279"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="297"/>
-        <source>profile</source>
-        <translation>профиль</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="77"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="203"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="252"/>
-        <source>motion</source>
-        <translation>движение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="289"/>
-        <source>title bar</source>
-        <translation>заголовок окна</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="259"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="263"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="265"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="268"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="289"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="519"/>
-        <source>decoration</source>
-        <translation>оформление</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="199"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="260"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="290"/>
-        <source>appearance</source>
-        <translation>внешний вид</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="290"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="587"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="590"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="595"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="602"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="994"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="240"/>
-        <source>gaps</source>
-        <translation>зазоры</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="291"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="588"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="591"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="596"/>
-        <source>padding</source>
-        <translation>отступ</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="291"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="588"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="591"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="596"/>
-        <source>margin</source>
-        <translation>поле</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="294"/>
-        <source>rule</source>
-        <translation>правило</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="294"/>
-        <source>exclude</source>
-        <translation>исключить</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="294"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="659"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="817"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="908"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="911"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="984"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1000"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1005"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="111"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="114"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="222"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="245"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="249"/>
-        <source>float</source>
-        <translation>сделать плавающим</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="295"/>
-        <source>activity</source>
-        <translation>комната</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="301"/>
-        <source>design</source>
-        <translation>оформление</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="65"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="302"/>
-        <source>zones</source>
-        <translation>зоны</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="306"/>
@@ -6848,11 +6015,6 @@
         <translation>Движок отрисовки</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="333"/>
-        <source>graphics</source>
-        <translation>графика</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="401"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="568"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1029"/>
@@ -6870,41 +6032,11 @@
         <translation>Исключать вспомогательные окна</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="265"/>
-        <source>tooltip</source>
-        <translation>подсказка</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="408"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="618"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/components/ThemeFallbackColorControl.qml.cpp" line="177"/>
         <source>Reset</source>
         <translation>Сбросить</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="409"/>
-        <source>reset to defaults</source>
-        <translation>сбросить к значениям по умолчанию</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="409"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1165"/>
-        <source>defaults</source>
-        <translation>значения по умолчанию</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="409"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="653"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="904"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="908"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1165"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="108"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="111"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="217"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="219"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="242"/>
-        <source>restore</source>
-        <translation>восстановить</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="415"/>
@@ -7001,41 +6133,11 @@
         <translation>Эффекты шейдеров</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="446"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="450"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="454"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="466"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="497"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="501"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="516"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="785"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="789"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="794"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="862"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="871"/>
-        <source>scheme</source>
-        <translation>схема</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="349"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="444"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="67"/>
         <source>Highlight color</source>
         <translation>Цвет подсветки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="445"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="785"/>
-        <source>active</source>
-        <translation>активный</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="445"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="958"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="961"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="152"/>
-        <source>hover</source>
-        <translation>наведение</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="448"/>
@@ -7044,37 +6146,12 @@
         <translation>Цвет неактивной зоны</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="449"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="500"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="526"/>
-        <source>unfocused</source>
-        <translation>без фокуса</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="453"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="496"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="500"/>
-        <source>outline</source>
-        <translation>контур</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1050"/>
-        <source>load</source>
-        <translation>загрузить</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="984"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="456"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="154"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="159"/>
         <source>Active opacity</source>
         <translation>Непрозрачность активной зоны</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="456"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="458"/>
-        <source>alpha</source>
-        <translation>альфа</translation>
     </message>
     <message>
         <location filename="../../../settings/src/rules/rulemodel_labels.cpp" line="984"/>
@@ -7098,60 +6175,10 @@
         <translation>Ширина рамки</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="460"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="483"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="765"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="875"/>
-        <source>thickness</source>
-        <translation>толщина</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="404"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="407"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="460"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="471"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="483"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="576"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="580"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="684"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="897"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1039"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1042"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="102"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="215"/>
-        <source>size</source>
-        <translation>размер</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="462"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="485"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="879"/>
-        <source>rounding</source>
-        <translation>скругление</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="775"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="878"/>
-        <source>corner</source>
-        <translation>угол</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="464"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="288"/>
         <source>Label color</source>
         <translation>Цвет надписи</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="465"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="471"/>
-        <source>text</source>
-        <translation>текст</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="465"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="751"/>
-        <source>font</source>
-        <translation>шрифт</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="467"/>
@@ -7162,32 +6189,11 @@
         <translation>Шрифт</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="468"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="751"/>
-        <source>typeface</source>
-        <translation>гарнитура</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="468"/>
-        <source>family</source>
-        <translation>семейство</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="468"/>
-        <source>style</source>
-        <translation>начертание</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="470"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="348"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="353"/>
         <source>Label scale</source>
         <translation>Масштаб надписи</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="471"/>
-        <source>multiplier</source>
-        <translation>множитель</translation>
     </message>
     <message>
         <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="228"/>
@@ -7197,34 +6203,10 @@
         <translation>Номера зон</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="474"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="707"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="720"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="72"/>
-        <source>index</source>
-        <translation>индекс</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="474"/>
-        <source>digit</source>
-        <translation>цифра</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="474"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="752"/>
-        <source>label</source>
-        <translation>надпись</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="476"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/overlays/OverlaysAppearancePage.qml.cpp" line="402"/>
         <source>Flash on layout switch</source>
         <translation>Мигать при переключении раскладки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="476"/>
-        <source>blink</source>
-        <translation>мигание</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="336"/>
@@ -7273,328 +6255,10 @@
         <translation>справка</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="69"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="106"/>
-        <source>autotile</source>
-        <translation>автоматическое размещение</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="103"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/LayoutManageCard.qml.cpp" line="50"/>
         <source>User layouts</source>
         <translation>Пользовательские раскладки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="71"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="113"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="157"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="164"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="170"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="174"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="188"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="233"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="72"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="78"/>
-        <source>scrolling</source>
-        <translation>прокрутка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="71"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="112"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="157"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="233"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="698"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="711"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="760"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="885"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="894"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="901"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="905"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="944"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="948"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="72"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="64"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="92"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="99"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="108"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="138"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="141"/>
-        <source>column</source>
-        <translation>столбец</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="72"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="113"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="170"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="175"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="233"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="740"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="810"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="813"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="837"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="894"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="934"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="962"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="72"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="80"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="99"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="132"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="153"/>
-        <source>strip</source>
-        <translation>лента</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="176"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="925"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="966"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="969"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="973"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="977"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="126"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="157"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="163"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="166"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="168"/>
-        <source>wheel</source>
-        <translation>колесо</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="158"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="164"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="740"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="743"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="745"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="748"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="751"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="760"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="762"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="765"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="767"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="769"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="772"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="775"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="784"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="788"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="792"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="80"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="83"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="86"/>
-        <source>tab</source>
-        <translation>вкладка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="84"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="330"/>
-        <source>graphics card</source>
-        <translation>видеокарта</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="260"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="282"/>
-        <source>surface</source>
-        <translation>поверхность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="145"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="251"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="278"/>
-        <source>set</source>
-        <translation>набор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="279"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="282"/>
-        <source>pack</source>
-        <translation>пакет</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="284"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="562"/>
-        <source>glass</source>
-        <translation>стекло</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="234"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="284"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="292"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="561"/>
-        <source>blur</source>
-        <translation>размытие</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="105"/>
-        <source>script</source>
-        <translation>скрипт</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="105"/>
-        <source>luau</source>
-        <translation>luau</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="106"/>
-        <source>capability</source>
-        <translation>возможность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="107"/>
-        <source>library</source>
-        <translation>библиотека</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="171"/>
-        <source>selector</source>
-        <translation>выбор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="229"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="267"/>
-        <source>shell</source>
-        <translation>оболочка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="229"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="267"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="90"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="94"/>
-        <source>plasma</source>
-        <translation>plasma</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="268"/>
-        <source>taskbar</source>
-        <translation>панель задач</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="231"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="268"/>
-        <source>applet</source>
-        <translation>апплет</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="269"/>
-        <source>applet popup</source>
-        <translation>всплывающее окно апплета</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="230"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="269"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="89"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="93"/>
-        <source>launcher</source>
-        <translation>запуск приложений</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="231"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="269"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="89"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="93"/>
-        <source>tray</source>
-        <translation>лоток</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="230"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="270"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="89"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="93"/>
-        <source>system tray</source>
-        <translation>системный лоток</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="145"/>
-        <source>overlay set</source>
-        <translation>набор наложения</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="204"/>
-        <source>place</source>
-        <translation>размещение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="230"/>
-        <source>kickoff</source>
-        <translation>kickoff</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="251"/>
-        <source>motion set</source>
-        <translation>набор движений</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="270"/>
-        <source>dock</source>
-        <translation>док</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="274"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="283"/>
-        <source>cursor</source>
-        <translation>курсор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="275"/>
-        <source>trail</source>
-        <translation>след</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="275"/>
-        <source>click</source>
-        <translation>щелчок</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="275"/>
-        <source>ripple</source>
-        <translation>рябь</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="276"/>
-        <source>halo</source>
-        <translation>ореол</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="276"/>
-        <source>sparks</source>
-        <translation>искры</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="278"/>
-        <source>decoration set</source>
-        <translation>набор оформления</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="297"/>
-        <source>profiles</source>
-        <translation>профили</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="299"/>
-        <source>inherit</source>
-        <translation>наследовать</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="299"/>
-        <source>create</source>
-        <translation>создать</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="302"/>
-        <source>background</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="303"/>
-        <source>duplicate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="327"/>
-        <source>preview</source>
-        <translation>предпросмотр</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="327"/>
-        <source>thumbnail</source>
-        <translation>миниатюра</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="329"/>
@@ -7602,16 +6266,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="75"/>
         <source>Rendering device</source>
         <translation>Устройство отрисовки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="337"/>
-        <source>fps</source>
-        <translation>fps</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="337"/>
-        <source>refresh</source>
-        <translation>обновление</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="347"/>
@@ -7626,56 +6280,11 @@
         <translation>Звуковой спектр</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="350"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="353"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="358"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="361"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="363"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="367"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="370"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="374"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="378"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="380"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="383"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="385"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="387"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="391"/>
-        <source>cava</source>
-        <translation>cava</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="350"/>
-        <source>music</source>
-        <translation>музыка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="350"/>
-        <source>visualizer</source>
-        <translation>визуализатор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="351"/>
-        <source>sound</source>
-        <translation>звук</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="352"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="240"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="245"/>
         <source>Spectrum bars</source>
         <translation>Полосы спектра</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="353"/>
-        <source>bands</source>
-        <translation>полосы</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="353"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="370"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="374"/>
-        <source>frequency</source>
-        <translation>частота</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="354"/>
@@ -7689,19 +6298,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="290"/>
         <source>Noise reduction</source>
         <translation>Шумоподавление</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="358"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="361"/>
-        <source>smoothing</source>
-        <translation>сглаживание</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="358"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="361"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="383"/>
-        <source>smooth</source>
-        <translation>плавный</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="360"/>
@@ -7718,22 +6314,6 @@
         <translation>Автоматическое усиление</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="363"/>
-        <source>autosens</source>
-        <translation>авточувствительность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="363"/>
-        <source>sensitivity</source>
-        <translation>чувствительность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="364"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="367"/>
-        <source>gain</source>
-        <translation>усиление</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="366"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="336"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="341"/>
@@ -7748,27 +6328,11 @@
         <translation>Нижняя частота</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="370"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="374"/>
-        <source>cutoff</source>
-        <translation>срез</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="370"/>
-        <source>bass</source>
-        <translation>бас</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="373"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="371"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="376"/>
         <source>Highest frequency</source>
         <translation>Верхняя частота</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="375"/>
-        <source>treble</source>
-        <translation>высокие частоты</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="377"/>
@@ -7778,31 +6342,11 @@
         <translation>Каналы</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="378"/>
-        <source>stereo</source>
-        <translation>стерео</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="378"/>
-        <source>mono</source>
-        <translation>моно</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="379"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="405"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="411"/>
         <source>Reverse bar order</source>
         <translation>Обратный порядок полос</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="380"/>
-        <source>flip</source>
-        <translation>перевернуть</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="380"/>
-        <source>mirror</source>
-        <translation>зеркально</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="382"/>
@@ -7812,22 +6356,11 @@
         <translation>Фильтр Monstercat</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="383"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="385"/>
-        <source>filter</source>
-        <translation>фильтр</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="384"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="435"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="441"/>
         <source>Wave filter</source>
         <translation>Волновой фильтр</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="385"/>
-        <source>wave</source>
-        <translation>волна</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="386"/>
@@ -7837,22 +6370,6 @@
         <translation>Звуковой движок</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="387"/>
-        <source>pipewire</source>
-        <translation>pipewire</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="387"/>
-        <source>pulseaudio</source>
-        <translation>pulseaudio</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="388"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="392"/>
-        <source>capture</source>
-        <translation>захват</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="390"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="466"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="478"/>
@@ -7860,59 +6377,11 @@
         <translation>Источник звука</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1156"/>
-        <source>clone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1156"/>
-        <source>copy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1158"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1160"/>
-        <source>divide</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1162"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1184"/>
-        <source>expand</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1171"/>
-        <source>neighbor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1180"/>
-        <source>bypass</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1187"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="313"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/EditorPage.qml.cpp" line="318"/>
         <source>Background opacity</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1188"/>
-        <source>transparent</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1188"/>
-        <source>canvas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="330"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="391"/>
-        <source>device</source>
-        <translation>устройство</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="395"/>
@@ -7926,25 +6395,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="528"/>
         <source>Don&apos;t assign a layout by default</source>
         <translation>Не назначать раскладку по умолчанию</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="143"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="398"/>
-        <source>default</source>
-        <translation>по умолчанию</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="143"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="398"/>
-        <source>assign</source>
-        <translation>назначить</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="101"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="134"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="398"/>
-        <source>snapping</source>
-        <translation>прилипание</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="479"/>
@@ -7980,29 +6430,10 @@
         <translation>Применять рамки к</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="488"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="506"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="522"/>
-        <source>scope</source>
-        <translation>область действия</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="488"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="506"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="522"/>
-        <source>which windows</source>
-        <translation>какие окна</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="495"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="293"/>
         <source>Active border color</source>
         <translation>Цвет рамки активного окна</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="496"/>
-        <source>focused</source>
-        <translation>в фокусе</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="499"/>
@@ -8021,41 +6452,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="372"/>
         <source>Apply opacity and tint to</source>
         <translation>Применять непрозрачность и оттенок к</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="510"/>
-        <source>translucent</source>
-        <translation>полупрозрачный</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="513"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="515"/>
-        <source>wash</source>
-        <translation>заливка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="513"/>
-        <source>blend</source>
-        <translation>смешивание</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="446"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="497"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="501"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="515"/>
-        <source>accent</source>
-        <translation>акцент</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="519"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="522"/>
-        <source>titlebar</source>
-        <translation>заголовок окна</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="519"/>
-        <source>header</source>
-        <translation>шапка</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="521"/>
@@ -8089,23 +6485,6 @@
         <translation>Профили</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="510"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="526"/>
-        <source>fade</source>
-        <translation>плавное появление</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="526"/>
-        <source>dim</source>
-        <translation>затемнение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="527"/>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="78"/>
-        <source>cross-fade</source>
-        <translation>перекрёстное затухание</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="534"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="662"/>
         <source>Performance</source>
@@ -8119,90 +6498,11 @@
         <translation>Анимировать только активное окно</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="292"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="537"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="542"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="548"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="562"/>
-        <source>performance</source>
-        <translation>производительность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="537"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="542"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="548"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="554"/>
-        <source>power</source>
-        <translation>энергопотребление</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="537"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="548"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="554"/>
-        <source>battery</source>
-        <translation>батарея</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="84"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="330"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="538"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="542"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="549"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="562"/>
-        <source>gpu</source>
-        <translation>gpu</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="143"/>
-        <source>override</source>
-        <translation>переопределение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="146"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="252"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="279"/>
-        <source>bundle</source>
-        <translation>комплект</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="146"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="252"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="280"/>
-        <source>share</source>
-        <translation>поделиться</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="235"/>
-        <source>motion blur</source>
-        <translation>размытие движения</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="538"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="549"/>
-        <source>heat</source>
-        <translation>нагрев</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="541"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="688"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="694"/>
         <source>Stop while a window is fullscreen</source>
         <translation>Останавливать, пока окно в полноэкранном режиме</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="543"/>
-        <source>fullscreen</source>
-        <translation>полноэкранный</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="543"/>
-        <source>game</source>
-        <translation>игра</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="543"/>
-        <source>video</source>
-        <translation>видео</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="547"/>
@@ -8212,22 +6512,11 @@
         <translation>Приостанавливать, когда вас нет</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="549"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="554"/>
-        <source>idle</source>
-        <translation>простой</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="553"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="712"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="718"/>
         <source>Idle after</source>
         <translation>Простой через</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="554"/>
-        <source>timeout</source>
-        <translation>тайм-аут</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="586"/>
@@ -8237,26 +6526,11 @@
         <translation>Внутренний зазор</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="588"/>
-        <source>inner</source>
-        <translation>внутренний</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="589"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/decoration/WindowAppearancePage.qml.cpp" line="623"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/layouts/GapsSettingsCard.qml.cpp" line="44"/>
         <source>Outer gap</source>
         <translation>Внешний зазор</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="591"/>
-        <source>outer</source>
-        <translation>внешний</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="597"/>
-        <source>side</source>
-        <translation>сторона</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="601"/>
@@ -8273,23 +6547,6 @@
         <translation>Умные зазоры</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="603"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="893"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="98"/>
-        <source>smart</source>
-        <translation>умный</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="603"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="743"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="893"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="948"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="98"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="141"/>
-        <source>single</source>
-        <translation>одиночный</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="607"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="40"/>
         <source>Activate on every drag</source>
@@ -8300,11 +6557,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingDragTriggerRow.qml.cpp" line="41"/>
         <source>Hold to activate</source>
         <translation>Удерживать для активации</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="609"/>
-        <source>deactivate</source>
-        <translation>деактивировать</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="611"/>
@@ -8319,42 +6571,11 @@
         <translation>Режим переключения</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="611"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="618"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="819"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="987"/>
-        <source>tap</source>
-        <translation>касание</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="611"/>
-        <source>activation</source>
-        <translation>активация</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="616"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="198"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingZoneSpanCard.qml.cpp" line="35"/>
         <source>Span modifier</source>
         <translation>Модификатор охвата</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="616"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="200"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="203"/>
-        <source>zone span</source>
-        <translation>охват зоны</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="616"/>
-        <source>paint</source>
-        <translation>рисование</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="618"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="621"/>
-        <source>span</source>
-        <translation>охват</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="623"/>
@@ -8365,21 +6586,6 @@
         <translation>Порог у края</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="623"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1060"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1088"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="205"/>
-        <source>distance</source>
-        <translation>расстояние</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="623"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="198"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="205"/>
-        <source>multi-zone</source>
-        <translation>несколько зон</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="625"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="141"/>
@@ -8387,21 +6593,10 @@
         <translation>Показывать зоны на всех экранах</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="626"/>
-        <source>screens</source>
-        <translation>экраны</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="628"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingOverlayBehaviorPage.qml.cpp" line="151"/>
         <source>Filter by aspect ratio</source>
         <translation>Фильтр по соотношению сторон</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="628"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="647"/>
-        <source>layouts</source>
-        <translation>раскладки</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="632"/>
@@ -8412,14 +6607,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowBehaviorPage.qml.cpp" line="53"/>
         <source>Always show after snapping</source>
         <translation>Всегда показывать после прилипания</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="633"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="635"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="638"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="40"/>
-        <source>snap assist</source>
-        <translation>помощник прилипания</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="635"/>
@@ -8436,13 +6623,6 @@
         <translation>Заново прилеплять при смене разрешения</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="561"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="641"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="209"/>
-        <source>resolution</source>
-        <translation>разрешение</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="643"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="211"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="39"/>
@@ -8451,33 +6631,12 @@
         <translation>Открывать новые окна в последней использованной зоне</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="644"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="667"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1009"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="211"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="229"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="254"/>
-        <source>new window</source>
-        <translation>новое окно</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="644"/>
-        <source>last zone</source>
-        <translation>последняя зона</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="646"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="213"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="55"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="61"/>
         <source>Auto-assign new windows for all layouts</source>
         <translation>Автоматически назначать новые окна для всех раскладок</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="647"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="213"/>
-        <source>auto-assign</source>
-        <translation>автоназначение</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="723"/>
@@ -8492,52 +6651,10 @@
         <translation>Ширины столбцов</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="726"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="730"/>
-        <source>cycle</source>
-        <translation>перебор</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="729"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="401"/>
         <source>Window heights</source>
         <translation>Высоты окон</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="745"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="83"/>
-        <source>chips</source>
-        <translation>метки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="745"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="83"/>
-        <source>bar</source>
-        <translation>полоса</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="748"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="86"/>
-        <source>left</source>
-        <translation>слева</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="748"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="86"/>
-        <source>right</source>
-        <translation>справа</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="748"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="86"/>
-        <source>top</source>
-        <translation>сверху</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="749"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="87"/>
-        <source>bottom</source>
-        <translation>снизу</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="742"/>
@@ -8546,20 +6663,10 @@
         <translation>Скрывать при одном окне</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="743"/>
-        <source>hide</source>
-        <translation>скрыть</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="759"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="251"/>
         <source>Make room inside the column</source>
         <translation>Освободить место в столбце</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="760"/>
-        <source>inside</source>
-        <translation>внутри</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="761"/>
@@ -8580,11 +6687,6 @@
         <translation>Длина</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="767"/>
-        <source>length</source>
-        <translation>длина</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="769"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="335"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="342"/>
@@ -8597,38 +6699,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="362"/>
         <source>Fully rounded tabs</source>
         <translation>Полностью скруглённые вкладки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="772"/>
-        <source>rounded</source>
-        <translation>скруглённый</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="772"/>
-        <source>pill</source>
-        <translation>пилюля</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="775"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="878"/>
-        <source>radius</source>
-        <translation>радиус</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="789"/>
-        <source>inactive</source>
-        <translation>неактивный</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="165"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="793"/>
-        <source>urgent</source>
-        <translation>срочный</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="793"/>
-        <source>attention</source>
-        <translation>внимание</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="941"/>
@@ -8665,34 +6735,12 @@
         <translation>Прокручивать ленту колесом мыши</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="274"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="958"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="961"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="966"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="149"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="152"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="157"/>
-        <source>mouse</source>
-        <translation>мышь</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="976"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="168"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="238"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="246"/>
         <source>Invert wheel direction</source>
         <translation>Обратить направление колеса</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="977"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="168"/>
-        <source>invert</source>
-        <translation>обратить</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="977"/>
-        <source>direction</source>
-        <translation>направление</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="695"/>
@@ -8709,68 +6757,11 @@
         <translation>Ширина по умолчанию</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="112"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="158"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="698"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="702"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="704"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="707"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="726"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="765"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="874"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="918"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="64"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="67"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="69"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="72"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="119"/>
-        <source>width</source>
-        <translation>ширина</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="699"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="704"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="717"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="837"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="69"/>
-        <source>pixels</source>
-        <translation>пиксели</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="702"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="67"/>
-        <source>percent</source>
-        <translation>процент</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="710"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="259"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingColumnsPage.qml.cpp" line="264"/>
         <source>Open new columns as</source>
         <translation>Открывать новые столбцы как</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="711"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="889"/>
-        <source>tabbed</source>
-        <translation>с вкладками</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="711"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="889"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="95"/>
-        <source>tabs</source>
-        <translation>вкладки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="715"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="717"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="720"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="730"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="921"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="122"/>
-        <source>height</source>
-        <translation>высота</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="714"/>
@@ -8785,16 +6776,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingTabsPage.qml.cpp" line="104"/>
         <source>Tab indicator</source>
         <translation>Индикатор вкладок</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="165"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="740"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="861"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="866"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="870"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="80"/>
-        <source>indicator</source>
-        <translation>индикатор</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="757"/>
@@ -8827,39 +6808,12 @@
         <translation>Удерживайте, чтобы вставить обратно в ленту</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="819"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="822"/>
-        <source>strip preview</source>
-        <translation>предпросмотр ленты</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="175"/>
         <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="178"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="857"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDropIndicatorCard.qml.cpp" line="49"/>
         <source>Drop indicator</source>
         <translation>Индикатор сброса</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="614"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="621"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="638"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="822"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="860"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="865"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="869"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="874"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="878"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="990"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1184"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="36"/>
-        <source>drop</source>
-        <translation>сбросить</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="897"/>
-        <source>resize</source>
-        <translation>изменить размер</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="903"/>
@@ -8870,28 +6824,12 @@
         <translation>Восстанавливать столбцы при входе</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="904"/>
-        <source>session</source>
-        <translation>сеанс</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="907"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="110"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="132"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="138"/>
         <source>Restore floated windows to their previous position</source>
         <translation>Восстанавливать плавающие окна в их прежнем положении</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="915"/>
-        <source>all</source>
-        <translation>все</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="915"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="116"/>
-        <source>desktops</source>
-        <translation>рабочие столы</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="917"/>
@@ -8918,29 +6856,6 @@
         <translation>Обрезать столбцы у края экрана</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="952"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="145"/>
-        <source>crop</source>
-        <translation>обрезать</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="952"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="145"/>
-        <source>clip</source>
-        <translation>усечь</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="952"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="145"/>
-        <source>cut off</source>
-        <translation>отсечь</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="955"/>
-        <source>new</source>
-        <translation>новый</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="31"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="51"/>
         <source>Show zones on every drag</source>
@@ -8951,11 +6866,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingSimplePage.qml.cpp" line="80"/>
         <source>Hold to show zones</source>
         <translation>Удерживать для показа зон</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="38"/>
-        <source>fill zones</source>
-        <translation>заполнить зоны</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="181"/>
@@ -8980,16 +6890,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsSimplePage.qml.cpp" line="101"/>
         <source>Desktop switched</source>
         <translation>Рабочий стол переключён</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="240"/>
-        <source>single window</source>
-        <translation>одно окно</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="251"/>
-        <source>overflow</source>
-        <translation>переполнение</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1104"/>
@@ -9113,30 +7013,12 @@
         <translation>Восстанавливать размер при откреплении</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="650"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="215"/>
-        <source>unsnap</source>
-        <translation>открепление</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="650"/>
-        <source>original size</source>
-        <translation>исходный размер</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="652"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="217"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="87"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="93"/>
         <source>Restore windows to their previous zone</source>
         <translation>Восстанавливать окна в их предыдущую зону</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="653"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="904"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="108"/>
-        <source>login</source>
-        <translation>вход в систему</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="655"/>
@@ -9147,41 +7029,12 @@
         <translation>Восстанавливать откреплённые окна в их предыдущее положение</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="656"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="997"/>
-        <source>floated</source>
-        <translation>плавающее</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="656"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="885"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="908"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="992"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="997"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="92"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="111"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="236"/>
-        <source>position</source>
-        <translation>положение</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="662"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="224"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="135"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/snapping/SnappingWindowHandlingCard.qml.cpp" line="141"/>
         <source>Unfloat to a zone when there is no previous zone</source>
         <translation>Прилеплять к зоне, когда предыдущей зоны нет</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="663"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="224"/>
-        <source>unfloat</source>
-        <translation>сделать не плавающим</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="663"/>
-        <source>fallback</source>
-        <translation>запасной вариант</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="665"/>
@@ -9199,22 +7052,6 @@
         <translation>Окна на всех рабочих столах</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="665"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1003"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="226"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="247"/>
-        <source>all desktops</source>
-        <translation>все рабочие столы</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="665"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="915"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1003"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="116"/>
-        <source>sticky</source>
-        <translation>на всех рабочих столах</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="289"/>
         <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="678"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="667"/>
@@ -9230,30 +7067,6 @@
         <translation>Передавать фокус новым окнам</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="175"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="201"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="538"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="667"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="669"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="944"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="955"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="958"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="961"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="970"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1009"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1011"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="138"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="147"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="149"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="152"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="229"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="231"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="254"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="256"/>
-        <source>focus</source>
-        <translation>фокус</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="669"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="957"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1011"/>
@@ -9265,17 +7078,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingFocusCard.qml.cpp" line="37"/>
         <source>Focus follows mouse</source>
         <translation>Фокус следует за мышью</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="274"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="283"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="544"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="669"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1011"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="231"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="256"/>
-        <source>pointer</source>
-        <translation>указатель</translation>
     </message>
     <message>
         <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="53"/>
@@ -9294,32 +7096,6 @@
         <translation>Максимум окон</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="675"/>
-        <source>windows</source>
-        <translation>окна</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="675"/>
-        <source>maximum</source>
-        <translation>максимум</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="675"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="687"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1068"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="55"/>
-        <source>count</source>
-        <translation>количество</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="676"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="962"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="55"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="153"/>
-        <source>limit</source>
-        <translation>предел</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="678"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="52"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="345"/>
@@ -9330,57 +7106,11 @@
         <translation>Соотношение главной области</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="175"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="679"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="687"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="901"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="944"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="948"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="53"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="105"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="138"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="141"/>
-        <source>center</source>
-        <translation>центр</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="679"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="684"/>
-        <source>ratio</source>
-        <translation>соотношение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="680"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="698"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="702"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="53"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="64"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="67"/>
-        <source>proportion</source>
-        <translation>пропорция</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="683"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="376"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingAlgorithmPage.qml.cpp" line="381"/>
         <source>Ratio step size</source>
         <translation>Шаг изменения соотношения</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="684"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="918"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="921"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="925"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="119"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="122"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="126"/>
-        <source>step</source>
-        <translation>шаг</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="684"/>
-        <source>increment</source>
-        <translation>приращение</translation>
     </message>
     <message>
         <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="62"/>
@@ -9392,11 +7122,6 @@
         <translation>Число главных окон</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="688"/>
-        <source>number</source>
-        <translation>число</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="810"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="981"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDragInsertCard.qml.cpp" line="32"/>
@@ -9405,26 +7130,10 @@
         <translation>Всегда вставлять заново при перетаскивании</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="176"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="810"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="885"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="981"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="92"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="236"/>
-        <source>insert</source>
-        <translation>вставка</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="983"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingBehaviorPage.qml.cpp" line="66"/>
         <source>Hold to re-insert into stack</source>
         <translation>Удерживать для вставки обратно в стопку</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="987"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="990"/>
-        <source>stack preview</source>
-        <translation>предпросмотр стопки</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="884"/>
@@ -9449,14 +7158,6 @@
         <translation>Учитывать минимальный размер</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="897"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="994"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="102"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="238"/>
-        <source>minimum</source>
-        <translation>минимум</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="996"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="242"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingWindowHandlingCard.qml.cpp" line="75"/>
@@ -9473,29 +7174,12 @@
         <translation>Поведение при перетаскивании</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1005"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="249"/>
-        <source>reorder</source>
-        <translation>переупорядочивание</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/rules/ruleauthoring_actionparams.cpp" line="68"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1007"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="251"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingWindowHandlingCard.qml.cpp" line="142"/>
         <source>Overflow behavior</source>
         <translation>Поведение при переполнении</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1007"/>
-        <source>max windows</source>
-        <translation>максимум окон</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1007"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="251"/>
-        <source>unlimited</source>
-        <translation>без ограничений</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1018"/>
@@ -9513,43 +7197,11 @@
         <translation>Несколько окон</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1021"/>
-        <source>sequence</source>
-        <translation>последовательность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1021"/>
-        <source>simultaneous</source>
-        <translation>одновременно</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1021"/>
-        <source>one by one</source>
-        <translation>по очереди</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1023"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsGeneralPage.qml.cpp" line="95"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsGeneralPage.qml.cpp" line="100"/>
         <source>Stagger delay</source>
         <translation>Задержка между окнами</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1024"/>
-        <source>pause</source>
-        <translation>пауза</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1024"/>
-        <source>interval</source>
-        <translation>интервал</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="614"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="844"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1024"/>
-        <source>delay</source>
-        <translation>задержка</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1026"/>
@@ -9559,72 +7211,11 @@
         <translation>Минимальное расстояние</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="404"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="407"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="576"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="580"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1027"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1039"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1042"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="267"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="269"/>
-        <source>threshold</source>
-        <translation>порог</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1027"/>
-        <source>skip</source>
-        <translation>пропустить</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1027"/>
-        <source>geometry</source>
-        <translation>геометрия</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="571"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1032"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="262"/>
-        <source>dialogs</source>
-        <translation>диалоги</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="571"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1032"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="262"/>
-        <source>popups</source>
-        <translation>всплывающие окна</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1032"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="262"/>
-        <source>tooltips</source>
-        <translation>подсказки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="571"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1033"/>
-        <source>menus</source>
-        <translation>меню</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1035"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="264"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationWindowFilterCard.qml.cpp" line="62"/>
         <source>Exclude notifications and OSDs</source>
         <translation>Исключить уведомления и OSD</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1036"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="265"/>
-        <source>volume</source>
-        <translation>громкость</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1036"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="265"/>
-        <source>brightness</source>
-        <translation>яркость</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="403"/>
@@ -9637,14 +7228,6 @@
         <translation>Минимальная ширина окна</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="404"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="576"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1039"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="267"/>
-        <source>narrow</source>
-        <translation>узкое</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="406"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="579"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1041"/>
@@ -9653,16 +7236,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/components/WindowFilterCard.qml.cpp" line="143"/>
         <source>Minimum window height</source>
         <translation>Минимальная высота окна</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="407"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="580"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="901"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1042"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="105"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="269"/>
-        <source>short</source>
-        <translation>низкое</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1046"/>
@@ -9675,12 +7248,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/GeneralPage.qml.cpp" line="588"/>
         <source>Backup</source>
         <translation>Резервная копия</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="299"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1048"/>
-        <source>save</source>
-        <translation>сохранить</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="558"/>
@@ -9696,11 +7263,6 @@
         <translation>Качество размытия</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="561"/>
-        <source>quality</source>
-        <translation>качество</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="613"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="637"/>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="821"/>
@@ -9714,17 +7276,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/tiling/TilingBehaviorPage.qml.cpp" line="110"/>
         <source>Release grace period</source>
         <translation>Допуск после отпускания</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="614"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="621"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="638"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="822"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="990"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="36"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="203"/>
-        <source>mouse button</source>
-        <translation>кнопка мыши</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="620"/>
@@ -9750,81 +7301,6 @@
         <translation>Держать плавающие окна поверх</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="659"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="911"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1000"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="114"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="222"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="245"/>
-        <source>above</source>
-        <translation>поверх</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="659"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="911"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1000"/>
-        <source>stacking</source>
-        <translation>порядок наложения</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="660"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="912"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1001"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="114"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="222"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="245"/>
-        <source>layer</source>
-        <translation>слой</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="699"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="715"/>
-        <source>client</source>
-        <translation>клиент</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="752"/>
-        <source>title</source>
-        <translation>заголовок</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="752"/>
-        <source>bold</source>
-        <translation>полужирный</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="753"/>
-        <source>italic</source>
-        <translation>курсив</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="753"/>
-        <source>weight</source>
-        <translation>насыщенность</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="753"/>
-        <source>underline</source>
-        <translation>подчёркивание</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="754"/>
-        <source>strikeout</source>
-        <translation>зачёркивание</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="817"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="985"/>
-        <source>float instead</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="817"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="985"/>
-        <source>floating</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="828"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingEdgeScrollCard.qml.cpp" line="38"/>
         <source>Edge auto-scroll</source>
@@ -9837,47 +7313,16 @@
         <translation>Ширина области срабатывания</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="835"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="843"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="848"/>
-        <source>auto scroll</source>
-        <translation>автопрокрутка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="836"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="844"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="849"/>
-        <source>drag scroll</source>
-        <translation>прокрутка перетаскиванием</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="836"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="844"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="849"/>
-        <source>edge scroll</source>
-        <translation>прокрутка у края</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="842"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingEdgeScrollCard.qml.cpp" line="83"/>
         <source>Start delay</source>
         <translation>Задержка запуска</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="845"/>
-        <source>milliseconds</source>
-        <translation>миллисекунды</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="847"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingEdgeScrollCard.qml.cpp" line="110"/>
         <source>Maximum speed</source>
         <translation>Максимальная скорость</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="850"/>
-        <source>fast</source>
-        <translation>быстро</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="888"/>
@@ -9888,60 +7333,12 @@
         <translation>Группировать окна одного приложения как вкладки</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="889"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="95"/>
-        <source>group</source>
-        <translation>группа</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="890"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="95"/>
-        <source>application</source>
-        <translation>приложение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="890"/>
-        <source>same app</source>
-        <translation>то же приложение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="898"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="102"/>
-        <source>wider</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="898"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="103"/>
-        <source>overlap</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="924"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="125"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="225"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingWindowHandlingCard.qml.cpp" line="230"/>
         <source>View scroll step</source>
         <translation>Шаг прокрутки вида</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="925"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="974"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="126"/>
-        <source>view</source>
-        <translation>вид</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="934"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="132"/>
-        <source>axis</source>
-        <translation>ось</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="935"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="133"/>
-        <source>portrait</source>
-        <translation>портретная</translation>
     </message>
     <message>
         <location filename="../../../settings/src/rules/ruleauthoring_actions.cpp" line="298"/>
@@ -9960,30 +7357,11 @@
         <translation>Клавиша прокрутки для фокуса столбца</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="969"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="973"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="163"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="166"/>
-        <source>scroll key</source>
-        <translation>клавиша прокрутки</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="972"/>
         <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="165"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingFocusCard.qml.cpp" line="212"/>
         <source>Scroll key for the view</source>
         <translation>Клавиша прокрутки для вида</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="974"/>
-        <source>pan</source>
-        <translation>панорамирование</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1048"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1050"/>
-        <source>data</source>
-        <translation>данные</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1049"/>
@@ -9996,18 +7374,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="113"/>
         <source>Zone selector popup</source>
         <translation>Всплывающее окно выбора зоны</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1055"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1083"/>
-        <source>enable</source>
-        <translation>включить</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1055"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1083"/>
-        <source>toggle</source>
-        <translation>переключить</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1057"/>
@@ -10026,12 +7392,6 @@
         <translation>Расстояние срабатывания</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1060"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1088"/>
-        <source>proximity</source>
-        <translation>близость</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1062"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="157"/>
         <source>Layout arrangement</source>
@@ -10046,22 +7406,6 @@
         <translation>Расположение</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="935"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1065"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1174"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="133"/>
-        <source>horizontal</source>
-        <translation>горизонтальное</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="934"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1065"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1177"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="132"/>
-        <source>vertical</source>
-        <translation>вертикальное</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1067"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="193"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="200"/>
@@ -10069,59 +7413,11 @@
         <translation>Столбцы сетки</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1068"/>
-        <source>columns</source>
-        <translation>столбцы</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1068"/>
-        <source>per row</source>
-        <translation>в строке</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1070"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="228"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/screens/ZoneSelectorSection.qml.cpp" line="235"/>
         <source>Max visible rows</source>
         <translation>Максимум видимых строк</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1071"/>
-        <source>rows</source>
-        <translation>строки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="71"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="113"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="157"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="164"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="170"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="174"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="188"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="835"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="843"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="848"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="894"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="925"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="945"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="962"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="966"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1071"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="126"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="153"/>
-        <source>scroll</source>
-        <translation>прокрутка</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="963"/>
-        <location filename="../../../settings/src/search/searchcatalog_simple.cpp" line="154"/>
-        <source>cap</source>
-        <translation>ограничение</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1071"/>
-        <source>visible</source>
-        <translation>видимых</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="1073"/>
@@ -10234,21 +7530,6 @@
         <translation>Всплывающее окно апплета скрыто</translation>
     </message>
     <message>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="132"/>
-        <source>Zone Highlight Pop</source>
-        <translation>Всплывание подсветки зоны</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="134"/>
-        <source>Zone Highlight Border</source>
-        <translation>Рамка подсветки зоны</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="136"/>
-        <source>Zone Overlay Layout-Switch Flash</source>
-        <translation>Вспышка наложения зоны при смене раскладки</translation>
-    </message>
-    <message>
         <location filename="../../../settings/src/search/searchcatalog_animations.cpp" line="144"/>
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/animations/AnimationsEditorPage.qml.cpp" line="27"/>
         <source>Snap Out of Zone</source>
@@ -10265,13 +7546,6 @@
         <location filename=".qml-stubs/plasmazones/qml/settings/pages/scrolling/ScrollingDropIndicatorCard.qml.cpp" line="67"/>
         <source>Fill color</source>
         <translation>Цвет заливки</translation>
-    </message>
-    <message>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="304"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="861"/>
-        <location filename="../../../settings/src/search/searchcatalog.cpp" line="1184"/>
-        <source>fill</source>
-        <translation>заливка</translation>
     </message>
     <message>
         <location filename="../../../settings/src/search/searchcatalog.cpp" line="864"/>

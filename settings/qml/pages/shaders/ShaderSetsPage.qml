@@ -71,7 +71,7 @@ SettingsFlickable {
     required property var coverageCountLabel
     /// name → translated apply-confirmation subtitle.
     required property var applySubtitleFor
-    /// Search deep-link anchors (registered in searchcatalog.cpp).
+    /// Search deep-link anchors (listed in the module metadata, settings/modules/).
     property string saveAnchor: ""
     property string importAnchor: ""
     property string savedAnchor: ""

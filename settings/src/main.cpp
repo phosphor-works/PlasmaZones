@@ -286,7 +286,7 @@ int main(int argc, char* argv[])
     auto rulesProvider = std::make_unique<PlasmaZones::RulesSearchProvider>(root.rulesPage());
     auto profilesProvider = std::make_unique<PlasmaZones::ProfilesSearchProvider>(root.profilesPage());
     auto searchController = std::make_unique<PhosphorControl::SearchController>(root.app(), nullptr);
-    PlasmaZones::seedSearchCatalog(searchController.get());
+    PlasmaZones::seedSearchCatalog(searchController.get(), root.labels(), *root.app()->registry());
     searchController->registerProvider(layoutsProvider.get());
     searchController->registerProvider(rulesProvider.get());
     searchController->registerProvider(profilesProvider.get());

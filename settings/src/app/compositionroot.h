@@ -79,6 +79,8 @@ class NamedWorkspaces;
 
 #include <PhosphorControl/ApplicationController.h>
 
+#include "app/modulelabels.h"
+
 #include "services/algorithmservice.h"
 #include "services/layoutstore.h"
 #include "pages/animationspagecontroller.h"
@@ -197,6 +199,12 @@ public:
     {
         return m_monitorScope;
     }
+    /// The page names and search labels of the modules. main.cpp seeds the
+    /// search with them.
+    const ModuleLabels& labels() const
+    {
+        return m_labels;
+    }
 
 private:
     /// The parent of the pages and parts that the root builds, and the
@@ -204,6 +212,9 @@ private:
     /// destroyed LAST: its children go after every member below, in the order
     /// they were built, and its connections are cut before them.
     QObject m_owner;
+    /// The labels of the modules, read once for the locale of the app. The
+    /// page registration reads the page titles from it.
+    ModuleLabels m_labels;
     /// The active page, the mode and the dirty marks. Declared FIRST so it
     /// outlives every member whose teardown can still mark a page.
     std::unique_ptr<PageRegistry> m_pages = std::make_unique<PageRegistry>();
