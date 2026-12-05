@@ -734,7 +734,7 @@ void SettingsController::buildApplicationController()
 
     // Bridge SettingsController.save/load to the framework's Apply/Cancel
     // (and to the global dirty flag QML chrome binds to).
-    m_app->registerDomain(new SettingsStagingDomain(this, m_pages.get(), m_app.get()));
+    m_app->registerDomain(new SettingsStagingDomain(m_session.get(), m_pages.get(), m_app.get()));
 
     // The page registry seeds the rail's mode and keeps the active page in
     // step with ApplicationController.currentPageId, both ways.

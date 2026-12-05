@@ -265,7 +265,7 @@ private Q_SLOTS:
         QVERIFY(ctor.contains(QStringLiteral("new LayoutLibrary(*m_layoutStore, *m_algorithmService, this)")));
         QVERIFY(ctor.contains(QStringLiteral("new AlgorithmCatalog(*m_algorithmService, this)")));
         // Save reports a failed assignment apply through the library too.
-        QVERIFY(ctor.contains(QStringLiteral("&SettingsController::layoutOperationFailed, m_layoutLibrary")));
+        QVERIFY(ctor.contains(QStringLiteral("&SettingsSession::layoutOperationFailed, m_layoutLibrary")));
         for (const char* name : {"catalog", "library", "algorithms", "order"}) {
             QVERIFY2(ctor.contains(QStringLiteral("{QStringLiteral(\"%1\"), part(").arg(QLatin1String(name))), name);
         }

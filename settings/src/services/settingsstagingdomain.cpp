@@ -5,7 +5,8 @@
 #include "services/pageregistry.h"
 #include "common/engineruntimenamespace.h"
 
-#include "controller/settingscontroller.h"
+#include "services/settingssession.h"
+#include "services/pageregistry.h"
 
 #include <PhosphorEngineRuntime/Logging.h>
 
@@ -16,17 +17,17 @@
 
 namespace PlasmaZones {
 
-SettingsStagingDomain::SettingsStagingDomain(SettingsController* controller, PageRegistry* pages, QObject* parent)
+SettingsStagingDomain::SettingsStagingDomain(SettingsSession* session, PageRegistry* pages, QObject* parent)
     : PhosphorControl::StagingDomain(parent)
-    , m_controller(controller)
+    , m_session(session)
 {
-    if (!m_controller) {
+    if (!m_session) {
         // Programmer error — a SettingsStagingDomain without a
-        // controller stays permanently clean and apply/discard
+        // session stays permanently clean and apply/discard
         // no-op. The framework would still happily register it and
         // wire dirtyChanged through, just to a domain that can
         // never transition. Warn loudly so the bug surfaces.
-        qCWarning(lcCore) << "PlasmaZones::SettingsStagingDomain: constructed with null SettingsController —"
+        qCWarning(lcCore) << "PlasmaZones::SettingsStagingDomain: constructed with null SettingsSession —"
                           << "apply/discard/isDirty will be permanently no-op.";
         return;
     }
@@ -52,12 +53,12 @@ SettingsStagingDomain::~SettingsStagingDomain() = default;
 
 bool SettingsStagingDomain::isDirty() const
 {
-    return m_controller && m_controller->needsSave();
+    return m_session && m_session->needsSave();
 }
 
 void SettingsStagingDomain::apply()
 {
-    if (!m_controller || m_inFlight) {
+    if (!m_session || m_inFlight) {
         // m_inFlight short-circuits a re-entrant Apply (e.g. user clicks
         // Apply twice during the singleShot reset window of save()'s
         // m_saving flag). The second save would run against stale staging
@@ -66,13 +67,13 @@ void SettingsStagingDomain::apply()
         // Synchronously emit applyResult so the framework's async
         // completion tracker (ApplicationController::applyAllAsync)
         // doesn't wait forever on a domain that refused the call.
-        Q_EMIT applyResult(
-            false, m_controller ? QStringLiteral("Apply already in flight") : QStringLiteral("No controller wired"));
+        Q_EMIT applyResult(false,
+                           m_session ? QStringLiteral("Apply already in flight") : QStringLiteral("No session wired"));
         return;
     }
     m_inFlight = true;
     // Hook savingFinished BEFORE save() — save() drives a singleShot(0,
-    // …) inside SettingsController to drain queued daemon broadcasts,
+    // …) inside SettingsSession to drain queued daemon broadcasts,
     // and emits savingFinished from inside that singleShot. Releasing
     // m_inFlight on save() return (the prior pattern) raced the
     // daemon-broadcast drain and let a second Apply land while the
@@ -83,14 +84,14 @@ void SettingsStagingDomain::apply()
     // once at end-of-life, NOT when savingFinished fires). Without
     // explicit cleanup, every apply() that completes via
     // savingFinished would leak ONE destroyed-handler connection that
-    // stays live until the controller dies. We track the destroyed
+    // stays live until the session dies. We track the destroyed
     // connection via a `Connection` captured by the savingFinished
     // lambda — the lambda explicitly disconnects it after handling
     // the result so successful applies don't accumulate connections.
     //
     // The `settled` shared flag is the back-stop for the cross-
     // connection idempotency invariant: if destroyed somehow fires
-    // first (controller dies during save()'s singleShot delay), the
+    // first (the session dies during save()'s singleShot delay), the
     // savingFinished lambda — which fires later from the queued
     // singleShot — sees `*settled == true` and bails. The
     // shared_ptr<bool> outlives BOTH lambdas until both have run or
@@ -98,13 +99,13 @@ void SettingsStagingDomain::apply()
     //
     // On the destroyed-mid-batch defensive branch: under the current
     // ownership invariant (SettingsStagingDomain is a QObject-child
-    // of m_app, m_app is a unique_ptr member of SettingsController
-    // destroyed BEFORE ~SettingsController emits `destroyed()`), this
+    // of m_app, and the composition root destroys m_app BEFORE the
+    // session that it declares earlier emits `destroyed()`), this
     // branch is unreachable — the staging domain is gone by the time
-    // the controller's destroyed signal fires, so the connection's
+    // the session's destroyed signal fires, so the connection's
     // receiver is already dead and Qt auto-disconnects. Kept as
     // documented-unreachable defence: if a future refactor inverts
-    // the ownership (e.g. controller-owns-domain reversed, or domain
+    // the ownership (e.g. the session owning the domain, or the domain
     // hoisted to a different parent chain), the destroyed branch
     // remains the correct cleanup path. Removing the branch would
     // make the future refactor a silent latent bug.
@@ -116,7 +117,7 @@ void SettingsStagingDomain::apply()
     auto destroyedConn = std::make_shared<QMetaObject::Connection>();
     auto savingConn = std::make_shared<QMetaObject::Connection>();
     *savingConn = connect(
-        m_controller, &SettingsController::savingFinished, this,
+        m_session, &SettingsSession::savingFinished, this,
         [this, settled, destroyedConn]() {
             if (*settled)
                 return;
@@ -126,12 +127,12 @@ void SettingsStagingDomain::apply()
             if (*destroyedConn)
                 QObject::disconnect(*destroyedConn);
             m_inFlight = false;
-            const bool ok = m_controller && !m_controller->needsSave();
+            const bool ok = m_session && !m_session->needsSave();
             Q_EMIT applyResult(ok, ok ? QString() : QStringLiteral("One or more settings failed to save"));
         },
         Qt::SingleShotConnection);
     *destroyedConn = connect(
-        m_controller, &QObject::destroyed, this,
+        m_session, &QObject::destroyed, this,
         [this, settled, savingConn]() {
             if (*settled)
                 return;
@@ -149,15 +150,15 @@ void SettingsStagingDomain::apply()
             QObject::disconnect(*destroyedConn);
         m_inFlight = false;
     });
-    m_controller->save();
+    m_session->save();
     applyGuard.dismiss();
 }
 
 void SettingsStagingDomain::discard()
 {
-    if (!m_controller || m_inFlight) {
+    if (!m_session || m_inFlight) {
         Q_EMIT discardResult(
-            false, m_controller ? QStringLiteral("Discard already in flight") : QStringLiteral("No controller wired"));
+            false, m_session ? QStringLiteral("Discard already in flight") : QStringLiteral("No session wired"));
         return;
     }
     m_inFlight = true;
@@ -171,7 +172,7 @@ void SettingsStagingDomain::discard()
         if (!loadCompleted)
             m_inFlight = false;
     });
-    m_controller->load();
+    m_session->load();
     loadCompleted = true;
     m_inFlight = false;
     Q_EMIT discardResult(true, QString());

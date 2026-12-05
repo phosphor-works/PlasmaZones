@@ -3,138 +3,132 @@
 
 #include "appstate.h"
 
+#include "services/pageregistry.h"
+
 #include <utility>
 
 namespace PlasmaZones {
 
-namespace {
-
-template<typename R, typename... Args>
-R call(const std::function<R(Args...)>& fn, Args... args)
-{
-    if (!fn) {
-        return R();
-    }
-    return fn(std::forward<Args>(args)...);
-}
-
-} // namespace
-
 // ── DirtyState ─────────────────────────────────────────────────────────────
 
-DirtyState::DirtyState(Access access, QObject* parent)
+DirtyState::DirtyState(const PageRegistry& pages, const ISettingsSession& session, QObject* parent)
     : QObject(parent)
-    , m_access(std::move(access))
+    , m_pages(pages)
+    , m_session(session)
 {
+    connect(&pages, &PageRegistry::dirtyPagesChanged, this, &DirtyState::dirtyPagesChanged);
+    connect(&pages, &PageRegistry::activeDirtyScopeChanged, this, &DirtyState::activeScopeChanged);
 }
 
 bool DirtyState::needsSave() const
 {
-    return call(m_access.needsSave);
+    return m_pages.hasDirtyPages();
 }
 
 QStringList DirtyState::dirtyPages() const
 {
-    return call(m_access.dirtyPages);
+    return m_pages.dirtyPages();
 }
 
 QString DirtyState::activeScope() const
 {
-    return call(m_access.activeScope);
+    return m_pages.activeDirtyScope();
 }
 
 bool DirtyState::isPageDirty(const QString& page) const
 {
-    return call<bool, const QString&>(m_access.isPageDirty, page);
+    return m_session.isPageDirty(page);
 }
 
 QString DirtyState::scopeFor(const QString& page) const
 {
-    return call<QString, const QString&>(m_access.scopeFor, page);
+    return m_pages.dirtyScopeFor(page);
 }
 
 bool DirtyState::supportsReset(const QString& page) const
 {
-    return call<bool, const QString&>(m_access.supportsReset, page);
+    return m_session.pageSupportsReset(page);
 }
 
 bool DirtyState::supportsDiscard(const QString& page) const
 {
-    return call<bool, const QString&>(m_access.supportsDiscard, page);
+    return m_session.pageSupportsDiscard(page);
 }
 
 // ── EditActions ────────────────────────────────────────────────────────────
 
-EditActions::EditActions(Access access, QObject* parent)
+EditActions::EditActions(PageRegistry& pages, ISettingsSession& session, QObject* parent)
     : QObject(parent)
-    , m_access(std::move(access))
+    , m_pages(pages)
+    , m_session(session)
 {
 }
 
 void EditActions::beginExternal(const QString& page)
 {
-    call<void, const QString&>(m_access.beginExternal, page);
+    m_pages.beginExternalEdit(page);
 }
 
 void EditActions::endExternal()
 {
-    call(m_access.endExternal);
+    m_pages.endExternalEdit();
 }
 
 void EditActions::resetPage(const QString& page)
 {
-    call<void, const QString&>(m_access.resetPage, page);
+    m_session.resetPage(page);
 }
 
 void EditActions::discardPage(const QString& page)
 {
-    call<void, const QString&>(m_access.discardPage, page);
+    m_session.discardPage(page);
 }
 
 void EditActions::resetAll()
 {
-    call(m_access.resetAll);
+    m_session.defaults();
 }
 
 // ── ViewState ──────────────────────────────────────────────────────────────
 
-ViewState::ViewState(Access access, QObject* parent)
+ViewState::ViewState(PageRegistry& pages, QObject* parent)
     : QObject(parent)
-    , m_access(std::move(access))
+    , m_pages(pages)
 {
+    connect(&pages, &PageRegistry::advancedModeChanged, this, &ViewState::advancedModeChanged);
 }
 
 bool ViewState::advancedMode() const
 {
-    return call(m_access.advancedMode);
+    return m_pages.advancedMode();
 }
 
 void ViewState::setAdvancedMode(bool advanced)
 {
-    call<void, bool>(m_access.setAdvancedMode, advanced);
+    m_pages.setAdvancedMode(advanced);
 }
 
 void ViewState::navigateTo(const QString& address)
 {
-    call<void, const QString&>(m_access.navigateTo, address);
+    m_pages.navigateTo(address);
 }
 
 // ── ConfigFileState ────────────────────────────────────────────────────────
 
-ConfigFileState::ConfigFileState(Access access, QObject* parent)
+ConfigFileState::ConfigFileState(const ISettingsSession& session, QObject* parent)
     : QObject(parent)
-    , m_access(std::move(access))
+    , m_session(session)
 {
 }
 
 QString ConfigFileState::path() const
 {
-    return call(m_access.path);
+    return m_session.configFilePath();
 }
 
 bool ConfigFileState::unreadable() const
 {
-    return call(m_access.unreadable);
+    return m_session.configUnreadable();
 }
 
 // ── WhatsNew ───────────────────────────────────────────────────────────────
@@ -184,15 +178,16 @@ void WhatsNew::markSeen()
 
 // ── AppState ───────────────────────────────────────────────────────────────
 
-AppState::AppState(Slices slices, QObject* daemon, QObject* parent)
+AppState::AppState(PageRegistry& pages, ISettingsSession& session, SettingsTransfer* transfer, WhatsNewHistory whatsNew,
+                   QObject* daemon, QObject* parent)
     : QObject(parent)
-    , m_dirty(new DirtyState(std::move(slices.dirty), this))
-    , m_edits(new EditActions(std::move(slices.edits), this))
-    , m_view(new ViewState(std::move(slices.view), this))
+    , m_dirty(new DirtyState(pages, session, this))
+    , m_edits(new EditActions(pages, session, this))
+    , m_view(new ViewState(pages, this))
     , m_daemon(daemon)
-    , m_transfer(slices.transfer)
-    , m_configFile(new ConfigFileState(std::move(slices.configFile), this))
-    , m_whatsNew(new WhatsNew(std::move(slices.whatsNew), this))
+    , m_transfer(transfer)
+    , m_configFile(new ConfigFileState(session, this))
+    , m_whatsNew(new WhatsNew(std::move(whatsNew), this))
 {
 }
 

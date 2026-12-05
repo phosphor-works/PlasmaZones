@@ -1,17 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Apply / discard / reset lifecycle for SettingsController:
+// The lifecycle of SettingsSession:
 //   * adoptOnDiskState() — adopt whatever is on disk as the session state
 //                   (settings, local rule store, daemon rules, screens,
 //                   layouts) and drop every staged edit. Shared by load()
 //                   and the config-import success path.
 //   * load()      — delegate the whole reload to adoptOnDiskState() and
-//                   clear the dirty state when it comes back clean. The
-//                   reload steps themselves (settings, rule store, daemon
-//                   rules, screens, layouts, staging) all live in that
-//                   shared helper, because the import path needs exactly
-//                   the same sequence.
+//                   clear the dirty state when it comes back clean.
 //   * save()      — flush dirty settings to disk, notify the daemon to
 //                   reload, and push the three staged D-Bus surfaces
 //                   (virtual screens, quick slots, assignments). Per-page
@@ -20,35 +16,133 @@
 //   * defaults()  — restore factory defaults, stage the daemon-backed
 //                   clears the config reset cannot cover, and recompute
 //                   the dirty set.
-//
-// Same class as settingscontroller.cpp, separate TU, no API change.
+// The dirty tracking and the value truth are settingssession_pagestate.cpp,
+// Reset and Discard of a page settingssession_pagereset.cpp, and the prune
+// of removed desktops and activities settingssession_prune.cpp.
 
-#include "settingscontroller.h"
+#include "settingssession.h"
 #include <PhosphorEngineRuntime/ConfigLogging.h>
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 
+#include "controller/settingsedits.h"
+#include "controller/settingscontroller_pagekeys.h"
+#include "pages/animationspagecontroller.h"
+#include "pages/placementorder.h"
+#include "pages/profilepagecontroller.h"
+#include "pages/virtualscreenstaging.h"
+#include "rules/rulecontroller.h"
+#include "services/externaleditscope.h"
+#include "services/layoutstore.h"
+#include "services/pageregistry.h"
+#include "services/stagingservice.h"
 #include "utils/dbusutils.h"
-#include "settingscontroller_pagekeys.h"
+#include "utils/screenhelper.h"
+#include "phosphor_i18n.h"
 
 #include <PhosphorProtocol/ClientHelpers.h>
-// Directly, not through the chain: the save() path below calls contains() on
-// the store, which needs the complete type. LayoutRegistry.h (reached via
-// settingscontroller.h) only forward-declares it, and no header in the tree
-// includes this one, so without this line the TU compiles only when a unity
-// batch happens to pair it with a sibling that does.
-#include <PhosphorZones/ScrollingTemplateStore.h>
+#include <PhosphorProtocol/ServiceConstants.h>
+#include <PhosphorRules/RuleStore.h>
 
 #include <PhosphorEngineRuntime/Logging.h>
 
+#include <QDBusConnection>
+#include <QMetaMethod>
 #include <QScopeGuard>
 #include <QStringList>
 #include <QTimer>
 
 namespace PlasmaZones {
 
-void SettingsController::adoptOnDiskState()
+SettingsSession::SettingsSession(const Services& services, QObject* parent)
+    : QObject(parent)
+    , m_s(services)
+{
+    // Settings loaded config.json in its constructor. Note the quarantine
+    // copies now, before anything slower runs: a daemon starting alongside
+    // could move the file aside in between, and its copy must not count as
+    // one that was already there.
+    m_configUnreadable = m_s.settings->configUnreadable();
+    if (m_configUnreadable) {
+        m_quarantineCopiesWhenUnreadable = quarantineCopyStamps(m_s.settings->configFilePath());
+    }
+    // From here on Settings announces flips.
+    connect(m_s.settings, &Settings::configUnreadableChanged, this, &SettingsSession::refreshConfigUnreadable);
+}
+
+bool SettingsSession::needsSave() const
+{
+    return m_s.pages->hasDirtyPages();
+}
+
+bool SettingsSession::loading() const
+{
+    return m_loading || m_s.pages->navigating();
+}
+
+void SettingsSession::connectSettingsEdits()
+{
+    // Mark needsSave when any Settings property changes (from QML edits).
+    // Use a meta-object connection to catch all NOTIFY signals.
+    //
+    // QMetaMethod::fromSignal over a private forwarder signal, not a
+    // string-based indexOfSlot lookup: routing through a signal-to-signal hop
+    // keeps the connect(QMetaMethod, QMetaMethod) overload (the only path that
+    // lets us connect a property notifySignal — discovered reflectively — to a
+    // sink) while making the sink side PMF-typed at compile time. A rename of
+    // `onSettingsPropertyChanged` or `_settingsPropertyNotifyForwarder` fails
+    // compilation instead of silently no-op'ing the entire dirty-tracking loop.
+    static const QMetaMethod settingsChangedSink =
+        QMetaMethod::fromSignal(&SettingsSession::_settingsPropertyNotifyForwarder);
+    connect(this, &SettingsSession::_settingsPropertyNotifyForwarder, this,
+            &SettingsSession::onSettingsPropertyChanged);
+    PlasmaZones::connectSettingsEdits(*m_s.settings, this, settingsChangedSink);
+
+    // Per-screen override maps have no Q_PROPERTY, so the meta-object loop
+    // above never wires their change signals. Connect them explicitly. The
+    // Settings layer emits these ONLY when an override actually changes — a
+    // no-op write (same value) or a rejected key early-returns without
+    // emitting — so routing them through onValueBlindSettingsChanged() gives
+    // change-only dirty tracking while SUSPENDING the value-based reconcile:
+    // per-screen values live outside every page manifest, so the reconcile
+    // would otherwise clear a page whose edit is real but invisible to it
+    // (load() populates the maps directly, never via the setters, so this
+    // stays quiet during load).
+    // The `overrides` parts (PerScreenOverrides) do NOT mark dirty or emit
+    // themselves — this change signal is the single source of truth, which is
+    // also why clicking a value already set no longer flips the page to
+    // "unsaved changes".
+    for (void (Settings::*signal)() :
+         {&Settings::perScreenAutotileSettingsChanged, &Settings::perScreenSnappingSettingsChanged,
+          &Settings::perScreenZoneSelectorSettingsChanged, &Settings::perScreenScrollingZoneSelectorSettingsChanged,
+          &Settings::perScreenScrollingSettingsChanged}) {
+        connect(m_s.settings, signal, this, &SettingsSession::onValueBlindSettingsChanged);
+    }
+}
+
+void SettingsSession::subscribeToDaemon(QStringList& failed)
+{
+    const QString settingsIface = QString(PhosphorProtocol::Service::Interface::Settings);
+    DaemonDBus::subscribe(settingsIface, QStringLiteral("settingsChanged"), this, SLOT(onExternalSettingsChanged()),
+                          failed);
+    DaemonDBus::subscribe(settingsIface, QStringLiteral("editorSettingsChanged"), this,
+                          SLOT(onExternalEditorSettingsChanged()), failed);
+    DaemonDBus::subscribe(QString(PhosphorProtocol::Service::Interface::LayoutRegistry), QStringLiteral("daemonReady"),
+                          this, SLOT(onDaemonReady()), failed);
+    DaemonDBus::subscribe(QString(PhosphorProtocol::Service::Interface::Rules), QStringLiteral("rulesChanged"), this,
+                          SLOT(reloadLocalRuleStore(bool)), failed);
+}
+
+void SettingsSession::reloadLocalRuleStore(bool persisted)
+{
+    Q_UNUSED(persisted)
+    if (m_s.localRuleStore) {
+        m_s.localRuleStore->load();
+    }
+}
+
+void SettingsSession::adoptOnDiskState()
 {
     // Hold m_loading for the whole body: every step below can fire a NOTIFY that
     // routes through onSettingsPropertyChanged and would re-dirty the very pages
@@ -56,46 +150,53 @@ void SettingsController::adoptOnDiskState()
     // reset, and it runs after the flag drops.
     const ScopedFlag loadingScope(m_loading);
 
-    // The animations page writes only config keys, so `m_settings.load()`
+    // The animations page writes only config keys, so `m_s.settings->load()`
     // below reverts every value it owns. `revertPending()` exists for what
     // Settings cannot do: re-emit the page's own signals so an OPEN page
     // rebinds. It runs BEFORE the load so the page's dirty bookkeeping is
     // reset before the reload's signals arrive.
-    if (m_animationsPage)
-        m_animationsPage->revertPending();
-    m_settings.load();
-    // m_settings borrows the shared m_localRuleStore, so Settings::load() above
+    if (m_s.animations)
+        m_s.animations->revertPending();
+    m_s.settings->load();
+    // Settings borrows the shared local rule store, so Settings::load() above
     // deliberately does NOT reload it (the owner drives reloads — see the
     // borrowed-store note in Settings::load()). As that owner, re-read
     // rules.json here so the store matches its on-disk state.
     // Idempotent: RuleStore::load() only emits when the content differs,
     // mirroring the daemon-rulesChanged path in reloadLocalRuleStore().
-    if (m_localRuleStore)
-        m_localRuleStore->load();
+    if (m_s.localRuleStore)
+        m_s.localRuleStore->load();
     // Rules are owned by the daemon (rules.json); re-fetch the daemon's
     // authoritative set, dropping staged edits. Async: the reply handler
     // re-derives dirty through the permanent revertFinished listener in
     // settingscontroller.cpp.
-    if (m_rulesPage)
-        m_rulesPage->revert();
-    m_screenHelper.refreshScreens();
-    m_layoutStore->scheduleLoad();
-    m_staging.clearAll();
-    m_virtualScreenStaging->clear();
+    if (m_s.rules)
+        m_s.rules->revert();
+    m_s.screens->refreshScreens();
+    m_s.layoutStore->scheduleLoad();
+    m_s.staging->clearAll();
+    m_s.virtualScreens->clear();
     // Each order announces only a transition (CLAUDE.md's "only emit
     // signals when value actually changes" rule), so the startup load with
     // nothing staged re-walks no binding.
-    for (PlacementOrder* order : {m_snappingOrder, m_tilingOrder, m_scrollingOrder}) {
+    for (PlacementOrder* order : {m_s.snappingOrder, m_s.tilingOrder, m_s.scrollingOrder}) {
         order->discard();
     }
 }
 
-QString SettingsController::configFilePath() const
+void SettingsSession::adoptImportedFiles()
 {
-    return m_settings.configFilePath();
+    m_pendingExternalReload = false;
+    adoptOnDiskState();
+    setNeedsSave(false);
 }
 
-void SettingsController::load()
+QString SettingsSession::configFilePath() const
+{
+    return m_s.settings->configFilePath();
+}
+
+void SettingsSession::load()
 {
     // A full load adopts the on-disk state wholesale, which is everything a
     // reload deferred by onExternalSettingsChanged() would have done — clear
@@ -106,7 +207,7 @@ void SettingsController::load()
     setNeedsSave(false);
 }
 
-void SettingsController::save()
+void SettingsSession::save()
 {
     m_saving = true;
     // Released on EVERY exit — normal or exceptional — and still deferred by
@@ -134,18 +235,18 @@ void SettingsController::save()
     // a repaired file merged in there would come after these captures, and a
     // failed write would then restore pre-repair values over the merged ones.
     // (m_saving is raised, so the adoption's NOTIFYs do not dirty pages.)
-    if (m_settings.configUnreadable()) {
-        m_settings.reloadPreservingLocalEdits();
+    if (m_s.settings->configUnreadable()) {
+        m_s.settings->reloadPreservingLocalEdits();
     }
 
     // Flush the staged orders INTO Settings, but do not consume the staging
     // yet. The write has to happen before Settings::save(), because save() is
-    // what persists m_settings. Consuming the staged order here as well is
+    // what persists m_s.settings-> Consuming the staged order here as well is
     // what made a failed write invisible: the ordering pages' dirty check is
     // `staged != saved`, and this write makes the two sides EQUAL. Each order
     // settles at the end of save() (endSave), keyed on whether the disk write
     // actually landed.
-    for (PlacementOrder* order : {m_snappingOrder, m_tilingOrder, m_scrollingOrder}) {
+    for (PlacementOrder* order : {m_s.snappingOrder, m_s.tilingOrder, m_s.scrollingOrder}) {
         order->beginSave();
     }
 
@@ -159,8 +260,8 @@ void SettingsController::save()
     // stays staged for the next Save, and Settings must not carry it in the
     // meantime (a Discard clears only the staging, and any later Save would
     // write it out).
-    const auto virtualScreensBeforeFlush = m_settings.virtualScreenConfigs();
-    const bool virtualScreensPersisted = m_virtualScreenStaging->flushToSettings(m_settings);
+    const auto virtualScreensBeforeFlush = m_s.settings->virtualScreenConfigs();
+    const bool virtualScreensPersisted = m_s.virtualScreens->flushToSettings(*m_s.settings);
 
     // Save main settings (includes editor settings + VS configs persisted
     // above). The verdict feeds the same commitOk gate as the D-Bus flushes:
@@ -175,13 +276,13 @@ void SettingsController::save()
     // A later D-Bus flush failing does not un-persist an order that reached
     // disk, so rolling the order back on the aggregate would strand memory
     // disagreeing with a file that is already correct.
-    const bool configWritten = m_settings.save();
+    const bool configWritten = m_s.settings->save();
     if (!configWritten) {
         qCWarning(lcConfig) << "save: writing the config file failed — baseline unmoved, values stay staged";
         commitOk = false;
-        m_settings.revertVirtualScreenConfigs(virtualScreensBeforeFlush);
+        m_s.settings->revertVirtualScreenConfigs(virtualScreensBeforeFlush);
         Q_EMIT configWriteFailed(
-            QString(m_settings.configUnreadable() ? ReasonConfigUnreadable : ReasonConfigNotWritten));
+            QString(m_s.settings->configUnreadable() ? ReasonConfigUnreadable : ReasonConfigNotWritten));
     }
 
     // save() re-captured the committed baseline, so the animation controller's
@@ -189,8 +290,8 @@ void SettingsController::save()
     // may have run earlier in the domain walk, while the tree still read
     // "divergent" against the not-yet-recaptured baseline. This is a no-op flip
     // guard away from free when nothing changed.
-    if (m_animationsPage)
-        m_animationsPage->refreshDirtyState();
+    if (m_s.animations)
+        m_s.animations->refreshDirtyState();
 
     // RuleController and AnimationsPageController are registered
     // as their own StagingDomains and the framework's applyAllAsync
@@ -229,7 +330,7 @@ void SettingsController::save()
     if (configWritten) {
         // Flush staged VS configs to daemon BEFORE notifyReload so virtual
         // screen IDs exist when assignments referencing them are processed.
-        if (!m_virtualScreenStaging->flushToDaemon()) {
+        if (!m_s.virtualScreens->flushToDaemon()) {
             commitOk = false;
         }
 
@@ -239,14 +340,14 @@ void SettingsController::save()
 
     // Flush staged quick-layout slots (snapping + tiling + scrolling) via D-Bus
     // (after reload).
-    if (!m_staging.flushQuickSlotsToDaemon()) {
+    if (!m_s.staging->flushQuickSlotsToDaemon()) {
         commitOk = false;
     }
 
     // Flush staged assignment changes to daemon (same batch protocol as KCM).
     // This must happen AFTER notifyReload so the reload doesn't overwrite
     // the assignment changes.
-    if (m_staging.hasPendingAssignments()) {
+    if (m_s.staging->hasPendingAssignments()) {
         QDBusMessage batchOn = DaemonDBus::callDaemon(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
                                                       QStringLiteral("setSaveBatchMode"), {true});
         const bool batchActive = (batchOn.type() != QDBusMessage::ErrorMessage);
@@ -262,7 +363,7 @@ void SettingsController::save()
             // pre-check is needed at all: the daemon's setter refuses an
             // unknown template with a successful-looking reply.
             const auto templateStillExists = [this](const QString& templateId) {
-                return m_layoutStore->hasTemplate(templateId);
+                return m_s.layoutStore->hasTemplate(templateId);
             };
             // StagingService is not a QObject, so a refusal cannot raise its
             // own signal — it hands the ids back and this owns telling the
@@ -270,7 +371,7 @@ void SettingsController::save()
             // below, and the pick is gone from the staging map by design (the
             // template was deleted, so retrying it could never succeed).
             QStringList refusedTemplates;
-            if (!m_staging.flushAssignmentsToDaemon(templateStillExists, &refusedTemplates)) {
+            if (!m_s.staging->flushAssignmentsToDaemon(templateStillExists, &refusedTemplates)) {
                 commitOk = false;
             }
             if (!refusedTemplates.isEmpty()) {
@@ -317,7 +418,7 @@ void SettingsController::save()
     // screen. The rollback's own NOTIFY is swallowed by
     // onSettingsPropertyChanged's m_saving guard, which is still raised here,
     // so it cannot re-dirty a page behind the recompute below.
-    for (PlacementOrder* order : {m_snappingOrder, m_tilingOrder, m_scrollingOrder}) {
+    for (PlacementOrder* order : {m_s.snappingOrder, m_s.tilingOrder, m_s.scrollingOrder}) {
         order->endSave(configWritten);
     }
 
@@ -347,7 +448,7 @@ void SettingsController::save()
     // Window-rule failure handling moved to RuleController itself
     // (see pushToDaemonAsync): a failed/partial-drop push keeps the page
     // m_dirty=true and emits applyResult(false), and the framework's
-    // applyAllComplete carries the error. SettingsController::save()
+    // applyAllComplete carries the error. SettingsSession::save()
     // no longer dispatches window-rule pushes (see comment above) so
     // there is no commit-result to re-flag here.
     if (!commitOk) {
@@ -367,7 +468,7 @@ void SettingsController::save()
         // virtual-screens and quick-shortcuts pages ALSO light on their own,
         // because their dirty state is value-based over the staging maps that
         // the failed flush just kept.
-        ExternalEditScope scope(*m_pages, QStringLiteral("overview"));
+        ExternalEditScope scope(*m_s.pages, QStringLiteral("overview"));
         setNeedsSave(true);
     }
     // The deferred m_saving release and savingFinished emit ride the scope
@@ -375,7 +476,7 @@ void SettingsController::save()
     // above releases them the same way this return does.
 }
 
-void SettingsController::defaults()
+void SettingsSession::defaults()
 {
     // Hold m_loading = true through the ENTIRE reset cleanup, not just
     // the reset() call. revertPending() emits pendingChangesChanged
@@ -395,11 +496,11 @@ void SettingsController::defaults()
     // leaves the previous configuration on disk and in the store, so notifying
     // the daemon, resetting its managed rules and clearing the staging would
     // half-apply a factory reset the config itself never took.
-    const bool resetWritten = m_settings.reset();
+    const bool resetWritten = m_s.settings->reset();
     if (!resetWritten) {
         qCWarning(lcConfig) << "defaults: the cleared configuration could not be written — nothing was reset";
-        Q_EMIT pageResetFailed(QString(),
-                               QString(m_settings.configUnreadable() ? ReasonConfigUnreadable : ReasonResetNotWritten));
+        Q_EMIT pageResetFailed(
+            QString(), QString(m_s.settings->configUnreadable() ? ReasonConfigUnreadable : ReasonResetNotWritten));
         return;
     }
     // A factory reset that landed rewrote the whole schema to disk just like
@@ -408,17 +509,17 @@ void SettingsController::defaults()
     // the external change unread, and the deferred reload must still run.
     m_pendingExternalReload = false;
 
-    m_staging.clearAll();
-    m_virtualScreenStaging->clear();
+    m_s.staging->clearAll();
+    m_s.virtualScreens->clear();
     // Each order announces only a transition (same rationale as load() /
     // save()).
-    for (PlacementOrder* order : {m_snappingOrder, m_tilingOrder, m_scrollingOrder}) {
+    for (PlacementOrder* order : {m_s.snappingOrder, m_s.tilingOrder, m_s.scrollingOrder}) {
         order->discard();
     }
 
     // Drop the animations page's in-memory dirty memo so the page matches the
     // reset settings. The per-event timing overrides themselves are config
-    // keys since schema v8, so `m_settings.reset()` above has already cleared
+    // keys since schema v8, so `m_s.settings->reset()` above has already cleared
     // them — there is nothing left for a separate "reset all animation
     // customizations" entry point to do.
     //
@@ -426,11 +527,11 @@ void SettingsController::defaults()
     // cannot fail. It used to refuse while an async discard worker owned the
     // per-event files, and this branch raised pageResetFailed for that; the
     // worker and the files are both gone, so the branch was unreachable.
-    if (m_animationsPage)
-        m_animationsPage->revertPending();
+    if (m_s.animations)
+        m_s.animations->revertPending();
 
     // Quick-layout slots are daemon-backed (mode-keyed LayoutRegistry), so
-    // m_settings.reset() above did not touch them and clearAll() only dropped
+    // m_s.settings->reset() above did not touch them and clearAll() only dropped
     // whatever was staged. Stage the clears the same way per-page Reset does —
     // through the same helper — so "Restore Defaults" actually unassigns the
     // slots instead of leaving the user's assignments behind on the three
@@ -453,10 +554,10 @@ void SettingsController::defaults()
         Q_EMIT quickLayoutSlotsChanged();
 
     // Refresh screen list — symmetric with load(), which calls this
-    // immediately after m_settings.load(). reset() can change screen
+    // immediately after m_s.settings->load(). reset() can change screen
     // assignments (per-screen overrides cleared) so QML monitor pages
     // need a fresh snapshot too.
-    m_screenHelper.refreshScreens();
+    m_s.screens->refreshScreens();
 
     // Notify daemon to reload — reset() wrote defaults to disk
     DaemonDBus::notifyReload();
@@ -466,19 +567,19 @@ void SettingsController::defaults()
     // managed baselines (preserving user rules) and broadcast rulesChanged; the
     // paired revert() reloads the model from the reset set (ordered after the
     // reset on the same D-Bus connection). The window border / title bar / gap
-    // values are plain config now (reset by m_settings.reset() above), so this is
+    // values are plain config now (reset by m_s.settings->reset() above), so this is
     // purely about the daemon-side managed rules, not the Windows appearance page.
     //
-    // m_localRuleStore is deliberately NOT reloaded here. resetManagedDefaults is
+    // m_s.localRuleStore is deliberately NOT reloaded here. resetManagedDefaults is
     // fire-and-forget, so rules.json still holds the pre-reset content at this
     // point and a load() now would re-read exactly what is already in memory. The
     // daemon's rulesChanged broadcast is what carries the rewrite back, through
     // reloadLocalRuleStore (wired in settingscontroller_dbuswire.cpp), and the
     // RuleStoreWatcher covers the file for a session with no daemon at all — a
     // session where this reset never reaches the daemon either.
-    if (m_rulesPage) {
-        m_rulesPage->resetManagedDefaults();
-        m_rulesPage->revert();
+    if (m_s.rules) {
+        m_s.rules->resetManagedDefaults();
+        m_s.rules->revert();
     }
 
     // Drop a staged profile activation the same way the rules staging is
@@ -491,11 +592,11 @@ void SettingsController::defaults()
     // staged pointer to the committed one; whether a factory reset should
     // also clear the COMMITTED pointer is a different question this
     // deliberately does not answer.
-    if (m_profilesPage) {
-        m_profilesPage->discard();
+    if (m_s.profiles) {
+        m_s.profiles->discard();
     }
 
-    // A factory reset is APPLIED, not staged: m_settings.reset() wrote the
+    // A factory reset is APPLIED, not staged: m_s.settings->reset() wrote the
     // cleared configuration to disk and reloaded from it, and the daemon has
     // been notified. So the config pages are clean, and the blanket "mark every
     // page dirty" this used to do was unbacked — every one of those pages
@@ -519,7 +620,7 @@ void SettingsController::defaults()
     // A factory reset is a clean transition unconditionally: any value-blind
     // (per-screen) edit was just reset with everything else, so the recompute
     // drops the reconcile latch even when the membership happens to match.
-    m_pages->recomputeDirtyPages([this](const QString& page) {
+    m_s.pages->recomputeDirtyPages([this](const QString& page) {
         return isPageDirty(page);
     });
 }
