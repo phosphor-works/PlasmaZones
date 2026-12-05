@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQml.Models
 import org.kde.kirigami as Kirigami
+import "../js/MenuInsert.js" as MenuInsert
 
 /**
  * @brief A "view-filter" tool button whose menu is groups of multi-select
@@ -116,15 +117,6 @@ ToolButton {
     function popup() {
         filterMenu.popup();
     }
-    function _menuHolds(item) {
-        if (!item)
-            return false;
-        for (let k = 0; k < filterMenu.count; ++k) {
-            if (filterMenu.itemAt(k) === item)
-                return true;
-        }
-        return false;
-    }
     // Reassign a fresh array (mutating in place would not notify bindings).
     function _setIncluded(key, included) {
         var next = excluded.slice();
@@ -176,18 +168,12 @@ ToolButton {
             id: rowInstantiator
 
             // Rows can finish out of order when the page is built
-            // asynchronously, so a row goes after the rows before it that
-            // are already in the menu, not at its model index.
+            // asynchronously (see MenuInsert.js).
             onObjectAdded: function (index, object) {
-                let at = 0;
-                for (let i = 0; i < index; ++i) {
-                    if (root._menuHolds(rowInstantiator.objectAt(i)))
-                        ++at;
-                }
-                filterMenu.insertItem(at, object);
+                MenuInsert.insertInOrder(filterMenu, rowInstantiator, index, object, null);
             }
             onObjectRemoved: function (index, object) {
-                filterMenu.removeItem(object);
+                MenuInsert.remove(filterMenu, object);
             }
 
             model: DelegateModel {

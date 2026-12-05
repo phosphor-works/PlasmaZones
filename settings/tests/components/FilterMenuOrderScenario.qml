@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The scenario of test_filter_menu_order. Each step changes `groups` and
+// A scenario of test_menu_order. Each step changes `groups` and
 // checks the menu order on the next turn of the event loop. Every seventh step
 // builds the button again in an asynchronous Loader, and every third step
-// opens or closes its menu.
+// opens or closes its menu. While the menu is open, a row is current, and it
+// must stay current when rows before it come or go.
 
 import QtQuick
 import QtQuick.Controls
@@ -65,6 +66,21 @@ Window {
         }
         return r.join(",");
     }
+    // The current item before a change, or null.
+    function currentOf(menu) {
+        return menu.currentIndex >= 0 ? menu.itemAt(menu.currentIndex) : null;
+    }
+    // After a change, the current item is the same item, or there is none
+    // when the change removed it.
+    function checkCurrent(menu, before) {
+        let at = -1;
+        for (let i = 0; i < menu.count; ++i) {
+            if (menu.itemAt(i) === before)
+                at = i;
+        }
+        if (menu.currentIndex !== at)
+            failures = failures.concat(["step " + step + ": current index " + menu.currentIndex + ", expected " + at]);
+    }
     function check() {
         const b = ld.item;
         const s = step;
@@ -118,7 +134,11 @@ Window {
                 else
                     m.popup();
             }
+            if (m.visible && m.count > 0)
+                m.currentIndex = win.step % m.count;
+            const before = win.currentOf(m);
             ld.item.groups = win.groupsFor(win.step);
+            win.checkCurrent(m, before);
             win.check();
         }
     }
