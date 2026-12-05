@@ -60,10 +60,10 @@ set(PLASMAZONES_DEPS phosphor-libs phosphor-engine-libs phosphor-components bran
 # The phosphor-libs commit PlasmaZones builds against (LGPL-2.1-or-later,
 # phosphor-works/phosphor-libs): its rendering, layer-shell, config, screen and
 # rule libraries. A commit, not a release, so VERSION is the commit hash.
-set(PLASMAZONES_DEP_phosphor-libs_VERSION "c4d50fd317f2717952edf7751e7591aafe194ff4")
-set(PLASMAZONES_DEP_phosphor-libs_URL "https://github.com/phosphor-works/phosphor-libs/archive/c4d50fd317f2717952edf7751e7591aafe194ff4.tar.gz")
-set(PLASMAZONES_DEP_phosphor-libs_FILE "phosphor-libs-c4d50fd317f2717952edf7751e7591aafe194ff4.tar.gz")
-set(PLASMAZONES_DEP_phosphor-libs_SHA256 "3149fd4decbb179b39b9df93808bdcc0b17dd67b66b19b7a21bcaf9df22ac505")
+set(PLASMAZONES_DEP_phosphor-libs_VERSION "3719a794fa6add4bce3169bbabd20dcc904f82bb")
+set(PLASMAZONES_DEP_phosphor-libs_URL "https://github.com/phosphor-works/phosphor-libs/archive/3719a794fa6add4bce3169bbabd20dcc904f82bb.tar.gz")
+set(PLASMAZONES_DEP_phosphor-libs_FILE "phosphor-libs-3719a794fa6add4bce3169bbabd20dcc904f82bb.tar.gz")
+set(PLASMAZONES_DEP_phosphor-libs_SHA256 "489a24837fbcc9eff703bb23ba56176d1a7180c2321ec25a9097ac0d4ab890eb")
 
 # The phosphor-engine-libs commit (LGPL-2.1-or-later,
 # phosphor-works/phosphor-engine-libs): the placement engines PlasmaZones runs,
@@ -71,10 +71,10 @@ set(PLASMAZONES_DEP_phosphor-libs_SHA256 "3149fd4decbb179b39b9df93808bdcc0b17dd6
 # engine runtime the daemon embeds. Added as a subproject after phosphor-libs, so
 # it builds on this tree's phosphor-libs and its own pin is not used. A commit, so
 # VERSION is the commit hash.
-set(PLASMAZONES_DEP_phosphor-engine-libs_VERSION "86717925ae9da8ef884bec34c6ef4e9c30419f40")
-set(PLASMAZONES_DEP_phosphor-engine-libs_URL "https://github.com/phosphor-works/phosphor-engine-libs/archive/86717925ae9da8ef884bec34c6ef4e9c30419f40.tar.gz")
-set(PLASMAZONES_DEP_phosphor-engine-libs_FILE "phosphor-engine-libs-86717925ae9da8ef884bec34c6ef4e9c30419f40.tar.gz")
-set(PLASMAZONES_DEP_phosphor-engine-libs_SHA256 "f3dd96dbcd34659d3d931a56bb52b64e44a3f135aadb9f41b3b9c0d5b63bb189")
+set(PLASMAZONES_DEP_phosphor-engine-libs_VERSION "a2435e1b6dc44a3a6dbeaae17d58d9096a6601ce")
+set(PLASMAZONES_DEP_phosphor-engine-libs_URL "https://github.com/phosphor-works/phosphor-engine-libs/archive/a2435e1b6dc44a3a6dbeaae17d58d9096a6601ce.tar.gz")
+set(PLASMAZONES_DEP_phosphor-engine-libs_FILE "phosphor-engine-libs-a2435e1b6dc44a3a6dbeaae17d58d9096a6601ce.tar.gz")
+set(PLASMAZONES_DEP_phosphor-engine-libs_SHA256 "32af5f8256329cf33f02481914485f5027943cb9575b7555ab2020668ce910e6")
 
 # The phosphor-components commit (LGPL-2.1-or-later,
 # phosphor-works/phosphor-components): the Phosphor.Components QML module the
@@ -82,10 +82,10 @@ set(PLASMAZONES_DEP_phosphor-engine-libs_SHA256 "f3dd96dbcd34659d3d931a56bb52b64
 # badges and the shader parameter editor with, and its catalog. Added as a
 # subproject after phosphor-libs, so it builds on this tree's phosphor-libs. A
 # commit, so VERSION is the commit hash.
-set(PLASMAZONES_DEP_phosphor-components_VERSION "762da1f4cf0adb8509a8ca42ed6ded94032e05fa")
-set(PLASMAZONES_DEP_phosphor-components_URL "https://github.com/phosphor-works/phosphor-components/archive/762da1f4cf0adb8509a8ca42ed6ded94032e05fa.tar.gz")
-set(PLASMAZONES_DEP_phosphor-components_FILE "phosphor-components-762da1f4cf0adb8509a8ca42ed6ded94032e05fa.tar.gz")
-set(PLASMAZONES_DEP_phosphor-components_SHA256 "7c72c289c3bd4606727aac88d511613ce038ef782adcb494afb85f6a1f53bbff")
+set(PLASMAZONES_DEP_phosphor-components_VERSION "594c4967478e92dd281cce584e935b91f8084e35")
+set(PLASMAZONES_DEP_phosphor-components_URL "https://github.com/phosphor-works/phosphor-components/archive/594c4967478e92dd281cce584e935b91f8084e35.tar.gz")
+set(PLASMAZONES_DEP_phosphor-components_FILE "phosphor-components-594c4967478e92dd281cce584e935b91f8084e35.tar.gz")
+set(PLASMAZONES_DEP_phosphor-components_SHA256 "fc3ff03925a672abc1a3b3cb19c96c612af4ad8078e9f946b35ef98245623bfe")
 
 # The suite's branding release (CC-BY-SA-4.0, phosphor-works/branding): the app
 # icons, installed from it with its cmake/PhosphorBranding.cmake. No app keeps
@@ -100,10 +100,10 @@ set(PLASMAZONES_DEP_branding_SHA256 "d6ec9261d4391148f5c21dfb02be410214d42ea675f
 # animation, overlay and pointer packs and the animation curves that the apps
 # share, installed from it with its cmake/PhosphorShaderPacks.cmake. A commit,
 # so VERSION is the commit hash.
-set(PLASMAZONES_DEP_phosphor-shader-packs_VERSION "db5f0e46f30b5adeb3c7072506fc0035ad2f5b39")
-set(PLASMAZONES_DEP_phosphor-shader-packs_URL "https://github.com/phosphor-works/phosphor-shader-packs/archive/db5f0e46f30b5adeb3c7072506fc0035ad2f5b39.tar.gz")
-set(PLASMAZONES_DEP_phosphor-shader-packs_FILE "phosphor-shader-packs-db5f0e46f30b5adeb3c7072506fc0035ad2f5b39.tar.gz")
-set(PLASMAZONES_DEP_phosphor-shader-packs_SHA256 "f2015622487600f10e852c45c72b3f006ae61280def1f10ef03e1323153cd9f3")
+set(PLASMAZONES_DEP_phosphor-shader-packs_VERSION "cd6bab31f2c82ea284984ceb216c696ca9f76107")
+set(PLASMAZONES_DEP_phosphor-shader-packs_URL "https://github.com/phosphor-works/phosphor-shader-packs/archive/cd6bab31f2c82ea284984ceb216c696ca9f76107.tar.gz")
+set(PLASMAZONES_DEP_phosphor-shader-packs_FILE "phosphor-shader-packs-cd6bab31f2c82ea284984ceb216c696ca9f76107.tar.gz")
+set(PLASMAZONES_DEP_phosphor-shader-packs_SHA256 "bd8d6feafe05118f369c243cdbc94082f7d74570d9d198ed07af6e9a1d1dddea")
 
 # glslang's prebuilt tools, a test-time program and not a source dependency, so
 # not in PLASMAZONES_DEPS: no packaging build runs the tests. Khronos publishes
