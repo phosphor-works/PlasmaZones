@@ -1202,6 +1202,16 @@ target_link_libraries(test_screen_states_cache
 )
 add_test(NAME test_screen_states_cache COMMAND test_screen_states_cache)
 
+# What the global search finds and where it lands, seeded as main.cpp seeds it.
+add_executable(test_search_index test_search_index.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pageadapter.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/search/searchcatalog.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/search/searchcatalog_animations.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/search/searchcatalog_simple.cpp)
+target_include_directories(test_search_index PRIVATE ${PROJECT_SOURCE_DIR}/settings/src)
+target_link_libraries(test_search_index PRIVATE Qt6::Test Qt6::Core plasmazones_core PhosphorControl::PhosphorControl)
+add_test(NAME test_search_index COMMAND test_search_index)
+
 # Search-catalogue advanced-only flags vs the QML that declares the tier. Reads
 # both trees as TEXT (no Qt Quick engine, no page construction), so it needs
 # only the source dir — see the file comment for why the flag has to be
