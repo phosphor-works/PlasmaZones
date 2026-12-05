@@ -367,7 +367,7 @@ void SettingsController::save()
         // virtual-screens and quick-shortcuts pages ALSO light on their own,
         // because their dirty state is value-based over the staging maps that
         // the failed flush just kept.
-        ExternalEditScope scope(*this, QStringLiteral("overview"));
+        ExternalEditScope scope(*m_pages, QStringLiteral("overview"));
         setNeedsSave(true);
     }
     // The deferred m_saving release and savingFinished emit ride the scope
@@ -501,7 +501,7 @@ void SettingsController::defaults()
     // page dirty" this used to do was unbacked — every one of those pages
     // reports its dirty state value-based (owned keys against the committed
     // baseline, which reset() re-captured), so they read CLEAN no matter what
-    // m_dirtyPages says. All the mark achieved was lighting the footer over a
+    // the dirty marks say. All the mark achieved was lighting the footer over a
     // Save that had nothing to write and a Discard that had nothing to revert.
     //
     // What IS genuinely unsaved after this is the staged quick-slot clears
@@ -515,25 +515,13 @@ void SettingsController::defaults()
     // Drop m_loading before recomputing so isPageDirty sees the settled state,
     // and guard the emit on actual change to keep the emit-on-change discipline.
     loadingScope.release();
-    // Start the recompute from an EMPTY set, not from the existing membership:
-    // isPageDirty falls back to m_dirtyPages for any page with no value-based
-    // rule of its own, so an entry left over from before the reset would keep
-    // re-electing itself forever.
-    const QSet<QString> before = m_dirtyPages;
-    m_dirtyPages.clear();
-    for (const QString& page : validPageNames()) {
-        if (isPageDirty(page))
-            m_dirtyPages.insert(page);
-    }
+    // The recompute starts from an EMPTY set (see recomputeDirtyPages).
     // A factory reset is a clean transition unconditionally: any value-blind
-    // (per-screen) edit was just reset with everything else, so drop the
-    // reconcile latch even when the recomputed membership happens to match.
-    m_valueBlindDirty = false;
-    if (m_dirtyPages != before) {
-        // Through the wrapper (not a bare emit) so this path honours the
-        // DirtyEmitScope coalescing like every other membership change.
-        emitDirtyPagesChanged();
-    }
+    // (per-screen) edit was just reset with everything else, so the recompute
+    // drops the reconcile latch even when the membership happens to match.
+    m_pages->recomputeDirtyPages([this](const QString& page) {
+        return isPageDirty(page);
+    });
 }
 
 } // namespace PlasmaZones

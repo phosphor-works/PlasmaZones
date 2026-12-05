@@ -245,7 +245,7 @@ void SettingsController::resetPage(const QString& page)
         const auto& backing = simplePageBackingPages();
         const auto backingIt = backing.constFind(page);
         if (backingIt != backing.constEnd()) {
-            const DirtyEmitScope batch(*this);
+            const PageRegistry::BatchScope batch(*m_pages);
             for (const QString& backingPage : *backingIt) {
                 // Release-build half of the acyclic invariant asserted at
                 // simplePageBackingPages(): a backing page that is itself a
@@ -306,7 +306,7 @@ void SettingsController::resetPage(const QString& page)
         // The Settings map is local, is the same state save() writes back, and
         // has no failure mode to confuse with an empty result.
         m_virtualScreenStaging->stageUnsplitAll(m_settings.virtualScreenConfigs());
-        syncDirtyMembership(page, m_virtualScreenStaging->hasStaged());
+        m_pages->syncDirtyMembership(page, m_virtualScreenStaging->hasStaged());
         // Unconditional emit, deliberately against the emit-on-change rule (as
         // setPendingAnchor is, for the same kind of reason). The dirty-set
         // membership may well be unchanged, but clearVirtualScreenConfigs() +
@@ -316,7 +316,7 @@ void SettingsController::resetPage(const QString& page)
         // editor showing the pre-reset split whenever the page was already
         // dirty. If this page ever gains its own refresh signal, move the
         // re-read onto it and gate this emit.
-        emitDirtyPagesChanged();
+        m_pages->announceDirtyPages();
         return;
     }
 
@@ -447,7 +447,7 @@ void SettingsController::resetPage(const QString& page)
     const auto& groups = pageGroupChildren();
     const auto git = groups.constFind(page);
     if (git != groups.constEnd()) {
-        const DirtyEmitScope batch(*this);
+        const PageRegistry::BatchScope batch(*m_pages);
         for (const QString& child : *git) {
             if (pageSupportsReset(child) && !simplePageBackingPages().contains(child) && !groups.contains(child))
                 resetPage(child);
@@ -482,7 +482,7 @@ void SettingsController::discardPage(const QString& page)
         const auto& backing = simplePageBackingPages();
         const auto backingIt = backing.constFind(page);
         if (backingIt != backing.constEnd()) {
-            const DirtyEmitScope batch(*this);
+            const PageRegistry::BatchScope batch(*m_pages);
             for (const QString& backingPage : *backingIt) {
                 // Same acyclic guard as resetPage's delegation above.
                 if (backing.contains(backingPage))
@@ -518,10 +518,10 @@ void SettingsController::discardPage(const QString& page)
     // enabled while staged edits exist, so there is always something to clear.
     if (page == QLatin1String("virtualscreens")) {
         m_virtualScreenStaging->clear();
-        syncDirtyMembership(page, false);
+        m_pages->syncDirtyMembership(page, false);
         // Always emit so the page's dirtyPagesChanged handler re-reads the
         // reverted config, even if other pages keep the global flag dirty.
-        emitDirtyPagesChanged();
+        m_pages->announceDirtyPages();
         return;
     }
 
@@ -670,7 +670,7 @@ void SettingsController::discardPage(const QString& page)
     // skipped for the same release-build reason the backing-page branch skips a
     // backing key: values are leaf ids today, but a future nested group would
     // otherwise recurse forever.
-    const DirtyEmitScope batch(*this);
+    const PageRegistry::BatchScope batch(*m_pages);
     for (const QString& child : *git) {
         if (pageSupportsDiscard(child) && !simplePageBackingPages().contains(child) && !groups.contains(child))
             discardPage(child);

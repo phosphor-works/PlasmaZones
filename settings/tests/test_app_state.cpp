@@ -499,12 +499,12 @@ private Q_SLOTS:
         QVERIFY(mainQml.contains(QStringLiteral("target: window.appState.dirty")));
     }
 
-    /// SettingsController forwards each signal of the owner to its slice.
+    /// SettingsController forwards each signal of the owners to its slice.
     void controller_forwardsTheSignals()
     {
         const QString ctor = readSource("settings/src/controller/settingscontroller.cpp");
         for (const char* forward :
-             {"&SettingsController::dirtyPagesChanged, m_appState->dirty(), &DirtyState::dirtyPagesChanged",
+             {"&PageRegistry::dirtyPagesChanged, m_appState->dirty(), &DirtyState::dirtyPagesChanged",
               "&DirtyState::activeScopeChanged", "&EditActions::resetFailed", "&EditActions::discardFailed",
               "&ViewState::advancedModeChanged", "&SettingsTransfer::imported", "&ConfigFileState::unreadableChanged",
               "&ConfigFileState::writeFailed", "&ConfigFileState::quarantined",

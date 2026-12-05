@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "settingsstagingdomain.h"
+#include "services/pageregistry.h"
 #include "common/engineruntimenamespace.h"
 
 #include "controller/settingscontroller.h"
@@ -15,7 +16,7 @@
 
 namespace PlasmaZones {
 
-SettingsStagingDomain::SettingsStagingDomain(SettingsController* controller, QObject* parent)
+SettingsStagingDomain::SettingsStagingDomain(SettingsController* controller, PageRegistry* pages, QObject* parent)
     : PhosphorControl::StagingDomain(parent)
     , m_controller(controller)
 {
@@ -29,15 +30,15 @@ SettingsStagingDomain::SettingsStagingDomain(SettingsController* controller, QOb
                           << "apply/discard/isDirty will be permanently no-op.";
         return;
     }
-    // SettingsController emits dirtyPagesChanged whenever m_dirtyPages
-    // mutates — but the global needsSave() bool only flips between
+    // PageRegistry emits dirtyPagesChanged whenever the dirty marks
+    // change — but the global needsSave() bool only flips between
     // empty/non-empty dirty-page sets. Forwarding dirtyPagesChanged
     // directly would re-fire StagingDomain::dirtyChanged for every
     // per-page transition, prompting ApplicationController to
     // recompute its global dirty flag and re-render the footer for
     // changes the global flag did not actually see.
     m_lastDirty = isDirty();
-    connect(m_controller, &SettingsController::dirtyPagesChanged, this, [this]() {
+    connect(pages, &PageRegistry::dirtyPagesChanged, this, [this]() {
         const bool currentDirty = isDirty();
         if (currentDirty == m_lastDirty) {
             return;

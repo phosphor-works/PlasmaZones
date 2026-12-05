@@ -23,7 +23,7 @@
 #include <QSet>
 #include <QTest>
 
-#include "controller/settingscontroller.h"
+#include "pages/pagetopology.h"
 #include "controller/settingscontroller_pagekeys.h"
 
 using namespace PlasmaZones;
@@ -65,7 +65,7 @@ QList<Registration> registeredPages()
 
 QSet<QString> surfaceIds()
 {
-    return SettingsController::pageGroupChildren().value(QStringLiteral("decorations-surfaces"));
+    return pageGroupChildren().value(QStringLiteral("decorations-surfaces"));
 }
 
 } // namespace

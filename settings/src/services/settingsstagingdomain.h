@@ -8,13 +8,14 @@
 
 namespace PlasmaZones {
 
+class PageRegistry;
 class SettingsController;
 
 /// PhosphorControl::StagingDomain that wraps SettingsController's existing
 /// save()/load() lifecycle so the framework's UnsavedChangesFooter can
 /// trigger them.
 ///
-/// PlasmaZones tracks dirty state centrally (m_dirtyPages in SettingsController),
+/// PlasmaZones tracks dirty state centrally (the dirty marks of PageRegistry),
 /// not per-page. This domain is the single source of dirty/apply/discard that
 /// ApplicationController orchestrates; per-page PageAdapters report clean
 /// alongside it.
@@ -23,7 +24,7 @@ class SettingsStagingDomain : public PhosphorControl::StagingDomain
     Q_OBJECT
 
 public:
-    explicit SettingsStagingDomain(SettingsController* controller, QObject* parent = nullptr);
+    SettingsStagingDomain(SettingsController* controller, PageRegistry* pages, QObject* parent = nullptr);
     ~SettingsStagingDomain() override;
 
     bool isDirty() const override;

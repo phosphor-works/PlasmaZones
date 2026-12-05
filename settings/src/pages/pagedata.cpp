@@ -426,7 +426,7 @@ const QList<PhosphorControl::ConfigEntry>& snappingOverlayBehaviorPageEntries()
             // sidebar toggle of Snapping writes it. The page owns it so that a
             // pending flip of the toggle takes part in the dirty mark and in
             // Discard. Per-page Reset leaves it alone
-            // (SettingsController::resetExemptModeEnableKeys).
+            // (resetExemptModeEnableKeys).
             {QStringLiteral("snappingEnabled"), CD::snappingGroup(), CD::enabledKey()},
             // The list is bound through the triggers part (SnappingTriggers).
             // Its AlwaysActive sentinel is the "Activate on every drag" switch.
@@ -467,7 +467,7 @@ const QList<PhosphorControl::ConfigEntry>& snappingWindowBehaviorPageEntries()
         // library page stages no config, so the key belongs to the page that
         // owns the rest of its group, and the context menu attributes the
         // write to this page. Per-page Reset leaves it alone
-        // (SettingsController::resetExemptDefaultSelectionKeys).
+        // (resetExemptDefaultSelectionKeys).
         out += PhosphorControl::ConfigEntry{QStringLiteral("snappingDefaultLayout"),
                                             CD::snappingBehaviorWindowHandlingGroup(), CD::defaultLayoutIdKey()};
         out += snappingFocusCardEntries();
@@ -513,7 +513,7 @@ const QList<PhosphorControl::ConfigEntry>& tilingBehaviorPageEntries()
             // sidebar toggle of Tiling writes it. The page owns it so that a
             // pending flip of the toggle takes part in the dirty mark and in
             // Discard. Per-page Reset leaves it alone
-            // (SettingsController::resetExemptModeEnableKeys).
+            // (resetExemptModeEnableKeys).
             {QStringLiteral("tilingEnabled"), CD::tilingGroup(), CD::enabledKey()},
             // The list is bound through the triggers part (TilingTriggers).
             // Its AlwaysActive sentinel is the "Always re-insert on drag"

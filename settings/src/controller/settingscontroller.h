@@ -104,6 +104,8 @@ class NamedWorkspaces;
 #include "pages/settingsvaluesource.h"
 #include "pages/virtualscreenstaging.h"
 #include "services/externaleditscope.h"
+#include "services/pageregistry.h"
+#include "pages/pagetopology.h"
 #include "pages/generalpagecontroller.h"
 #include "pages/profilepagecontroller.h"
 #include "pages/snappingtriggers.h"
@@ -125,54 +127,16 @@ public:
     explicit SettingsController(QObject* parent = nullptr);
     ~SettingsController() override;
 
-    /// Switch the active settings page.
-    ///
-    /// Used when the current page of the ApplicationController changes (a
-    /// sidebar pick), through
-    /// navigateTo for the initial `--page` arg, and indirectly by
-    /// `SettingsLaunchController::handleSetActivePage` when a second
-    /// launcher forwards its `--page` request over D-Bus. Does not raise
-    /// the window; the D-Bus forward path just updates state and lets the
-    /// user focus the existing window themselves.
-    void setActivePage(const QString& page);
-
-    /// Navigate to an addressable target `pageId#anchor`. The page part is
-    /// resolved + switched via setActivePage (parent→leaf redirect, dirty
-    /// handling — identical to a sidebar click); the optional `#anchor`
-    /// fragment is stashed as a deep-link reveal request keyed to the
-    /// RESOLVED leaf page, so PageHost reveals it once the page is built.
-    /// A fragment-free address behaves byte-for-byte like setActivePage.
-    /// Entry point for `--page`/`--setting` CLI args and the D-Bus forward.
-    void navigateTo(const QString& address);
-
-    static const QSet<QString>& validPageNames();
-    /// Resolve a page address to a navigable leaf id. Valid leaf names and
-    /// unregistered ids pass through untouched; a registered virtual node
-    /// (category parent, *-cat header) resolves to its first leaf visible
-    /// under the CURRENT simple/advanced mode, falling back to its first
-    /// leaf regardless of mode (the caller's mode gate then redirects) when
-    /// the whole subtree is hidden. Derived from the live registry topology
-    /// and the active mode instead of a hand-synced static table.
-    QString resolveToLeaf(const QString& page) const;
-    /// Condensed SimpleOnly page id → the advanced pages whose config keys
-    /// it surfaces. These pages own no keys of their own, so their dirty
-    /// state, Reset, and Discard all delegate to the backing pages (see
-    /// isPageDirty / resetPage / discardPage), and a backing page's
-    /// reconcile cascades to them (reconcilePageDirty).
-    static const QHash<QString, QStringList>& simplePageBackingPages();
-    /// Parent name → set of leaf child page names. Covers the top-level sidebar
-    /// categories AND the mid-level virtual parents nested beneath them (among
-    /// them snapping / tiling / scrolling under placement, and the animations-*
-    /// parents whose children don't share their prefix). See the definition for
-    /// the full classification rather than trusting a list here to stay
-    /// current. Drives dirty-state propagation in `isPageDirty`.
-    static const QHash<QString, QSet<QString>>& pageGroupChildren();
-
+    /// True when a Save has something to write: a page is marked dirty.
     bool needsSave() const
     {
-        return !m_dirtyPages.isEmpty();
+        return m_pages->hasDirtyPages();
     }
-    QStringList dirtyPages() const;
+    /// Which page is shown and which pages are dirty.
+    PageRegistry* pageRegistry() const
+    {
+        return m_pages.get();
+    }
     /// Returns true if the page (or any child, for parent categories like "snapping" /
     /// "tiling") has unsaved changes. For pages in the per-page config manifest (@ref
     /// pageOwnedConfigKeys) the answer is value-based — any owned key differing from the
@@ -180,7 +144,7 @@ public:
     /// ordering, shortcuts, virtual-screens, animation and decoration pages are
     /// value-based too, each against its own staged state, and the condensed simple pages
     /// (@ref simplePageBackingPages) answer with the union of their backing pages. Only a
-    /// page in none of those groups falls back to the m_dirtyPages membership set.
+    /// page in none of those groups falls back to its mark in PageRegistry.
     bool isPageDirty(const QString& page) const;
 
     // ── Per-page Reset / Discard (kebab menu in the breadcrumb row) ──────────
@@ -198,18 +162,6 @@ public:
     /// True when @p page can discard its own unsaved edits. Byte-identical to
     /// pageSupportsReset today; kept separate so the two kebab items can diverge.
     bool pageSupportsDiscard(const QString& page) const;
-    /// The id whose dirty state @p pageId REPRESENTS, which for a condensed
-    /// `SimpleOnly` page is the group it stands in for, so a badge covers the
-    /// subtree's hidden leaves and its Discard can reach them. A page shown in
-    /// both modes returns itself. Full walk and the `layouts`/`display` case
-    /// that gates it: dirtyScopeFor in settingscontroller_pagetopology.cpp.
-    QString dirtyScopeFor(const QString& pageId) const;
-    /// `dirtyScopeFor(activePage)`, announced by activeDirtyScopeChanged. The
-    /// `dirty` slice reads it as `activeScope`: a call to dirtyScopeFor does not
-    /// re-evaluate on a mode flip that leaves the active page in place, which
-    /// stranded the page kebab's Discard scope on the pre-flip value.
-    QString activeDirtyScope() const;
-
     /// Reset every config key owned by @p page to its schema default, staged
     /// for the user to Save or Discard (never persisted here). Manifest pages
     /// (including Windows appearance) reset their keys; the ordering / shortcuts /
@@ -229,67 +181,10 @@ public:
     /// neither a manifest entry, a special-case branch, nor a child group.
     void discardPage(const QString& page);
 
-    /// The per-page config-key manifest: page id → the (group, key) pairs that
-    /// page owns. Scope is the config-store-backed settings pages; pages not
-    /// listed here revert through their own staged machinery rather than the
-    /// config manifest (see resetPage / discardPage), not because they lack
-    /// Reset/Discard. Public + static so the manifest (and its hand-maintained
-    /// partition/schema invariants — see the definition) can be inspected
-    /// without a SettingsController instance.
-    static const QHash<QString, Settings::ConfigKeyList>& pageOwnedConfigKeys();
-
-    /// The feature enable master switches behind a sidebar toggle (the three
-    /// placement modes and dynamic workspaces): manifest-owned for
-    /// dirty/save/discard but excluded from per-page Reset (a page Reset must
-    /// not switch its feature off or on).
-    static const Settings::ConfigKeyList& resetExemptModeEnableKeys();
-
-    /// Consent this machine's user gave through a confirmation rather than a
-    /// settings row: manifest-owned for dirty/save/discard, excluded from
-    /// per-page Reset (the page shows no row to reset it from). A factory
-    /// reset (defaults()) still clears it, along with everything else.
-    static const Settings::ConfigKeyList& resetExemptConsentKeys();
-
-    /// Whether @p page is one of the three per-mode library pages, over the
-    /// shared PlasmaZones::isLibraryPage predicate (settingscontroller_pagekeys.h)
-    /// so the id triple has one home. LayoutLibrary forwards it, and the
-    /// window-scoped layoutOperationFailed fallback in Main.qml keys off it.
-    bool isLibraryPage(const QString& page) const;
-
-    /// The default snapping layout and default scrolling template:
-    /// manifest-owned for dirty/save/discard but excluded from per-page Reset.
-    /// They are SET from the library pages' card context menus, so the owner
-    /// page carries no editor row for them and "reset this page" must not
-    /// silently clear a selection the page never shows.
-    static const Settings::ConfigKeyList& resetExemptDefaultSelectionKeys();
-
-    /// Override the page that the next setNeedsSave(true) calls (and any
-    /// property NOTIFY routed through onSettingsPropertyChanged) will mark
-    /// dirty, instead of the currently active page. Use for changes made
-    /// from sidebar / global widgets that mutate settings owned by a
-    /// different page than the one the user is viewing.
-    ///
-    /// Pair with endExternalEdit() — the sidebar pattern is:
-    ///     beginExternalEdit("snapping");
-    ///     appSettings.snappingEnabled = newValue;
-    ///     endExternalEdit();
-    void beginExternalEdit(const QString& page);
-    void endExternalEdit();
-
     bool daemonRunning() const
     {
         return m_daemonController.isRunning();
     }
-
-    /// Simple/advanced UI mode. Runtime state only: Main.qml persists it
-    /// and pushes the restored value in through the `view` slice at startup.
-    /// The setter mirrors the value into the page registry (which filters the
-    /// sidebar) and redirects away from a page the new mode cannot show.
-    bool advancedMode() const
-    {
-        return m_advancedMode;
-    }
-    void setAdvancedMode(bool advanced);
 
     Settings* settings()
     {
@@ -394,8 +289,6 @@ public:
     }
 
 Q_SIGNALS:
-    void activePageChanged();
-    void dirtyPagesChanged();
     /// Emitted after a `save()` call has fully completed, including the
     /// deferred `singleShot(0)` reset of the internal `m_saving` guard
     /// that drains lingering daemon broadcasts. Consumers that need to
@@ -406,11 +299,6 @@ Q_SIGNALS:
     /// window otherwise.
     void savingFinished();
     void daemonRunningChanged();
-    void advancedModeChanged();
-    /// Emitted whenever `activeDirtyScope` may have moved: the active page
-    /// changed, or the mode flip changed which pages are visible and therefore
-    /// whether the active one is still the sole representative of its group.
-    void activeDirtyScopeChanged();
     void layoutsChanged();
     void availableAlgorithmsChanged();
     /// Save could not apply the staged assignments. The `library` part
@@ -510,7 +398,7 @@ private:
     /// clean-transition path emits (footer save/discard, per-page kebab
     /// Discard, the virtual-screens discard branch).
     void maybeDrainPendingExternalReload();
-    // Sync m_dirtyPages membership for @p page to its value-based dirty state
+    // Sync the dirty mark of @p page to its value-based dirty state
     // (isPageDirty) after a per-page Reset/Discard, emitting dirtyPagesChanged
     // when it flips so the footer's global needsSave stays consistent. Used for
     // any page whose isPageDirty is value-based — manifest, ordering, shortcuts,
@@ -521,60 +409,13 @@ private:
     // entry on the simple leaf the edit was attributed to while the user was
     // in simple mode. Both syncs share one dirtyPagesChanged emit.
     void reconcilePageDirty(const QString& page);
-    /// Set @p page's m_dirtyPages membership to @p dirty, returning whether it actually
-    /// flipped. The one place a SINGLE page's membership is written: the reconcile
-    /// helpers, setNeedsSave and the Reset/Discard branches that own their own staged
-    /// state all go through this, so insert/remove and "did anything change" cannot
-    /// drift apart. Does not emit — the caller owns the batching.
-    ///
-    /// Whole-set operations are the exception and do not route through it:
-    /// setNeedsSave(false) clears the set outright (load() and save() reach it that way),
-    /// and defaults() replaces it with a full recompute. Neither is a per-page decision,
-    /// and both compare the whole set before emitting.
-    bool syncDirtyMembership(const QString& page, bool dirty);
-    /// RAII batch window for the above: defers dirtyPagesChanged for the
-    /// enclosing scope so a delegated Reset/Discard that walks several backing
-    /// pages emits one NOTIFY instead of one per page. Nestable — only the
-    /// outermost scope fires, and only if something actually flipped.
-    ///
-    /// DEFINED HERE, not in a .cpp. It is constructed from
-    /// settingscontroller_pagereset.cpp,
-    /// so an out-of-line definition made the latter a non-compiling
-    /// translation unit that only linked because CMAKE_UNITY_BUILD happened to
-    /// merge the two files into one batch. Adding sources ahead of them in the
-    /// CMake list could split the batch and break the build with no source
-    /// change. Same rationale as the inline definitions in
-    /// animations_controller_detail.h.
-    class DirtyEmitScope
-    {
-    public:
-        explicit DirtyEmitScope(SettingsController& c)
-            : m_c(c)
-        {
-            ++m_c.m_dirtyEmitDepth;
-        }
-        ~DirtyEmitScope()
-        {
-            if (--m_c.m_dirtyEmitDepth == 0 && m_c.m_dirtyEmitPending) {
-                m_c.m_dirtyEmitPending = false;
-                Q_EMIT m_c.dirtyPagesChanged();
-            }
-        }
-        Q_DISABLE_COPY_MOVE(DirtyEmitScope)
-
-    private:
-        SettingsController& m_c;
-    };
-    /// Emit dirtyPagesChanged, or record it as pending when a DirtyEmitScope
-    /// is open.
-    void emitDirtyPagesChanged();
     // Batched variant for shared-domain groups (animation / decoration leaves):
     // reconciles every listed page but emits dirtyPagesChanged at most once,
     // matching the discard paths' single-emit discipline.
     void reconcilePagesDirty(const QSet<QString>& pages);
     // Value-based dirty attribution for the Rules page (the only page backed by
-    // the RuleController model now that appearance is config): set m_dirtyPages
-    // membership for "rules" (= userRulesDirty), emitting dirtyPagesChanged on a
+    // the RuleController model now that appearance is config): set the dirty
+    // mark of "rules" (= userRulesDirty), emitting dirtyPagesChanged on a
     // change. Called on every rule-model mutation and on revert/apply completion.
     void reconcileRuleBackedDirty();
     /// Stage an empty layout id for every quick-layout slot of @p wireMode
@@ -597,8 +438,12 @@ private:
     ///
     void adoptOnDiskState();
 
+    /// The active page, the mode and the dirty marks. Declared FIRST so it
+    /// outlives every member whose teardown can still mark a page.
+    std::unique_ptr<PageRegistry> m_pages = std::make_unique<PageRegistry>();
+
     /// Single Rule store shared by m_settings (disable lists) and the
-    /// LayoutRegistry. Declared FIRST so it outlives all borrowers.
+    /// LayoutRegistry. Declared before the rest so it outlives all borrowers.
     std::unique_ptr<PhosphorRules::RuleStore> m_localRuleStore;
     /// Opt-in cross-process auto-reload of m_localRuleStore on external writes
     /// (mainly the no-daemon case). Declared after the store; tears down first.
@@ -839,29 +684,14 @@ private:
 
     DaemonController m_daemonController;
     ScreenHelper m_screenHelper;
-    /// Simple/advanced UI mode. THE single source of the default: false
-    /// (simple) so a brand-new user lands in the pared-down rail. The QML
-    /// QtCore.Settings block in Main.qml derives its no-stored-value default
-    /// from this at startup and restores the remembered choice for returning
-    /// users; buildApplicationController seeds the registry's showAdvanced
-    /// from it before the first sidebar build.
-    bool m_advancedMode = false;
-    QString m_activePage = QStringLiteral("overview");
-    QSet<QString> m_dirtyPages;
-    /// Depth counter for deferred dirtyPagesChanged emission. While > 0 the
-    /// reconcile helpers mutate m_dirtyPages but record the NOTIFY in
-    /// m_dirtyEmitPending instead of firing it, so a delegated Reset/Discard
-    /// that walks several backing pages still emits once — the same
-    /// single-emit discipline reconcilePagesDirty gives shared-domain groups.
-    int m_dirtyEmitDepth = 0;
-    bool m_dirtyEmitPending = false;
-    /// Stack of external-edit page ids — `setNeedsSave(true)` targets
-    /// `top()` instead of `m_activePage`. Nesting-aware so an inner
-    /// begin/end pair restores the outer target on pop rather than
-    /// clearing it. See ExternalEditScope for the RAII wrapper.
-    QStack<QString> m_externalEditStack;
     bool m_saving = false;
     bool m_loading = false;
+    /// True while a load, a reset or a navigation runs: the settings NOTIFYs
+    /// then are not edits.
+    bool loading() const
+    {
+        return m_loading || m_pages->navigating();
+    }
     /// A daemon settingsChanged broadcast arrived while local edits were
     /// pending. onExternalSettingsChanged() adopted the untouched config keys
     /// at once and deferred the full reload (rules, layouts, staging) instead
@@ -881,20 +711,9 @@ private:
     static QHash<QString, QDateTime> quarantineCopyStamps(const QString& configPath);
     /// Coalesces onSettingsPropertyChanged()'s queued dirty-set reconcile
     /// (one per event-loop turn) so a value edited back to its committed
-    /// state drops out of m_dirtyPages instead of stranding needsSave().
+    /// state drops its dirty mark instead of stranding needsSave().
     bool m_dirtyReconcileQueued = false;
-    /// True while an unsaved edit exists that value-based reconciliation
-    /// cannot see (per-screen overrides live outside every page manifest).
-    /// Suspends the queued reconcile so it cannot clear a page whose edit
-    /// is real but manifest-invisible; cleared with the dirty set on the
-    /// next clean transition (save / discard).
-    bool m_valueBlindDirty = false;
     void scheduleDirtyReconcile();
-    /// Reentrancy guard for setActivePage(). A slot connected to
-    /// activePageChanged that calls back into setActivePage would
-    /// otherwise corrupt the m_loading toggle window.
-    bool m_settingActivePage = false;
-
     // Daemon-independent layout source, which LayoutStore reads.
     // PhosphorZones::LayoutRegistry opens its own assignments backend + scans the standard
     // layouts directory; the bundle's composite aggregates manual + autotile

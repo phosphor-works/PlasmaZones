@@ -49,7 +49,7 @@ void SettingsController::pruneDisabledDesktops(bool desktopsRefreshed)
     // becomes a no-op for the intended target.
     bool prunedAny = false;
     {
-        ExternalEditScope scope(*this, QStringLiteral("overview"));
+        ExternalEditScope scope(*m_pages, QStringLiteral("overview"));
         // Only prune against a count that actually came from the daemon. A
         // failed read leaves the member at its display fallback of 1, and
         // pruning against that deletes every disabled-desktop entry for desktop
@@ -89,11 +89,11 @@ void SettingsController::pruneDisabledActivities()
     // External event (KDE activity change) — see pruneDisabledDesktops
     // above for the same wrap-the-setters rationale (the synchronous
     // NOTIFY emit re-routes dirty bookkeeping through the meta-object
-    // loop, which needs m_externalEditStack already top-of-stack set to
+    // loop, which needs the external-edit stack already top-of-stack set to
     // "overview").
     bool prunedAny = false;
     {
-        ExternalEditScope scope(*this, QStringLiteral("overview"));
+        ExternalEditScope scope(*m_pages, QStringLiteral("overview"));
         QSet<QString> validIds;
         const QVariantList activities = m_catalog->activities();
         for (const QVariant& v : activities) {

@@ -9,8 +9,7 @@
 // What's New state lives in the sibling settingscontroller_whatsnew.cpp.
 //
 // The static sidebar topology accessors (pageGroupChildren,
-// pageOwnedConfigKeys, validPageNames) live in the sibling
-// settingscontroller_pagetopology.cpp.
+// pageOwnedConfigKeys, validPageNames) live in pages/pagetopology.cpp.
 //
 // All methods here are members of PlasmaZones::SettingsController. Same class
 // as settingscontroller.cpp, separate translation unit, no API change.
@@ -723,13 +722,6 @@ void SettingsController::buildApplicationController()
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
 
-    // Every page declared its simple/advanced tier at registration above.
-    // Seed the registry's mode from m_advancedMode (default simple) so the
-    // very first sidebar build is already filtered — the registry's own
-    // default is show-everything. The QML QtCore.Settings block in Main.qml
-    // pushes the user's remembered choice in over this at startup.
-    m_app->registry()->setShowAdvanced(m_advancedMode);
-
     // Counterparts are stored unvalidated at registration (the target may be
     // declared later), and nothing downstream checks them: a typo silently
     // sends every affected mode flip and deep link to the fallback page and
@@ -742,47 +734,11 @@ void SettingsController::buildApplicationController()
 
     // Bridge SettingsController.save/load to the framework's Apply/Cancel
     // (and to the global dirty flag QML chrome binds to).
-    m_app->registerDomain(new SettingsStagingDomain(this, m_app.get()));
+    m_app->registerDomain(new SettingsStagingDomain(this, m_pages.get(), m_app.get()));
 
-    // Sync activePage ↔ ApplicationController.currentPageId. Both directions
-    // are guarded against re-entrancy by comparing the incoming value to the
-    // already-stored one before propagating.
-    m_app->setCurrentPageId(m_activePage);
-    // `m_app.get()` is the first connection's context object and the second
-    // connection's sender, so Qt drops both when `m_app` is destroyed — no
-    // manual null-guard on `m_app` inside the lambdas is needed.
-    connect(this, &SettingsController::activePageChanged, m_app.get(), [this]() {
-        if (m_app->currentPageId() != m_activePage) {
-            m_app->setCurrentPageId(m_activePage);
-        }
-    });
-    connect(m_app.get(), &PhosphorControl::ApplicationController::currentPageIdChanged, this, [this]() {
-        const QString id = m_app->currentPageId();
-        if (id.isEmpty() || id == m_activePage) {
-            return;
-        }
-        const QString previousActive = m_activePage;
-        setActivePage(id);
-        // m_app only ever holds a REGISTERED id (its setter refuses unknown
-        // ones), but setActivePage can still leave m_activePage at
-        // previousActive for one it has already accepted:
-        //   * a registered id missing from validPageNames() is rejected with
-        //     a DEBUG-level trace (the reject site explains why not a
-        //     warning). Its only symptom is the sidebar row doing nothing;
-        //     the registration/validPageNames parity test guards it;
-        //   * the mode gate redirects a page the current mode hides (reached
-        //     by a back/forward history step, for one) onto its counterpart or
-        //     nearest visible ancestor leaf, and that can be the page already
-        //     shown;
-        //   * a re-entrant call is refused outright.
-        // In each case m_activePage does not change, activePageChanged never
-        // fires, and the first connection above never pulls m_app back, so
-        // without this snap-back the two would diverge silently. Restore the
-        // authoritative controller-side id.
-        if (m_activePage == previousActive) {
-            m_app->setCurrentPageId(m_activePage);
-        }
-    });
+    // The page registry seeds the rail's mode and keeps the active page in
+    // step with ApplicationController.currentPageId, both ways.
+    m_pages->setApplication(m_app.get());
 }
 
 } // namespace PlasmaZones

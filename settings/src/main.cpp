@@ -222,10 +222,10 @@ int main(int argc, char* argv[])
     PlasmaZones::SettingsController controller;
 
     // The launch controller owns the D-Bus single-instance lifecycle. Holds a
-    // non-owning pointer to `controller`, which must outlive it (guaranteed by
+    // non-owning pointer to the page registry of `controller`, which must outlive it (guaranteed by
     // reverse destruction order: `controller` is declared first and destroyed
     // last).
-    PlasmaZones::SettingsLaunchController launcher(&controller);
+    PlasmaZones::SettingsLaunchController launcher(controller.pageRegistry());
 
     // Register D-Bus service so future launches can forward to us.
     // If registration fails, another instance registered between our
@@ -331,7 +331,7 @@ int main(int argc, char* argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("searchController"), searchController.get());
 
     if (!requestedAddress.isEmpty()) {
-        controller.navigateTo(requestedAddress);
+        controller.pageRegistry()->navigateTo(requestedAddress);
     }
 
     // The shell reads the app-wide state, the profile staging and the
