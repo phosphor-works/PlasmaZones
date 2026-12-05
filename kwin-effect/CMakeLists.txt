@@ -174,6 +174,7 @@ set(plasmazones_effect_SRCS
     transitions/desktoptransitioncapture.cpp
     transitions/desktoptransitionshader.cpp
     transitions/desktoptransitionteardown.cpp
+    transitions/desktoplegkind.h
     transitions/desktoptransitionmanager.h
     transitions/striptransitionmanager.cpp
     transitions/striptransitionshader.cpp

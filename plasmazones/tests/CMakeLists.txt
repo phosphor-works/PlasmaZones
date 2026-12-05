@@ -2374,6 +2374,14 @@ target_include_directories(test_desktop_move_stash PRIVATE ${PROJECT_SOURCE_DIR}
 target_link_libraries(test_desktop_move_stash PRIVATE Qt6::Test PhosphorIdentity::PhosphorIdentity)
 add_test(NAME test_desktop_move_stash COMMAND test_desktop_move_stash)
 
+# peekLegResumes (transitions/desktoplegkind.h): which peek leg resumes the live
+# leg of an output, and so keeps its progress and its iLegSeed. Header-only,
+# with no KWin or GL type.
+add_executable(test_desktop_leg_kind compositor-common/test_desktop_leg_kind.cpp)
+target_include_directories(test_desktop_leg_kind PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
+target_link_libraries(test_desktop_leg_kind PRIVATE Qt6::Test)
+add_test(NAME test_desktop_leg_kind COMMAND test_desktop_leg_kind)
+
 # The pure half of the screen-level passes' helpers (transitionpasspure.h):
 # the on-screen format to alpha-capable capture format table the strip pass
 # allocates with. Header-only GL enums, same include-from-the-effect-tree

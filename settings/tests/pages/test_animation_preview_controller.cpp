@@ -39,6 +39,9 @@ private Q_SLOTS:
     void frameClockRestartsOnConfigure();
     void frameClockRestartsOnItemChange();
     void frameClockIgnoresNonShaderItems();
+    void startLegSetsDirectionAndDrawsANewSeed();
+    void startLegRestartsTheFrameClock();
+    void startLegIgnoresNonShaderItems();
 };
 
 void TestAnimationPreviewController::frameClockStartsAtZeroAndCounts()
@@ -120,6 +123,56 @@ void TestAnimationPreviewController::frameClockIgnoresNonShaderItems()
 
     // A non-shader item is a no-op that does not disturb the running leg.
     c.driveFrameClock(&plain, 16.0);
+    c.driveFrameClock(&item, 16.0);
+    QCOMPARE(item.iFrame(), 2);
+}
+
+void TestAnimationPreviewController::startLegSetsDirectionAndDrawsANewSeed()
+{
+    AnimationPreviewController c;
+    PhosphorRendering::ShaderEffect item;
+
+    // Each leg start sets the direction and draws a seed in [0, 1). Two legs
+    // with the same seed would mean that a leg start kept the old seed; two
+    // draws match by chance with a probability near 2^-24.
+    c.startLeg(&item, true);
+    QCOMPARE(item.isReversed(), true);
+    const qreal first = item.legSeed();
+    QVERIFY(first >= 0.0 && first < 1.0);
+
+    c.startLeg(&item, false);
+    QCOMPARE(item.isReversed(), false);
+    const qreal second = item.legSeed();
+    QVERIFY(second >= 0.0 && second < 1.0);
+    QVERIFY2(second != first, "a new leg must draw a new seed");
+}
+
+void TestAnimationPreviewController::startLegRestartsTheFrameClock()
+{
+    AnimationPreviewController c;
+    PhosphorRendering::ShaderEffect item;
+
+    c.driveFrameClock(&item, 16.0);
+    c.driveFrameClock(&item, 16.0);
+    c.driveFrameClock(&item, 16.0);
+    QCOMPARE(item.iFrame(), 2);
+
+    // A leg start on the same item is a leg boundary, as on the compositor.
+    c.startLeg(&item, false);
+    c.driveFrameClock(&item, 16.0);
+    QCOMPARE(item.iFrame(), 0);
+}
+
+void TestAnimationPreviewController::startLegIgnoresNonShaderItems()
+{
+    AnimationPreviewController c;
+    PhosphorRendering::ShaderEffect item;
+    QQuickItem plain;
+    c.driveFrameClock(&item, 16.0);
+    c.driveFrameClock(&item, 16.0);
+    // A non-shader item is a no-op that does not disturb the running leg.
+    c.startLeg(&plain, true);
+    c.startLeg(nullptr, true);
     c.driveFrameClock(&item, 16.0);
     QCOMPARE(item.iFrame(), 2);
 }

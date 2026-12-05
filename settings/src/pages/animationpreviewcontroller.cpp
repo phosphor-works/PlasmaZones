@@ -247,9 +247,17 @@ QVariantMap AnimationPreviewController::packInfo(const QString& packId) const
     return info;
 }
 
-qreal AnimationPreviewController::drawLegSeed() const
+void AnimationPreviewController::startLeg(QQuickItem* item, bool reversed)
 {
-    return PhosphorAnimationShaders::AnimationShaderContract::drawLegSeed();
+    auto* shaderItem = qobject_cast<PhosphorRendering::ShaderEffect*>(item);
+    if (!shaderItem) {
+        return;
+    }
+    // A leg boundary: driveFrameClock's next push reports iFrame 0 again.
+    m_clockItem = nullptr;
+    m_clockFrame = 0;
+    shaderItem->setIsReversed(reversed);
+    shaderItem->setLegSeed(PhosphorAnimationShaders::AnimationShaderContract::drawLegSeed());
 }
 
 bool AnimationPreviewController::configurePreviewItem(QQuickItem* item, const QString& packId,
@@ -282,10 +290,7 @@ bool AnimationPreviewController::configurePreviewItem(QQuickItem* item, const QS
     // gets; seeding the show start keeps the first paint from flashing an
     // end-state frame.
     shaderItem->setITime(0.0);
-    shaderItem->setIsReversed(false);
-    // The first leg's seed. The pane draws a new one at each later leg start,
-    // so a seed-reading pack previews a new pattern per leg, as it plays.
-    shaderItem->setLegSeed(PhosphorAnimationShaders::AnimationShaderContract::drawLegSeed());
+    startLeg(shaderItem, false);
     updatePreviewParams(item, packId, friendlyParams);
     return true;
 }
