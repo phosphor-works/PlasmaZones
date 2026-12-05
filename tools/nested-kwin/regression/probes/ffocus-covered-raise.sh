@@ -30,7 +30,13 @@
 #   raise comes a second after the restore. None start for a minimized a that is activated, as the
 #   taskbar does, and one starts when b is raised over a after it. None start for a switch to
 #   another desktop and back, for focus swaps between a and b snapped into neighboring zones of
-#   COLS3, or for a window that opens on top of the others.
+#   COLS3, or for a window that opens on top of the others. The same rule holds on the other
+#   placement modes: in an autotiling monocle stack each focus change starts one, between bsp
+#   tiles none, and between scrolling columns none. On each of these scenes always starts a leg
+#   per focus change with no covered raise, and revealed gives the mask only to a covered raise.
+#   Raising a column over a floating window starts one, and at revealed its leg gets the reveal
+#   mask. When the effect loads while no window has the focus, the load starts none and the next
+#   raise of a over c starts one.
 set -u
 NEST="$1"
 LOG="$2"
@@ -248,4 +254,118 @@ open c 600 400
 sleep 1.5
 [ -n "$(geo c)" ] || stage_fail "c never mapped"
 check "legs started by c opening over a and b" "$(focuslegs)" -eq 0
+
+# The rule is the same on every placement mode. A tiling or scrolling screen places the windows
+# itself, so only the windows it stacks over each other, or a floating window, can cover another.
+echo "== autotiling, a, b and c in a monocle stack"
+assign Virtual-0 "autotile:monocle"
+sleep 2
+activate c 1
+echo "  a $(geo a) | b $(geo b) | c $(geo c)"
+emark
+activate a 1
+activate b 1
+check "legs started by two focus changes in a monocle stack" "$(focuslegs)" -eq 2
+check "raises played on a in the monocle stack" "$(raised a)" -eq 1
+check "raises played on b in the monocle stack" "$(raised b)" -eq 1
+# mode_check FIRST SECOND LABEL MASKS: the other two choices on the same scene. FIRST must not be
+# the active window. At always, focusing FIRST and then SECOND starts a leg each with no covered
+# raise. At revealed, with the fade pack, focusing FIRST again gives MASKS reveal masks.
+mode_check() {
+    gsetting_ok animationFocusedMode "<'always'>"
+    sleep 1
+    emark
+    activate "$1" 1
+    activate "$2" 1
+    check "legs started by two focus changes at always, $3" "$(focuslegs)" -ge 2
+    check "covered raises logged at always, $3" "$(elog 'focused raise:' | wc -l)" -eq 0
+    gsetting_ok shaderProfileTree "<'$(focus_tree fade)'>"
+    gsetting_ok animationFocusedMode "<'revealed'>"
+    sleep 1
+    emark
+    activate "$1" 1
+    check "reveal masks given to the leg of $1 at revealed, $3" "$(reveals)" -eq "$4"
+    gsetting_ok shaderProfileTree "<'$TREE0'>"
+    gsetting_ok animationFocusedMode "<'covered'>"
+    sleep 1
+}
+mode_check a b "monocle stack" 1
+
+echo "== autotiling, a, b and c tiled side by side (bsp)"
+assign Virtual-0 "autotile:bsp"
+sleep 2
+echo "  a $(geo a) | b $(geo b) | c $(geo c)"
+emark
+activate a 1
+activate b 1
+activate c 1
+activate a 1
+check "legs started by four focus changes between tiled windows" "$(focuslegs)" -eq 0
+mode_check c a "bsp tiles" 0
+
+echo "== scrolling, a, b and c as columns"
+assign Virtual-0 "scrolling:"
+sleep 2
+ids
+echo "  strip $(striporder Virtual-0) | a $(geo a) | b $(geo b) | c $(geo c)"
+[ "$(instrip a)$(instrip b)$(instrip c)" = yesyesyes ] || stage_fail "a, b and c are not all columns of the strip"
+emark
+activate a 1
+activate b 1
+activate c 1
+activate a 1
+check "legs started by four focus changes between columns" "$(focuslegs)" -eq 0
+mode_check b a "scrolling columns" 0
+
+# The strip scrolls to the column that gets the focus, so c floats first, then a gets the focus and
+# comes into view, and c is moved over it.
+echo "== scrolling, c floated over a, then a focused"
+activate c 1
+shortcut toggle_window_float
+sleep 1.5
+[ "$(instrip c)" = no ] || stage_fail "c did not float off the strip"
+activate a 1.5
+read -r AX AY _ <<< "$(rect "$(geo a)")"
+[ "$AY" -lt 900 ] || stage_fail "a is not in view ($(geo a))"
+moveto c $((AX + 100)) $((AY + 100))
+activate c 1
+echo "  a $(geo a) | c $(geo c) | strip $(striporder Virtual-0)"
+case "$(activecap)" in c) ;; *) stage_fail "c is not the active window over a" ;; esac
+emark
+activate a 1
+check "legs started by raising the column a over the floating c" "$(focuslegs)" -eq 1
+check "raises played on a over the floating c" "$(raised a)" -eq 1
+
+echo "== scrolling, revealed, a raised over the floating c with the fade pack on the focus event"
+gsetting_ok shaderProfileTree "<'$(focus_tree fade)'>"
+gsetting_ok animationFocusedMode "<'revealed'>"
+sleep 1
+activate c 1
+emark
+activate a 1
+check "reveal masks given to the leg of the column a raised over c" "$(reveals)" -eq 1
+gsetting_ok shaderProfileTree "<'$TREE0'>"
+gsetting_ok animationFocusedMode "<'covered'>"
+sleep 1
+
+# The bring-up fallback: when the effect loads while no window has the focus, it reports the top
+# window to the daemon in place of the active one. That report is not a focus change, so it starts
+# no leg, and the first real focus change after the load plays as usual.
+echo "== the effect loads while no window has the focus"
+activate c 1
+js 'workspace.activeWindow = null;'
+sleep 1
+case "$(activecap)" in "(none)") ;; *) stage_fail "a window still has the focus ($(activecap))" ;; esac
+emark
+qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect kwin_effect_plasmazones >/dev/null
+sleep 1
+qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect kwin_effect_plasmazones >/dev/null
+sleep 4
+[ "$(qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded kwin_effect_plasmazones)" = true ] \
+    || stage_fail "the effect did not load again"
+check "legs started by the load with no window focused" "$(focuslegs)" -eq 0
+emark
+activate a 1
+check "legs started by raising a over c after the load" "$(focuslegs)" -eq 1
+check "raises played on a after the load" "$(raised a)" -eq 1
 finish
