@@ -1064,12 +1064,19 @@ bool PlasmaZonesEffect::notifyWindowActivated(KWin::EffectWindow* w)
     // window that gets the focus back must wait again, or its raise after
     // A → desktop → A plays nothing. Playing needs a raise over a cover, which
     // a popup that closes does not make, and a raise plays only once.
-    const bool focusChanged = m_shaderManager.m_lastFocusShaderWindow.data() != w;
-    m_shaderManager.m_lastFocusShaderWindow = w;
+    //
+    // In every mode the leg is about the window that has the focus. The
+    // bring-up fallback (notifyActiveWindowRawFirst) reports the top window
+    // when no window has the focus. That report plays nothing and does not
+    // stamp the window, so its first real focus change still plays.
+    const bool hasFocus = w == KWin::effects->activeWindow();
+    const bool focusChanged = hasFocus && m_shaderManager.m_lastFocusShaderWindow.data() != w;
+    if (hasFocus) {
+        m_shaderManager.m_lastFocusShaderWindow = w;
+    }
     if (RaiseDecisions::playsOnRaise(m_focusedMode)) {
-        // The tracker lets only the window that has the focus wait for its
-        // raise. The bring-up fallback (notifyActiveWindowRawFirst) reports a
-        // window that does not, and it plays nothing.
+        // The tracker also lets only the window that has the focus wait for
+        // its raise (FocusRaiseTracker::focused).
         if (const std::optional<RaiseDecisions::FocusRaise> raise =
                 m_raiseTracker.focused(RaiseDecisions::keyOf(w), raiseClockMs())) {
             playFocusRaise(w, raise->covers);
