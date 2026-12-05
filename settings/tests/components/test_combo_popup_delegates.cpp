@@ -50,6 +50,11 @@ private Q_SLOTS:
             }
         }
         if (!found) {
+            // CI installs the style (.github/ci/*-packages.txt), so a CI run
+            // without it is an error, not a skip.
+            if (qEnvironmentVariableIsSet("CI")) {
+                QFAIL("The org.kde.desktop Qt Quick Controls style (qqc2-desktop-style) is not installed");
+            }
             QSKIP("The org.kde.desktop Qt Quick Controls style (qqc2-desktop-style) is not installed");
         }
         QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));

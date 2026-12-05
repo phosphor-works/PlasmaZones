@@ -22,9 +22,12 @@ import org.kde.kirigami as Kirigami
  * option is unchecked. Toggling an option keeps the menu open
  * (StayOpenMenuItem); it closes on Escape, click-outside, or Reset.
  *
- * Every row (item, separator, reset) flows through one Repeater + a
- * DelegateChooser so the menu order is purely model-driven — mixing a Repeater
- * with statically-declared trailing items does not order/render reliably.
+ * Every row (item, separator, reset) comes from one Instantiator over a
+ * DelegateModel with a DelegateChooser, and goes into the menu after the rows
+ * before it. A Repeater in a Menu does not keep the rows in order: the menu list
+ * takes each item into its own content item, and the Repeater then stacks a
+ * new item against a neighbor that is no longer its sibling. Qt logs
+ * "QQuickItem::stackBefore: Cannot stack ..." and the menu order goes wrong.
  *
  *   FilterMenuButton {
  *       id: filterButton
@@ -113,6 +116,15 @@ ToolButton {
     function popup() {
         filterMenu.popup();
     }
+    function _menuHolds(item) {
+        if (!item)
+            return false;
+        for (let k = 0; k < filterMenu.count; ++k) {
+            if (filterMenu.itemAt(k) === item)
+                return true;
+        }
+        return false;
+    }
     // Reassign a fresh array (mutating in place would not notify bindings).
     function _setIncluded(key, included) {
         var next = excluded.slice();
@@ -160,61 +172,80 @@ ToolButton {
 
         title: root.menuTitle
 
-        Repeater {
-            model: root._rows
+        Instantiator {
+            id: rowInstantiator
 
-            delegate: DelegateChooser {
-                role: "type"
+            // Rows can finish out of order when the page is built
+            // asynchronously, so a row goes after the rows before it that
+            // are already in the menu, not at its model index.
+            onObjectAdded: function (index, object) {
+                let at = 0;
+                for (let i = 0; i < index; ++i) {
+                    if (root._menuHolds(rowInstantiator.objectAt(i)))
+                        ++at;
+                }
+                filterMenu.insertItem(at, object);
+            }
+            onObjectRemoved: function (index, object) {
+                filterMenu.removeItem(object);
+            }
 
-                // Checkable filter item that keeps the menu open on toggle
-                // (StayOpenMenuItem). `checked` is driven by a `Binding on`
-                // that reads the filter set back, so a programmatic change to
-                // it (Reset, a host-driven `excluded`) lands on the item.
-                //
-                // `Binding on checked` rather than a plain `checked:` binding,
-                // and the difference is load-bearing. What StayOpenMenuItem
-                // has to avoid is AbstractButton's activation path, which
-                // emits triggered() and dismisses the menu; the way it does
-                // that is to flip `checked` with a JS assignment and re-emit
-                // toggled() by hand. A JS write severs a plain binding for
-                // good, and `Binding on` is a value source that survives it.
-                // Without it, Reset Filters would stop reaching any item the
-                // user had clicked.
-                DelegateChoice {
-                    roleValue: "item"
+            model: DelegateModel {
+                model: root._rows
 
-                    StayOpenMenuItem {
-                        required property var modelData
+                delegate: DelegateChooser {
+                    role: "type"
 
-                        text: (modelData.count !== undefined) ? i18nc("@option:check filter item with item count", "%1 (%2)", modelData.label, modelData.count) : modelData.label
-                        Accessible.name: modelData.label
-                        onToggled: root._setIncluded(modelData.key, checked)
+                    // Checkable filter item that keeps the menu open on toggle
+                    // (StayOpenMenuItem). `checked` is driven by a `Binding on`
+                    // that reads the filter set back, so a programmatic change to
+                    // it (Reset, a host-driven `excluded`) lands on the item.
+                    //
+                    // `Binding on checked` rather than a plain `checked:` binding,
+                    // and the difference is load-bearing. What StayOpenMenuItem
+                    // has to avoid is AbstractButton's activation path, which
+                    // emits triggered() and dismisses the menu; the way it does
+                    // that is to flip `checked` with a JS assignment and re-emit
+                    // toggled() by hand. A JS write severs a plain binding for
+                    // good, and `Binding on` is a value source that survives it.
+                    // Without it, Reset Filters would stop reaching any item the
+                    // user had clicked.
+                    DelegateChoice {
+                        roleValue: "item"
 
-                        // Reads the filter set back onto the item. RestoreNone
-                        // is stated rather than inherited: this binding
-                        // carries no `when` and so never deactivates, and a
-                        // delegate being torn down has nothing worth
-                        // restoring onto.
-                        Binding on checked {
-                            value: root.isIncluded(modelData.key)
-                            restoreMode: Binding.RestoreNone
+                        StayOpenMenuItem {
+                            required property var modelData
+
+                            text: (modelData.count !== undefined) ? i18nc("@option:check filter item with item count", "%1 (%2)", modelData.label, modelData.count) : modelData.label
+                            Accessible.name: modelData.label
+                            onToggled: root._setIncluded(modelData.key, checked)
+
+                            // Reads the filter set back onto the item. RestoreNone
+                            // is stated rather than inherited: this binding
+                            // carries no `when` and so never deactivates, and a
+                            // delegate being torn down has nothing worth
+                            // restoring onto.
+                            Binding on checked {
+                                value: root.isIncluded(modelData.key)
+                                restoreMode: Binding.RestoreNone
+                            }
                         }
                     }
-                }
 
-                DelegateChoice {
-                    roleValue: "separator"
-                    MenuSeparator {}
-                }
+                    DelegateChoice {
+                        roleValue: "separator"
+                        MenuSeparator {}
+                    }
 
-                DelegateChoice {
-                    roleValue: "reset"
+                    DelegateChoice {
+                        roleValue: "reset"
 
-                    MenuItem {
-                        text: i18nc("@action reset all filter checkboxes", "Reset Filters")
-                        icon.name: "edit-reset"
-                        enabled: root.hasActiveFilters
-                        onTriggered: root.reset()
+                        MenuItem {
+                            text: i18nc("@action reset all filter checkboxes", "Reset Filters")
+                            icon.name: "edit-reset"
+                            enabled: root.hasActiveFilters
+                            onTriggered: root.reset()
+                        }
                     }
                 }
             }
