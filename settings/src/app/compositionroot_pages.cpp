@@ -46,12 +46,27 @@ void CompositionRoot::buildApplicationController()
     // `passesContext` marks a page whose QML root takes `controller` and
     // `settingsApp` as required properties, which PageHost then sets before
     // the page's bindings run (PageRegistry::Entry::passesContext).
-    const auto registerEntry = [this, &qmlPrefix](PhosphorControl::PageController* page, const QString& parentId,
-                                                  const QString& title, const QString& qmlFile, const QString& icon,
-                                                  bool collapsible, bool divider, PV visibility,
-                                                  const QString& counterpartId, bool passesContext) {
+    // The title of each page is its name in the metadata of its module
+    // (ModuleLabels), translated from the catalog of that module. The pages
+    // of the app shell itself are in no module, so their titles are here.
+    const auto pageTitle = [this](const QString& id) {
+        if (id == QLatin1String("about")) {
+            return PhosphorI18n::tr("About", "@title settings sidebar page");
+        }
+        const QString name = m_labels.pageName(id);
+        if (name.isEmpty()) {
+            qCWarning(lcCore) << "No module declares the settings page" << id << "- its title is its id";
+            return id;
+        }
+        return name;
+    };
+    const auto registerEntry = [this, &qmlPrefix,
+                                &pageTitle](PhosphorControl::PageController* page, const QString& parentId,
+                                            const QString& qmlFile, const QString& icon, bool collapsible, bool divider,
+                                            PV visibility, const QString& counterpartId, bool passesContext) {
         const QUrl source = qmlFile.isEmpty() ? QUrl() : QUrl(qmlPrefix + qmlFile);
-        m_app->registerPage(page, parentId, title, source, icon, collapsible, divider, visibility, counterpartId);
+        m_app->registerPage(page, parentId, pageTitle(page->id()), source, icon, collapsible, divider, visibility,
+                            counterpartId);
         if (m_app->registry()->controller(page->id()) != page) {
             return false;
         }
@@ -71,22 +86,20 @@ void CompositionRoot::buildApplicationController()
     //                identity so the registry still gets a stable
     //                PageController*.
     const auto regPage = [&registerEntry](PhosphorControl::PageController* page, const QString& parentId,
-                                          const QString& title, const QString& qmlFile, const QString& icon,
-                                          bool collapsible = false, bool divider = false, PV visibility = PV::Always,
+                                          const QString& qmlFile, const QString& icon, bool collapsible = false,
+                                          bool divider = false, PV visibility = PV::Always,
                                           const QString& counterpartId = QString(), bool passesContext = false) {
-        registerEntry(page, parentId, title, qmlFile, icon, collapsible, divider, visibility, counterpartId,
-                      passesContext);
+        registerEntry(page, parentId, qmlFile, icon, collapsible, divider, visibility, counterpartId, passesContext);
     };
-    const auto regVirtual = [&registerEntry](const QString& id, const QString& parentId, const QString& title,
-                                             const QString& qmlFile, const QString& icon, bool collapsible = false,
-                                             bool divider = false, PV visibility = PV::Always,
-                                             const QString& counterpartId = QString()) {
+    const auto regVirtual = [&registerEntry](const QString& id, const QString& parentId, const QString& qmlFile,
+                                             const QString& icon, bool collapsible = false, bool divider = false,
+                                             PV visibility = PV::Always, const QString& counterpartId = QString()) {
         // Parentless until accepted: registerPage adopts a parentless page into
         // m_app on success, and a refused adapter is freed here instead of
         // lingering as an m_app child with no registry entry.
         auto adapter = std::make_unique<PageAdapter>(id);
-        if (registerEntry(adapter.get(), parentId, title, qmlFile, icon, collapsible, divider, visibility,
-                          counterpartId, /*passesContext=*/false)) {
+        if (registerEntry(adapter.get(), parentId, qmlFile, icon, collapsible, divider, visibility, counterpartId,
+                          /*passesContext=*/false)) {
             static_cast<void>(adapter.release()); // owned by m_app now
         }
     };
@@ -103,8 +116,8 @@ void CompositionRoot::buildApplicationController()
     // placement categories apart from Appearance/Rules).
 
     // ── Block 1: top / global ──
-    regPage(m_overviewPage, QString(), PhosphorI18n::tr("Overview", "@title settings sidebar page"),
-            QStringLiteral("pages/screens/MonitorStatePage.qml"), QStringLiteral("monitor"), /*collapsible=*/false,
+    regPage(m_overviewPage, QString(), QStringLiteral("pages/screens/MonitorStatePage.qml"), QStringLiteral("monitor"),
+            /*collapsible=*/false,
             /*divider=*/false, PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
     // Profiles sits in the top/global block, directly under the switcher in the
     // sidebar header: the active profile frames every page below it, so it
@@ -114,23 +127,22 @@ void CompositionRoot::buildApplicationController()
     // attached to the page, so the page is dirty while a profile activation
     // is staged. The applied config rides the Settings staging path.
     m_app->registerDomain(m_profilesPage.get());
-    regPage(m_profilesConfigPage, QString(), PhosphorI18n::tr("Profiles", "@title settings sidebar page"),
-            QStringLiteral("pages/profiles/ProfilesPage.qml"), QStringLiteral("bookmarks"), /*collapsible=*/false,
+    regPage(m_profilesConfigPage, QString(), QStringLiteral("pages/profiles/ProfilesPage.qml"),
+            QStringLiteral("bookmarks"), /*collapsible=*/false,
             /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
     m_app->attachDomainToPage(m_profilesPage.get(), QStringLiteral("profiles"));
     // General leads near the top (mirrors the Animations section leading with
     // its own "General" child). Divider after it closes the top/global block.
-    regPage(m_generalPage, QString(), PhosphorI18n::tr("General", "@title settings sidebar page"),
-            QStringLiteral("GeneralPage.qml"), QStringLiteral("configure"), /*collapsible=*/false, /*divider=*/true,
-            PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
+    regPage(m_generalPage, QString(), QStringLiteral("GeneralPage.qml"), QStringLiteral("configure"),
+            /*collapsible=*/false, /*divider=*/true, PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
 
     // ── Block 2: per-feature configuration ──
     // Virtual Screens is a top-level leaf. It used to sit under a "Display"
     // category, but once the layout library moved into the placement modes
     // that category held this single child, and a one-child dropdown is pure
     // friction.
-    regPage(m_virtualScreensPage, QString(), PhosphorI18n::tr("Virtual Screens", "@title settings sidebar page"),
-            QStringLiteral("pages/screens/VirtualScreensPage.qml"), QStringLiteral("virtual-desktops"),
+    regPage(m_virtualScreensPage, QString(), QStringLiteral("pages/screens/VirtualScreensPage.qml"),
+            QStringLiteral("virtual-desktops"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
 #ifdef PLASMAZONES_USE_KDE_FRAMEWORKS
@@ -154,18 +166,14 @@ void CompositionRoot::buildApplicationController()
     // stays on topic. The leaves follow their siblings elsewhere in the rail:
     // Quick Shortcuts takes the bookmark glyph every other Quick Shortcuts
     // page uses, and Named Workspaces a tag, since a name is what it adds.
-    regVirtual(QStringLiteral("workspaces"), QString(), PhosphorI18n::tr("Workspaces", "@title settings sidebar page"),
-               QString(), QStringLiteral("preferences-desktop-virtual"));
+    regVirtual(QStringLiteral("workspaces"), QString(), QString(), QStringLiteral("preferences-desktop-virtual"));
     regPage(m_workspacesBehaviorPage, QStringLiteral("workspaces"),
-            PhosphorI18n::tr("Behavior", "@title settings sidebar page"),
             QStringLiteral("pages/workspaces/WorkspacesBehaviorPage.qml"), QStringLiteral("configure"),
             /*collapsible=*/false, /*divider=*/false, PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_workspacesNamedPage, QStringLiteral("workspaces"),
-            PhosphorI18n::tr("Named Workspaces", "@title settings sidebar page"),
             QStringLiteral("pages/workspaces/NamedWorkspacesPage.qml"), QStringLiteral("tag"),
             /*collapsible=*/false, /*divider=*/false, PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_workspacesShortcutsPage, QStringLiteral("workspaces"),
-            PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
             QStringLiteral("pages/workspaces/WorkspacesShortcutsPage.qml"), QStringLiteral("bookmark"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -174,14 +182,14 @@ void CompositionRoot::buildApplicationController()
     // inline-collapsible category. Divider after it (i.e.
     // above Appearance) sets the placement categories apart from the
     // Appearance / Rules pages that follow.
-    regVirtual(QStringLiteral("placement"), QString(), PhosphorI18n::tr("Placement", "@title settings sidebar page"),
-               QString(), QStringLiteral("preferences-system-windows"), /*collapsible=*/true, /*divider=*/true);
+    regVirtual(QStringLiteral("placement"), QString(), QString(), QStringLiteral("preferences-system-windows"),
+               /*collapsible=*/true, /*divider=*/true);
     // Appearance groups the visual surfaces — the Decoration tree (which owns
     // the window border / title-bar / gap page), the Animations tree and the
     // Overlays tree — as an inline-collapsible category (matching Placement).
     // No QML of its own; redirects to its first leaf.
-    regVirtual(QStringLiteral("appearance"), QString(), PhosphorI18n::tr("Appearance", "@title settings sidebar page"),
-               QString(), QStringLiteral("preferences-desktop-theme"), /*collapsible=*/true);
+    regVirtual(QStringLiteral("appearance"), QString(), QString(), QStringLiteral("preferences-desktop-theme"),
+               /*collapsible=*/true);
     // Decoration — a no-QML drill-down parent UNDER Appearance, alongside
     // Animations and Overlays (all visual-surface pages live in that group).
     // Registered BEFORE animations so the flat simple rail (registration order) reads
@@ -195,8 +203,7 @@ void CompositionRoot::buildApplicationController()
     // decoration children). The DecorationPageController is wired in as a
     // headless staging domain below; it has no per-page staged state —
     // dirty tracking rides the global decorationProfileTreeChanged NOTIFY loop.
-    regVirtual(QStringLiteral("decorations"), QStringLiteral("appearance"),
-               PhosphorI18n::tr("Decorations", "@title settings sidebar page"), QString(),
+    regVirtual(QStringLiteral("decorations"), QStringLiteral("appearance"), QString(),
                QStringLiteral("preferences-desktop-theme"));
     // Headless staging domain — trackDomain() connects dirtyChanged + appends
     // to m_domains so applyAllAsync walks it, exactly as registerPage would,
@@ -210,27 +217,25 @@ void CompositionRoot::buildApplicationController()
     // machinery as a headless domain below. Splitting the two means the nav
     // handle ("animations", resolved to its first visible leaf) and the
     // staging controller are independently addressable by QML / D-Bus.
-    regVirtual(QStringLiteral("animations"), QStringLiteral("appearance"),
-               PhosphorI18n::tr("Animations", "@title settings sidebar page"), QString(),
+    regVirtual(QStringLiteral("animations"), QStringLiteral("appearance"), QString(),
                QStringLiteral("media-playback-start"));
     // Headless staging domain, wired the same way as m_decorationPage above.
     m_app->registerDomain(m_animationsPage);
     // Rules is a top-level leaf (its old "Rules" parent retired after
     // the v4 fold left a single rule surface). Divider after it closes the
     // feature block and opens the tools-and-meta block below.
-    regPage(m_rulesPage, QString(), PhosphorI18n::tr("Rules", "@title settings sidebar page"),
-            QStringLiteral("pages/rules/RulesPage.qml"), QStringLiteral("view-list-details"), /*collapsible=*/false,
+    regPage(m_rulesPage, QString(), QStringLiteral("pages/rules/RulesPage.qml"), QStringLiteral("view-list-details"),
+            /*collapsible=*/false,
             /*divider=*/true, PV::Always, /*counterpartId=*/QString(), /*passesContext=*/true);
 
     // ── Block 3: tools & meta ──
     // Editor holds layout-editor PREFERENCES (shortcuts, grid snapping,
     // fill-on-drop, background opacity), not the editor itself — authoring custom zone layouts
     // is a power activity, so the whole page is advanced.
-    regPage(m_editorPage, QString(), PhosphorI18n::tr("Editor", "@title settings sidebar page"),
-            QStringLiteral("EditorPage.qml"), QStringLiteral("document-edit"), /*collapsible=*/false, /*divider=*/false,
-            AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
-    regVirtual(QStringLiteral("about"), QString(), PhosphorI18n::tr("About", "@title settings sidebar page"),
-               QStringLiteral("AboutPage.qml"), QStringLiteral("help-about"));
+    regPage(m_editorPage, QString(), QStringLiteral("EditorPage.qml"), QStringLiteral("document-edit"),
+            /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
+            /*passesContext=*/true);
+    regVirtual(QStringLiteral("about"), QString(), QStringLiteral("AboutPage.qml"), QStringLiteral("help-about"));
 
     // Placement children — the three placement modes. They keep their own
     // drill-down behaviour (collapsible=false) and their inline enable
@@ -239,15 +244,11 @@ void CompositionRoot::buildApplicationController()
     // see SidebarRows' flat walk), so Main.qml's trailing delegate keys the
     // toggles off these three ids in both modes, plus "workspaces" (registered
     // above) for the dynamic-workspaces toggle.
-    regVirtual(QStringLiteral("snapping"), QStringLiteral("placement"),
-               PhosphorI18n::tr("Snapping", "@title settings sidebar page"), QString(),
+    regVirtual(QStringLiteral("snapping"), QStringLiteral("placement"), QString(),
                QStringLiteral("view-split-left-right"));
-    regVirtual(QStringLiteral("tiling"), QStringLiteral("placement"),
-               PhosphorI18n::tr("Tiling", "@title settings sidebar page"), QString(),
-               QStringLiteral("window-duplicate"));
+    regVirtual(QStringLiteral("tiling"), QStringLiteral("placement"), QString(), QStringLiteral("window-duplicate"));
     // Not view-list-details, which is the Rules page's icon.
-    regVirtual(QStringLiteral("scrolling"), QStringLiteral("placement"),
-               PhosphorI18n::tr("Scrolling", "@title settings sidebar page"), QString(),
+    regVirtual(QStringLiteral("scrolling"), QStringLiteral("placement"), QString(),
                QStringLiteral("distribute-horizontal-equal"));
 
     // Snapping children — organised by SUBJECT, one leaf each for the drag
@@ -264,9 +265,8 @@ void CompositionRoot::buildApplicationController()
     // sensibly. Titled "General": the flat rail nests it under the mode's
     // own expandable header row (which carries the mode name and the enable
     // toggle), the same lead-page shape as animations-general.
-    regPage(m_snappingSimplePage, QStringLiteral("snapping"),
-            PhosphorI18n::tr("General", "@title settings sidebar page"),
-            QStringLiteral("pages/snapping/SnappingSimplePage.qml"), QStringLiteral("view-split-left-right"),
+    regPage(m_snappingSimplePage, QStringLiteral("snapping"), QStringLiteral("pages/snapping/SnappingSimplePage.qml"),
+            QStringLiteral("view-split-left-right"),
             /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("snapping-overlay-behavior"),
             /*passesContext=*/true);
     // The snapping layout library — the browser formerly tabbed into
@@ -276,9 +276,8 @@ void CompositionRoot::buildApplicationController()
     // BOTH modes: it is the only surface where layouts are created, imported
     // and deleted, and that is everyday activity, not power depth. Divider
     // closes the content block before the Overlay leaf.
-    regPage(m_snappingLayoutsPage, QStringLiteral("snapping"),
-            PhosphorI18n::tr("Layouts", "@title settings sidebar page"),
-            QStringLiteral("pages/snapping/SnappingLayoutsPage.qml"), QStringLiteral("view-grid"),
+    regPage(m_snappingLayoutsPage, QStringLiteral("snapping"), QStringLiteral("pages/snapping/SnappingLayoutsPage.qml"),
+            QStringLiteral("view-grid"),
             /*collapsible=*/false, /*divider=*/true, PV::Always, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     // The overlay's BEHAVIOR — when it appears while you drag. A standalone top
@@ -287,7 +286,6 @@ void CompositionRoot::buildApplicationController()
     // Advanced-only, its simple face being the condensed SnappingSimplePage
     // (its declared counterpart).
     regPage(m_snappingOverlayBehaviorPage, QStringLiteral("snapping"),
-            PhosphorI18n::tr("Overlay", "@title settings sidebar page"),
             QStringLiteral("pages/snapping/SnappingOverlayBehaviorPage.qml"),
             QStringLiteral("preferences-desktop-color"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, QStringLiteral("snapping-simple"),
@@ -298,7 +296,6 @@ void CompositionRoot::buildApplicationController()
     // distance, too small to warrant its own page. Structurally parallel to
     // Tiling's Algorithm leaf.
     regPage(m_snappingZoneSelectorPage, QStringLiteral("snapping"),
-            PhosphorI18n::tr("Zone Selector", "@title settings sidebar page"),
             QStringLiteral("pages/snapping/SnappingZoneSelectorPage.qml"), QStringLiteral("view-choose"),
             /*collapsible=*/false, /*divider=*/true, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -307,22 +304,18 @@ void CompositionRoot::buildApplicationController()
     // border / title-bar appearance moved to the shared Appearance →
     // Decorations → General page (config-backed, mode-neutral).
     regPage(m_snappingWindowBehaviorPage, QStringLiteral("snapping"),
-            PhosphorI18n::tr("Window", "@title settings sidebar page"),
             QStringLiteral("pages/snapping/SnappingWindowBehaviorPage.qml"),
             QStringLiteral("preferences-system-windows"),
             /*collapsible=*/false, /*divider=*/true, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
 
-    regVirtual(QStringLiteral("snapping-config-cat"), QStringLiteral("snapping"),
-               PhosphorI18n::tr("Configuration", "@title settings sidebar page"), QString(),
+    regVirtual(QStringLiteral("snapping-config-cat"), QStringLiteral("snapping"), QString(),
                QStringLiteral("configure"), /*collapsible=*/true);
     regPage(m_snappingOrderingPage, QStringLiteral("snapping-config-cat"),
-            PhosphorI18n::tr("Priority", "@title settings sidebar page"),
             QStringLiteral("pages/snapping/SnappingOrderingPage.qml"), QStringLiteral("view-sort"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     regPage(m_snappingShortcutsPage, QStringLiteral("snapping-config-cat"),
-            PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
             QStringLiteral("pages/snapping/SnappingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -340,8 +333,8 @@ void CompositionRoot::buildApplicationController()
     // windows). In advanced mode it is filtered out and the full per-page tree
     // shows instead; it and the Algorithm page are counterparts so mode
     // flips and deep links land sensibly.
-    regPage(m_tilingSimplePage, QStringLiteral("tiling"), PhosphorI18n::tr("General", "@title settings sidebar page"),
-            QStringLiteral("pages/tiling/TilingSimplePage.qml"), QStringLiteral("window-duplicate"),
+    regPage(m_tilingSimplePage, QStringLiteral("tiling"), QStringLiteral("pages/tiling/TilingSimplePage.qml"),
+            QStringLiteral("window-duplicate"),
             /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("tiling-algorithm"),
             /*passesContext=*/true);
     // The tiling-algorithm library — the browser formerly tabbed into
@@ -354,8 +347,8 @@ void CompositionRoot::buildApplicationController()
     // the Animations/Decorations Library rows use. Leads the advanced section
     // (in simple mode it follows the condensed General page) and stays
     // visible in both modes, mirroring Snapping → Layouts.
-    regPage(m_tilingLibraryPage, QStringLiteral("tiling"), PhosphorI18n::tr("Library", "@title settings sidebar page"),
-            QStringLiteral("pages/tiling/TilingLibraryPage.qml"), QStringLiteral("folder-open"),
+    regPage(m_tilingLibraryPage, QStringLiteral("tiling"), QStringLiteral("pages/tiling/TilingLibraryPage.qml"),
+            QStringLiteral("folder-open"),
             /*collapsible=*/false, /*divider=*/true, PV::Always, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     // Tiling → Window holds just the per-mode Behavior page now. The window
@@ -363,29 +356,25 @@ void CompositionRoot::buildApplicationController()
     // Decorations → General page (config-backed, mode-neutral). Advanced-only:
     // its simple face used to be the Triggers card, but drag-reinsert
     // vocabulary is itself power depth; simple mode gets TilingSimplePage.
-    regPage(m_tilingBehaviorPage, QStringLiteral("tiling"), PhosphorI18n::tr("Window", "@title settings sidebar page"),
-            QStringLiteral("pages/tiling/TilingBehaviorPage.qml"), QStringLiteral("preferences-system-windows"),
+    regPage(m_tilingBehaviorPage, QStringLiteral("tiling"), QStringLiteral("pages/tiling/TilingBehaviorPage.qml"),
+            QStringLiteral("preferences-system-windows"),
             /*collapsible=*/false, /*divider=*/true, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
 
     // Algorithm is a top-level leaf under Tiling (no snapping peer — snapping
     // has no active-algorithm concept, only the layout library above). Divider after it sets the
     // mode-specific algorithm apart from the shared Configuration block below.
-    regPage(m_tilingAlgorithmPage, QStringLiteral("tiling"),
-            PhosphorI18n::tr("Algorithm", "@title settings sidebar page"),
-            QStringLiteral("pages/tiling/TilingAlgorithmPage.qml"), QStringLiteral("view-grid"), /*collapsible=*/false,
+    regPage(m_tilingAlgorithmPage, QStringLiteral("tiling"), QStringLiteral("pages/tiling/TilingAlgorithmPage.qml"),
+            QStringLiteral("view-grid"), /*collapsible=*/false,
             /*divider=*/true, AdvancedOnly, QStringLiteral("tiling-simple"), /*passesContext=*/true);
 
-    regVirtual(QStringLiteral("tiling-config-cat"), QStringLiteral("tiling"),
-               PhosphorI18n::tr("Configuration", "@title settings sidebar page"), QString(),
-               QStringLiteral("configure"), /*collapsible=*/true);
+    regVirtual(QStringLiteral("tiling-config-cat"), QStringLiteral("tiling"), QString(), QStringLiteral("configure"),
+               /*collapsible=*/true);
     regPage(m_tilingOrderingPage, QStringLiteral("tiling-config-cat"),
-            PhosphorI18n::tr("Priority", "@title settings sidebar page"),
             QStringLiteral("pages/tiling/TilingOrderingPage.qml"), QStringLiteral("view-sort"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     regPage(m_tilingShortcutsPage, QStringLiteral("tiling-config-cat"),
-            PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
             QStringLiteral("pages/tiling/TilingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -396,7 +385,6 @@ void CompositionRoot::buildApplicationController()
     // siblings; its advanced counterpart is the Columns page, the first of the
     // advanced leaves described below.
     regPage(m_scrollingSimplePage, QStringLiteral("scrolling"),
-            PhosphorI18n::tr("General", "@title settings sidebar page"),
             QStringLiteral("pages/scrolling/ScrollingSimplePage.qml"), QStringLiteral("distribute-horizontal-equal"),
             /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("scrolling-columns"),
             /*passesContext=*/true);
@@ -405,7 +393,6 @@ void CompositionRoot::buildApplicationController()
     // (in simple mode it follows the condensed General page) and stays
     // visible in both modes, mirroring Snapping → Layouts and Tiling → Library.
     regPage(m_scrollingTemplatesPage, QStringLiteral("scrolling"),
-            PhosphorI18n::tr("Templates", "@title settings sidebar page"),
             QStringLiteral("pages/scrolling/ScrollingTemplatesPage.qml"), QStringLiteral("view-grid"),
             /*collapsible=*/false, /*divider=*/true, PV::Always, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -419,7 +406,6 @@ void CompositionRoot::buildApplicationController()
     // down. Columns is the simple page's counterpart, like tiling-simple ↔
     // tiling-algorithm.
     regPage(m_scrollingColumnsPage, QStringLiteral("scrolling"),
-            PhosphorI18n::tr("Columns", "@title settings sidebar page"),
             QStringLiteral("pages/scrolling/ScrollingColumnsPage.qml"), QStringLiteral("view-file-columns"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, QStringLiteral("scrolling-simple"),
             /*passesContext=*/true);
@@ -428,12 +414,11 @@ void CompositionRoot::buildApplicationController()
     // marked (Tabs), how the strip treats windows generally (Window) — with
     // Strip Selector trailing as the interaction leaf, and the Configuration
     // category (Priority + Quick Shortcuts) after it.
-    regPage(m_scrollingTabsPage, QStringLiteral("scrolling"), PhosphorI18n::tr("Tabs", "@title settings sidebar page"),
-            QStringLiteral("pages/scrolling/ScrollingTabsPage.qml"), QStringLiteral("tab-detach"),
+    regPage(m_scrollingTabsPage, QStringLiteral("scrolling"), QStringLiteral("pages/scrolling/ScrollingTabsPage.qml"),
+            QStringLiteral("tab-detach"),
             /*collapsible=*/false,
             /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_scrollingWindowPage, QStringLiteral("scrolling"),
-            PhosphorI18n::tr("Window", "@title settings sidebar page"),
             QStringLiteral("pages/scrolling/ScrollingWindowPage.qml"), QStringLiteral("preferences-system-windows"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -444,7 +429,6 @@ void CompositionRoot::buildApplicationController()
     // Configuration category, the seam Snapping's Window leaf carries there
     // (Snapping's Zone Selector is followed by that Window leaf instead).
     regPage(m_scrollingZoneSelectorPage, QStringLiteral("scrolling"),
-            PhosphorI18n::tr("Strip Selector", "@title settings sidebar page"),
             QStringLiteral("pages/scrolling/ScrollingZoneSelectorPage.qml"), QStringLiteral("view-choose"),
             /*collapsible=*/false, /*divider=*/true, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -452,16 +436,13 @@ void CompositionRoot::buildApplicationController()
     // Configuration — the shared trailing category, mirroring the snapping and
     // tiling sections: Priority (the template order used by cycling and the
     // pickers) and Quick Shortcuts.
-    regVirtual(QStringLiteral("scrolling-config-cat"), QStringLiteral("scrolling"),
-               PhosphorI18n::tr("Configuration", "@title settings sidebar page"), QString(),
+    regVirtual(QStringLiteral("scrolling-config-cat"), QStringLiteral("scrolling"), QString(),
                QStringLiteral("configure"), /*collapsible=*/true);
     regPage(m_scrollingOrderingPage, QStringLiteral("scrolling-config-cat"),
-            PhosphorI18n::tr("Priority", "@title settings sidebar page"),
             QStringLiteral("pages/scrolling/ScrollingOrderingPage.qml"), QStringLiteral("view-sort"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     regPage(m_scrollingShortcutsPage, QStringLiteral("scrolling-config-cat"),
-            PhosphorI18n::tr("Quick Shortcuts", "@title settings sidebar page"),
             QStringLiteral("pages/scrolling/ScrollingQuickShortcutsPage.qml"), QStringLiteral("bookmark"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -474,12 +455,10 @@ void CompositionRoot::buildApplicationController()
     // each other's counterparts so a mode flip (or a deep link landing on the
     // hidden one) redirects between them instead of falling back to Overview.
     regPage(m_animationsSimplePage, QStringLiteral("animations"),
-            PhosphorI18n::tr("Animations", "@title settings sidebar page"),
             QStringLiteral("pages/animations/AnimationsSimplePage.qml"), QStringLiteral("media-playback-start"),
             /*collapsible=*/false, /*divider=*/true, SimpleOnly, QStringLiteral("animations-general"),
             /*passesContext=*/true);
     regPage(m_animationsGeneralPage, QStringLiteral("animations"),
-            PhosphorI18n::tr("General", "@title settings sidebar page"),
             QStringLiteral("pages/animations/AnimationsGeneralPage.qml"), QStringLiteral("configure"),
             /*collapsible=*/false,
             /*divider=*/true, AdvancedOnly, QStringLiteral("animations-simple"), /*passesContext=*/true);
@@ -487,8 +466,7 @@ void CompositionRoot::buildApplicationController()
     // open/close/minimize, OSDs, overlays, desktop switch, shell surfaces),
     // grouped so each child page carries ONE shader contract. This keeps the
     // per-row shader picker coherent: every effect it offers actually applies.
-    regVirtual(QStringLiteral("animations-transitions"), QStringLiteral("animations"),
-               PhosphorI18n::tr("Transitions", "@title settings sidebar page"), QString(),
+    regVirtual(QStringLiteral("animations-transitions"), QStringLiteral("animations"), QString(),
                QStringLiteral("preferences-desktop-multimedia"),
                /*collapsible=*/true);
     // Motion — movement and geometry events. Window motion (maximize / snap /
@@ -497,39 +475,39 @@ void CompositionRoot::buildApplicationController()
     // the held drag is the `move` class on the Window Dragging page, and the
     // strip's view spring is the `strip` class on the Scrolling page. Side
     // panels, widgets and the editor are timing/curve only.
-    regVirtual(QStringLiteral("animations-motion"), QStringLiteral("animations"),
-               PhosphorI18n::tr("Motion", "@title settings sidebar page"), QString(), QStringLiteral("chronometer"),
+    regVirtual(QStringLiteral("animations-motion"), QStringLiteral("animations"), QString(),
+               QStringLiteral("chronometer"),
                /*collapsible=*/true);
-    regVirtual(QStringLiteral("animations-library"), QStringLiteral("animations"),
-               PhosphorI18n::tr("Library", "@title settings sidebar page"), QString(), QStringLiteral("folder-open"),
+    regVirtual(QStringLiteral("animations-library"), QStringLiteral("animations"), QString(),
+               QStringLiteral("folder-open"),
                /*collapsible=*/true);
 
     regPage(m_animationControllerPages.value(QStringLiteral("animations-windows")),
-            QStringLiteral("animations-transitions"), PhosphorI18n::tr("Windows", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsWindowsPage.qml"), QStringLiteral("window-new"),
+            QStringLiteral("animations-transitions"), QStringLiteral("pages/animations/AnimationsWindowsPage.qml"),
+            QStringLiteral("window-new"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     regPage(m_animationControllerPages.value(QStringLiteral("animations-osds")),
-            QStringLiteral("animations-transitions"), PhosphorI18n::tr("OSDs", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsOsdsPage.qml"), QStringLiteral("dialog-information"),
+            QStringLiteral("animations-transitions"), QStringLiteral("pages/animations/AnimationsOsdsPage.qml"),
+            QStringLiteral("dialog-information"),
             /*collapsible=*/false,
             /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_animationControllerPages.value(QStringLiteral("animations-overlays")),
-            QStringLiteral("animations-transitions"), PhosphorI18n::tr("Overlays", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsOverlaysPage.qml"), QStringLiteral("view-presentation"),
+            QStringLiteral("animations-transitions"), QStringLiteral("pages/animations/AnimationsOverlaysPage.qml"),
+            QStringLiteral("view-presentation"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     regPage(m_animationControllerPages.value(QStringLiteral("animations-desktops")),
-            QStringLiteral("animations-transitions"), PhosphorI18n::tr("Desktop", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsDesktopsPage.qml"), QStringLiteral("virtual-desktops"),
+            QStringLiteral("animations-transitions"), QStringLiteral("pages/animations/AnimationsDesktopsPage.qml"),
+            QStringLiteral("virtual-desktops"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     // Last among Transitions' children, and the icon matches Decoration →
     // Shell: the two pages carry the same family of foreign surfaces, one for
     // what they wear and one for how they arrive.
     regPage(m_animationControllerPages.value(QStringLiteral("animations-shell")),
-            QStringLiteral("animations-transitions"), PhosphorI18n::tr("Shell", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsShellPage.qml"), QStringLiteral("computer"),
+            QStringLiteral("animations-transitions"), QStringLiteral("pages/animations/AnimationsShellPage.qml"),
+            QStringLiteral("computer"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
 
@@ -540,14 +518,13 @@ void CompositionRoot::buildApplicationController()
     // Icon matches the Placement → Scrolling row, because this page configures
     // that section's motion.
     regPage(m_animationControllerPages.value(QStringLiteral("animations-scrolling")),
-            QStringLiteral("animations-motion"), PhosphorI18n::tr("Scrolling", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsScrollingPage.qml"),
+            QStringLiteral("animations-motion"), QStringLiteral("pages/animations/AnimationsScrollingPage.qml"),
             QStringLiteral("distribute-horizontal-equal"), /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
             /*counterpartId=*/QString(), /*passesContext=*/true);
 
     regPage(m_animationControllerPages.value(QStringLiteral("animations-window-motion")),
-            QStringLiteral("animations-motion"), PhosphorI18n::tr("Window Motion", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsWindowMotionPage.qml"), QStringLiteral("window-new"),
+            QStringLiteral("animations-motion"), QStringLiteral("pages/animations/AnimationsWindowMotionPage.qml"),
+            QStringLiteral("window-new"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     // Window Dragging is deliberately its own page, not a row under Window
@@ -555,38 +532,33 @@ void CompositionRoot::buildApplicationController()
     // takes no inherited shader, so parking it under the "All Windows"
     // cascade parent would misrepresent the inheritance.
     regPage(m_animationControllerPages.value(QStringLiteral("animations-window-dragging")),
-            QStringLiteral("animations-motion"), PhosphorI18n::tr("Window Dragging", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsWindowDraggingPage.qml"), QStringLiteral("transform-move"),
+            QStringLiteral("animations-motion"), QStringLiteral("pages/animations/AnimationsWindowDraggingPage.qml"),
+            QStringLiteral("transform-move"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     regPage(m_animationControllerPages.value(QStringLiteral("animations-side-panels")),
-            QStringLiteral("animations-motion"), PhosphorI18n::tr("Side Panels", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsSidePanelsPage.qml"),
+            QStringLiteral("animations-motion"), QStringLiteral("pages/animations/AnimationsSidePanelsPage.qml"),
             QStringLiteral("sidebar-collapse-symbolic"), /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
             /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_animationControllerPages.value(QStringLiteral("animations-widgets")), QStringLiteral("animations-motion"),
-            PhosphorI18n::tr("Widgets", "@title settings sidebar page"),
             QStringLiteral("pages/animations/AnimationsWidgetsPage.qml"), QStringLiteral("preferences-desktop-theme"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     regPage(m_animationControllerPages.value(QStringLiteral("animations-editor")), QStringLiteral("animations-motion"),
-            PhosphorI18n::tr("Layout Editor", "@title settings sidebar page"),
             QStringLiteral("pages/animations/AnimationsEditorPage.qml"), QStringLiteral("document-edit"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
 
     regPage(m_animationControllerPages.value(QStringLiteral("animations-presets")),
-            QStringLiteral("animations-library"), PhosphorI18n::tr("Presets", "@title settings sidebar page"),
-            QStringLiteral("pages/animations/AnimationsPresetsPage.qml"), QStringLiteral("bookmarks"),
+            QStringLiteral("animations-library"), QStringLiteral("pages/animations/AnimationsPresetsPage.qml"),
+            QStringLiteral("bookmarks"),
             /*collapsible=*/false,
             /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_animationsSetsPage, QStringLiteral("animations-library"),
-            PhosphorI18n::tr("Sets", "@title settings sidebar page"),
             QStringLiteral("pages/animations/AnimationsMotionSetsPage.qml"), QStringLiteral("color-palette"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     regPage(m_animationsShadersPage, QStringLiteral("animations-library"),
-            PhosphorI18n::tr("Shaders", "@title settings sidebar page"),
             QStringLiteral("pages/animations/AnimationsShadersPage.qml"), QStringLiteral("preferences-desktop-display"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -603,35 +575,31 @@ void CompositionRoot::buildApplicationController()
     // "window-appearance" id so dirty tracking, the per-page reset manifest,
     // and deep links stay stable.
     regPage(m_windowAppearancePage, QStringLiteral("decorations"),
-            PhosphorI18n::tr("General", "@title settings sidebar page"),
             QStringLiteral("pages/decoration/WindowAppearancePage.qml"), QStringLiteral("configure"),
             /*collapsible=*/false, /*divider=*/true, PV::Always, /*counterpartId=*/QString(),
             /*passesContext=*/true);
 
-    regVirtual(QStringLiteral("decorations-surfaces"), QStringLiteral("decorations"),
-               PhosphorI18n::tr("Surfaces", "@title settings sidebar page"), QString(),
+    regVirtual(QStringLiteral("decorations-surfaces"), QStringLiteral("decorations"), QString(),
                QStringLiteral("preferences-desktop-multimedia"), /*collapsible=*/true);
-    regVirtual(QStringLiteral("decorations-library"), QStringLiteral("decorations"),
-               PhosphorI18n::tr("Library", "@title settings sidebar page"), QString(), QStringLiteral("folder-open"),
+    regVirtual(QStringLiteral("decorations-library"), QStringLiteral("decorations"), QString(),
+               QStringLiteral("folder-open"),
                /*collapsible=*/true);
 
     regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-windows")),
-            QStringLiteral("decorations-surfaces"), PhosphorI18n::tr("Windows", "@title settings sidebar page"),
-            QStringLiteral("pages/decoration/DecorationWindowsPage.qml"), QStringLiteral("window-new"),
+            QStringLiteral("decorations-surfaces"), QStringLiteral("pages/decoration/DecorationWindowsPage.qml"),
+            QStringLiteral("window-new"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
             /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-osds")), QStringLiteral("decorations-surfaces"),
-            PhosphorI18n::tr("OSDs", "@title settings sidebar page"),
             QStringLiteral("pages/decoration/DecorationOsdsPage.qml"), QStringLiteral("dialog-information"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
             /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-popups")),
-            QStringLiteral("decorations-surfaces"), PhosphorI18n::tr("Popups", "@title settings sidebar page"),
-            QStringLiteral("pages/decoration/DecorationPopupsPage.qml"), QStringLiteral("view-presentation"),
+            QStringLiteral("decorations-surfaces"), QStringLiteral("pages/decoration/DecorationPopupsPage.qml"),
+            QStringLiteral("view-presentation"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
             /*counterpartId=*/QString(), /*passesContext=*/true);
     regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-shell")), QStringLiteral("decorations-surfaces"),
-            PhosphorI18n::tr("Shell", "@title settings sidebar page"),
             QStringLiteral("pages/decoration/DecorationShellPage.qml"), QStringLiteral("computer"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
             /*counterpartId=*/QString(), /*passesContext=*/true);
@@ -639,18 +607,16 @@ void CompositionRoot::buildApplicationController()
     // lives at the `pointer` path in the same DecorationProfileTree, so it
     // rides the same card, the same sets and the same per-page reset.
     regPage(m_decorationSurfacePages.value(QStringLiteral("decorations-pointer")),
-            QStringLiteral("decorations-surfaces"), PhosphorI18n::tr("Pointer", "@title settings sidebar page"),
-            QStringLiteral("pages/decoration/DecorationPointerPage.qml"), QStringLiteral("input-mouse"),
+            QStringLiteral("decorations-surfaces"), QStringLiteral("pages/decoration/DecorationPointerPage.qml"),
+            QStringLiteral("input-mouse"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly,
             /*counterpartId=*/QString(), /*passesContext=*/true);
 
     regPage(m_decorationSetsPage, QStringLiteral("decorations-library"),
-            PhosphorI18n::tr("Sets", "@title settings sidebar page"),
             QStringLiteral("pages/decoration/DecorationSetsPage.qml"), QStringLiteral("color-palette"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
     regPage(m_decorationShadersPage, QStringLiteral("decorations-library"),
-            PhosphorI18n::tr("Shaders", "@title settings sidebar page"),
             QStringLiteral("pages/decoration/DecorationShadersPage.qml"), QStringLiteral("preferences-desktop-display"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -670,15 +636,13 @@ void CompositionRoot::buildApplicationController()
     // the Appearance category above it), Animations media-playback-start, and
     // Overlays preferences-desktop-effects. Overlays does not take
     // preferences-desktop-color, which is Snapping → Overlay's icon.
-    regVirtual(QStringLiteral("overlays"), QStringLiteral("appearance"),
-               PhosphorI18n::tr("Overlays", "@title settings sidebar page"), QString(),
+    regVirtual(QStringLiteral("overlays"), QStringLiteral("appearance"), QString(),
                QStringLiteral("preferences-desktop-effects"));
     // Appearance leads the config leaves and Layouts follows it, carrying the
     // divider that closes the config block before the Library bucket. Unlike
     // Decorations → General, the lead page here is titled for its subject and
     // is advanced-only.
     regPage(m_overlaysAppearancePage, QStringLiteral("overlays"),
-            PhosphorI18n::tr("Appearance", "@title settings sidebar page"),
             QStringLiteral("pages/overlays/OverlaysAppearancePage.qml"), QStringLiteral("configure"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -692,15 +656,12 @@ void CompositionRoot::buildApplicationController()
     // The page id stays overlays-assignments: it is what the page DOES, the
     // label is where it does it, and the id is not user-visible.
     regPage(m_overlaysAssignmentsPage, QStringLiteral("overlays"),
-            PhosphorI18n::tr("Layouts", "@title settings sidebar page"),
             QStringLiteral("pages/overlays/OverlaysAssignmentsPage.qml"), QStringLiteral("view-grid"),
             /*collapsible=*/false, /*divider=*/true, AdvancedOnly, /*counterpartId=*/QString(), /*passesContext=*/true);
 
-    regVirtual(QStringLiteral("overlays-library"), QStringLiteral("overlays"),
-               PhosphorI18n::tr("Library", "@title settings sidebar page"), QString(), QStringLiteral("folder-open"),
+    regVirtual(QStringLiteral("overlays-library"), QStringLiteral("overlays"), QString(), QStringLiteral("folder-open"),
                /*collapsible=*/true);
     regPage(m_overlaysSetsPage, QStringLiteral("overlays-library"),
-            PhosphorI18n::tr("Sets", "@title settings sidebar page"),
             QStringLiteral("pages/overlays/OverlaySetsPage.qml"), QStringLiteral("color-palette"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);
@@ -709,7 +670,6 @@ void CompositionRoot::buildApplicationController()
     // the page itself, so Apply still walks it.
     m_app->registerDomain(m_overlaysPage.get());
     regPage(m_overlaysShadersPage, QStringLiteral("overlays-library"),
-            PhosphorI18n::tr("Shaders", "@title settings sidebar page"),
             QStringLiteral("pages/overlays/OverlaysLibraryPage.qml"), QStringLiteral("preferences-desktop-display"),
             /*collapsible=*/false, /*divider=*/false, AdvancedOnly, /*counterpartId=*/QString(),
             /*passesContext=*/true);

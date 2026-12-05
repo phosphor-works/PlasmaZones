@@ -77,10 +77,7 @@ install(TARGETS plasmazones_shaderpreview LIBRARY DESTINATION ${PLASMAZONES_PRIV
 set(plasmazones_settings_SRCS
     src/main.cpp
     src/search/searchcatalog.h
-    src/search/searchcatalog_p.h
     src/search/searchcatalog.cpp
-    src/search/searchcatalog_animations.cpp
-    src/search/searchcatalog_simple.cpp
     src/search/searchproviders.h
     src/search/searchproviders.cpp
     src/utils/registryshaderpreviewbackend.h
@@ -88,6 +85,8 @@ set(plasmazones_settings_SRCS
     src/app/compositionroot.cpp
     # Page construction and registration with the ApplicationController.
     src/app/compositionroot_pages.cpp
+    src/app/modulelabels.h
+    src/app/modulelabels.cpp
     # The session: load, save, defaults, the dirty tracking and the value
     # truth of each page, Reset and Discard of a page, and the prune of
     # removed desktops and activities.
@@ -359,6 +358,55 @@ set(plasmazones_settings_SRCS
 )
 
 add_executable(plasmazones-settings ${plasmazones_settings_SRCS})
+
+# The modules of the settings app. The metadata of each module
+# (modules/<module>.json) names its pages, gives their keywords and lists its
+# search entries. phosphor_add_control_module_metadata() validates it, adds
+# the translations from the catalogs of the module
+# (control-module-<module>_<lang>.ts) and builds the result into the app as
+# the resource that ModuleLabels reads. A target holds the metadata of one
+# module, so each module has an object library of its own. UNFINISHED: the
+# catalogs ship their unfinished translations (lrelease runs without
+# -nounfinished), so the labels use them too, as the code strings do.
+set(PLASMAZONES_SETTINGS_MODULES placement plasmazones)
+foreach(_pz_module IN LISTS PLASMAZONES_SETTINGS_MODULES)
+    file(GLOB _pz_module_ts CONFIGURE_DEPENDS
+        "${PROJECT_SOURCE_DIR}/plasmazones/data/translations/control-module-${_pz_module}_*.ts")
+    # The English catalog is the source template, with no translations.
+    list(FILTER _pz_module_ts EXCLUDE REGEX "_en\\.ts$")
+    add_library(plasmazones_settings_module_${_pz_module} OBJECT)
+    target_link_libraries(plasmazones_settings_module_${_pz_module} PRIVATE Qt6::Core)
+    phosphor_add_control_module_metadata(plasmazones_settings_module_${_pz_module}
+        METADATA ${CMAKE_CURRENT_SOURCE_DIR}/modules/${_pz_module}.json
+        TS_FILES ${_pz_module_ts}
+        UNFINISHED
+        RESOURCE /org/plasmazones/settings/modules/${_pz_module}.json)
+    target_link_libraries(plasmazones-settings PRIVATE plasmazones_settings_module_${_pz_module})
+endforeach()
+
+# update-ts also refreshes the catalogs of each module from the strings of
+# its metadata (MODULE_STRINGS_FILE, context PhosphorControlModule), which the
+# metadata target writes. See cmake/PhosphorTranslations.cmake.
+find_package(Qt6LinguistTools QUIET)
+if(Qt6LinguistTools_FOUND AND TARGET update-ts)
+    set(_pz_module_lupdate "")
+    foreach(_pz_module IN LISTS PLASMAZONES_SETTINGS_MODULES)
+        get_target_property(_pz_module_strings plasmazones_settings_module_${_pz_module} MODULE_STRINGS_FILE)
+        file(GLOB _pz_module_all_ts CONFIGURE_DEPENDS
+            "${PROJECT_SOURCE_DIR}/plasmazones/data/translations/control-module-${_pz_module}_*.ts")
+        list(APPEND _pz_module_lupdate
+            COMMAND Qt6::lupdate -no-obsolete -locations none ${_pz_module_strings} -ts ${_pz_module_all_ts})
+    endforeach()
+    add_custom_target(update-ts-settings-modules
+        ${_pz_module_lupdate}
+        COMMENT "Updating the catalogs of the settings modules from their metadata (lupdate)"
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        VERBATIM)
+    foreach(_pz_module IN LISTS PLASMAZONES_SETTINGS_MODULES)
+        add_dependencies(update-ts-settings-modules plasmazones_settings_module_${_pz_module}_module_metadata)
+    endforeach()
+    add_dependencies(update-ts update-ts-settings-modules)
+endif()
 
 # GCC 16 LTO false positive: stageEntries() builds a QList of entries whose
 # DecorationProfile holds std::optional members. A disengaged optional's payload

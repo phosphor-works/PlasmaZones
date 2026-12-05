@@ -1203,13 +1203,17 @@ target_link_libraries(test_screen_states_cache
 add_test(NAME test_screen_states_cache COMMAND test_screen_states_cache)
 
 # What the global search finds and where it lands, seeded as main.cpp seeds it.
+# The labels come from the metadata of the modules, which the module object
+# libraries of the app build in as resources.
 add_executable(test_search_index test_search_index.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/pageadapter.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/search/searchcatalog.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/search/searchcatalog_animations.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/search/searchcatalog_simple.cpp)
+    ${PROJECT_SOURCE_DIR}/settings/src/app/modulelabels.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/search/searchcatalog.cpp)
 target_include_directories(test_search_index PRIVATE ${PROJECT_SOURCE_DIR}/settings/src)
 target_link_libraries(test_search_index PRIVATE Qt6::Test Qt6::Core plasmazones_core PhosphorControl::PhosphorControl)
+foreach(_pz_module IN LISTS PLASMAZONES_SETTINGS_MODULES)
+    target_link_libraries(test_search_index PRIVATE plasmazones_settings_module_${_pz_module})
+endforeach()
 add_test(NAME test_search_index COMMAND test_search_index)
 
 # Search-catalogue advanced-only flags vs the QML that declares the tier. Reads

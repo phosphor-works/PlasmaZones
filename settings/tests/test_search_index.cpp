@@ -10,7 +10,8 @@
  * section, an advanced-only setting, a page found by a keyword (also the
  * About page of the app shell), a section of
  * the plasmazones module on a page of the placement module and its rows, the
- * entries that only a build with KDE Frameworks has, and the app action.
+ * entries that only a build with KDE Frameworks has, and the app action. The
+ * last cases check the labels in German, from the catalogs of the modules.
  */
 
 #include <QTest>
@@ -20,6 +21,7 @@
 #include <PhosphorControl/SearchController.h>
 #include <PhosphorControl/SearchEntry.h>
 
+#include "app/modulelabels.h"
 #include "pageadapter.h"
 #include "search/searchcatalog.h"
 
@@ -113,10 +115,11 @@ const QStringList kWorkspacePages{
 };
 
 /// An app with @p pages registered, flat, and the search seeded as main.cpp
-/// seeds it.
+/// seeds it, with the labels for @p locale.
 struct App
 {
-    explicit App(const QStringList& pages)
+    explicit App(const QStringList& pages, const QLocale& locale = QLocale(QLocale::English))
+        : labels(locale)
     {
         for (const QString& id : pages) {
             // A page with QML: search drops an entry on a page that has none.
@@ -124,8 +127,9 @@ struct App
                                     QUrl(QStringLiteral("qrc:/%1.qml").arg(id)));
         }
         search.setLimit(-1);
-        PlasmaZones::seedSearchCatalog(&search);
+        PlasmaZones::seedSearchCatalog(&search, labels, *controller.registry());
     }
+    PlasmaZones::ModuleLabels labels;
     PhosphorControl::ApplicationController controller;
     PhosphorControl::SearchController search{&controller};
 
@@ -248,6 +252,38 @@ private Q_SLOTS:
 #else
         QVERIFY(!rulesHaveTheKeyword);
 #endif
+    }
+
+    /// Every module of the app is read, and has the page names that the
+    /// registration takes.
+    void readsEveryModule()
+    {
+        const PlasmaZones::ModuleLabels labels{QLocale(QLocale::English)};
+        QCOMPARE(labels.modules().size(), PlasmaZones::ModuleLabels::moduleIds().size());
+        QCOMPARE(labels.pageName(QStringLiteral("general")), QStringLiteral("General"));
+        QCOMPARE(labels.pageName(QStringLiteral("decorations-shell")), QStringLiteral("Shell"));
+        // The pages of the app shell are in no module.
+        QVERIFY(labels.pageName(QStringLiteral("about")).isEmpty());
+        for (const QString& id : kPages + kWorkspacePages) {
+            if (id != QLatin1String("about")) {
+                QVERIFY2(!labels.pageName(id).isEmpty(), qPrintable(id));
+            }
+        }
+    }
+
+    /// In German the page names, the search titles and the keywords come
+    /// from the catalogs of the modules, and an entry is found by its
+    /// translated title.
+    void labelsAreTranslated()
+    {
+        const PlasmaZones::ModuleLabels labels{QLocale(QLocale::German, QLocale::Germany)};
+        QCOMPARE(labels.pageName(QStringLiteral("general")), QStringLiteral("Allgemein"));
+        App app(kPages, QLocale(QLocale::German, QLocale::Germany));
+        const QVariantMap row =
+            app.find(QStringLiteral("Rastereinrasten"), QStringLiteral("editor"), QStringLiteral("editorGridSnapping"));
+        QCOMPARE(row.value(QStringLiteral("title")).toString(), QStringLiteral("Rastereinrasten"));
+        QVERIFY(!app.find(QStringLiteral("Grafikausgabe"), QStringLiteral("general"), QStringLiteral("rendering"))
+                     .isEmpty());
     }
 
     /// The app action, which has no page.
