@@ -230,6 +230,7 @@ private Q_SLOTS:
         FocusRaiseTracker t;
         t.reset({{1, LeftHalf}, {2, Middle}});
         QVERIFY(!t.restacked({{2, Middle}, {1, LeftHalf}}, 1000));
+        t.focusMoved(1);
         QVERIFY(t.focused(1, 1000 + RaiseThenFocusMs));
     }
 
@@ -252,6 +253,7 @@ private Q_SLOTS:
         t.reset({{1, LeftHalf}, {2, Middle}});
         QVERIFY(!t.restacked({{2, Middle}, {1, LeftHalf}}, 1000));
         QVERIFY(!t.restacked({{2, Middle}, {1, LeftHalf}}, 1010));
+        t.focusMoved(1);
         QVERIFY(t.focused(1, 1020));
     }
 
@@ -465,6 +467,195 @@ private Q_SLOTS:
         t.resync({{1, LeftHalf}, {2, Middle}, {3, other}});
         QVERIFY(t.waitsFor(1));
         QVERIFY(t.restacked({{2, Middle}, {3, other}, {1, LeftHalf}}, 1500));
+    }
+
+    // ── The rule is the same on every placement mode ────────────────────
+
+    // Which windows take part: the same facts decide on a snapping, a tiling
+    // and a scrolling screen.
+    void canCover_onlyNormalWindowsAndDialogsInView()
+    {
+        CoverCandidate w;
+        w.inView = true;
+        w.normalOrDialog = true;
+        QVERIFY(canCover(w));
+        CoverCandidate c = w;
+        c.deleted = true;
+        QVERIFY(!canCover(c));
+        c = w;
+        c.minimized = true;
+        QVERIFY(!canCover(c));
+        c = w;
+        c.keepAbove = true;
+        QVERIFY(!canCover(c));
+        c = w;
+        c.inView = false;
+        QVERIFY(!canCover(c));
+        c = w;
+        c.normalOrDialog = false;
+        QVERIFY(!canCover(c));
+    }
+
+    // A window on one output is clipped to that output only.
+    void visibleFrame_isThePartTheOutputsShow()
+    {
+        const QList<QRectF> one{QRectF(0, 0, 1920, 1080)};
+        QCOMPARE(visibleFrame(Middle, one), Middle);
+        QCOMPARE(visibleFrame(QRectF(1800, 1000, 400, 400), one), QRectF(1800, 1000, 120, 80));
+        QVERIFY(visibleFrame(QRectF(2000, 0, 100, 100), one).isEmpty());
+        QVERIFY(visibleFrame(Middle, {}).isEmpty());
+    }
+
+    // A scrolling strip parks the tiles that are out of view below every
+    // output, flush with the same edge, so their whole frames overlap. Seen
+    // through the outputs they are empty, and they neither cover a window nor
+    // get covered: focusing among the columns plays nothing.
+    void visibleFrame_parkedTilesCoverNothing()
+    {
+        const QList<QRectF> outputs{QRectF(0, 0, 1920, 1080), QRectF(1920, 0, 1920, 1080)};
+        const QRectF parkedA(0, 1090, 900, 1040);
+        const QRectF parkedB(0, 1090, 900, 1040);
+        QVERIFY(covers(parkedA, parkedB));
+        QVERIFY(visibleFrame(parkedA, outputs).isEmpty());
+        const QRectF inView(10, 20, 900, 1040);
+        // Column 1 in view, columns 2 and 3 parked: focusing column 2, which
+        // the strip slides into view, comes up over nothing.
+        const QList<StackedWindow> after{{1, visibleFrame(inView, outputs)},
+                                         {3, visibleFrame(parkedB, outputs)},
+                                         {2, visibleFrame(parkedA, outputs)}};
+        QVERIFY(!wasRaisedOverCover(2, {1, 2, 3}, after));
+        // The same restack with the whole frames would count.
+        QVERIFY(wasRaisedOverCover(2, {1, 2, 3}, {{1, inView}, {3, parkedB}, {2, parkedA}}));
+    }
+
+    // Two outputs of different heights: the corner under the short one is in
+    // the bounding rectangle of the outputs but on no output, so an overlap
+    // there hides nothing.
+    void visibleFrame_ignoresTheCornerNoOutputShows()
+    {
+        const QList<QRectF> outputs{QRectF(0, 0, 1920, 1080), QRectF(1920, 0, 2560, 1440)};
+        const QRectF low(1000, 1100, 800, 300); // under the short output
+        QVERIFY(visibleFrame(low, outputs).isEmpty());
+        const QRectF straddle(1800, 900, 400, 400);
+        QCOMPARE(visibleFrame(straddle, outputs), QRectF(1800, 900, 400, 400));
+        QVERIFY(!covers(visibleFrame(QRectF(1000, 1100, 800, 300), outputs),
+                        visibleFrame(QRectF(1200, 1150, 400, 200), outputs)));
+    }
+
+    // Autotiling with a monocle stack: every window fills the same rect, so
+    // focusing the one under the other brings it up over a cover.
+    void monocleStack_focusPlays()
+    {
+        const QRectF full(0, 0, 1920, 1080);
+        FocusRaiseTracker t;
+        t.reset({{1, full}, {2, full}});
+        t.focusMoved(2);
+        QVERIFY(!t.restacked({{2, full}, {1, full}}, 1000));
+        t.focusMoved(1);
+        const std::optional<FocusRaise> raise = t.focused(1, 1000);
+        QVERIFY(raise);
+        QCOMPARE(raise->covers, QList<QRectF>{full});
+    }
+
+    // A window restored from minimized under a cover is marked, one that is
+    // in front or only touches a neighbor is not.
+    void isUnderCover_onlyWhenAWindowAboveCoversIt()
+    {
+        QVERIFY(isUnderCover(1, {{1, LeftHalf}, {2, Middle}}));
+        QVERIFY(!isUnderCover(1, {{2, Middle}, {1, LeftHalf}}));
+        QVERIFY(!isUnderCover(1, {{1, LeftHalf}, {2, RightHalf}}));
+        QVERIFY(!isUnderCover(3, {{1, LeftHalf}, {2, Middle}}));
+        QVERIFY(!isUnderCover(1, {}));
+    }
+
+    // ── The bring-up fallback ───────────────────────────────────────────
+
+    // When the effect starts while no window has the focus, the bring-up
+    // reports the top window in its place. That window does not have the
+    // focus, so it starts no wait and a later uncover of it plays nothing.
+    void tracker_reportOfAWindowWithoutFocus_doesNotWait()
+    {
+        FocusRaiseTracker t;
+        t.reset({{1, LeftHalf}, {2, Middle}});
+        t.focusMoved(0);
+        QVERIFY(!t.focused(1, 1000));
+        QVERIFY(!t.waitsFor(1));
+        QVERIFY(!t.restacked({{2, Middle}, {1, LeftHalf}}, 2000));
+        // Another window has the focus: the same.
+        t.focusMoved(2);
+        QVERIFY(!t.focused(1, 3000));
+        QVERIFY(!t.waitsFor(1));
+    }
+
+    // When the effect starts while a window has the focus, it waits for its
+    // raise, and a second report of it (the bring-up reports twice) does not
+    // start the wait again.
+    void tracker_secondReportKeepsTheWait()
+    {
+        FocusRaiseTracker t;
+        t.reset({{1, LeftHalf}, {2, Middle}});
+        t.focusMoved(1);
+        QVERIFY(!t.focused(1, 1000));
+        QVERIFY(t.waitsFor(1));
+        // A window opens over it after the first report.
+        t.resync({{1, LeftHalf}, {2, Middle}, {3, Middle}});
+        QVERIFY(!t.focused(1, 1500));
+        // Lowering the window that opened later is not an uncover, because it
+        // was not above it when the wait started.
+        QVERIFY(!t.restacked({{3, Middle}, {1, LeftHalf}, {2, Middle}}, 2000));
+        QVERIFY(t.restacked({{3, Middle}, {2, Middle}, {1, LeftHalf}}, 2500));
+    }
+
+    // The tracker forgets a dead window that had the focus.
+    void tracker_forgetDropsTheActiveWindow()
+    {
+        FocusRaiseTracker t;
+        t.reset({{1, LeftHalf}, {2, Middle}});
+        t.focusMoved(1);
+        t.forget(1);
+        QCOMPARE(t.active(), WindowKey(0));
+    }
+
+    // ── The reveal mask ─────────────────────────────────────────────────
+
+    void revealVerdict_masksOnlyAFreshRevealedLegWithCovers()
+    {
+        QCOMPARE(revealVerdict(FocusedMode::Revealed, true, false, 1), RevealVerdict::Mask);
+        QCOMPARE(revealVerdict(FocusedMode::Revealed, true, true, 1), RevealVerdict::SurfaceExtent);
+        QCOMPARE(revealVerdict(FocusedMode::Revealed, false, false, 1), RevealVerdict::WholeWindow);
+        QCOMPARE(revealVerdict(FocusedMode::Revealed, true, false, 0), RevealVerdict::WholeWindow);
+        QCOMPARE(revealVerdict(FocusedMode::Covered, true, false, 1), RevealVerdict::WholeWindow);
+        QCOMPARE(revealVerdict(FocusedMode::Always, true, false, 1), RevealVerdict::WholeWindow);
+    }
+
+    // The covers are kept relative to the raised window, at most
+    // MaxRevealCovers of them, largest first as coverFramesOfRaise gives them.
+    void revealRects_areRelativeToTheWindow()
+    {
+        const QRectF frame(100, 200, 800, 600);
+        const QList<QRectF> covers{QRectF(500, 300, 400, 400), QRectF(0, 0, 200, 300), QRectF(1, 1, 2, 2),
+                                   QRectF(3, 3, 2, 2), QRectF(5, 5, 2, 2)};
+        const QList<QRectF> rects = revealRects(frame, covers);
+        QCOMPARE(rects.size(), qsizetype(MaxRevealCovers));
+        QCOMPARE(rects.at(0), QRectF(400, 100, 400, 400));
+        QCOMPARE(rects.at(1), QRectF(-100, -200, 200, 300));
+    }
+
+    // The mask stays on the part of the window that was hidden when the
+    // window moves during its leg: a strip that slides a column into view, a
+    // retile, a snap. Without this, a mask latched in global coordinates
+    // lands on another part of the window after the move.
+    void revealRectInTexture_followsTheWindow()
+    {
+        const QRectF frameAtRaise(100, 200, 800, 600);
+        const QRectF cover(500, 300, 400, 400);
+        const QRectF local = revealRects(frameAtRaise, {cover}).first();
+        // The texture is the frame with 20 px of shadow on each side.
+        const QRectF texture = frameAtRaise.adjusted(-20, -20, 20, 20);
+        QCOMPARE(revealRectInTexture(local, frameAtRaise, texture), QRectF(420, 120, 400, 400));
+        // The strip slid the window 700 px to the left.
+        const QRectF moved = frameAtRaise.translated(-700, 0);
+        QCOMPARE(revealRectInTexture(local, moved, moved.adjusted(-20, -20, 20, 20)), QRectF(420, 120, 400, 400));
     }
 
     // A raise within RaiseThenFocusMs of the restore that left the window

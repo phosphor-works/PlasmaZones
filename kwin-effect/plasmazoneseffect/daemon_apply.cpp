@@ -1279,22 +1279,9 @@ void PlasmaZonesEffect::slotWindowMinimizedChanged(KWin::EffectWindow* w)
         const QList<RaiseDecisions::StackedWindow> stack = raiseStackOf(coveringCandidates());
         m_raiseTracker.resync(stack);
         // Mark only a window that counts as a cover. One that does not (kept
-        // above, a utility window) never takes part in a raise, so a mark on
-        // it would never clear.
-        bool underCover = false;
-        if (!minimized) {
-            const RaiseDecisions::WindowKey key = RaiseDecisions::keyOf(w);
-            for (qsizetype i = 0; i < stack.size(); ++i) {
-                if (stack.at(i).key != key) {
-                    continue;
-                }
-                for (qsizetype j = i + 1; j < stack.size() && !underCover; ++j) {
-                    underCover = RaiseDecisions::covers(stack.at(i).frame, stack.at(j).frame);
-                }
-                break;
-            }
-        }
-        if (underCover) {
+        // above, a utility window) is not in the stack and never takes part
+        // in a raise, so a mark on it would never clear.
+        if (!minimized && RaiseDecisions::isUnderCover(RaiseDecisions::keyOf(w), stack)) {
             m_raiseRestored.insert(w, raiseClockMs());
         } else {
             m_raiseRestored.remove(w);

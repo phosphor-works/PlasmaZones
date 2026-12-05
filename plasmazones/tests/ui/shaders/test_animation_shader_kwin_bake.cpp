@@ -23,8 +23,9 @@
 // build the compositor branch through (the KWin define block and the
 // varying-location strip). The runtime's per-window path also splices KWin's
 // colour-management block, which includes a KWin resource this test cannot
-// resolve, so that block is the one step left out here. The validator splices
-// a stand-in for it.
+// resolve, so this test splices an identity stand-in for it. After it comes
+// the reveal mask of the Revealed Focused mode (plasmazoneseffect/revealmask.h),
+// the same text the effect splices, so every pack is compiled with the mask.
 //
 // SCOPE, so this is not read as more than it is. The bake compiles at the
 // pack's own `#version 450` through a desktop driver, which proves the KWin
@@ -42,6 +43,8 @@
 // per-window path adds, so both branches a pack keys off it compile.
 //
 // Skips when no desktop OpenGL >= 4.5 offscreen context is available.
+
+#include "plasmazoneseffect/revealmask.h"
 
 #include <PhosphorAnimation/AnimationShaderRegistry.h>
 #include <PhosphorShaders/ShaderEntryPoint.h>
@@ -192,6 +195,12 @@ private Q_SLOTS:
                  qPrintable(QStringLiteral("include expand failed: ") + dir + QStringLiteral(" — ") + err));
 
         src = PhosphorShaders::spliceAfterVersion(src, AnimationShaderRegistry::paramPreamble(eff));
+        // The finalize stand-in and the reveal mask, in the order the effect
+        // splices them (compileOrLoadAnimationShader).
+        src = PhosphorShaders::spliceAfterVersion(src,
+                                                  QStringLiteral("vec4 pzFinalizeColor(vec4 c) { return c; }\n"
+                                                                 "#define PZ_FINALIZE_COLOR(c) pzFinalizeColor(c)\n")
+                                                      + PlasmaZones::RevealMask::glsl());
         src = PhosphorShaders::kwinCompositorSource(src, PhosphorShaders::ShaderStage::Fragment, extraDefines);
 
         QString log;

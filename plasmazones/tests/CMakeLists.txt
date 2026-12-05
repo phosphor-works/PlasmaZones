@@ -1445,6 +1445,8 @@ add_test(NAME test_animation_shader_preamble_bake COMMAND test_animation_shader_
 add_executable(test_animation_shader_kwin_bake ui/shaders/test_animation_shader_kwin_bake.cpp)
 target_link_libraries(test_animation_shader_kwin_bake PRIVATE Qt6::Test Qt6::Core Qt6::Gui PhosphorAnimation::PhosphorAnimation PhosphorShaders::PhosphorShaders)
 target_compile_definitions(test_animation_shader_kwin_bake PRIVATE "PLASMAZONES_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}/plasmazones\"")
+# revealmask.h, the reveal mask of the Revealed Focused mode, which the bake splices.
+target_include_directories(test_animation_shader_kwin_bake PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
 add_test(NAME test_animation_shader_kwin_bake COMMAND test_animation_shader_kwin_bake)
 
 # The pointer twin: bakes the KWIN-PATH variant of every pointer pack (main
@@ -1601,6 +1603,15 @@ add_executable(test_raise_decisions ui/effect/test_raise_decisions.cpp)
 target_link_libraries(test_raise_decisions PRIVATE Qt6::Test Qt6::Core)
 target_include_directories(test_raise_decisions PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
 add_test(NAME test_raise_decisions COMMAND test_raise_decisions)
+
+# The reveal mask of the Revealed Focused mode (plasmazoneseffect/revealmask.h)
+# compiles in KWin's GLSL ES 3.00 and GLSL 1.40 dialects, through glslang, with
+# no OpenGL context.
+add_executable(test_reveal_mask_glsl ui/effect/test_reveal_mask_glsl.cpp)
+target_link_libraries(test_reveal_mask_glsl PRIVATE Qt6::Test Qt6::Core)
+target_include_directories(test_reveal_mask_glsl PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
+add_test(NAME test_reveal_mask_glsl COMMAND test_reveal_mask_glsl)
+phosphor_put_glslang_on_test_path(test_reveal_mask_glsl)
 
 # The absolute rect of a virtual screen (plasmazoneseffect/virtualscreengeometry.h):
 # edges rounded, re-derived when its output moves (F806). Same header-only reach,
