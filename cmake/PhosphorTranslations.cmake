@@ -19,7 +19,11 @@ find_package(Qt6LinguistTools QUIET)
 #
 # The daemon, editor, KCM and settings app all load the same plasmazones
 # catalog at runtime via PlasmaZones::loadTranslations(), so they share one
-# translation context and one source set. That set is the whole app tree, not
+# translation context and one source set. The settings app also loads the
+# catalogs of its own parts: one for each of its modules and one for the app
+# shell. settings/cmake/SettingsCatalogs.cmake lists the sources of each part, and
+# settings/CMakeLists.txt adds them to update-ts. The settings sources are
+# therefore not in the set below. That set is the whole app tree, not
 # a per-binary list: partitioning it by binary is what produced every
 # extraction gap this file has had. plasmazones/src/daemon/lifecycle.cpp lost a
 # user-facing notification when the daemon.cpp split moved it out of a listed
@@ -30,11 +34,11 @@ find_package(Qt6LinguistTools QUIET)
 #
 # "Whole app tree" means src/, kcm/ and kwin-effect/. libs/ is NOT swept
 # wholesale: those are LGPL components with their own consumers, and most of
-# them ship untranslated by design. The one exception is phosphor-control,
-# whose QML IS the settings app's chrome — see the qsTr glob below — and
-# whose C++ reports Save/Discard errors and names the built-in module categories. If another
-# library starts carrying user-facing text, it has to be added deliberately,
-# and this comment is the reason it will not happen by accident.
+# them ship untranslated by design. phosphor-control, whose QML and C++ are
+# the chrome of the settings app, is in the catalog of the app shell of the
+# settings app (settings/cmake/SettingsCatalogs.cmake). If another library starts carrying
+# user-facing text, it has to be added deliberately, and this comment is the
+# reason it will not happen by accident.
 #
 # CONFIGURE_DEPENDS makes the build re-run the glob, so a newly-added file is
 # extractable without a manual `cmake` invocation.
@@ -43,8 +47,6 @@ file(GLOB_RECURSE PLASMAZONES_I18N_SOURCES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/plasmazones/src/*.h"
     "${PROJECT_SOURCE_DIR}/editor/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/editor/src/*.h"
-    "${PROJECT_SOURCE_DIR}/settings/src/*.cpp"
-    "${PROJECT_SOURCE_DIR}/settings/src/*.h"
     "${PROJECT_SOURCE_DIR}/libs/*.cpp"
     "${PROJECT_SOURCE_DIR}/libs/*.h"
     "${PROJECT_SOURCE_DIR}/kcm/*.cpp"
@@ -54,13 +56,6 @@ file(GLOB_RECURSE PLASMAZONES_I18N_SOURCES CONFIGURE_DEPENDS
     # the same "plasmazones" catalog at construction.
     "${PROJECT_SOURCE_DIR}/kwin-effect/*.cpp"
     "${PROJECT_SOURCE_DIR}/kwin-effect/*.h"
-    # phosphor-control's C++ carries user-facing text too: the async
-    # Save/Discard errors ApplicationController reports through tr(), and
-    # the built-in category names ModuleHost marks with
-    # QT_TRANSLATE_NOOP. It cannot use PhosphorI18n::tr() (GPL tree), so it
-    # uses Qt's own markers under its class contexts, which lupdate reads
-    # natively, the same way the qsTr glob below serves its QML.
-    "${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/src/*.cpp"
 )
 # The engine runtime is NOT in PlasmaZones' catalog. Its C++ translates under
 # its own context (RuntimeI18n, <PhosphorEngineRuntime/RuntimeI18n.h>), and its overlay
@@ -78,37 +73,24 @@ file(GLOB_RECURSE PHOSPHOR_ENGINE_RUNTIME_I18N_SOURCES CONFIGURE_DEPENDS
 )
 file(GLOB_RECURSE PLASMAZONES_I18N_QML CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/editor/qml/*.qml"
-    "${PROJECT_SOURCE_DIR}/settings/qml/*.qml"
-    # phosphor-control extracts nothing HERE today — its chrome calls qsTr(),
-    # which lupdate reads natively via the qsTr glob below, and the one `i18n`
-    # string in that tree is inside a code comment (Sidebar.qml). Listed anyway
-    # so that the day someone adds a real i18n() call to the settings chrome it
-    # is picked up instead of silently going missing, which is the failure this
-    # whole file exists to prevent.
-    "${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/qml/*.qml"
 )
 
-# phosphor-control's QML is ALSO handed to lupdate raw, below. Its chrome
-# (the apply/discard footer, sidebar, breadcrumbs, page-loading placeholder)
-# calls qsTr() rather than i18n(), which lupdate understands natively — but the
-# glob above never reached libs/, so none of it was ever extracted and the
-# settings window's most-used controls read "Save" / "Discard" / "Back" /
-# "Search..." in English in every locale. qsTr keeps the enclosing component as
-# the message context instead of "plasmazones"; that is fine, because a .qm
-# holds every context and QTranslator resolves per context at lookup time.
+# QML that calls qsTr() goes to lupdate raw, because lupdate reads qsTr()
+# natively. qsTr keeps the enclosing component as the message context instead
+# of "plasmazones"; that is fine, because a .qm holds every context and
+# QTranslator resolves per context at lookup time.
 #
 # Deliberately NOT extended to libs/phosphor-shell-*: those surfaces follow the
 # shell subtree's own convention of shipping untranslated, and pulling them in
 # would add contexts nobody translates.
 #
-# kcm/ is here rather than in the stub glob above for a different reason: the
+# kcm/ is here rather than in the stub glob above for a reason: the
 # About KCM is a plugin inside systemsettings, which installs no
 # PhosphorLocalizedContext, so i18n() there had no backing at all and its nine
 # extracted messages could never be served. Its QML calls qsTr() and the plugin
 # installs a plain QTranslator itself (kcm/about/kcmabout.cpp), which needs no
 # link against plasmazones_core.
 file(GLOB_RECURSE PLASMAZONES_I18N_QML_QSTR CONFIGURE_DEPENDS
-    "${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/qml/*.qml"
     "${PROJECT_SOURCE_DIR}/kcm/*.qml"
 )
 
@@ -177,16 +159,11 @@ if(Qt6LinguistTools_FOUND AND Python3_Interpreter_FOUND)
         # and the translations come back verbatim from git history once the
         # scrape gap is fixed. Review the catalog diff after every update-ts
         # run; a wave of deletions you did not expect IS the scrape-gap alarm.
-        # The phosphor-control include dir lets lupdate see that
-        # ApplicationController is PhosphorControl::ApplicationController, the
-        # context its tr() looks strings up under at runtime.
         COMMAND Qt6::lupdate
             -no-obsolete
             -I ${PROJECT_SOURCE_DIR}/plasmazones/src
             -I ${PROJECT_SOURCE_DIR}/libs/plasmazones-core/src
-            -I ${PROJECT_SOURCE_DIR}/settings/src
             -I ${PROJECT_SOURCE_DIR}/editor/src
-            -I ${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/include
             ${PLASMAZONES_I18N_SOURCES}
             ${PLASMAZONES_I18N_QML_QSTR}
             "@${_qml_stub_dir}/stubs.txt"
@@ -231,6 +208,22 @@ if(Qt6LinguistTools_FOUND AND TRANSLATION_TS_FILES)
         QM_FILES_OUTPUT_VARIABLE QM_FILES
     )
     install(FILES ${QM_FILES} DESTINATION ${KDE_INSTALL_DATADIR}/${PHOSPHOR_SUITE_DIRECTORY_NAME}/${PLASMAZONES_APP_DIRECTORY_NAME}/translations)
+endif()
+
+# The catalogs of the settings app: control-module-<module>_<lang>.qm and
+# facet_<lang>.qm, which the settings app loads beside the plasmazones catalog
+# (loadTranslations with its catalog names). The English ones are templates.
+file(GLOB SETTINGS_TRANSLATION_TS_FILES CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/plasmazones/data/translations/control-module-*_*.ts"
+    "${PROJECT_SOURCE_DIR}/plasmazones/data/translations/facet_*.ts")
+list(FILTER SETTINGS_TRANSLATION_TS_FILES EXCLUDE REGEX "_en\\.ts$")
+if(Qt6LinguistTools_FOUND AND SETTINGS_TRANSLATION_TS_FILES)
+    qt_add_lrelease(
+        LRELEASE_TARGET plasmazones_settings_translations
+        TS_FILES ${SETTINGS_TRANSLATION_TS_FILES}
+        QM_FILES_OUTPUT_VARIABLE SETTINGS_QM_FILES
+    )
+    install(FILES ${SETTINGS_QM_FILES} DESTINATION ${KDE_INSTALL_DATADIR}/${PHOSPHOR_SUITE_DIRECTORY_NAME}/${PLASMAZONES_APP_DIRECTORY_NAME}/translations)
 endif()
 
 # The engine runtime's catalog: phosphor-engine-runtime_<lang>.qm, which
