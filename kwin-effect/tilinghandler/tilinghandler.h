@@ -14,7 +14,7 @@
 #include "untiledecisions.h"
 #include "plasmazoneseffect/placementstatement.h"
 
-#include <PhosphorCompositor/TilingState.h>
+#include <PhosphorCompositor/TilingState.h> // TilingStateHelpers::cleanupClosedWindowState
 #include <PhosphorCompositor/TriggerParser.h>
 #include <PhosphorProtocol/AutotileMarshalling.h>
 #include <PhosphorProtocol/ScrollAxisEnum.h>
@@ -49,7 +49,6 @@ namespace PlasmaZones {
 
 // Targeted using-declarations, not a namespace-wide directive: headers must
 // not leak the whole PhosphorCompositor namespace into every includer.
-using PhosphorCompositor::BorderState;
 namespace TilingStateHelpers = PhosphorCompositor::TilingStateHelpers;
 
 class PlasmaZonesEffect;
@@ -1094,24 +1093,21 @@ public:
     /// and handleWindowOutputChanged compare against a screen the window has left. No-op when untracked.
     void updateNotifiedScreen(const QString& windowId, const QString& newScreenId);
 
-    // Tiled-membership accessor — delegates to shared TilingStateHelpers. The membership set feeds the IsTiled
-    // rule field and selects the window.tiled decoration path and the Tiled appearance scope; title-bar hiding is
-    // rule-driven through DecorationManager.
-    bool isTiledWindow(const QString& windowId) const
-    {
-        return TilingStateHelpers::isTiledWindow(m_border, windowId);
-    }
+    // Whether a tile engine (the autotile stack or the scroll strip) holds the
+    // window: the effect's placement record, which every mode shares. It feeds
+    // the IsTiled rule field and selects the window.tiled decoration path and
+    // the Tiled appearance scope; title-bar hiding is rule-driven through
+    // DecorationManager.
+    bool isTiledWindow(const QString& windowId) const;
 
-    // Tiled-set mutators that re-resolve the window's rules whenever its overall
-    // tiled status flips (IsTiled is a match field). Welding the invalidation to
-    // the write mirrors NavigationHandler's snap/float setters, so a caller can't
+    // The tile engines' writes of the placement record. The write
+    // (PlasmaZonesEffect::writePlacement) re-resolves the window's rules
+    // whenever its mode flips (IsTiled is a match field), so a caller can't
     // change tiling membership and forget to re-resolve a tiled-scoped border /
-    // title-bar / opacity rule. markWindowTiled only invalidates on a genuine
-    // not-tiled→tiled transition (its own single-owner sweep runs after the
-    // wasTiled read, so a cross-screen transfer of an already-tiled window
-    // does NOT invalidate here — IsTiled never flipped, and the tile apply
+    // title-bar / opacity rule. A cross-screen transfer of an already-tiled
+    // window does NOT re-resolve — IsTiled never flipped, and the tile apply
     // re-resolves a cross-screen placement once its frame lands there through
-    // m_ruleScreenOwed); a same-screen re-assert is likewise a no-op.
+    // m_ruleScreenOwed; a same-screen re-assert is likewise a no-op.
     void markWindowTiled(const QString& screenId, const QString& windowId);
     void clearWindowTiledAllScreens(const QString& windowId);
     void clearWindowTiledOnScreen(const QString& screenId, const QString& windowId);
@@ -2080,8 +2076,8 @@ private:
     /// immediately instead of through the deferred animation grace.
     MinimizeFloatMarks m_minimizeFloatMarks;
     // NOTE: title-bar (borderless) state is owned by the effect's
-    // DecorationManager; this handler only tracks tiled membership (the
-    // IsTiled field and the tiled decoration path) in m_border.
+    // DecorationManager, and tiled membership (the IsTiled field and the tiled
+    // decoration path) by the effect's placement record.
     /// Pending debounced minimize→float commits, keyed by windowId. An entry
     /// is created when slotWindowMinimizedChanged sees minimized=true; if the
     /// matching unminimize arrives before the timer fires, the timer is
@@ -2319,8 +2315,6 @@ private:
     // the real question instead: did WE ask for the tab the model is now
     // showing?
     QSet<QString> m_tabWheelWalked;
-    // ── Border state: PhosphorCompositor::BorderState (TilingState.h) ──
-    BorderState m_border;
 };
 
 } // namespace PlasmaZones

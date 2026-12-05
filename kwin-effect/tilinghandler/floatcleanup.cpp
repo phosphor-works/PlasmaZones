@@ -686,30 +686,30 @@ void TilingHandler::applyPassiveFloatShed(const QString& windowId)
     }
 }
 
+bool TilingHandler::isTiledWindow(const QString& windowId) const
+{
+    return m_effect->isWindowMarkedTiled(windowId);
+}
+
 void TilingHandler::markWindowTiled(const QString& screenId, const QString& windowId)
 {
-    const bool wasTiled = isTiledWindow(windowId);
-    // Single-owner enforced HERE, not by call-site discipline: a window
-    // belongs to exactly one screen bucket, and readers that answer with the
-    // first bucket found (screenForTiledWindow, the outputchange scroll
-    // guard) are only correct while that holds. A future caller that skipped
-    // its own removeFromOtherScreens would otherwise break them silently.
-    TilingStateHelpers::removeFromOtherScreens(m_border, windowId, screenId);
-    TilingStateHelpers::addTiledOnScreen(m_border, screenId, windowId);
-    // Re-resolve only on the false→true transition: a window already tiled on
-    // another screen stays tiled, so re-adding it changes no rule outcome.
-    if (!wasTiled) {
-        // A tile is not snapped: drop the effect's snap mirror (border mark and
-        // zone cache) a snapping-era membership left behind, so IsSnapped / Zone
-        // rules and snap focus-follows-mouse stop treating the tile as snapped.
-        // The daemon keeps its frozen memory, and the return resnap re-seeds the
-        // mirror (F488, snap_memory_model). Only when there is a mirror to drop:
-        // the clear re-resolves the decoration at once.
-        if (m_effect->isWindowMarkedSnapped(windowId) || m_effect->isWindowSnapped(windowId)) {
-            m_effect->m_snapHandler->clearWindowSnapped(windowId);
-        }
-        m_effect->invalidateRuleCacheForStateChange(windowId);
+    // A tile is not snapped: drop the effect's snap mirror (the snapping
+    // record and the zone cache) a snapping-era membership left behind, so
+    // IsSnapped / Zone rules and snap focus-follows-mouse stop treating the
+    // tile as snapped. The daemon keeps its frozen memory, and the return
+    // resnap re-seeds the mirror (F488, snap_memory_model). Only on the
+    // not-tiled to tiled flip, and only when there is a mirror to drop: the
+    // clear re-resolves the decoration at once.
+    if (!isTiledWindow(windowId)
+        && (m_effect->isWindowMarkedSnapped(windowId) || m_effect->isWindowSnapped(windowId))) {
+        m_effect->m_snapHandler->clearWindowSnapped(windowId);
     }
+    // The record holds a window on one screen at a time, so the mark moves it
+    // off any other screen (readers that ask for the window's screen are only
+    // correct while that holds). The write re-resolves the rules only on the
+    // not-tiled to tiled flip: a window already tiled on another screen stays
+    // tiled, so re-adding it changes no rule outcome.
+    m_effect->writePlacement({windowId, PlacementMode::Tiled, PlacementEdges::Write::Mark, screenId});
 }
 
 void TilingHandler::suspendTileForSnapDrag(const QString& windowId)
@@ -775,18 +775,12 @@ void TilingHandler::floatOntoScreen(KWin::EffectWindow* w, const QString& window
 
 void TilingHandler::clearWindowTiledAllScreens(const QString& windowId)
 {
-    if (TilingStateHelpers::removeFromAllScreens(m_border, windowId)) {
-        // Was tiled on at least one screen and now is not — IsTiled flipped.
-        m_effect->invalidateRuleCacheForStateChange(windowId);
-    }
+    m_effect->writePlacement({windowId, PlacementMode::Tiled, PlacementEdges::Write::Clear, QString()});
 }
 
 void TilingHandler::clearWindowTiledOnScreen(const QString& screenId, const QString& windowId)
 {
-    if (TilingStateHelpers::removeTiledOnScreen(m_border, screenId, windowId) && !isTiledWindow(windowId)) {
-        // Removed from this screen and not tiled on any other — IsTiled flipped.
-        m_effect->invalidateRuleCacheForStateChange(windowId);
-    }
+    m_effect->writePlacement({windowId, PlacementMode::Tiled, PlacementEdges::Write::ClearOnScreen, screenId});
 }
 
 } // namespace PlasmaZones

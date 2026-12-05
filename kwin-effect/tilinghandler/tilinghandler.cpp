@@ -375,17 +375,15 @@ QString TilingHandler::scrollStripScreenFor(const QString& windowId) const
     // every caller: the paint clip and the input filter treat an invalid rect
     // as "not a straddler", so a centred column's overhang rendered on, and
     // took clicks on, the neighbouring output.
-    const QString tiledScreen = TilingStateHelpers::screenForTiledWindow(m_border, windowId);
+    const QString tiledScreen = m_effect->m_placement.screenFor(windowId, PlacementMode::Tiled);
     if (tiledScreen.isEmpty()) {
         return QString();
     }
     // Both maps get a say, and the one that names an actual scrolling screen
     // wins. Neither is trustworthy enough alone:
-    //   - tiledWindowsByScreen carries the daemon's authoritative screenId and
-    //     nothing positional ever writes it, but it is a per-screen bucket set
-    //     and a window can be left in a stale bucket; the lookup returns the
-    //     first match in unspecified hash order, so a stale entry can shadow
-    //     the live one.
+    //   - the placement record carries the daemon's authoritative screenId and
+    //     nothing positional ever writes it, but a window can be left recorded
+    //     on a screen it has left until the next tile mark moves it.
     //   - m_notifiedWindowScreens is a single value per window so it cannot be
     //     ambiguous, but several of its writers store a POSITION-derived
     //     screen (the outputChanged frame-centre resolve, the virtual-screen
@@ -673,8 +671,7 @@ void TilingHandler::notifyWindowsAddedBatch(const QList<KWin::EffectWindow*>& wi
         if (wasFresh) {
             batchFreshWindowIds.insert(windowId);
         }
-        const bool knownFreeFloating =
-            wasFresh || (enteringAutotile && !TilingStateHelpers::isTiledWindow(m_border, windowId));
+        const bool knownFreeFloating = wasFresh || (enteringAutotile && !isTiledWindow(windowId));
         saveAndRecordPreTileGeometry(windowId, screenId, w, w->frameGeometry(), knownFreeFloating);
 
         const QSize minSize = declaredMinSize(w);
@@ -764,7 +761,12 @@ void TilingHandler::cleanupAutotileTracking(const QString& windowId, ScrollDecis
     TilingStateHelpers::TilingWindowState windowState{
         m_notifiedWindows,      m_notifiedWindowScreens,   m_minimizeFloatedWindows, m_tileTargetZones,
         m_centeredWaylandZones, m_monocleMaximizedWindows, m_preTileGeometries};
-    TilingStateHelpers::cleanupClosedWindowState(windowId, m_border, windowState);
+    // The helper also sweeps a BorderState, which this handler no longer
+    // keeps: membership is the placement record's, forgotten here with no
+    // re-resolve, as the helper's sweep did.
+    PhosphorCompositor::BorderState noMembership;
+    TilingStateHelpers::cleanupClosedWindowState(windowId, noMembership, windowState);
+    m_effect->m_placement.forget(windowId, PlacementMode::Tiled);
     claims().settleMonocleAfterScrub(windowId, monocleRetained);
     m_minimizeFloatMarks.remove(windowId);
     m_centeredWaylandFrames.remove(windowId); // its stamp went in the helper
@@ -1145,7 +1147,7 @@ void TilingHandler::clearPerSessionDaemonState()
     //
     // Holding it across a restart was tried and is INERT: scrollTrackedScreenFor
     // also requires live tiled membership, and the serviceUnregistered teardown
-    // runs clearTiledTracking() before this, so m_border is empty and every
+    // runs clearTiledTracking() before this, so no window is tiled and every
     // retained entry fails that gate anyway. It cannot arm the clip for a
     // single frame. The clip genuinely re-arms when the new daemon's first tile
     // batch calls markWindowTiled, and that ordering is already safe:
@@ -1212,7 +1214,7 @@ void TilingHandler::clearPerSessionDaemonState()
     // Only the membership half of clearTiledTracking: m_managedScreens is
     // deliberately kept here for the reason given above, so its per-screen
     // removal transitions still run through slotScreensChanged.
-    m_border.tiledWindowsByScreen.clear();
+    m_effect->m_placement.forgetAll(PlacementMode::Tiled);
     // The rule-cache invalidate and border sweep this membership clear needs are
     // the CALLER's, immediately after this function returns: they are the
     // bring-up half of the pairing, and the teardown path already does its own.

@@ -476,7 +476,7 @@ void TilingHandler::savePreTileForDesktopMove(const QString& windowId)
     }
     // A window leaving at its tile frame is owed its free placement where it
     // lands, rect or not; a floated tile is already at its own spot (F364).
-    m_desktopMoveStash.setOwed(windowId, TilingStateHelpers::isTiledWindow(m_border, windowId));
+    m_desktopMoveStash.setOwed(windowId, isTiledWindow(windowId));
 }
 
 void TilingHandler::clearDesktopMoveStash(const QString& windowId)

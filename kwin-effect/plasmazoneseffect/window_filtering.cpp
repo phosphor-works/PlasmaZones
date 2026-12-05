@@ -234,7 +234,7 @@ PhosphorRules::WindowQuery PlasmaZonesEffect::ruleQuery(KWin::EffectWindow* w, c
     // IsFloating reads a tile held out for its own fullscreen as floating (the daemon's bit).
     const QString screenId = screenOverride.isEmpty() ? getWindowScreenId(w, windowId) : screenOverride;
     // A tile is neither snapped nor in a zone, whatever snap mirror a later re-seed left (F488).
-    const bool tiled = m_tilingHandler->isTiledWindow(windowId);
+    const bool tiled = isWindowMarkedTiled(windowId);
     PhosphorRules::WindowQuery query =
         ruleQueryFor(w, screenId, isWindowFloating(windowId), !tiled && isWindowSnapped(windowId), tiled,
                      tiled ? QString() : zoneForWindow(windowId));

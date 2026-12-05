@@ -211,7 +211,7 @@ bool TilingHandler::handleWindowOutputChanged(KWin::EffectWindow* w, ReAdd readd
             // its frame sitting in the destination zone rect, and passing true
             // would push that rect as the daemon's free/float-back geometry.
             // A drop the daemon placed is tracked without an announce.
-            const bool knownFree = !TilingStateHelpers::isTiledWindow(m_border, windowId);
+            const bool knownFree = !isTiledWindow(windowId);
             if (readd == ReAdd::TrackOnly) {
                 trackWithoutAnnounce(w, newScreenId, knownFree);
             } else {
@@ -250,11 +250,8 @@ bool TilingHandler::handleWindowOutputChanged(KWin::EffectWindow* w, ReAdd readd
         const QString positional =
             m_effect->resolveEffectiveScreenId(QPoint(qRound(cf.x()), qRound(cf.y())), m_effect->windowOutput(w));
         const QString sourceScreenId = expIt.value().sourceScreenId;
-        // constFind, not value(): value() materialises a copy of the whole
-        // per-screen QSet just to probe one id.
-        const auto srcBucket = m_border.tiledWindowsByScreen.constFind(sourceScreenId);
         const bool stillTiledOnSource = m_scrollingScreens.contains(sourceScreenId)
-            && srcBucket != m_border.tiledWindowsByScreen.constEnd() && srcBucket.value().contains(windowId);
+            && m_effect->m_placement.holdsOn(windowId, PlacementMode::Tiled, sourceScreenId);
         if (expIt.value().targetScreenId == positional && !stillTiledOnSource) {
             m_expectedOutputMove.erase(expIt);
             // The cross-mode test reads the MARKER's source, not oldScreenId,
@@ -301,9 +298,8 @@ bool TilingHandler::handleWindowOutputChanged(KWin::EffectWindow* w, ReAdd readd
                 // an unchanged value, and the column would be drawn at its
                 // committed rect below the union of all outputs, i.e.
                 // invisible, until the user scrolled it.
-                const auto destinationBucket = m_border.tiledWindowsByScreen.constFind(positional);
-                const bool placedOnDestination = destinationBucket != m_border.tiledWindowsByScreen.constEnd()
-                    && destinationBucket->contains(windowId);
+                const bool placedOnDestination =
+                    m_effect->m_placement.holdsOn(windowId, PlacementMode::Tiled, positional);
                 const auto deliveredHere = [this, w, placedOnDestination](quint64 commandStamp) {
                     return placedOnDestination && m_effect->m_daemonGate.commandStamps.isCurrent(w, commandStamp);
                 };
@@ -398,8 +394,7 @@ bool TilingHandler::handleWindowOutputChanged(KWin::EffectWindow* w, ReAdd readd
     // computed, and a window whose output vanished is still the strip's.
     const auto inScrollStrip = [this, &windowId]() {
         for (const QString& scrollScreen : std::as_const(m_scrollingScreens)) {
-            const auto bucket = m_border.tiledWindowsByScreen.constFind(scrollScreen);
-            if (bucket != m_border.tiledWindowsByScreen.constEnd() && bucket.value().contains(windowId)) {
+            if (m_effect->m_placement.holdsOn(windowId, PlacementMode::Tiled, scrollScreen)) {
                 return true;
             }
         }

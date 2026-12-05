@@ -9,7 +9,6 @@
 #include "plasmazoneseffect/desktopvisibility.h"
 #include "plasmazoneseffect/plasmazoneseffect.h"
 #include "snapassisthandler.h"
-#include "snapmarkedges.h"
 #include "compositor/effectlogging.h"
 
 #include <PhosphorIdentity/WindowId.h>
@@ -66,38 +65,23 @@ void SnapHandler::markWindowSnapped(const QString& windowId, const QString& scre
         // matters: findWindowById's appId fuzzy fallback can resolve a
         // same-app SIBLING for a dead id, and tracking the sibling under the
         // dead key would strand it.
-        TilingStateHelpers::removeFromAllScreens(m_border, windowId);
+        m_effect->m_placement.forget(windowId, PlacementMode::Snapped);
         return;
     }
     // The app's instant-restore entry was built from a record a zone restore
     // has now bound to a live window; left standing, the next same-app open
     // teleported into this window's zone before the daemon refused the record.
     m_restoreCache.remove(::PhosphorIdentity::WindowId::extractAppId(windowId));
-    // A window can only be snap-managed by one screen at a time. Strip stale
-    // tiled tracking from any OTHER screen before recording the new owner
-    // (mirrors the autotile cross-screen-transfer cleanup in tiling.cpp).
-    const bool wasMarked = isTiledWindow(windowId);
-    TilingStateHelpers::removeFromOtherScreens(m_border, windowId, screenId);
-    TilingStateHelpers::addTiledOnScreen(m_border, screenId, windowId);
     m_restartSnapCandidates.remove(windowId);
     // A zone apply in view lands and ends the park; one on a hidden desktop
     // parks the window to re-apply its zone when the desktop is shown.
     m_desktopArrivalParks.onZoneApplied(windowId, isOnOwnOutputCurrentDesktop(w) && w->isOnCurrentActivity());
-
-    // Border overlays are visual-only, so skip the off-desktop case (consistent
-    // with updateAllDecorations): redirecting an invisible window through the border
-    // shader is wasted work. When the user switches to that window's desktop, the
-    // desktopChanged → updateAllDecorations connection rebuilds its border.
-    // The title bar and the layer are not rebuilt here: a mark that flips queues
-    // the rule re-resolve, which reconciles them (snapmarkedges.h says why the
-    // daemon's own notices cannot be left to do it).
-    const SnapMarkEdges::Actions actions = SnapMarkEdges::actionsFor(SnapMarkEdges::Write::Mark, wasMarked);
-    if (actions.rebuildDecoration && isOnOwnOutputCurrentDesktop(w)) {
-        m_effect->updateWindowDecoration(windowId, w);
-    }
-    if (actions.reresolveRules) {
-        m_effect->invalidateRuleCacheForStateChange(windowId);
-    }
+    // The record holds a window in one mode on one screen, so the mark moves
+    // it off any other screen. The write rebuilds the border and, when the
+    // mark flips, queues the rule re-resolve that reconciles the title bar and
+    // the layer (placementrecord.h says why the daemon's own notices cannot be
+    // left to do it).
+    m_effect->writePlacement({windowId, PlacementMode::Snapped, PlacementEdges::Write::Mark, screenId});
 }
 
 void SnapHandler::clearWindowSnapped(const QString& windowId)
@@ -105,7 +89,6 @@ void SnapHandler::clearWindowSnapped(const QString& windowId)
     if (windowId.isEmpty()) {
         return;
     }
-    const bool wasMarked = TilingStateHelpers::removeFromAllScreens(m_border, windowId);
     m_restartSnapCandidates.remove(windowId);
     // The desktop-arrival park is deliberately NOT dropped here, unlike in
     // markWindowSnapped. Unsnapping answers where the window sits in the CURRENT
@@ -121,27 +104,20 @@ void SnapHandler::clearWindowSnapped(const QString& windowId)
     // "snapped", so a placement-scoped decoration never rebuilds and a
     // hide-title-bar-when-snapped rule keeps the title bar hidden until some
     // unrelated re-resolve (e.g. a focus swap). Clearing here, in the one
-    // place every unsnap funnels through, keeps the fact and the tracking in
+    // place every unsnap funnels through, keeps the fact and the record in
     // lockstep; clearWindowZone re-resolves the rules only when an entry was
     // actually dropped, so this is free for callers whose broadcast already
-    // landed. Cleared BEFORE the re-decorate below so the re-resolve sees the
-    // window as unsnapped and picks the floating-state chain, not the snapped
-    // one it is leaving.
+    // landed. Cleared BEFORE the write below re-decorates, so the re-resolve
+    // sees the window as unsnapped and picks the floating-state chain, not the
+    // snapped one it is leaving.
     m_effect->clearWindowZone(windowId);
-    // Re-resolve the decoration SYNCHRONOUSLY instead of dropping it: this
-    // funnel runs at drag start (the daemon floats the grabbed window), and a
-    // bare removeWindowDecoration here blanked EVERY pack — interior blur
-    // included — until some later push happened to rebuild the entry
-    // mid-drag. The shared funnel swaps update-or-remove in the same turn.
-    // A mark that flips also queues the rule re-resolve, which reconciles the
-    // title bar and the layer, as markWindowSnapped does.
-    const SnapMarkEdges::Actions actions = SnapMarkEdges::actionsFor(SnapMarkEdges::Write::Clear, wasMarked);
-    if (actions.rebuildDecoration) {
-        m_effect->reconcileDecorationOnPlacementFlip(windowId);
-    }
-    if (actions.reresolveRules) {
-        m_effect->invalidateRuleCacheForStateChange(windowId);
-    }
+    // The write re-resolves the decoration SYNCHRONOUSLY instead of dropping
+    // it: this funnel runs at drag start (the daemon floats the grabbed
+    // window), and a bare removeWindowDecoration here blanked EVERY pack —
+    // interior blur included — until some later push happened to rebuild the
+    // entry mid-drag. A clear that flips also queues the rule re-resolve,
+    // which reconciles the title bar and the layer, as markWindowSnapped does.
+    m_effect->writePlacement({windowId, PlacementMode::Snapped, PlacementEdges::Write::Clear, QString()});
 }
 
 void SnapHandler::clearSnapTracking()
@@ -157,9 +133,7 @@ void SnapHandler::clearSnapTracking()
     // (expiring candidates) re-strands the daemon-restart-while-minimized
     // window this set exists for, and the cost of the breadth is only that a
     // once-snapped window minimizing later is floated like a snapped one.
-    for (auto it = m_border.tiledWindowsByScreen.cbegin(); it != m_border.tiledWindowsByScreen.cend(); ++it) {
-        m_restartSnapCandidates.unite(it.value());
-    }
+    m_restartSnapCandidates.unite(m_effect->m_placement.windowsIn(PlacementMode::Snapped));
     m_pendingUnminimizeUnfloat.cancelAll();
     // BOTH deferred queues, matching TilingHandler's clearAllPendingMinimizeFloats:
     // this also runs on daemon LOSS (not just teardown), and a minimize→float
@@ -185,7 +159,7 @@ void SnapHandler::clearSnapTracking()
     m_desktopArrivalParks.clear();
     m_openResolveInFlight.clear();
     ++m_openResolveEpoch; // strand the replies still out against the old daemon
-    m_border.tiledWindowsByScreen.clear();
+    m_effect->m_placement.forgetAll(PlacementMode::Snapped);
 }
 
 void SnapHandler::onWindowClosed(const QString& windowId)
@@ -193,7 +167,7 @@ void SnapHandler::onWindowClosed(const QString& windowId)
     // Pure bookkeeping — the window is being destroyed, so no setNoBorder /
     // removeWindowDecoration is needed (the effect's close path drops the border
     // entry / shader redirect and the title bar dies with the window).
-    TilingStateHelpers::removeFromAllScreens(m_border, windowId);
+    m_effect->m_placement.forget(windowId, PlacementMode::Snapped);
     m_restartSnapCandidates.remove(windowId);
     // A dead window's park would otherwise sit in the set until some later
     // desktop switch happened to notice its id has no live window.
@@ -348,7 +322,7 @@ void SnapHandler::ensurePreSnapGeometryStored(KWin::EffectWindow* w, const QStri
     // before m_snapHandler on the effect, so it outlives every SnapHandler
     // call (documented at the adoptMinimizeFloated site).
     if (TilingHandler* autotile = m_effect->tilingHandler();
-        autotile->isTiledWindow(windowId) || autotile->isMinimizeFloated(windowId)) {
+        m_effect->isWindowMarkedTiled(windowId) || autotile->isMinimizeFloated(windowId)) {
         qCDebug(lcEffect) << "Skipped pre-snap geometry for autotile-owned window (frame is tile rect)" << windowId;
         return;
     }
@@ -406,7 +380,8 @@ void SnapHandler::handleCursorMoved(const QPointF& pos, const QString& screenId)
         // Cheap overlay-class check first, then the heavier screen resolution
         // (mirrors the autotile guard's predicate ordering).
         if (!PlasmaZonesEffect::isOwnPassthroughOverlayClass(active->windowClass())
-            && m_effect->getWindowScreenId(active) == screenId && !isTiledWindow(m_effect->getWindowId(active))) {
+            && m_effect->getWindowScreenId(active) == screenId
+            && !m_effect->isWindowMarkedSnapped(m_effect->getWindowId(active))) {
             return;
         }
     }
@@ -439,7 +414,7 @@ void SnapHandler::handleCursorMoved(const QPointF& pos, const QString& screenId)
         // or excluded app occluding a snapped window beneath). Don't look through it to
         // focus the snapped window — that would steal focus from what the user is pointing
         // at. Mirrors TilingHandler::handleCursorMoved's occlusion guard.
-        if (!isTiledWindow(m_effect->getWindowId(w))) {
+        if (!m_effect->isWindowMarkedSnapped(m_effect->getWindowId(w))) {
             return;
         }
         if (w == KWin::effects->activeWindow()) {
@@ -545,7 +520,7 @@ void SnapHandler::handleMinimizeChanged(KWin::EffectWindow* window, const QStrin
         // Only a snap-managed window owns a zone that minimizing should free.
         // A free window can reach this path with a cold floating cache after
         // daemon/effect bring-up and must remain unmanaged.
-        if (!isTiledWindow(windowId) && !m_restartSnapCandidates.contains(windowId)) {
+        if (!m_effect->isWindowMarkedSnapped(windowId) && !m_restartSnapCandidates.contains(windowId)) {
             qCDebug(lcEffect) << "Snap: minimized unmanaged window, skipping float:" << windowId;
             return;
         }

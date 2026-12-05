@@ -17,7 +17,7 @@ namespace PlasmaZones {
 
 void TilingHandler::untileWindowsLeftOnScreen(const QString& screenId, const QSet<QString>& newSet)
 {
-    const QSet<QString> previous = TilingStateHelpers::tiledOnScreen(m_border, screenId);
+    const QSet<QString> previous = m_effect->m_placement.windowsOn(PlacementMode::Tiled, screenId);
     // What lands in `untiled`: mostly a window the daemon stopped tiling on
     // this screen. A window that moved to another screen is not among them:
     // the single-owner sweep in markWindowTiled took it out of this bucket
