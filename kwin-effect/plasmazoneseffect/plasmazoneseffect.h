@@ -895,16 +895,10 @@ private:
     /// active window is internally rejected; ordinary callers may ignore it.
     bool notifyWindowActivated(KWin::EffectWindow* w);
     /// The windows that can cover another one, bottom to top, in the current
-    /// stacking order: normal windows and dialogs on the desktop their own
-    /// output shows and on the current activity that are not minimized,
-    /// deleted or kept above.
+    /// stacking order (RaiseDecisions::canCover).
     QList<KWin::EffectWindow*> coveringCandidates() const;
     /// @p windows as a stack for RaiseDecisions, with the part of each
-    /// window's frame inside the bounding rectangle of the outputs
-    /// (virtualScreenGeometry). A scrolling strip parks its off-screen tiles
-    /// below every output, flush with the same edge, so their whole frames
-    /// overlap. Clipped, a parked tile neither covers a window nor is covered
-    /// by one.
+    /// window's frame that the outputs show (RaiseDecisions::visibleFrame).
     static QList<RaiseDecisions::StackedWindow> raiseStackOf(const QList<KWin::EffectWindow*>& windows);
     /// Milliseconds from a steady clock, for m_raiseTracker.
     static qint64 raiseClockMs();
@@ -916,7 +910,7 @@ private:
     /// ends a restore (m_raiseRestored) and the surfaces notifyWindowActivated
     /// keeps the focus leg off. In the Revealed mode it gives the leg the
     /// covers for the reveal mask.
-    void playFocusRaise(KWin::EffectWindow* raised, QList<QRectF> covers);
+    void playFocusRaise(KWin::EffectWindow* raised, const QList<QRectF>& covers);
     /// The exact id, else the same instance under another app prefix, else
     /// the one live window of the id's app when exactly one exists.
     KWin::EffectWindow* findWindowById(const QString& windowId) const;

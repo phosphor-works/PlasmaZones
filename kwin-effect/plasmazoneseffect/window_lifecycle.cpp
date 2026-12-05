@@ -777,7 +777,7 @@ void PlasmaZonesEffect::slotStackingOrderChanged()
     }
 }
 
-void PlasmaZonesEffect::playFocusRaise(KWin::EffectWindow* raised, QList<QRectF> covers)
+void PlasmaZonesEffect::playFocusRaise(KWin::EffectWindow* raised, const QList<QRectF>& covers)
 {
     // A fullscreen effect (Overview and the like) draws its own scene, and the
     // raise it ends with is the window the user picked there. KWin's Slide
@@ -814,37 +814,29 @@ void PlasmaZonesEffect::playFocusRaise(KWin::EffectWindow* raised, QList<QRectF>
     // Read before the install, which replaces the transition `live` points at.
     const std::optional<quint64> priorGeneration = live ? std::optional<quint64>(live->generation) : std::nullopt;
     tryBeginShaderForEvent(raised, PhosphorAnimation::ProfilePaths::WindowFocus, animationDurationMs());
-    if (m_focusedMode != RaiseDecisions::FocusedMode::Revealed) {
-        return;
-    }
 
     // Revealed: limit the leg to the part the covers hid (see
-    // ShaderTransition::coverMask). Only a FRESH time-driven leg: one the
-    // install kept running from an earlier event started its clock before this
-    // raise and keeps its whole-window look. A window on a scrolling screen
-    // plays the whole window too, because its strip draws it at a view offset
-    // that the covers' global frames do not carry.
-    if (scrollManagedOutputFor(raised)) {
-        return;
-    }
+    // ShaderTransition::coverMask). RaiseDecisions::revealVerdict decides, the
+    // same on every placement mode. Only a FRESH time-driven leg takes the
+    // mask: one the install kept running from an earlier event started its
+    // clock before this raise and keeps its whole-window look.
     ShaderTransition* const installed = m_shaderManager.findTransition(raised);
-    if (!installed || installed->durationMs <= 0 || (priorGeneration && installed->generation == *priorGeneration)) {
+    const bool freshLeg =
+        installed && installed->durationMs > 0 && !(priorGeneration && installed->generation == *priorGeneration);
+    switch (
+        RaiseDecisions::revealVerdict(m_focusedMode, freshLeg, installed && installed->surfaceExtent, covers.size())) {
+    case RaiseDecisions::RevealVerdict::WholeWindow:
         return;
-    }
-    // A surface-extent pack (such as bounce, fly-in or genie) also plays
-    // the whole window. Its quad spans the output, so the mask's plain-window
-    // sample would stretch the window texture over the whole output.
-    if (installed->surfaceExtent) {
+    case RaiseDecisions::RevealVerdict::SurfaceExtent:
         qCDebug(lcEffect) << "focused unmasked: surface-extent pack on" << raised->windowClass();
         return;
+    case RaiseDecisions::RevealVerdict::Mask:
+        break;
     }
-    if (covers.isEmpty()) {
-        return;
-    }
-    if (covers.size() > ShaderInternal::kMaxCoverRects) {
-        covers.resize(ShaderInternal::kMaxCoverRects);
-    }
-    installed->coverRects = std::move(covers);
+    // Relative to the window, so the mask stays on the part that was hidden
+    // when the window moves during its leg (a strip that slides it into view,
+    // a retile).
+    installed->coverRects = RaiseDecisions::revealRects(raised->frameGeometry(), covers);
     installed->coverMask = true;
     qCDebug(lcEffect) << "focused reveal:" << raised->windowClass() << "covers" << installed->coverRects.size();
 }
@@ -855,13 +847,19 @@ QList<KWin::EffectWindow*> PlasmaZonesEffect::coveringCandidates() const
     const auto windows = KWin::effects->stackingOrder();
     out.reserve(windows.size());
     for (KWin::EffectWindow* w : windows) {
-        // Kept-above windows (docks, a pinned player) sit over everything by
-        // design, so passing in front of one is not something the user did.
+        if (!w) {
+            continue;
+        }
         // The desktop test is per output (desktopvisibility.h): under
         // per-output desktops a window is in view when its own output shows
         // its desktop, whatever the global current desktop is.
-        if (w && !w->isDeleted() && !w->isMinimized() && !w->keepAbove() && isOnOwnOutputCurrentDesktop(w)
-            && w->isOnCurrentActivity() && (w->isNormalWindow() || w->isDialog())) {
+        RaiseDecisions::CoverCandidate candidate;
+        candidate.deleted = w->isDeleted();
+        candidate.minimized = w->isMinimized();
+        candidate.keepAbove = w->keepAbove();
+        candidate.inView = isOnOwnOutputCurrentDesktop(w) && w->isOnCurrentActivity();
+        candidate.normalOrDialog = w->isNormalWindow() || w->isDialog();
+        if (RaiseDecisions::canCover(candidate)) {
             out.append(w);
         }
     }
@@ -870,11 +868,14 @@ QList<KWin::EffectWindow*> PlasmaZonesEffect::coveringCandidates() const
 
 QList<RaiseDecisions::StackedWindow> PlasmaZonesEffect::raiseStackOf(const QList<KWin::EffectWindow*>& windows)
 {
+    QList<QRectF> outputs;
+    for (const KWin::LogicalOutput* output : KWin::effects->screens()) {
+        outputs.append(QRectF(output->geometry()));
+    }
     QList<RaiseDecisions::StackedWindow> stack;
     stack.reserve(windows.size());
-    const QRectF screens(KWin::effects->virtualScreenGeometry());
     for (KWin::EffectWindow* w : windows) {
-        stack.append({RaiseDecisions::keyOf(w), QRectF(w->frameGeometry()).intersected(screens)});
+        stack.append({RaiseDecisions::keyOf(w), RaiseDecisions::visibleFrame(QRectF(w->frameGeometry()), outputs)});
     }
     return stack;
 }
@@ -889,6 +890,9 @@ void PlasmaZonesEffect::captureRaiseSnapshot()
 {
     if (RaiseDecisions::playsOnRaise(m_focusedMode)) {
         m_raiseTracker.reset(raiseStackOf(coveringCandidates()));
+        // The tracker learns who has the focus from windowActivated. When the
+        // effect starts, or the mode moves to a raise mode, none came yet.
+        m_raiseTracker.focusMoved(RaiseDecisions::keyOf(KWin::effects->activeWindow()));
     } else {
         m_raiseTracker.reset({});
         m_raiseRestored.clear();
@@ -1063,14 +1067,12 @@ bool PlasmaZonesEffect::notifyWindowActivated(KWin::EffectWindow* w)
     const bool focusChanged = m_shaderManager.m_lastFocusShaderWindow.data() != w;
     m_shaderManager.m_lastFocusShaderWindow = w;
     if (RaiseDecisions::playsOnRaise(m_focusedMode)) {
-        // Only the window that has the focus waits for its raise. The bring-up
-        // fallback (notifyActiveWindowRawFirst) reports a window that does
-        // not, and it plays nothing.
-        const RaiseDecisions::WindowKey key = RaiseDecisions::keyOf(w);
-        if (w == KWin::effects->activeWindow() && !m_raiseTracker.waitsFor(key)) {
-            if (std::optional<RaiseDecisions::FocusRaise> raise = m_raiseTracker.focused(key, raiseClockMs())) {
-                playFocusRaise(w, std::move(raise->covers));
-            }
+        // The tracker lets only the window that has the focus wait for its
+        // raise. The bring-up fallback (notifyActiveWindowRawFirst) reports a
+        // window that does not, and it plays nothing.
+        if (const std::optional<RaiseDecisions::FocusRaise> raise =
+                m_raiseTracker.focused(RaiseDecisions::keyOf(w), raiseClockMs())) {
+            playFocusRaise(w, raise->covers);
         }
     } else if (focusChanged) {
         const ShaderTransition* const live = m_shaderManager.findTransition(w);

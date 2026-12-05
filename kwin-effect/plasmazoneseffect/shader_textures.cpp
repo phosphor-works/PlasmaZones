@@ -4,6 +4,7 @@
 #include "plasmazoneseffect.h"
 #include "kwincompat.h"
 #include "shader_internal.h"
+#include "revealmask.h"
 #include "compositor/effectlogging.h"
 
 #include <PhosphorAnimation/AnimationShaderContract.h>
@@ -32,7 +33,6 @@
 #include <cmath>
 #include <limits>
 #include <memory>
-#include <type_traits>
 #include <unordered_set>
 #include <utility>
 
@@ -362,9 +362,9 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
         // space and converting again would double-transform. It keeps the
         // identity default.
         // The reveal mask rides on the same splice, after the finalize block
-        // it wraps (see kwinCoverMaskBlock).
-        expanded = PhosphorShaders::spliceAfterVersion(
-            expanded, ShaderInternal::kwinFinalizeColorBlock() + ShaderInternal::kwinCoverMaskBlock());
+        // it wraps (revealmask.h).
+        expanded = PhosphorShaders::spliceAfterVersion(expanded,
+                                                       ShaderInternal::kwinFinalizeColorBlock() + RevealMask::glsl());
 
         // Selects the default-block branch in `animation_uniforms.glsl`.
         // KWin's `KWin::GLShader` API addresses default-block uniforms only
@@ -483,14 +483,10 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
         cached.iAnchorRectInTextureLoc =
             shader->uniformLocation(PhosphorAnimationShaders::AnimationShaderContract::kIAnchorRectInTexture);
         cached.pzCoverCountLoc = shader->uniformLocation("pzCoverCount");
-        // The upload loop indexes pzCoverRectLoc up to kMaxCoverRects. The
-        // GLSL block (kwinCoverMaskBlock in shader_transitions.cpp) declares
-        // pzCoverRect0 to pzCoverRect3 by hand, so change it with the constant.
-        static_assert(std::extent_v<decltype(CachedShader::pzCoverRectLoc)> == ShaderInternal::kMaxCoverRects,
-                      "pzCoverRectLoc must hold kMaxCoverRects locations");
-        for (int i = 0; i < ShaderInternal::kMaxCoverRects; ++i) {
-            const QByteArray name = QByteArrayLiteral("pzCoverRect") + QByteArray::number(i);
-            cached.pzCoverRectLoc[i] = shader->uniformLocation(name.constData());
+        // The GLSL block declares pzCoverRects with MaxRevealCovers entries,
+        // and CachedShader keeps one location for each.
+        for (int i = 0; i < RaiseDecisions::MaxRevealCovers; ++i) {
+            cached.pzCoverRectLoc[i] = shader->uniformLocation(RevealMask::rectUniformName(i).constData());
         }
         cached.pzCoverSizeLoc = shader->uniformLocation("pzCoverSize");
         cached.pzCoverFeatherLoc = shader->uniformLocation("pzCoverFeather");

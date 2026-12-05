@@ -580,16 +580,17 @@ PlasmaZonesEffect::ShaderBranchOutcome PlasmaZonesEffect::paintShaderTransitionW
                 // Reveal mask. Pushed on EVERY draw, 0 included: the program
                 // is shared by every window on this pack, so a count left over
                 // from a Revealed leg would mask the next window too. The
-                // rects go into the pixel space of the rect vTexCoord spans
-                // (textureGeo, Y-down, logical px).
+                // rects are relative to the window's frame, and go into the
+                // pixel space of the rect vTexCoord spans (textureGeo, Y-down,
+                // logical px) at the frame's place now, so the mask moves
+                // with the window.
                 int coverCount = 0;
                 if (transition.coverMask && !textureGeo.isEmpty()) {
-                    const QPointF origin = textureGeo.topLeft();
                     for (const QRectF& rect : std::as_const(transition.coverRects)) {
-                        if (coverCount >= ShaderInternal::kMaxCoverRects) {
+                        if (coverCount >= RaiseDecisions::MaxRevealCovers) {
                             break;
                         }
-                        const QRectF local = rect.translated(-origin);
+                        const QRectF local = RaiseDecisions::revealRectInTexture(rect, geo, textureGeo);
                         if (cached->pzCoverRectLoc[coverCount] >= 0) {
                             shader->setUniform(
                                 cached->pzCoverRectLoc[coverCount],
