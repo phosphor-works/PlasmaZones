@@ -252,11 +252,13 @@ private:
         // packs get a per-frame stutter that is independent of the linear iTime
         // progress — matching the canonical animation contract's iFrame.
         int frameCount = 0;
-        // Per-leg random seed uploaded as iLegSeed, in [0, 1). Drawn once in
-        // the shared resolve prologue, so the outputs of one switch or peek
-        // leg share one value, and the next leg draws a new one. A peek leg
-        // that resumes the displaced one continues its visible motion, so
-        // every output of it takes that leg's seed (see beginPeek).
+        // Per-leg random seed uploaded as iLegSeed, in [0, 1). Drawn in the
+        // shared resolve prologue. The outputs of one switch share one value
+        // through m_switchSeedMemo, because KWin reports a global switch as
+        // one begin() per output. The outputs of one peek leg share the
+        // prototype's value. The next leg draws a new one. A peek leg that
+        // resumes the displaced one continues its visible motion, so every
+        // output of it takes that leg's seed (see beginPeek).
         float legSeed = 0.0f;
         bool captured = false;
     };
@@ -431,6 +433,10 @@ private:
     void ensureGlContextCurrent();
 
     PlasmaZonesEffect* m_effect;
+    /// The seed of the switch that this event-loop turn started, shared by
+    /// the begin() call of each output of one switch (see SwitchSeedMemo).
+    SwitchSeedMemo m_switchSeedMemo;
+    bool m_switchSeedClearQueued = false;
     // Move-only mapped values (unique_ptr GL handles) — std::unordered_map, not
     // QHash, which is copy-on-write and would instantiate a deleted copy ctor.
     std::unordered_map<KWin::LogicalOutput*, OutputTransition> m_active;

@@ -23,6 +23,7 @@
 #include <opengl/glvertexbuffer.h>
 
 #include <QColor>
+#include <QObject>
 #include <QScopeGuard>
 #include <QVector2D>
 
@@ -112,6 +113,21 @@ void DesktopTransitionManager::begin(KWin::VirtualDesktop* from, KWin::VirtualDe
     if (!prepareTransitionPrototype(effectId, params, PhosphorAnimation::ProfilePaths::DesktopSwitch, durationMs,
                                     std::move(progressCurve), &proto)) {
         return;
+    }
+    // One switch is one leg on every output it moves. Under global virtual
+    // desktops KWin reports it as one desktopChanged signal per output in one
+    // event-loop turn, so each output's begin() takes the seed that the first
+    // one of the turn drew. The memo clears when the turn ends.
+    proto.legSeed = m_switchSeedMemo.seedFor(from, to, proto.legSeed);
+    if (!m_switchSeedClearQueued) {
+        m_switchSeedClearQueued = true;
+        QMetaObject::invokeMethod(
+            m_effect,
+            [this]() {
+                m_switchSeedClearQueued = false;
+                m_switchSeedMemo.clear();
+            },
+            Qt::QueuedConnection);
     }
 
     // Actual switch direction for direction-aware packs (uploaded as
