@@ -158,7 +158,7 @@ private Q_SLOTS:
     /// The bus setter of the Focused animation mode takes a known token,
     /// after it lower-cases and trims it, and refuses any other value without
     /// a write. A setter that coerced instead would report success for a
-    /// write that stored "covered", the default.
+    /// write that stored "always", the default.
     void testFocusedModeSetterRefusesAnUnknownMode()
     {
         const QString key = QStringLiteral("animationFocusedMode");

@@ -117,12 +117,12 @@ private Q_SLOTS:
         QCOMPARE(host.animationFocusedMode(), QStringLiteral("revealed"));
         QVERIFY(settings.isKeyModified(focusedModeKey().first, focusedModeKey().second));
 
-        host.setAnimationFocusedMode(QStringLiteral("always"));
-        QCOMPARE(value(), QStringLiteral("always"));
+        host.setAnimationFocusedMode(QStringLiteral("covered"));
+        QCOMPARE(value(), QStringLiteral("covered"));
 
         settings.resetKeys(PhosphorControl::configKeys(animationsWindowsPageEntries()));
-        QCOMPARE(host.animationFocusedMode(), QStringLiteral("covered"));
-        QCOMPARE(value(), QStringLiteral("covered"));
+        QCOMPARE(host.animationFocusedMode(), QStringLiteral("always"));
+        QCOMPARE(value(), QStringLiteral("always"));
     }
 
     /// The key's discard puts back the saved value, in the host setting and in
@@ -134,15 +134,15 @@ private Q_SLOTS:
         HostSettings host(&settings);
         SettingsValueSource source(settings);
         ConfigPage page(QStringLiteral("animations-windows"), source, animationsWindowsPageEntries());
-        host.setAnimationFocusedMode(QStringLiteral("always"));
+        host.setAnimationFocusedMode(QStringLiteral("covered"));
         QVERIFY(settings.save());
 
         host.setAnimationFocusedMode(QStringLiteral("revealed"));
         QVERIFY(settings.isKeyModified(focusedModeKey().first, focusedModeKey().second));
 
         settings.discardKeys(PhosphorControl::configKeys(animationsWindowsPageEntries()));
-        QCOMPARE(host.animationFocusedMode(), QStringLiteral("always"));
-        QCOMPARE(page.values()->value(QStringLiteral("animationFocusedMode")).toString(), QStringLiteral("always"));
+        QCOMPARE(host.animationFocusedMode(), QStringLiteral("covered"));
+        QCOMPARE(page.values()->value(QStringLiteral("animationFocusedMode")).toString(), QStringLiteral("covered"));
         QVERIFY(!settings.isKeyModified(focusedModeKey().first, focusedModeKey().second));
     }
 

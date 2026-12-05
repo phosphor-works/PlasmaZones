@@ -568,18 +568,18 @@ private Q_SLOTS:
     // Host key: Animations.FocusedMode (HostSettings)
     // =========================================================================
 
-    /// "covered" by default, so the Focused animation plays only for a window
-    /// that comes to the front over a cover. The mode is stored in the
+    /// "always" by default, so the Focused animation plays on every focus
+    /// change, as before the setting existed. The mode is stored in the
     /// Animations group beside the engine's keys and announced only on a real
     /// change. A fresh Settings reads it back after a save, and resetKeys
     /// returns it to the default.
-    void hostFocusedMode_defaultsToCoveredAndRoundTrips()
+    void hostFocusedMode_defaultsToAlwaysAndRoundTrips()
     {
         IsolatedConfigGuard guard;
         Settings settings;
         HostSettings host(&settings);
         QSignalSpy spy(&host, &HostSettings::animationFocusedModeChanged);
-        QCOMPARE(host.animationFocusedMode(), QStringLiteral("covered"));
+        QCOMPARE(host.animationFocusedMode(), QStringLiteral("always"));
 
         host.setAnimationFocusedMode(QStringLiteral("revealed"));
         QCOMPARE(host.animationFocusedMode(), QStringLiteral("revealed"));
@@ -598,7 +598,7 @@ private Q_SLOTS:
         }
 
         settings.resetKeys({{ConfigDefaults::animationsGroup(), HostSettings::focusedModeKey()}});
-        QCOMPARE(host.animationFocusedMode(), QStringLiteral("covered"));
+        QCOMPARE(host.animationFocusedMode(), QStringLiteral("always"));
         QCOMPARE(spy.count(), 2);
     }
 
@@ -614,9 +614,9 @@ private Q_SLOTS:
         QTest::newRow("covered") << QStringLiteral("covered") << QStringLiteral("covered");
         QTest::newRow("revealed") << QStringLiteral("revealed") << QStringLiteral("revealed");
         QTest::newRow("case and space") << QStringLiteral(" Revealed ") << QStringLiteral("revealed");
-        QTest::newRow("unknown") << QStringLiteral("sometimes") << QStringLiteral("covered");
-        QTest::newRow("word true") << QStringLiteral("true") << QStringLiteral("covered");
-        QTest::newRow("empty") << QString() << QStringLiteral("covered");
+        QTest::newRow("unknown") << QStringLiteral("sometimes") << QStringLiteral("always");
+        QTest::newRow("word true") << QStringLiteral("true") << QStringLiteral("always");
+        QTest::newRow("empty") << QString() << QStringLiteral("always");
     }
 
     void hostFocusedMode_coercesUnknownValuesToDefault()

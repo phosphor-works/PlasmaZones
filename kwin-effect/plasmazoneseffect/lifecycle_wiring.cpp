@@ -1102,8 +1102,8 @@ void PlasmaZonesEffect::connectWindowAndScreenSignals()
     connect(KWin::effects, &KWin::EffectsHandler::desktopChanged, this, &PlasmaZonesEffect::captureRaiseSnapshot);
     connect(KWin::effects, &KWin::EffectsHandler::currentActivityChanged, this,
             &PlasmaZonesEffect::captureRaiseSnapshot);
-    // The default mode plays on a raise, so take the first stack now. The
-    // daemon's answer takes it again only when the mode changes.
+    // Take the first stack now when the mode plays on a raise. The daemon's
+    // answer, which comes later, takes it again when it changes the mode.
     captureRaiseSnapshot();
 
     // Update the daemon's primary screen override when KDE Display Settings change

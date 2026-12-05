@@ -92,14 +92,14 @@ private Q_SLOTS:
     }
 
     // The setting's tokens. An unknown token, such as one from a newer daemon,
-    // plays as Covered, the setting's default.
+    // plays as Always, the setting's default.
     void parseFocusedMode_knowsTheTokens()
     {
         QCOMPARE(parseFocusedMode(u"always"), FocusedMode::Always);
         QCOMPARE(parseFocusedMode(u"covered"), FocusedMode::Covered);
         QCOMPARE(parseFocusedMode(u"revealed"), FocusedMode::Revealed);
-        QCOMPARE(parseFocusedMode(u"sometimes"), FocusedMode::Covered);
-        QCOMPARE(parseFocusedMode(u""), FocusedMode::Covered);
+        QCOMPARE(parseFocusedMode(u"sometimes"), FocusedMode::Always);
+        QCOMPARE(parseFocusedMode(u""), FocusedMode::Always);
         QVERIFY(!playsOnRaise(FocusedMode::Always));
         QVERIFY(playsOnRaise(FocusedMode::Covered));
         QVERIFY(playsOnRaise(FocusedMode::Revealed));
