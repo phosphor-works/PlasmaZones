@@ -56,7 +56,7 @@ void PlasmaZonesEffect::invalidateRuleCacheForStateChange(const QString& windowI
     // where its cache clear lives — gating it out would pin a placement-scoped
     // ScrollFactor verdict for the session.
     if (m_shaderManager.animationRuleSet().isEmpty() && !hasWindowAppearanceDefault() && !hasDecorationTreeContent()
-        && m_snappingExclusionRuleSet.isEmpty() && m_decorationExclusionRuleSet.isEmpty() && m_snapZoneRuleSet.isEmpty()
+        && m_snappingExclusionRuleSet.isEmpty() && m_decorationExclusionRuleSet.isEmpty()
         && m_shaderManager.effectVerdictRuleSet().isEmpty()) {
         return;
     }
@@ -86,7 +86,6 @@ void PlasmaZonesEffect::evictExclusionVerdicts(const QString& windowId)
     // exclusion caches are dropped here, synchronously (F233, F292).
     m_snappingExclusionEvaluator.evictCached(windowId);
     m_decorationExclusionEvaluator.evictCached(windowId);
-    m_snapZoneRuleEvaluator.evictCached(windowId);
 }
 
 void PlasmaZonesEffect::recomputeLiveFieldRuleGates(const PhosphorRules::RuleSet& rules)
@@ -162,9 +161,6 @@ void PlasmaZonesEffect::flushPendingRuleInvalidations()
     // (an ExcludeDecorations match can pin IsSnapped / IsFloating / Zone).
     if (!m_decorationExclusionRuleSet.isEmpty()) {
         m_decorationExclusionEvaluator.clearCache();
-    }
-    if (!m_snapZoneRuleSet.isEmpty()) {
-        m_snapZoneRuleEvaluator.clearCache();
     }
     // Verdicts are placement-scoped too (a ScrollFactor rule can
     // pin IsFloating / Zone / Mode), and they are NOT covered by the appearance
@@ -276,9 +272,6 @@ void PlasmaZonesEffect::invalidateAllRuleCaches()
     }
     if (!m_decorationExclusionRuleSet.isEmpty()) {
         m_decorationExclusionEvaluator.clearCache();
-    }
-    if (!m_snapZoneRuleSet.isEmpty()) {
-        m_snapZoneRuleEvaluator.clearCache();
     }
     // Verdicts share the placement-scoped staleness and must be dropped
     // ahead of the early return below, which only accounts for the appearance

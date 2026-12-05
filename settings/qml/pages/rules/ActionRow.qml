@@ -61,41 +61,16 @@ ColumnLayout {
     readonly property var _typeEntry: row._entryForType(row.action.type)
     /// Parameter descriptors for the current type (empty when none / unknown).
     readonly property var _params: row._typeEntry !== undefined ? row._typeEntry.params : []
-    /// Parameters rendered inline on the top RowLayout. When an action carries
-    /// multiple parameters, boolean option flags (e.g. SnapToZone's
-    /// enforceGeometry) drop to their own indented row below so they don't crowd
-    /// the primary editors and can show their full label + helper text.
-    readonly property var _inlineParams: {
-        if (row._params.length <= 1)
-            return row._params;
-        var out = [];
-        for (var i = 0; i < row._params.length; i++) {
-            if (row._params[i].kind !== "bool")
-                out.push(row._params[i]);
-        }
-        return out;
-    }
-    /// Secondary boolean option flags for multi-parameter actions, rendered
-    /// cleanly below the top row.
-    readonly property var _secondaryBoolParams: {
-        if (row._params.length <= 1)
-            return [];
-        var out = [];
-        for (var i = 0; i < row._params.length; i++) {
-            if (row._params[i].kind === "bool")
-                out.push(row._params[i]);
-        }
-        return out;
-    }
-    /// Combined input-format hint(s) for the current inline params — the
-    /// optional `param.hint` strings from the action metadata (ruleauthoring's
-    /// paramHint), joined one per line. Empty when no inline param carries a
-    /// hint. Secondary boolean flags render their own hint right beneath their
-    /// switch.
+    /// Combined input-format hint(s) for the current params — the optional
+    /// `param.hint` strings from the action metadata (ruleauthoring's
+    /// paramHint), joined one per line. Empty when no param carries a hint.
+    /// Surfaces the accepted syntax (e.g. zone-number lists / ranges) that a
+    /// placeholder can't show once the field holds a value; there is no
+    /// per-type ladder here — a param gets a hint only if its descriptor does.
     readonly property string _paramHint: {
         var parts = [];
-        for (var i = 0; i < row._inlineParams.length; i++) {
-            var h = row._inlineParams[i].hint;
+        for (var i = 0; i < row._params.length; i++) {
+            var h = row._params[i].hint;
             if (h !== undefined && h.length > 0)
                 parts.push(h);
         }
@@ -538,7 +513,7 @@ ColumnLayout {
         // MatchLeafEditor (a root-level Loader) works but this pattern
         // previously rendered blank.
         Repeater {
-            model: row._inlineParams
+            model: row._params
 
             delegate: Loader {
                 required property var modelData
@@ -647,40 +622,6 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
         Accessible.ignored: true
-    }
-
-    // ── Secondary boolean flags for multi-parameter actions ──────────────────
-    Repeater {
-        model: row._secondaryBoolParams
-
-        delegate: ColumnLayout {
-            required property var modelData
-
-            Layout.fillWidth: true
-            Layout.leftMargin: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing
-            Layout.topMargin: Kirigami.Units.smallSpacing
-            spacing: Math.round(Kirigami.Units.smallSpacing / 2)
-
-            SettingsSwitch {
-                checked: row.action[modelData.key] === true
-                accessibleName: modelData.label
-                label: modelData.label
-                onToggled: function (newValue) {
-                    row.actionEdited(row._withParam(modelData.key, newValue));
-                }
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: modelData.hint !== undefined && modelData.hint.length > 0
-                text: modelData.hint !== undefined ? modelData.hint : ""
-                font: Kirigami.Theme.smallFont
-                color: Kirigami.Theme.disabledTextColor
-                wrapMode: Text.WordWrap
-                textFormat: Text.PlainText
-                Accessible.ignored: true
-            }
-        }
     }
 
     // ── Bottom: shader-parameter editor for the shader-override actions ──────

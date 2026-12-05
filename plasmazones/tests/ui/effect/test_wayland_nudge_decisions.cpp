@@ -116,6 +116,34 @@ private Q_SLOTS:
         w.committedOrigin = QPoint(400, 100);
         QCOMPARE(verdict(w), Verdict::Reanchor);
     }
+
+    // A position one pixel off is rounding at a fractional scale, not a
+    // window at another position.
+    void targetSizeOnePixelOff_none()
+    {
+        Window w = refused();
+        w.committed = w.target;
+        w.committedOrigin = QPoint(961, 7);
+        QCOMPARE(verdict(w), Verdict::None);
+    }
+
+    // KWin does not tile a window that is minimized or on another desktop or
+    // activity, so the nudge waits until the window shows.
+    void refusedHidden_defers()
+    {
+        Window w = refused();
+        w.shown = false;
+        QCOMPARE(verdict(w), Verdict::Defer);
+    }
+
+    // A hidden window that took its target needs nothing.
+    void tookTargetHidden_none()
+    {
+        Window w = refused();
+        w.committed = w.target;
+        w.shown = false;
+        QCOMPARE(verdict(w), Verdict::None);
+    }
 };
 
 QTEST_MAIN(TestWaylandNudgeDecisions)

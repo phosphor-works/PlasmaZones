@@ -156,18 +156,14 @@ bool PlasmaZonesEffect::tryInstantSnapRestore(KWin::EffectWindow* w, const QStri
         // restoring session state) keeps that state: the zone is seated as the
         // rect it returns to, nothing moves, and the resolve that follows
         // re-states the same zone (F560).
-        const bool matchesSnapRule = matchesSnapToZoneRule(w, windowId);
-        const PlacementStatement::Purpose purpose =
-            matchesSnapRule ? PlacementStatement::Purpose::UserVerb : PlacementStatement::Purpose::Restatement;
-        const PlacementStatement::Verdict verdict = m_tilingHandler->preparePlacement(w, cached->geometry, purpose);
+        const PlacementStatement::Verdict verdict =
+            m_tilingHandler->preparePlacement(w, cached->geometry, PlacementStatement::Purpose::Restatement);
         if (!verdict.apply) {
             return false;
         }
         applyWindowGeometry(w, verdict.applyRect, false, /*skipAnimation=*/true,
-                            PhosphorAnimation::ProfilePaths::WindowPlaceIn, QRectF(), QRectF(), purpose);
-        if (matchesSnapRule) {
-            recordEnforcedSnapTarget(w, cached->geometry);
-        }
+                            PhosphorAnimation::ProfilePaths::WindowPlaceIn, QRectF(), QRectF(),
+                            PlacementStatement::Purpose::Restatement);
         return true;
     }
     return false;
@@ -739,10 +735,6 @@ void PlasmaZonesEffect::slotWindowActivated(KWin::EffectWindow* w)
     }
     if (!m_decorationExclusionRuleSet.isEmpty()) {
         m_decorationExclusionEvaluator.clearCache();
-    }
-    // The SnapToZone slice for the geometry lock matches on the same fields.
-    if (!m_snapZoneRuleSet.isEmpty()) {
-        m_snapZoneRuleEvaluator.clearCache();
     }
 
     // Re-resolve every window's border against the new focus state so the

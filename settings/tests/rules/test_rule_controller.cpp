@@ -716,6 +716,9 @@ void TestRuleController::actionMetadata()
     // Window/Scrolling, which is the scrolling engine's per-window arm.
     QCOMPARE(actionCategoryLabel.value(QStringLiteral("setWindowLayer")), QStringLiteral("Window/Behavior"));
     QCOMPARE(actionCategoryLabel.value(QStringLiteral("scrollFactor")), QStringLiteral("Window/Behavior"));
+    // The placement lock keeps a window where its engine placed it, in every
+    // mode, so it sits with the placement actions, not under Window/Scrolling.
+    QCOMPARE(actionCategoryLabel.value(QStringLiteral("keepPlacement")), QStringLiteral("Window/Placement"));
     // The per-window indicator colours: window-domain, so they sit in the
     // Window bucket, one hop from the context-domain half of each family under
     // Scrolling. Keeping a family whole would put window actions above the

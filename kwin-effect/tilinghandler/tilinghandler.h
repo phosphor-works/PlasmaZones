@@ -357,6 +357,15 @@ public:
     /// the reverse), so the bracketed write lives here rather than as a
     /// counter accessor. No-op for a null @p kw.
     void applyFullScreenSuppressed(KWin::Window* kw, bool fullScreen);
+
+    /// Bracketed maximize-mode write, the maximize twin of
+    /// applyFullScreenSuppressed: a counter rather than a bool because the
+    /// batch consumer and the interception arm both nest their own brackets.
+    /// Every authored maximize write in the handler goes through it, and the
+    /// effect's placement lock uses it to end a maximize that no engine made;
+    /// restoreAllMonocleMaximized also holds one counter bracket across its
+    /// whole loop, which this helper's own bracket nests inside.
+    void applyMaximizeSuppressed(KWin::Window* kw, KWin::MaximizeMode mode);
     /// Hold keep-below on a flagged window (snapshot-once) so KWin's
     /// active-fullscreen layer promotion cannot stack it above its strip.
     void applyWindowedFullscreenLayerDemotion(const QString& windowId, KWin::Window* kw);
@@ -433,9 +442,25 @@ public:
         if (it == m_centeredWaylandZones.constEnd() || it.value() != zone) {
             return;
         }
+        armCentring(windowId, zone);
+    }
+
+    /// Arm the centring pass for @p windowId in @p zone, as the tile batch does
+    /// after its apply: the pass reads the client's next answer, and centres
+    /// the window in @p zone if the client refuses it. The placement lock calls
+    /// it after it puts an autotile window back.
+    void armCentring(const QString& windowId, const QRect& zone)
+    {
         m_centeredWaylandZones.remove(windowId);
         m_centeredWaylandFrames.remove(windowId);
         m_tileTargetZones[windowId] = zone;
+    }
+
+    /// Whether an engine holds @p windowId maximized: an autotile monocle or a
+    /// window maximized to the edges. Such a maximize is the window's placement.
+    bool holdsEngineMaximize(const QString& windowId) const
+    {
+        return m_monocleMaximizedWindows.contains(windowId) || m_maximizedToEdgesWindows.contains(windowId);
     }
 
     /// What dropKWinTile found when it took a tile off: KWin's move-resize
@@ -1250,14 +1275,6 @@ private:
     /// the commanded rects and the offered columns. test_strip_retire checks
     /// both halves.
     void retireStripScopedState(const QString& screenId);
-
-    /// Bracketed maximize-mode write, the maximize twin of
-    /// applyFullScreenSuppressed: a counter rather than a bool because the
-    /// batch consumer and the interception arm both nest their own brackets.
-    /// Every authored maximize write in the handler goes through it;
-    /// restoreAllMonocleMaximized also holds one counter bracket across its
-    /// whole loop, which this helper's own bracket nests inside.
-    void applyMaximizeSuppressed(KWin::Window* kw, KWin::MaximizeMode mode);
 
     /// Whether @p windowId is still a live tile on a SCROLLING screen: the gate reconcileMaximizeAfterGesture,
     /// cancelAxisOnlyMaximize and the toggle reply's refusal write-back use. The batch arm gates on the entry's

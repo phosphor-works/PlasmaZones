@@ -1064,39 +1064,6 @@ void PlasmaZonesEffect::fetchAllRulesOnce()
             withoutNeverStampedRules(PhosphorRules::ExclusionRules::excludeDecorationsRulesFrom(*setOpt).rules(),
                                      layoutsSeeded, &activeLayoutWithheld));
 
-        // Include every enabled Placement-slot rule (SnapToZone / Float) whenever
-        // at least one SnapToZone rule enables enforceGeometry, so a higher-priority
-        // SnapToZone(enforceGeometry=false) or Float rule shadows a lower-priority
-        // locked SnapToZone rule. When no rule enables enforceGeometry, keep the
-        // set empty for zero per-window overhead.
-        bool anyEnforcedSnapRule = false;
-        QList<PhosphorRules::Rule> snapZoneRules;
-        for (const PhosphorRules::Rule& rule : setOpt->rules()) {
-            if (!rule.enabled) {
-                continue;
-            }
-            bool hasPlacementAction = false;
-            for (const PhosphorRules::RuleAction& action : rule.actions) {
-                if (action.type == PhosphorRules::ActionType::SnapToZone) {
-                    hasPlacementAction = true;
-                    if (action.params.value(PhosphorRules::ActionParam::EnforceGeometry).toBool(false)) {
-                        anyEnforcedSnapRule = true;
-                    }
-                } else if (action.type == PhosphorRules::ActionType::Float) {
-                    hasPlacementAction = true;
-                }
-            }
-            if (hasPlacementAction) {
-                snapZoneRules.append(rule);
-            }
-        }
-        m_snapZoneRuleSet.setRules(anyEnforcedSnapRule
-                                       ? withoutNeverStampedRules(snapZoneRules, layoutsSeeded, &activeLayoutWithheld)
-                                       : QList<PhosphorRules::Rule>{});
-        if (m_snapZoneRuleSet.isEmpty()) {
-            m_enforcedSnapTargets.clear();
-        }
-
         // The geometry- and caption-scoped rule gates for the frame-geometry
         // flush's per-window evictions (see the member doc).
         recomputeLiveFieldRuleGates(*setOpt);
@@ -1165,7 +1132,6 @@ void PlasmaZonesEffect::sliceActiveLayoutRulesForUnseededMap()
     removed |= sliceRuleSet(m_snappingExclusionRuleSet);
     removed |= sliceRuleSet(m_decorationExclusionRuleSet);
     removed |= sliceRuleSet(m_animationExclusionRuleSet);
-    removed |= sliceRuleSet(m_snapZoneRuleSet);
 
     // The shader manager's effect-rule set is written through its own setter
     // (it keeps the raw list and the bound mirror in step, and recomputes the

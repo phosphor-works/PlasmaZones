@@ -216,9 +216,12 @@ void TilingHandler::slotWindowFrameGeometryChanged(KWin::EffectWindow* w, const 
                 // for a size seen insisting (F210). The offer is copied out
                 // rather than read through an iterator held across that
                 // read (F562).
+                // A window that the placement lock holds learns no size of its
+                // own: the put-back below runs under the counter's budget.
                 if (ScrollDecisions::x11ForeignSizeVerdict(cit->rect.size(), actual.size(), cit->putBackSize,
                                                            /*readsAsAnswer=*/true)
-                    == ScrollDecisions::ForeignSizeVerdict::Learn) {
+                        == ScrollDecisions::ForeignSizeVerdict::Learn
+                    && !m_effect->placementLockHolds(w)) {
                     if (const auto offerIt = m_effect->m_scrollOfferedColumn.constFind(windowId);
                         offerIt != m_effect->m_scrollOfferedColumn.constEnd()) {
                         const ScrollOfferedColumn offer = *offerIt;

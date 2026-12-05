@@ -388,12 +388,11 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // with more than two plural forms can still select among them — the
         // n=21 case in Russian, which needs its singular form, resolves
         // through that call rather than through the size==1 branch.
-        const bool locked = action.params.value(PhosphorRules::ActionParam::EnforceGeometry).toBool(false);
-        const QString base = targets.size() == 1
-            ? PhosphorI18n::tr("Snap to zone %1").arg(targets.first())
-            : PhosphorI18n::tr("Snap to zones %1", nullptr, static_cast<int>(targets.size()))
-                  .arg(targets.join(QStringLiteral(", ")));
-        return locked ? PhosphorI18n::tr("%1 (locked)").arg(base) : base;
+        if (targets.size() == 1) {
+            return PhosphorI18n::tr("Snap to zone %1").arg(targets.first());
+        }
+        return PhosphorI18n::tr("Snap to zones %1", nullptr, static_cast<int>(targets.size()))
+            .arg(targets.join(QStringLiteral(", ")));
     }
     if (action.type == ActionType::RouteToScreen) {
         // Resolve the canonical target screen id to the same friendly monitor

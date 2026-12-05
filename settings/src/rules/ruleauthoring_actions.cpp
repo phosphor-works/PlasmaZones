@@ -468,6 +468,9 @@ QString actionTypeLabelImpl(const QString& type)
     if (type == ActionType::ScrollFactor) {
         return PhosphorI18n::tr("Set scroll speed");
     }
+    if (type == ActionType::KeepPlacement) {
+        return PhosphorI18n::tr("Keep window in place");
+    }
     if (type == ActionType::SetOsdEnabled) {
         return PhosphorI18n::tr("Show on-screen displays");
     }
@@ -616,6 +619,9 @@ QString boolActionStateLabel(const QString& type, bool on)
     if (type == ActionType::SetUnfloatFallbackToZone) {
         return on ? PhosphorI18n::tr("Fall back to a zone on unfloat")
                   : PhosphorI18n::tr("Stay floating when no zone is remembered");
+    }
+    if (type == ActionType::KeepPlacement) {
+        return on ? PhosphorI18n::tr("Keep window in place") : PhosphorI18n::tr("Don't keep window in place");
     }
     if (type == ActionType::SetHideTitleBar) {
         return on ? PhosphorI18n::tr("Hide title bars") : PhosphorI18n::tr("Show title bars");

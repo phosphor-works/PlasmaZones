@@ -290,6 +290,13 @@ std::optional<bool> resolveOpenFullscreen(const PhosphorRules::ResolvedActions& 
  */
 std::optional<qreal> resolveScrollFactor(const PhosphorRules::ResolvedActions& resolved);
 
+/**
+ * Resolve the window's `KeepPlacement` slot: true when a rule keeps the window
+ * in the rect that its engine placed it in. A missing slot, or a value that is
+ * not a bool, is false. Read from the verdict evaluator, as `ScrollFactor` is.
+ */
+bool resolveKeepPlacement(const PhosphorRules::ResolvedActions& resolved);
+
 /// True when @p rule carries at least one appearance action that can actually
 /// take effect on a window.
 ///

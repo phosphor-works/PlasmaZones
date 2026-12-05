@@ -1661,6 +1661,13 @@ target_link_libraries(test_wayland_nudge_decisions PRIVATE Qt6::Test Qt6::Core)
 target_include_directories(test_wayland_nudge_decisions PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
 add_test(NAME test_wayland_nudge_decisions COMMAND test_wayland_nudge_decisions)
 
+# The placement lock of the KeepPlacement rule action (placementlockdecisions.h),
+# one set of decisions for snapping, autotile and scrolling.
+add_executable(test_placement_lock_decisions ui/effect/test_placement_lock_decisions.cpp)
+target_link_libraries(test_placement_lock_decisions PRIVATE Qt6::Test Qt6::Core)
+target_include_directories(test_placement_lock_decisions PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
+add_test(NAME test_placement_lock_decisions COMMAND test_placement_lock_decisions)
+
 # Pure-logic test for the drag-policy transition
 # (plasmazoneseffect/dragpolicytransition.h): the bypass latch, the tile
 # suspend versus untrack, the float on reaching a float-on-drag engine, and
