@@ -40,6 +40,9 @@ kcmutils
 kglobalaccel
 kcolorscheme
 kirigami
+# The Qt Quick Controls style the settings app runs (org.kde.desktop). The
+# settings QML tests need it, such as test_combo_popup_delegates.
+qqc2-desktop-style
 plasma-activities
 
 # Rendering
