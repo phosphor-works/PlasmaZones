@@ -34,6 +34,7 @@
 #include "dragpolicytransition.h"
 #include "effect_state.h"
 #include "pixelsizedecisions.h"
+#include "placementlockdecisions.h"
 #include "placementstatement.h"
 #include "kwincompat.h" // KWinCompat::PaintResult — the paint hooks' return type per KWin version
 #include "shader_resolve.h"
@@ -1233,10 +1234,18 @@ private:
     quint64 beginGeometryCommand(KWin::EffectWindow* window); ///< bump its command stamp, drop a pending replay
     void scheduleWaylandTileResizeNudge(KWin::EffectWindow* window, const QRect& target, const QSize& committedBefore,
                                         quint64 commandStamp);
-    bool matchesSnapToZoneRule(KWin::EffectWindow* w, const QString& windowId = QString()) const;
-    void recordEnforcedSnapTarget(KWin::EffectWindow* window, const QRect& target);
-    void clearEnforcedSnapTarget(KWin::EffectWindow* window);
-    void scheduleSnapGeometryWatchdogCheck(KWin::EffectWindow* window, const char* reason);
+    void retryDeferredNudge(KWin::EffectWindow* window); ///< run a nudge that waited for the window to show
+    // The placement lock of the KeepPlacement rule action, the same in every
+    // engine mode (placementlockdecisions.h, window_placement_lock.cpp).
+    void recordPlacementLock(KWin::EffectWindow* window, const QRect& target); ///< applyWindowGeometry's command
+    void notePlacementLockFrame(KWin::EffectWindow* window); ///< a frame or maximize change of the window
+    void schedulePlacementLockCheck(KWin::EffectWindow* window, int delayMs);
+    void runPlacementLockCheck(KWin::EffectWindow* window);
+    bool ruleKeepsPlacement(KWin::EffectWindow* window, const QString& windowId) const;
+    /// Whether the lock holds @p window at its target now: a rule locks it, it
+    /// took its target and the lock has not yielded or paused. The scrolling
+    /// strip then reads no self-resize of the window as its column answer.
+    bool placementLockHolds(KWin::EffectWindow* window) const;
     void notifyActiveWindowRawFirst(); ///< KWin's raw active window, else the stacking walk's (F523)
     /// The rect applyWindowGeometry will REQUEST of KWin for a tile request:
     /// X11/XWayland frames are constrained to the client's WM_SIZE_HINTS and
@@ -1286,9 +1295,6 @@ public Q_SLOTS:
     // KWinCompositorBridge via clearScreenIdCache)
     // ═══════════════════════════════════════════════════════════════════════════════
 public:
-    /// Clear any enforced snap-rule watchdog target for @p windowId (called when unsnapped/floated).
-    void clearEnforcedSnapTargetById(const QString& windowId);
-
     /// Access the compositor bridge (for shared code that needs compositor-agnostic window ops)
     ICompositorBridge* compositorBridge() const
     {
@@ -3538,20 +3544,29 @@ private:
     PhosphorRules::RuleSet m_decorationExclusionRuleSet;
     PhosphorRules::RuleEvaluator m_decorationExclusionEvaluator{m_decorationExclusionRuleSet};
 
-    // SnapToZone rule slice of the unified Rule store, refreshed at
-    // loadRuleAnimationsFromDbus. Drives open-time maximize hand-back and the
-    // continuous geometry watchdog for windows snapped by a SnapToZone rule.
-    PhosphorRules::RuleSet m_snapZoneRuleSet;
-    PhosphorRules::RuleEvaluator m_snapZoneRuleEvaluator{m_snapZoneRuleSet};
-
-    struct EnforcedSnapTarget
+    // The placement lock of each window that an engine placed: the target of
+    // its latest placement command and the lock state for that command. Kept
+    // for every placed window, so that a KeepPlacement rule added later applies
+    // from the window's current placement. Removed at windowDeleted.
+    struct PlacementLockEntry
+    {
+        PlacementLockDecisions::State state;
+        bool checkPending = false;
+    };
+    QHash<const KWin::EffectWindow*, PlacementLockEntry> m_placementLocks;
+    // Set while the lock puts a window back, so that recordPlacementLock does
+    // not take the put-back for a new command and refill the budget.
+    bool m_placementLockReasserting = false;
+    // A nudge that found its window minimized or on another desktop or
+    // activity, where KWin does not tile it. It runs when the window shows,
+    // while its command is still the latest (retryDeferredNudge).
+    struct DeferredNudge
     {
         QRect target;
-        qint64 lastReapplyMs = 0;
-        int consecutiveReapplies = 0;
-        bool pendingCheck = false;
+        QSize committedBefore;
+        quint64 commandStamp = 0;
     };
-    QHash<const KWin::EffectWindow*, EnforcedSnapTarget> m_enforcedSnapTargets;
+    QHash<KWin::EffectWindow*, DeferredNudge> m_deferredNudges;
     // The windows in the KWin quick tile of scheduleWaylandTileResizeNudge, for
     // its 120 ms. The nudge takes the tile off at the end, also after a newer
     // command. Until then the queued requestedTileChanged handler of the strip

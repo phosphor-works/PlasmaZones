@@ -510,6 +510,13 @@ std::optional<qreal> resolveScrollFactor(const PhosphorRules::ResolvedActions& r
     return factor;
 }
 
+bool resolveKeepPlacement(const PhosphorRules::ResolvedActions& resolved)
+{
+    static const QString kKeepPlacementSlot = QString(PhosphorRules::ActionSlot::KeepPlacement);
+    const auto action = resolved.slot(kKeepPlacementSlot);
+    return action && action->params.value(PhosphorRules::ActionParam::Value).toBool(false);
+}
+
 bool ruleCarriesLiveEffectAction(const PhosphorRules::Rule& rule)
 {
     // The action walk is rule semantics and lives in phosphor-rules; this

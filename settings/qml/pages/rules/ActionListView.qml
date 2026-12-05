@@ -157,8 +157,6 @@ ColumnLayout {
     /// the first-visible-index scan below; two copies would drift and a drift
     /// here silently misaligns the THEN column against the WHEN tree.
     function _paramVisible(param, action) {
-        if (param.key === "enforceGeometry")
-            return action && action[param.key] === true;
         if (param.kind !== "zoneOrdinals" && param.kind !== "zoneNames")
             return true;
         return root._validZoneTargets(param, action).length > 0;

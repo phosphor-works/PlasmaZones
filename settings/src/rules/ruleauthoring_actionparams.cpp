@@ -230,9 +230,6 @@ QString paramLabel(const QString& type, const QString& key)
     if (type == ActionType::SnapToZone && key == ActionParam::ZoneNames) {
         return PhosphorI18n::tr("Zone names");
     }
-    if (type == ActionType::SnapToZone && key == ActionParam::EnforceGeometry) {
-        return PhosphorI18n::tr("Lock window to zone");
-    }
     // Unsnapped-position restore override (window-domain, single bool value).
     // off is not inert: it force-suppresses restore for matched windows,
     // overriding the per-engine restore-on-login setting, so the off meaning
@@ -251,6 +248,9 @@ QString paramLabel(const QString& type, const QString& key)
     }
     if (type == ActionType::SetWindowLayer && key == ActionParam::Value) {
         return PhosphorI18n::tr("Layer");
+    }
+    if (type == ActionType::KeepPlacement && key == ActionParam::Value) {
+        return PhosphorI18n::tr("Put the window back when it changes its own size or position (off = don't)");
     }
     if (type == ActionType::ScrollFactor && key == ActionParam::Value) {
         // The descriptor is `percent` with scale 0.01, so the editor shows 75
@@ -418,15 +418,15 @@ QString paramHint(const QString& type, const QString& key)
             "Zone names like “Editor, Terminal”, found in whichever layout is active. "
             "Give numbers, names, or both.");
     }
-    if (type == ActionType::SnapToZone && key == ActionParam::EnforceGeometry) {
-        return PhosphorI18n::tr(
-            "Re-snap automatically if the window resizes, moves, or maximizes itself. "
-            "Yields to fullscreen and manual float/unsnap.");
-    }
     if (type == ActionType::RouteToWorkspace && key == ActionParam::TargetWorkspaceName) {
         return PhosphorI18n::tr(
             "The rule follows this workspace when you rename it. If you remove the workspace, the "
             "rule does nothing until a workspace with the same name is declared again.");
+    }
+    if (type == ActionType::KeepPlacement && key == ActionParam::Value) {
+        return PhosphorI18n::tr(
+            "Works in snapping, autotiling and scrolling. After a move or resize that you make, the window "
+            "stays where you put it until it is placed again.");
     }
     if (type == ActionType::OverrideOverlayShader && key == ActionParam::LayoutId) {
         return PhosphorI18n::tr(

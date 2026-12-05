@@ -241,16 +241,11 @@ void PlasmaZonesEffect::setupWindowConnections(KWin::EffectWindow* w)
                     pushRestoreRect(window);
                 }
                 m_tilingHandler->cancelAxisOnlyMaximize(window);
-                if ((horizontal || vertical) && !m_daemonGate.inGeometryApply
-                    && m_enforcedSnapTargets.contains(window)) {
-                    scheduleSnapGeometryWatchdogCheck(window, "axisMaximized");
-                }
+                notePlacementLockFrame(window);
                 return;
             }
             m_shaderManager.m_lastFullyMaximized.insert(window, fullyMaximized);
-            if (fullyMaximized && !m_daemonGate.inGeometryApply && m_enforcedSnapTargets.contains(window)) {
-                scheduleSnapGeometryWatchdogCheck(window, "fullMaximized");
-            }
+            notePlacementLockFrame(window);
             // IsMaximized is a matchable rule field with the same
             // cache-key staleness as IsMinimized (see the minimizedChanged
             // metadata lambda below) — invalidate on the genuine
@@ -451,15 +446,18 @@ void PlasmaZonesEffect::setupWindowConnections(KWin::EffectWindow* w)
     // and the overwhelming majority of windows firing these are not fullscreen
     // and cannot move the answer. The refresh's own set comparison then makes a
     // no-change call cost one compare.
+    // The same two edges show a window whose Wayland nudge waited for it.
     connect(w, &KWin::EffectWindow::minimizedChanged, this, [this, w]() {
         if (w->isFullScreen()) {
             refreshFullscreenSuppression();
         }
+        retryDeferredNudge(w);
     });
     connect(w, &KWin::EffectWindow::windowDesktopsChanged, this, [this, w]() {
         if (w->isFullScreen()) {
             refreshFullscreenSuppression();
         }
+        retryDeferredNudge(w);
     });
     // Moving to another monitor changes which output the gate covers, and the
     // set is derived positionally so nothing else re-derives it. A separate
@@ -754,10 +752,7 @@ void PlasmaZonesEffect::setupWindowConnections(KWin::EffectWindow* w)
             if (!m_daemonGate.inGeometryApply && !m_scrollOfferedColumn.isEmpty()) {
                 readColumnAnswer(safeW.data(), windowId);
             }
-            if (!m_daemonGate.inGeometryApply && !safeW->isUserMove() && !safeW->isUserResize()
-                && m_enforcedSnapTargets.contains(safeW.data())) {
-                scheduleSnapGeometryWatchdogCheck(safeW.data(), "frameChanged");
-            }
+            notePlacementLockFrame(safeW.data());
             // Body 0 — deferred maximize-morph completion. The maximize
             // state edge above arms this entry when it fires before the
             // client has committed the new size (see PendingMaximizeMorph);
@@ -1189,6 +1184,12 @@ void PlasmaZonesEffect::readColumnAnswer(KWin::EffectWindow* w, const QString& w
     // iterator-critical.
     const auto found = m_scrollOfferedColumn.constFind(windowId);
     if (found == m_scrollOfferedColumn.constEnd() || !w || w->isDeleted()) {
+        return;
+    }
+    // A window that the placement lock holds in its column took the column
+    // once. A size of its own after that is not its answer: the lock puts it
+    // back, and reads it here only after its budget is spent.
+    if (placementLockHolds(w)) {
         return;
     }
     const ScrollOfferedColumn offer = *found;

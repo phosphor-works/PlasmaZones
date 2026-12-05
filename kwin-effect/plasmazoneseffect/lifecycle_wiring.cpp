@@ -507,6 +507,16 @@ void PlasmaZonesEffect::connectWindowAndScreenSignals()
     // struts too.
     connect(KWin::effects, &KWin::EffectsHandler::desktopChanged, m_screenChangeHandler.get(),
             &ScreenChangeHandler::scheduleClientAreaReport);
+    // A desktop or activity switch shows the windows whose Wayland nudge
+    // waited for them (retryDeferredNudge). The list is empty almost always.
+    const auto retryDeferredNudges = [this]() {
+        const QList<KWin::EffectWindow*> waiting = m_deferredNudges.keys();
+        for (KWin::EffectWindow* w : waiting) {
+            retryDeferredNudge(w);
+        }
+    };
+    connect(KWin::effects, &KWin::EffectsHandler::desktopChanged, this, retryDeferredNudges);
+    connect(KWin::effects, &KWin::EffectsHandler::currentActivityChanged, this, retryDeferredNudges);
 
     // Border overlays are built only for current-desktop windows (markWindowSnapped
     // and updateAllDecorations both gate on isOnCurrentDesktop), so the overlay for a
@@ -1024,7 +1034,8 @@ void PlasmaZonesEffect::connectWindowAndScreenSignals()
         // make the next defer for a recycled address disconnect a replay that
         // belongs to the new window.
         m_deferredGeometryReplay.remove(w);
-        m_enforcedSnapTargets.remove(w);
+        m_placementLocks.remove(w);
+        m_deferredNudges.remove(w);
         m_waylandTileNudgeActive.remove(w);
         // Command stamp: bounded, and a recycled address starts with no stamp.
         m_daemonGate.commandStamps.forget(w);

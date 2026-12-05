@@ -120,10 +120,6 @@ void PlasmaZonesEffect::wireMetadataHandlers(KWin::EffectWindow* w)
             if (!m_decorationExclusionRuleSet.isEmpty()) {
                 m_decorationExclusionEvaluator.clearCache();
             }
-            // The SnapToZone slice for the geometry lock matches on the same fields.
-            if (!m_snapZoneRuleSet.isEmpty()) {
-                m_snapZoneRuleEvaluator.clearCache();
-            }
             // The cache drop alone revives nothing: appearance slots (opacity,
             // tint, border colour) bake into the decoration at
             // updateWindowDecoration time, and the stacking layer is

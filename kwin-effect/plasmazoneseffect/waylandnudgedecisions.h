@@ -21,6 +21,11 @@ namespace PlasmaZones::WaylandNudgeDecisions {
 /// still count as the target size.
 inline constexpr int SizeMatchPx = 2;
 
+/// How far a committed frame position may differ from the target, on each
+/// axis, and still count as the target position: the rounding of a frame at a
+/// fractional scale.
+inline constexpr int OriginMatchPx = 1;
+
 /// How far a committed frame may differ from the frame before the placement
 /// and still count as a refusal. A title bar or a border that the placement
 /// takes off or puts on changes the frame by this much.
@@ -32,6 +37,7 @@ enum class Verdict {
     None, ///< nothing: the window took its target, or it answers with a size of its own
     Reanchor, ///< the window has the target size at another position: move it to the target
     Nudge, ///< the window refused the size: send it again with a tiled state
+    Defer, ///< the window refused the size while it is hidden: nudge it when it shows
 };
 
 /// The inputs that the caller reads from the window.
@@ -45,12 +51,19 @@ struct Window
     bool kwinTileHeld = false; ///< KWin holds a tile request for the window
     bool resizable = true; ///< KWin lets the window change its size (KWin::Window::isResizable)
     QSize constrainedTarget; ///< the target size after the client's minimum and maximum sizes
+    bool shown = true; ///< not minimized, and on the current desktop and activity
 };
 
 /// Whether @p a and @p b are the same size within SizeMatchPx on each axis.
 inline bool sameSize(const QSize& a, const QSize& b)
 {
     return qAbs(a.width() - b.width()) <= SizeMatchPx && qAbs(a.height() - b.height()) <= SizeMatchPx;
+}
+
+/// Whether @p a and @p b are the same position within OriginMatchPx on each axis.
+inline bool sameOrigin(const QPoint& a, const QPoint& b)
+{
+    return qAbs(a.x() - b.x()) <= OriginMatchPx && qAbs(a.y() - b.y()) <= OriginMatchPx;
 }
 
 /// The verdict for @p w.
@@ -68,17 +81,21 @@ inline bool sameSize(const QSize& a, const QSize& b)
 /// refusal as a fixed size, so without the nudge such a client never fills its
 /// tile. The caller arms the centring again, so the pass centres the window
 /// again if it also refuses the tiled configure.
+///
+/// KWin does not tile a minimized window, or one that is not on the current
+/// desktop and activity (Tile::manage), so the nudge for such a window waits
+/// until it shows.
 inline Verdict verdict(const Window& w)
 {
     if (sameSize(w.committed, w.target)) {
-        return w.committedOrigin != w.targetOrigin ? Verdict::Reanchor : Verdict::None;
+        return sameOrigin(w.committedOrigin, w.targetOrigin) ? Verdict::None : Verdict::Reanchor;
     }
     const bool refused = qAbs(w.committed.width() - w.before.width()) <= RefusedWidthSlackPx
         && qAbs(w.committed.height() - w.before.height()) <= RefusedHeightSlackPx;
     if (!refused || w.kwinTileHeld || !w.resizable || !sameSize(w.constrainedTarget, w.target)) {
         return Verdict::None;
     }
-    return Verdict::Nudge;
+    return w.shown ? Verdict::Nudge : Verdict::Defer;
 }
 
 } // namespace PlasmaZones::WaylandNudgeDecisions

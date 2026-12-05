@@ -102,7 +102,6 @@ void SnapHandler::clearWindowSnapped(const QString& windowId)
     }
     TilingStateHelpers::removeFromAllScreens(m_border, windowId);
     m_restartSnapCandidates.remove(windowId);
-    m_effect->clearEnforcedSnapTargetById(windowId);
     // The desktop-arrival park is deliberately NOT dropped here, unlike in
     // markWindowSnapped. Unsnapping answers where the window sits in the CURRENT
     // desktop's layout; it says nothing about a window still travelling to
@@ -183,7 +182,6 @@ void SnapHandler::onWindowClosed(const QString& windowId)
     // entry / shader redirect and the title bar dies with the window).
     TilingStateHelpers::removeFromAllScreens(m_border, windowId);
     m_restartSnapCandidates.remove(windowId);
-    m_effect->clearEnforcedSnapTargetById(windowId);
     // A dead window's park would otherwise sit in the set until some later
     // desktop switch happened to notice its id has no live window.
     cancelDesktopArrivalRestore(windowId);

@@ -147,6 +147,7 @@ set(plasmazones_effect_SRCS
     plasmazoneseffect/rule_invalidation.cpp
     plasmazoneseffect/drag_snap.cpp
     plasmazoneseffect/window_geometry_apply.cpp
+    plasmazoneseffect/window_placement_lock.cpp
     plasmazoneseffect/drag_end.cpp
     plasmazoneseffect/input_filter.cpp
     plasmazoneseffect/input_filter.h

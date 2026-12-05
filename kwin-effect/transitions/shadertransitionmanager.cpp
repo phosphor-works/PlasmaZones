@@ -80,12 +80,13 @@ void ShaderTransitionManager::rebuildEffectVerdictRuleSet()
 {
     m_effectVerdictRuleSet.setRules(m_effectVerdictRules);
 
-    // The two verdict presence gates live here, not in the animation rebuild:
-    // an OpenFullscreen / ScrollFactor rule is admitted to the VERDICT set, so
-    // scanning the animation list for them would answer false for every
-    // verdict-only rule and permanently disable both features.
+    // The verdict presence gates live here, not in the animation rebuild: an
+    // OpenFullscreen / ScrollFactor / KeepPlacement rule is admitted to the
+    // VERDICT set, so scanning the animation list for them would answer false
+    // for every verdict-only rule and permanently disable the three features.
     m_hasOpenFullscreenRules = false;
     m_hasScrollFactorRules = false;
+    m_hasKeepPlacementRules = false;
     for (const PhosphorRules::Rule& rule : m_effectVerdictRules) {
         if (!rule.enabled) {
             continue;
@@ -95,10 +96,9 @@ void ShaderTransitionManager::rebuildEffectVerdictRuleSet()
                 m_hasOpenFullscreenRules = true;
             } else if (action.type == PhosphorRules::ActionType::ScrollFactor) {
                 m_hasScrollFactorRules = true;
+            } else if (action.type == PhosphorRules::ActionType::KeepPlacement) {
+                m_hasKeepPlacementRules = true;
             }
-        }
-        if (m_hasOpenFullscreenRules && m_hasScrollFactorRules) {
-            break;
         }
     }
 }

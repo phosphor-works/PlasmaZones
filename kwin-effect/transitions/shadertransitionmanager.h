@@ -237,6 +237,15 @@ public:
         return m_hasOpenFullscreenRules;
     }
 
+    /// True when at least one enabled rule carries a `KeepPlacement` action.
+    /// Gates the effect's placement lock, so that a session with no such rule
+    /// schedules no check on a frame change. Recomputed by
+    /// `rebuildEffectVerdictRuleSet()` on every rule-set change.
+    bool hasKeepPlacementRules() const
+    {
+        return m_hasKeepPlacementRules;
+    }
+
     /// True when at least one enabled rule carries a `ScrollFactor` action.
     /// Gates the input filter's per-axis-event resolve so a session with no
     /// such rule pays two pointer reads per wheel tick instead of a rule
@@ -490,6 +499,8 @@ private:
     bool m_hasOpenFullscreenRules = false;
     // Same shape for ScrollFactor, over the verdict list. See hasScrollFactorRules().
     bool m_hasScrollFactorRules = false;
+    // Same shape for KeepPlacement, over the verdict list. See hasKeepPlacementRules().
+    bool m_hasKeepPlacementRules = false;
 
     // ═══════════════════════════════════════════════════════════════════════════
     // Texture Cache

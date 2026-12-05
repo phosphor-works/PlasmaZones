@@ -181,6 +181,12 @@ QString actionDescription(const QString& type)
             "Scales mouse wheel and touchpad scrolling speed inside matching windows. Below 100% "
             "slows it down and above 100% speeds it up.");
     }
+    if (type == ActionType::KeepPlacement) {
+        return PhosphorI18n::tr(
+            "Keeps a matching window in the zone, tile or column where it was placed. When the window changes "
+            "its own size or position, or maximizes itself, it goes back. A move or resize that you make "
+            "stays.");
+    }
     // ── Animation and decoration overrides (window) ──
     if (type == ActionType::OverrideAnimationShader) {
         return PhosphorI18n::tr(
