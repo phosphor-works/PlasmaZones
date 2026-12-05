@@ -91,7 +91,7 @@ add_test(NAME test_settings_edits COMMAND test_settings_edits)
 # The Rendering section of the General page: the GPU picker rows and the
 # startup snapshots, over HostSettings.
 add_executable(test_host_rendering pages/test_host_rendering.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/pages/generalpagecontroller.cpp
+    ${PROJECT_SOURCE_DIR}/settings/src/pages/hostrendering.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/utils/gpudevicelist.cpp)
 target_link_libraries(test_host_rendering PRIVATE Qt6::Test Qt6::Core plasmazones_core)
 add_test(NAME test_host_rendering COMMAND test_host_rendering)

@@ -103,6 +103,7 @@ class NamedWorkspaces;
 #include "services/settingssession.h"
 #include "pages/pagetopology.h"
 #include "pages/generalpagecontroller.h"
+#include "pages/hostrendering.h"
 #include "pages/profilepagecontroller.h"
 #include "pages/snappingtriggers.h"
 #include "pages/overlayspagecontroller.h"
@@ -391,6 +392,8 @@ private:
     /// the startup snapshots, the GPU list, the slider bounds and the cava
     /// probe).
     GeneralPageController* m_generalController = nullptr;
+    /// The Rendering section of the General page, the `rendering` part.
+    HostRendering* m_hostRendering = nullptr;
     ConfigPage* m_generalPage = nullptr;
     /// Parented to m_owner so Qt manages lifetime. Every consumer is also a child
     /// of m_owner, and `~QObject` deletes children in INSERTION order

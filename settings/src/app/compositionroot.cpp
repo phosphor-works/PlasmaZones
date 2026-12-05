@@ -301,8 +301,8 @@ CompositionRoot::CompositionRoot()
             // The freshly started daemon has just read the current rendering
             // config, so the General page's "restart required" banner must
             // stop comparing against the values this app started with.
-            if (m_generalController) {
-                m_generalController->rebaselineStartupSnapshots();
+            if (m_hostRendering) {
+                m_hostRendering->rebaselineStartupSnapshots();
             }
             // Daemon just came online — reload all D-Bus-dependent data.
             // LayoutStore::scheduleLoad() and ScreenHelper::refreshScreens()
@@ -686,13 +686,15 @@ CompositionRoot::CompositionRoot()
     // completion before any of this ctor body does. Declaration position has
     // nothing to do with it — m_localRuleStore is the first member, and says
     // so itself).
-    m_generalController = new GeneralPageController(m_hostSettings, &m_owner);
+    m_generalController = new GeneralPageController(&m_owner);
+    m_hostRendering = new HostRendering(m_hostSettings, &m_owner);
     // Its keys are Q_PROPERTY on Settings, and the two HostSettings keys reach
     // dirty tracking through Settings::hostValueChanged, so no changed() of
     // this page is connected.
     m_generalPage =
         new ConfigPage(QStringLiteral("general"), *m_settingsValues, generalPageEntries(),
                        {{QStringLiteral("general"), QVariant::fromValue<QObject*>(m_generalController)},
+                        {QStringLiteral("rendering"), QVariant::fromValue<QObject*>(m_hostRendering)},
                         {QStringLiteral("daemon"), QVariant::fromValue<QObject*>(m_appState->daemon())},
                         {QStringLiteral("view"), QVariant::fromValue<QObject*>(m_appState->view())},
                         {QStringLiteral("edits"), QVariant::fromValue<QObject*>(m_appState->edits())},

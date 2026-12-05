@@ -14,21 +14,18 @@
 
 namespace PlasmaZones {
 
-class HostSettings;
-
 /// Q_PROPERTY surface for the "General" settings page.
 ///
-/// Owns the startup-time rendering-backend and GPU-device snapshots that keep
-/// the "restart required" InlineMessage visible across page navigation (the
-/// backend picker's options come from the page data and the schema, through
-/// ConfigPage::options), the enumerated GPU list for the rendering-device
-/// picker, the CONSTANT bounds of the Shader Effects and Audio Spectrum
+/// Owns the CONSTANT bounds of the Shader Effects and Audio Spectrum
 /// sliders with a one-shot `cavaAvailable` probe, plus the snap-side
 /// window-filtering bounds that the shared WindowFilterCard reads. The
 /// decoration-side and animation-side filtering bounds come from the page
 /// data of the pages that host them (windowAppearancePageEntries,
 /// animationsGeneralPageEntries), and the stagger and minimum-distance bounds
 /// from the `animationConstants` part of Animations > General.
+///
+/// The Rendering section is the `rendering` part (HostRendering), a
+/// `plasmazones` extension of this `placement` page.
 ///
 /// Import/export of the full config stays on SettingsTransfer — those are
 /// top-level app actions that touch every page, not a "General" concern.
@@ -41,20 +38,6 @@ class HostSettings;
 class GeneralPageController : public QObject
 {
     Q_OBJECT
-
-    Q_PROPERTY(QString startupRenderingBackend READ startupRenderingBackend NOTIFY startupSnapshotsChanged)
-    Q_PROPERTY(QString startupGpuDevice READ startupGpuDevice NOTIFY startupSnapshotsChanged)
-
-    // {text, value} rows for the GPU picker: "auto" first, then the
-    // machine's GPUs from DRM render-node enumeration (GpuDeviceList,
-    // enumerated once per process — a GPU hot-plugged mid-session appears
-    // after the settings app restarts). A stored value that no longer
-    // matches any present GPU (card removed, config copied from another
-    // machine) is appended as a synthetic "Unavailable device" row so the
-    // combo can still display the persisted selection; the row is rebuilt on
-    // every gpuDeviceChanged so external writes stay displayable and the
-    // synthetic row disappears once a present device is selected.
-    Q_PROPERTY(QVariantList availableGpus READ availableGpus NOTIFY availableGpusChanged)
 
     // Shader Effects + Audio Spectrum slider bounds. Frame rate and the
     // audio spectrum drive every shader category, so these cards live on the
@@ -90,32 +73,7 @@ class GeneralPageController : public QObject
     Q_PROPERTY(int minimumWindowHeightMax READ minimumWindowHeightMax CONSTANT)
 
 public:
-    /// Reference parameter, not pointer: the ISettings instance is required
-    /// at construction time (to snapshot the current rendering backend) and
-    /// must not be null. Taking it by reference makes the precondition a
-    /// compile-time guarantee. ISettings (not the concrete Settings) per
-    /// CLAUDE.md so unit tests can stub.
-    explicit GeneralPageController(HostSettings& settings, QObject* parent = nullptr);
-
-    /// Re-snapshot the startup backend/GPU values from the live settings.
-    /// The composition root calls this on the daemon's running rising edge:
-    /// a freshly started daemon has just read the current config, so the
-    /// "restart required" banner must stop comparing against the values the
-    /// SETTINGS APP started with.
-    void rebaselineStartupSnapshots();
-
-    QString startupRenderingBackend() const
-    {
-        return m_startupRenderingBackend;
-    }
-    QString startupGpuDevice() const
-    {
-        return m_startupGpuDevice;
-    }
-    QVariantList availableGpus() const
-    {
-        return m_availableGpus;
-    }
+    explicit GeneralPageController(QObject* parent = nullptr);
 
     int shaderFrameRateMin() const
     {
@@ -195,31 +153,7 @@ public:
         return ConfigDefaults::minimumWindowHeightMax();
     }
 
-Q_SIGNALS:
-    /// Both startup snapshots were re-baselined (daemon restart observed).
-    void startupSnapshotsChanged();
-    /// The GPU picker rows changed (external gpuDevice write added or
-    /// removed the synthetic "Unavailable device" row).
-    void availableGpusChanged();
-
-private Q_SLOTS:
-    /// Rebuild the picker rows from the cached enumeration + the current
-    /// stored value. Connected to HostSettings::gpuDeviceChanged.
-    void rebuildAvailableGpus();
-
 private:
-    HostSettings& m_settings;
-
-    /// Backend / GPU values at controller construction (re-baselined on
-    /// daemon restart). Survive page recreation so the "restart required"
-    /// InlineMessage stays visible after navigating away and back.
-    QString m_startupRenderingBackend;
-    QString m_startupGpuDevice;
-
-    /// Raw GpuDeviceList::enumerate() result, cached once per process.
-    QVariantList m_enumeratedGpus;
-    QVariantList m_availableGpus;
-
     /// cava executable lookup, done once at construction.
     bool m_cavaAvailable = false;
 };
