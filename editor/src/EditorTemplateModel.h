@@ -122,7 +122,7 @@ public:
     /**
      * @brief The template-authoring bounds and vocabularies the QML binds.
      *
-     * The editor-process sibling of SettingsController::scrollingConstants(),
+     * The editor-process sibling of PlasmaZones::scrollingConstants() in the settings app,
      * trimmed to the keys the template canvas and panel read. Same key
      * spellings as the settings-side map so form logic stays portable
      * between the two processes.

@@ -38,7 +38,7 @@ Kirigami.Dialog {
 
     /// The RuleController — passed through to the body.
     required property var controller
-    /// The SettingsController bridge — passed through to the body.
+    /// The page controller, passed through to the body.
     required property var appSettings
     /// Working copy of the rule being edited. Set via `openFor`. The body
     /// mutates it in place; Cancel discards by simply closing the dialog

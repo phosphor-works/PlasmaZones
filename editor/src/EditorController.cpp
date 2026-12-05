@@ -109,7 +109,7 @@ EditorController::EditorController(QObject* parent)
     // Debounce the 5 signals through a 50 ms single-shot timer so a
     // typical editor save (layoutChanged + layoutListChanged back-to-back)
     // only triggers one reloadLocalLayouts() pass. Mirrors the
-    // SettingsController::m_layoutLoadTimer pattern.
+    // LayoutStore::m_loadTimer pattern of the settings app.
     m_layoutReloadTimer.setSingleShot(true);
     m_layoutReloadTimer.setInterval(50);
     connect(&m_layoutReloadTimer, &QTimer::timeout, this, &EditorController::reloadLocalLayouts);
@@ -127,7 +127,7 @@ EditorController::EditorController(QObject* parent)
     // A subscription that returns false leaves the editor on a stale snapshot
     // with nothing to say so. Accumulate the misses and report them in one
     // line at the end of the wiring, the same batched shape as
-    // SettingsController::wireDaemonSubscriptions: when the daemon is not up
+    // the settings app's CompositionRoot constructor: when the daemon is not up
     // at construction they all fail together, and one summary reads far
     // better than seven scattered warnings.
     QStringList failedSubscriptions;

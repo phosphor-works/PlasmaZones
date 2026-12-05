@@ -34,7 +34,7 @@
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
 
-/// The page as SettingsController builds it. Not in an anonymous namespace:
+/// The page as the composition root builds it. Not in an anonymous namespace:
 /// the test class (with external linkage) captures it.
 struct OverlaysAppearancePage
 {

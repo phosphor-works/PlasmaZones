@@ -26,8 +26,8 @@
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 
-#include "controller/settingsedits.h"
-#include "controller/settingscontroller_pagekeys.h"
+#include "services/settingsedits.h"
+#include "pages/pagekeys.h"
 #include "pages/animationspagecontroller.h"
 #include "pages/placementorder.h"
 #include "pages/profilepagecontroller.h"
@@ -132,6 +132,14 @@ void SettingsSession::subscribeToDaemon(QStringList& failed)
                           this, SLOT(onDaemonReady()), failed);
     DaemonDBus::subscribe(QString(PhosphorProtocol::Service::Interface::Rules), QStringLiteral("rulesChanged"), this,
                           SLOT(reloadLocalRuleStore(bool)), failed);
+    DaemonDBus::subscribe(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
+                          QStringLiteral("quickLayoutSlotsChanged"), this, SIGNAL(quickLayoutSlotsChanged()), failed);
+}
+
+void SettingsSession::markQuickLayoutSlotsEdited()
+{
+    setNeedsSave(true);
+    Q_EMIT quickLayoutSlotsChanged();
 }
 
 void SettingsSession::reloadLocalRuleStore(bool persisted)
@@ -169,7 +177,7 @@ void SettingsSession::adoptOnDiskState()
     // Rules are owned by the daemon (rules.json); re-fetch the daemon's
     // authoritative set, dropping staged edits. Async: the reply handler
     // re-derives dirty through the permanent revertFinished listener in
-    // settingscontroller.cpp.
+    // app/compositionroot.cpp.
     if (m_s.rules)
         m_s.rules->revert();
     m_s.screens->refreshScreens();
@@ -296,7 +304,7 @@ void SettingsSession::save()
     // RuleController and AnimationsPageController are registered
     // as their own StagingDomains and the framework's applyAllAsync
     // walks them directly. Both registrations happen in
-    // settingscontroller_pageregistration.cpp and route through
+    // app/compositionroot_pages.cpp and route through
     // trackDomain() (which connects dirtyChanged + appends the
     // controller to m_domains): RuleController via regPage(...) →
     // ApplicationController::registerPage(...), and AnimationsPageController
@@ -574,7 +582,7 @@ void SettingsSession::defaults()
     // fire-and-forget, so rules.json still holds the pre-reset content at this
     // point and a load() now would re-read exactly what is already in memory. The
     // daemon's rulesChanged broadcast is what carries the rewrite back, through
-    // reloadLocalRuleStore (wired in settingscontroller_dbuswire.cpp), and the
+    // reloadLocalRuleStore (wired in subscribeToDaemon), and the
     // RuleStoreWatcher covers the file for a session with no daemon at all — a
     // session where this reset never reaches the daemon either.
     if (m_s.rules) {

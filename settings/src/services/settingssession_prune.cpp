@@ -15,7 +15,7 @@
 #include "settingssession.h"
 #include "common/engineruntimenamespace.h"
 
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 
 #include <PhosphorEngineRuntime/SettingsInterfaces.h>
 #include "pages/namedworkspaces.h"

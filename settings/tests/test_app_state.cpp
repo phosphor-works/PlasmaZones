@@ -7,7 +7,7 @@
  *        of stateless helpers, and the shell that reads them.
  *
  * Each slice forwards its reads and its actions to the functions that
- * SettingsController gives it, except WhatsNew, which owns the release
+ * The composition root gives it, except WhatsNew, which owns the release
  * history. These cases drive the slices with fakes and plain data, test the
  * functions that make the history, and
  * check that the shell (Main.qml) and the dialogs that it hosts read the
@@ -471,7 +471,8 @@ private Q_SLOTS:
     /// slices that hold the registry follow its signals themselves.
     void controller_forwardsTheSessionSignals()
     {
-        const QString ctor = readSource("settings/src/controller/settingscontroller.cpp");
+        // Simplified, so that a connection that clang-format wraps still matches.
+        const QString ctor = readSource("settings/src/app/compositionroot.cpp").simplified();
         for (const char* forward :
              {"&SettingsSession::pageResetFailed, m_appState->edits(), &EditActions::resetFailed",
               "&SettingsSession::pageDiscardFailed, m_appState->edits(), &EditActions::discardFailed",

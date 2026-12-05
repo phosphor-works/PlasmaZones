@@ -46,7 +46,7 @@ QString layoutLookupKey(const QString& id)
 /// @p screenLookup and @p activityLookup resolve the opaque ScreenId /
 /// Activity UUID values to friendly names; an empty lookup is treated as
 /// "identity" so the function stays usable in code paths that have not yet
-/// wired the SettingsController-backed resolvers.
+/// wired the resolvers of the composition root.
 QString leafLabel(const MatchExpression::Predicate& predicate, const RuleModel::LabelLookup& screenLookup,
                   const RuleModel::LabelLookup& activityLookup, const RuleModel::LabelLookup& zoneLookup,
                   const RuleModel::LabelLookup& layoutLookup, const RuleModel::LabelLookup& tilingAlgorithmLookup,
@@ -54,7 +54,7 @@ QString leafLabel(const MatchExpression::Predicate& predicate, const RuleModel::
 {
     // Pick the lookup matching the leaf's field. An empty lookup degenerates
     // to identity so this stays usable from code paths that have not yet
-    // wired the SettingsController-backed resolvers.
+    // wired the resolvers of the composition root.
     const RuleModel::LabelLookup* lookup = nullptr;
     if (predicate.field == Field::ScreenId) {
         lookup = &screenLookup;

@@ -16,7 +16,7 @@ namespace PlasmaZones {
 /// a method of @p receiver that takes no arguments. These signals are the
 /// NOTIFY signal of each Q_PROPERTY of Settings, and hostValueChanged for the
 /// keys that the host declares (HostSettings), which have no Q_PROPERTY on
-/// Settings. SettingsController marks the page of an edit dirty through it.
+/// Settings. SettingsSession marks the page of an edit dirty through it.
 void connectSettingsEdits(Settings& settings, QObject* receiver, const QMetaMethod& sink);
 
 } // namespace PlasmaZones

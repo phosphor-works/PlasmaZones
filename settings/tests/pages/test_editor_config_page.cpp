@@ -32,7 +32,7 @@
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
 
-/// The Editor page as SettingsController builds it. Not in an anonymous
+/// The Editor page as the composition root builds it. Not in an anonymous
 /// namespace: the test class (with external linkage) captures it in lambdas.
 struct EditorPage
 {
@@ -179,7 +179,7 @@ private Q_SLOTS:
     }
 
     /// The page reports clean, as every page of the app does: the dirty mark
-    /// of the Editor page is SettingsController's, from the same data.
+    /// of the Editor page is SettingsSession's, from the same data.
     void staging_isTheApps()
     {
         IsolatedConfigGuard guard;

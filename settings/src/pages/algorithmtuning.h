@@ -58,7 +58,7 @@ public:
     /// Persist a custom param, coercing the value to the declared type
     /// (`number` clamps to min/max, `enum` validates options). Emits
     /// `customParamChanged(algorithmId, paramName)` on successful write;
-    /// `changed()` drives page dirty tracking via SettingsController.
+    /// `changed()` drives page dirty tracking via SettingsSession.
     Q_INVOKABLE void setCustomParam(const QString& algorithmId, const QString& paramName, const QVariant& value);
 
     /// Per-algorithm built-in tuning (split ratio, master count, max windows).
@@ -86,8 +86,8 @@ Q_SIGNALS:
     void perAlgorithmSettingsChanged();
     void customParamChanged(const QString& algorithmId, const QString& paramName);
 
-    /// A write here changed the per-algorithm map. SettingsController
-    /// connects it to its dirty tracking.
+    /// A write here changed the per-algorithm map. The composition root
+    /// connects it to the dirty tracking of SettingsSession.
     void changed();
 
 private:

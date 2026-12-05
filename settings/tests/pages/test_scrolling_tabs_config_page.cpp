@@ -36,7 +36,7 @@
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
 
-/// The Scrolling > Tabs page as SettingsController builds it. Not in an
+/// The Scrolling > Tabs page as the composition root builds it. Not in an
 /// anonymous namespace: the test class (with external linkage) captures it.
 struct ScrollingTabsPage
 {

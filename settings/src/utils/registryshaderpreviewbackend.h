@@ -28,7 +28,7 @@ namespace PlasmaZones {
 /// master-stack layout as a representative stand-in (see previewZones()
 /// below).
 ///
-/// Both pointers are borrowed; SettingsController owns the registry + settings
+/// Both pointers are borrowed. The composition root owns the registry and settings
 /// and outlives this backend.
 class RegistryShaderPreviewBackend : public IShaderPreviewBackend
 {

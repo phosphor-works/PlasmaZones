@@ -180,7 +180,7 @@ private Q_SLOTS:
     /// The controller gives each page the parts that its QML reads.
     void controller_givesEachPageItsParts()
     {
-        const QString ctor = readSource(QStringLiteral("settings/src/controller/settingscontroller.cpp"));
+        const QString ctor = readSource(QStringLiteral("settings/src/app/compositionroot.cpp"));
         const QList<std::pair<QString, QStringList>> expected{
             {QStringLiteral("general"),
              {QStringLiteral("daemon"), QStringLiteral("view"), QStringLiteral("edits"), QStringLiteral("transfer")}},
@@ -223,7 +223,7 @@ private Q_SLOTS:
     }
 
     /// No QML file reads the settingsController context property.
-    void qmlTree_readsNoSettingsController()
+    void qmlTree_readsNoControllerContextProperty()
     {
         QStringList readers;
         int files = 0;
@@ -242,18 +242,41 @@ private Q_SLOTS:
         QVERIFY2(readers.isEmpty(), qPrintable(readers.join(QLatin1String(", "))));
     }
 
-    /// QML does not see SettingsController: main.cpp sets no context property
-    /// for it, and it declares no property or invokable for QML.
-    void controller_isNotAQmlSurface()
+    /// The settings app has no controller class of its own. The composition root
+    /// builds and owns the services and the pages, and it is not a QObject:
+    /// it has no signal, no slot, no property and no invokable, and main.cpp
+    /// gives QML none of it. No file of the settings tree has the old name in
+    /// its path or its text, so the class cannot come back.
+    void settingsController_isGone()
     {
+        const QString oldName = QStringLiteral("Settings") + QStringLiteral("Controller");
+        const QString oldFile = oldName.toLower();
+        QStringList hits;
+        int files = 0;
+        QDirIterator it(QStringLiteral(P_SOURCE_DIR "/settings"),
+                        {QStringLiteral("*.cpp"), QStringLiteral("*.h"), QStringLiteral("*.qml"),
+                         QStringLiteral("*.js"), QStringLiteral("*.txt"), QStringLiteral("*.md")},
+                        QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QString path = it.next();
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            ++files;
+            if (path.contains(oldFile) || QString::fromUtf8(file.readAll()).contains(oldName)) {
+                hits << path.mid(qstrlen(P_SOURCE_DIR) + 1);
+            }
+        }
+        QVERIFY2(files >= 450, qPrintable(QString::number(files)));
+        QVERIFY2(hits.isEmpty(), qPrintable(hits.join(QLatin1String(", "))));
+
+        const QString header = readSource(QStringLiteral("settings/src/app/compositionroot.h"));
+        QVERIFY(header.contains(QStringLiteral("class CompositionRoot\n{")));
+        for (const char* macro : {"Q_OBJECT", "Q_GADGET", "Q_SIGNALS", "Q_SLOTS", "Q_PROPERTY(", "Q_INVOKABLE"}) {
+            QVERIFY2(!header.contains(QLatin1String(macro)), macro);
+        }
         const QString main = readSource(QStringLiteral("settings/src/main.cpp"));
-        QVERIFY(!main.isEmpty());
-        QVERIFY(!main.contains(QStringLiteral("\"settingsController\"")));
-        QVERIFY(!main.contains(QStringLiteral("QVariant::fromValue<QObject*>(&controller)")));
-        const QString header = readSource(QStringLiteral("settings/src/controller/settingscontroller.h"));
-        QVERIFY(header.contains(QStringLiteral("class SettingsController : public QObject")));
-        QVERIFY(!header.contains(QStringLiteral("Q_PROPERTY(")));
-        QVERIFY(!header.contains(QStringLiteral("Q_INVOKABLE")));
+        QVERIFY(main.contains(QStringLiteral("PlasmaZones::CompositionRoot root;")));
+        QVERIFY(!main.contains(QStringLiteral("QVariant::fromValue<QObject*>(&root)")));
     }
 };
 

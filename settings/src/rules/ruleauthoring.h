@@ -119,7 +119,7 @@ QString actionDescription(const QString& type);
 
 /// The display form of a scrolling template's name, marking it as a template
 /// rather than a plain layout. The one consumer is the ActiveLayout match
-/// options SettingsController builds (activeLayoutMatchOptions). The collapsed
+/// options SettingsCatalog builds (activeLayoutMatchOptions). The collapsed
 /// rule-list summary deliberately does NOT use it: there the value already sits
 /// behind the field label, so wrapping it reads doubled ("Active layout:
 /// Template: X").

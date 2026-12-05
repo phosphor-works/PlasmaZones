@@ -52,7 +52,7 @@ const QVariantList kEnriched{QVariantMap{{QStringLiteral("id"), QStringLiteral("
                                          {QStringLiteral("hasSystemOrigin"), true}}};
 
 /// The in-process registry, its source bundle and the template store, as
-/// SettingsController builds them.
+/// The composition root builds them.
 struct Registries
 {
     PhosphorTiles::AlgorithmRegistry algorithms{nullptr};

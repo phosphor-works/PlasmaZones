@@ -14,7 +14,7 @@ class Layout;
 /// The option lists behind the rule editor's value pickers that are built from
 /// live state rather than from the rule vocabulary: the Zone condition's zones
 /// and the running-windows picker's rows. Free functions over plain inputs, so
-/// each is unit-testable without a SettingsController or a daemon.
+/// each is unit-testable without the settings app or a daemon.
 namespace PlasmaZones::RulePickerOptions {
 
 /// One Zone-condition option per zone of every layout in @p layouts. Each entry
@@ -32,7 +32,7 @@ namespace PlasmaZones::RulePickerOptions {
 ///   - `layoutOrder` is the layout's position, so a picker grouping by layout
 ///     keeps this order.
 /// Layouts are ordered the way the settings app's layout pickers order them
-/// (by name, ignoring case; see SettingsController::sortMergedLayoutList), and
+/// (by name, ignoring case; see LayoutStore::sortMergedLayoutList), and
 /// the zones of one layout by zone number. Null layouts and zones are skipped.
 QVariantList zoneMatchOptions(const QVector<PhosphorZones::Layout*>& layouts);
 

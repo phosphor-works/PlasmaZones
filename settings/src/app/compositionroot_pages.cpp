@@ -1,20 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Page-registration methods for SettingsController:
-//   * buildApplicationController() — wires the PhosphorControl
-//     PageRegistry with PlasmaZones' settings pages and sidebar categories
-//     (the navigable leaf pages are enumerated in validPageNames()).
-//
-// What's New state lives in the sibling settingscontroller_whatsnew.cpp.
-//
-// The static sidebar topology accessors (pageGroupChildren,
-// pageOwnedConfigKeys, validPageNames) live in pages/pagetopology.cpp.
-//
-// All methods here are members of PlasmaZones::SettingsController. Same class
-// as settingscontroller.cpp, separate translation unit, no API change.
+// The page registration of CompositionRoot: buildApplicationController() fills
+// the PhosphorControl PageRegistry with the settings pages and the sidebar
+// categories. The static sidebar topology (pageGroupChildren,
+// pageOwnedConfigKeys, validPageNames) is pages/pagetopology.cpp.
 
-#include "settingscontroller.h"
+#include "app/compositionroot.h"
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/Logging.h>
@@ -26,12 +18,12 @@
 
 namespace PlasmaZones {
 
-void SettingsController::buildApplicationController()
+void CompositionRoot::buildApplicationController()
 {
     // No QObject parent: m_app is owned by its unique_ptr member. Where that
     // member sits relative to the page controllers, and so which of them
     // outlive it at teardown, is spelled out at its declaration in
-    // settingscontroller.h.
+    // app/compositionroot.h.
     m_app = std::make_unique<PhosphorControl::ApplicationController>();
 
     const QString qmlPrefix = QStringLiteral("qrc:/qt/qml/org/plasmazones/settings/qml/");
@@ -732,7 +724,7 @@ void SettingsController::buildApplicationController()
                              "affected pages will fall back instead of redirecting. See the warnings above.";
     }
 
-    // Bridge SettingsController.save/load to the framework's Apply/Cancel
+    // Bridge SettingsSession save and load to the framework's Apply/Cancel
     // (and to the global dirty flag QML chrome binds to).
     m_app->registerDomain(new SettingsStagingDomain(m_session.get(), m_pages.get(), m_app.get()));
 

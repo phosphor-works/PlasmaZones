@@ -1,14 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The SettingsController constructor and destructor — one long, ordered
-// wiring/teardown pair whose declaration-order and disconnect-before-reset
-// contracts reference each other in sequence (see the in-body banners).
-// Everything separable has already moved to the settingscontroller_*.cpp
-// siblings, the rule-label resolvers included (settingscontroller_rulelookups.cpp).
+// The CompositionRoot constructor and destructor: one long, ordered wiring and
+// teardown pair whose declaration-order and disconnect-before-reset contracts
+// refer to each other in sequence (see the in-body banners).
 
-#include "settingscontroller.h"
-#include "settingsedits.h"
+#include "app/compositionroot.h"
+#include "services/settingsedits.h"
 #include <PhosphorEngineRuntime/ConfigLogging.h>
 #include "common/engineruntimenamespace.h"
 
@@ -20,7 +18,7 @@
 #include "pages/namedworkspaces.h"
 #include "rules/rulelookups.h"
 #include "pages/pagedata.h"
-#include "settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 #include "pages/scrollingconstants.h"
 #include "pages/animationconstants.h"
 #include "pages/generalpagecontroller.h"
@@ -54,7 +52,7 @@
 #include <PhosphorProtocol/ClientHelpers.h>
 // std::make_unique<RuleStore> in the ctor needs the complete
 // type. The header forward-declares it to avoid pulling the
-// dependency graph into every consumer of SettingsController.
+// dependency graph into every consumer of this header.
 #include <PhosphorRules/RuleStore.h>
 #include <PhosphorRules/RuleStoreWatcher.h>
 
@@ -107,11 +105,6 @@
 
 namespace PlasmaZones {
 
-QVariantMap SettingsController::scrollingConstants() const
-{
-    return PlasmaZones::scrollingConstants();
-}
-
 namespace {
 
 // Materialise + register the XDG search dirs for a settings-side shader-pack
@@ -138,21 +131,16 @@ void registerXdgPackDirs(Registry* registry, const QString& subdir)
 
 } // namespace
 
-QVariantList SettingsController::layouts() const
-{
-    return m_layoutStore->layouts();
-}
-
-SettingsController::~SettingsController()
+CompositionRoot::~CompositionRoot()
 {
     // m_profilesPage is a unique_ptr member for the ordering it needs (see its
     // declaration): its ProfileStore borrows m_rulesPage, and member resets run
-    // before ~QObject reaches the raw children, so it is gone while the
+    // before ~QObject of m_owner reaches the raw children, so it is gone while the
     // RuleController it borrows is still alive.
 
     // Tear down the RuleController's label lookups while the state they
     // read (the catalog, the scope, the registries and the rest) is still
-    // alive. Members destruct in reverse declaration order BEFORE ~QObject
+    // alive. Members destruct in reverse declaration order BEFORE ~QObject of m_owner
     // tears down child QObjects, so by the time ~RuleController runs as part
     // of the QObject teardown, that state is already gone. Any model-signal
     // slot that reaches a lookup during teardown would deref destroyed
@@ -163,7 +151,7 @@ SettingsController::~SettingsController()
 
     // Drop the preset bridges, then the store. This is what makes the
     // `if (m_presetStore)` guard on the four seeding lambdas a real guard: they
-    // are connected with `this` as context, so Qt severs them in ~QObject, which
+    // are connected with m_owner as context, so Qt severs them in ~QObject, which
     // runs AFTER these unique_ptr members are destroyed — without this the guard
     // could only ever have read an already-destroyed pointer, which is the
     // failure it was written to prevent. Bridges first, because each BORROWS the
@@ -184,12 +172,11 @@ SettingsController::~SettingsController()
         m_localLayoutManager->setScrollingTemplateStore(nullptr);
 }
 
-SettingsController::SettingsController(QObject* parent)
-    : QObject(parent)
+CompositionRoot::CompositionRoot()
     // m_localRuleStore is constructed first (declared before m_settings) so the
     // single shared store exists before m_settings borrows it. Parent stays
-    // null on m_settings — it is a value member, not a QObject child of `this`.
-    , m_localRuleStore(std::make_unique<PhosphorRules::RuleStore>(ConfigDefaults::rulesFilePath()))
+    // null on m_settings — it is a value member, not a QObject child of m_owner.
+    : m_localRuleStore(std::make_unique<PhosphorRules::RuleStore>(ConfigDefaults::rulesFilePath()))
     , m_localRuleStoreWatcher(std::make_unique<PhosphorRules::RuleStoreWatcher>(*m_localRuleStore))
     // Comma-expression: install the library-level screen-id resolver, then store
     // `true`. Runs BEFORE m_settings (next) whose constructor load()s and
@@ -199,7 +186,7 @@ SettingsController::SettingsController(QObject* parent)
     , m_screenIdResolverReady((ensureScreenIdResolver(), true))
     , m_settings(m_localRuleStore.get(), nullptr)
     , m_hostSettings(&m_settings)
-    , m_screenHelper(&m_settings, this)
+    , m_screenHelper(&m_settings, &m_owner)
     , m_localAlgorithmRegistry(std::make_unique<PhosphorTiles::AlgorithmRegistry>(nullptr))
     , m_localLayoutManager(
           std::make_unique<PhosphorZones::LayoutRegistry>(m_localRuleStore.get(), ConfigDefaults::layoutsSubdir()))
@@ -214,8 +201,6 @@ SettingsController::SettingsController(QObject* parent)
     m_sessionServices.screens = &m_screenHelper;
     m_sessionServices.localRuleStore = m_localRuleStore.get();
     m_session = std::make_unique<SettingsSession>(m_sessionServices);
-    connect(m_session.get(), &SettingsSession::quickLayoutSlotsChanged, this,
-            &SettingsController::quickLayoutSlotsChanged);
     // The screen-id resolver is installed in the member-init list (see
     // m_screenIdResolverReady) so it is ready before m_settings load()s. It
     // lives in libs/plasmazones-core/src/common/screenidresolver.{h,cpp} so daemon/editor/settings
@@ -246,13 +231,13 @@ SettingsController::SettingsController(QObject* parent)
     // ZonesLayoutSource self-wires to the registry's unified
     // ILayoutSourceRegistry::contentsChanged, so later reads through the local
     // source reflect current geometry once the store has recalculated it.
-    m_layoutStore = std::make_unique<LayoutStore>(*m_localLayoutManager, m_localSources, *m_localTemplateStore, this);
+    m_layoutStore =
+        std::make_unique<LayoutStore>(*m_localLayoutManager, m_localSources, *m_localTemplateStore, &m_owner);
     m_sessionServices.layoutStore = m_layoutStore.get();
-    connect(m_layoutStore.get(), &LayoutStore::layoutsChanged, this, &SettingsController::layoutsChanged);
     // The SnapToZone picker's zone-name list and the Zone condition's zone
     // options come from the registry's Zone objects, so every registry reload
     // refreshes them, before the store publishes the list.
-    connect(m_layoutStore.get(), &LayoutStore::registryReloaded, this, [this]() {
+    QObject::connect(m_layoutStore.get(), &LayoutStore::registryReloaded, &m_owner, [this]() {
         if (m_rulesPage) {
             m_rulesPage->refreshZoneLists();
         }
@@ -267,9 +252,9 @@ SettingsController::SettingsController(QObject* parent)
     // (m_localAlgorithmRegistry) so picker-side previews stay live even
     // when the daemon is down.
     //
-    // Owned by unique_ptr (not parented to `this`) so reverse member-
+    // Owned by unique_ptr (not parented to m_owner) so reverse member-
     // destruction tears the loader down BEFORE m_localAlgorithmRegistry.
-    // Parenting to `this` would defer destruction to ~QObject, which runs
+    // Parenting to m_owner would defer destruction to ~QObject, which runs
     // AFTER the registry's unique_ptr has already been reset — a UAF in
     // ~ScriptedAlgorithmLoader's unregisterAlgorithm loop.
     m_scriptLoader = std::make_unique<PhosphorTiles::ScriptedAlgorithmLoader>(scriptedAlgorithmSubdir(),
@@ -289,26 +274,21 @@ SettingsController::SettingsController(QObject* parent)
     // querying availableAlgorithms() directly) silently misses initial
     // population.
     m_algorithmService = std::make_unique<AlgorithmService>(m_settings, *m_localAlgorithmRegistry, *m_scriptLoader);
-    connect(m_algorithmService.get(), &AlgorithmService::availableAlgorithmsChanged, this,
-            &SettingsController::availableAlgorithmsChanged);
 
     // Also refresh the layout list when scripted algorithms change (hot-reload):
     // LayoutComboBox's model includes autotile entries from the registry.
-    connect(m_scriptLoader.get(), &PhosphorTiles::ScriptedAlgorithmLoader::algorithmsChanged, m_layoutStore.get(),
-            &LayoutStore::layoutsChanged);
+    QObject::connect(m_scriptLoader.get(), &PhosphorTiles::ScriptedAlgorithmLoader::algorithmsChanged,
+                     m_layoutStore.get(), &LayoutStore::layoutsChanged);
 
     m_scriptLoader->scanAndRegister();
 
     // All D-Bus broadcast subscriptions (settings reload, layout
-    // mutations, virtual desktop / activity changes, rules mirror) are wired in
-    // settingscontroller_dbuswire.cpp. Any subscription that returns false at
+    // mutations, virtual desktop / activity changes, rules mirror) are wired by
+    // the subscribeToDaemon of each service below. Any subscription that returns false at
     // construction is appended to @c failedSubscriptions so the post-ctor
     // summary below can surface them in one batched warning.
     QStringList failedSubscriptions;
     m_session->subscribeToDaemon(failedSubscriptions);
-    DaemonDBus::subscribe(QString(PhosphorProtocol::Service::Interface::LayoutRegistry),
-                          QStringLiteral("quickLayoutSlotsChanged"), this, SIGNAL(quickLayoutSlotsChanged()),
-                          failedSubscriptions);
     m_layoutStore->subscribeToDaemon(failedSubscriptions);
 
     // Seed the primary scale that the local previews read. The store
@@ -316,8 +296,7 @@ SettingsController::SettingsController(QObject* parent)
     m_layoutStore->refreshPrimaryScreenScale();
 
     // Forward daemon running state changes and refresh data when daemon starts
-    connect(&m_daemonController, &DaemonController::runningChanged, this, [this]() {
-        Q_EMIT daemonRunningChanged();
+    QObject::connect(&m_daemonController, &DaemonController::runningChanged, &m_owner, [this]() {
         if (m_daemonController.isRunning()) {
             // The freshly started daemon has just read the current rendering
             // config, so the General page's "restart required" banner must
@@ -341,15 +320,8 @@ SettingsController::SettingsController(QObject* parent)
     // Every Settings NOTIFY is an edit of the active page, and every
     // per-screen override signal a value-blind one (SettingsSession). They
     // are wired before any page binds Settings, so an edit is marked before
-    // the pages rebind. Re-emitting perScreenOverridesChanged() refreshes
-    // MonitorStatePage.
+    // the pages rebind.
     m_session->connectSettingsEdits();
-    for (void (Settings::*signal)() :
-         {&Settings::perScreenAutotileSettingsChanged, &Settings::perScreenSnappingSettingsChanged,
-          &Settings::perScreenZoneSelectorSettingsChanged, &Settings::perScreenScrollingZoneSelectorSettingsChanged,
-          &Settings::perScreenScrollingSettingsChanged}) {
-        connect(&m_settings, signal, this, &SettingsController::perScreenOverridesChanged);
-    }
 
     // Dynamic workspaces: the named-list forward and the inputs of
     // workspacesActive. Every workspace chord and slot target is a Settings
@@ -360,11 +332,12 @@ SettingsController::SettingsController(QObject* parent)
     // reports a change, the disabled entries of removed desktops and
     // activities are pruned BEFORE the catalog announces the change: the
     // two prune handlers are connected first.
-    m_catalog = new SettingsCatalog(*m_layoutStore, this);
+    m_catalog = new SettingsCatalog(*m_layoutStore, &m_owner);
     m_sessionServices.catalog = m_catalog;
-    connect(m_catalog, &SettingsCatalog::desktopsRefreshed, m_session.get(), &SettingsSession::pruneDisabledDesktops);
-    connect(m_catalog, &SettingsCatalog::activitiesRefreshed, m_session.get(),
-            &SettingsSession::pruneDisabledActivities);
+    QObject::connect(m_catalog, &SettingsCatalog::desktopsRefreshed, m_session.get(),
+                     &SettingsSession::pruneDisabledDesktops);
+    QObject::connect(m_catalog, &SettingsCatalog::activitiesRefreshed, m_session.get(),
+                     &SettingsSession::pruneDisabledActivities);
     m_catalog->subscribeToDaemon(failedSubscriptions);
     m_workspaces = new NamedWorkspaces(
         m_settings, m_hostSettings,
@@ -377,14 +350,14 @@ SettingsController::SettingsController(QObject* parent)
             return m_catalog->virtualDesktopCountFromDaemon()
                 && m_catalog->virtualDesktopCount() >= PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap;
         },
-        PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap, this);
+        PhosphorWorkspaces::WorkspaceReconciler::DefaultDesktopCap, &m_owner);
     m_sessionServices.workspaces = m_workspaces;
-    connect(m_catalog, &SettingsCatalog::virtualDesktopsChanged, m_workspaces, &NamedWorkspaces::atCapChanged);
+    QObject::connect(m_catalog, &SettingsCatalog::virtualDesktopsChanged, m_workspaces, &NamedWorkspaces::atCapChanged);
 
     // An external config reload parks while the user has unsaved edits, so it
     // drains on the same signal the dirty tracking above emits.
-    connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, m_session.get(),
-            &SettingsSession::maybeDrainPendingExternalReload);
+    QObject::connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, m_session.get(),
+                     &SettingsSession::maybeDrainPendingExternalReload);
 
     // The pages whose settings are data (pagedata.h) bind them through one
     // value source. The Editor.* settings lack Q_PROPERTY on Settings, so the
@@ -397,74 +370,85 @@ SettingsController::SettingsController(QObject* parent)
         [this] {
             return m_screenHelper.screens();
         },
-        this);
+        &m_owner);
     // The app-wide state, as slices. Each slice holds the page registry or
     // the session, the owners of its data. The shell gets the whole object,
     // and a page gets the slices it reads as parts.
-    m_settingsTransfer = new SettingsTransfer(m_settings, this);
+    m_settingsTransfer = new SettingsTransfer(m_settings, &m_owner);
     // An import replaced the files on disk: adopt them the way Discard adopts
     // a reverted state. A reload deferred by onExternalSettingsChanged() would
     // have done the same, so its flag drops.
-    connect(m_settingsTransfer, &SettingsTransfer::imported, m_session.get(), &SettingsSession::adoptImportedFiles);
+    QObject::connect(m_settingsTransfer, &SettingsTransfer::imported, m_session.get(),
+                     &SettingsSession::adoptImportedFiles);
     m_appState =
-        new AppState(*m_pages, *m_session, m_settingsTransfer, loadWhatsNewHistory(), &m_daemonController, this);
-    connect(m_session.get(), &SettingsSession::pageResetFailed, m_appState->edits(), &EditActions::resetFailed);
-    connect(m_session.get(), &SettingsSession::pageDiscardFailed, m_appState->edits(), &EditActions::discardFailed);
-    connect(m_session.get(), &SettingsSession::configUnreadableChanged, m_appState->configFile(),
-            &ConfigFileState::unreadableChanged);
-    connect(m_session.get(), &SettingsSession::configWriteFailed, m_appState->configFile(),
-            &ConfigFileState::writeFailed);
-    connect(m_session.get(), &SettingsSession::configQuarantined, m_appState->configFile(),
-            &ConfigFileState::quarantined);
+        new AppState(*m_pages, *m_session, m_settingsTransfer, loadWhatsNewHistory(), &m_daemonController, &m_owner);
+    QObject::connect(m_session.get(), &SettingsSession::pageResetFailed, m_appState->edits(),
+                     &EditActions::resetFailed);
+    QObject::connect(m_session.get(), &SettingsSession::pageDiscardFailed, m_appState->edits(),
+                     &EditActions::discardFailed);
+    QObject::connect(m_session.get(), &SettingsSession::configUnreadableChanged, m_appState->configFile(),
+                     &ConfigFileState::unreadableChanged);
+    QObject::connect(m_session.get(), &SettingsSession::configWriteFailed, m_appState->configFile(),
+                     &ConfigFileState::writeFailed);
+    QObject::connect(m_session.get(), &SettingsSession::configQuarantined, m_appState->configFile(),
+                     &ConfigFileState::quarantined);
     // The Overview page. Its edits are staged assignments, not config: the
-    // controller keeps their dirty mark (the external-edit envelope of
+    // session keeps their dirty mark (the external-edit envelope of
     // "overview"), Apply and Discard. A change of the dirty set covers an
     // edit, an Apply, a Discard and a Reset, so the page reads its state again
     // on it. A per-monitor override can change the strip axis.
     m_screenAssignments = new ScreenAssignments(
         m_settings, m_staging, *m_catalog,
         [this] {
-            return daemonRunning();
+            return m_daemonController.isRunning();
         },
-        this);
-    connect(m_screenAssignments, &ScreenAssignments::edited, this, [this] {
+        &m_owner);
+    QObject::connect(m_screenAssignments, &ScreenAssignments::edited, &m_owner, [this] {
         m_session->setNeedsSave(true);
     });
     // currentActivityChanged lands in activitiesChanged too, and each
     // screen's state names the current activity.
-    connect(m_catalog, &SettingsCatalog::activitiesChanged, m_screenAssignments, &ScreenAssignments::scheduleRefresh);
+    QObject::connect(m_catalog, &SettingsCatalog::activitiesChanged, m_screenAssignments,
+                     &ScreenAssignments::scheduleRefresh);
     m_screenAssignments->subscribeToDaemon(failedSubscriptions);
-    connect(this, &SettingsController::daemonRunningChanged, m_screenAssignments,
-            &ScreenAssignments::daemonRunningChanged);
-    connect(this, &SettingsController::perScreenOverridesChanged, m_screenAssignments,
-            &ScreenAssignments::stripAxisChanged);
-    connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, m_screenAssignments, &ScreenAssignments::stagingChanged);
+    QObject::connect(&m_daemonController, &DaemonController::runningChanged, m_screenAssignments,
+                     &ScreenAssignments::daemonRunningChanged);
+    // A per-screen override change can move the strip direction of a screen,
+    // which MonitorStatePage re-reads.
+    for (void (Settings::*signal)() :
+         {&Settings::perScreenAutotileSettingsChanged, &Settings::perScreenSnappingSettingsChanged,
+          &Settings::perScreenZoneSelectorSettingsChanged, &Settings::perScreenScrollingZoneSelectorSettingsChanged,
+          &Settings::perScreenScrollingSettingsChanged}) {
+        QObject::connect(&m_settings, signal, m_screenAssignments, &ScreenAssignments::stripAxisChanged);
+    }
+    QObject::connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, m_screenAssignments,
+                     &ScreenAssignments::stagingChanged);
     m_overviewPage =
         new ConfigPage(QStringLiteral("overview"), *m_settingsValues, {},
                        {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                         {QStringLiteral("catalog"), QVariant::fromValue<QObject*>(m_catalog)},
                         {QStringLiteral("assignments"), QVariant::fromValue<QObject*>(m_screenAssignments)}},
-                       this);
+                       &m_owner);
     // The Virtual Screens page. Its state is staged, not config: the part
     // owns the staged splits, and the controller keeps the dirty mark, Reset
     // and Discard (the "virtualscreens" branches of isPageDirty, resetPage and
     // discardPage). A change of the dirty set covers an edit, an Apply, a
     // Discard and a Reset, so the page reads its configuration again on it.
-    m_virtualScreenStaging = new VirtualScreenStaging(this);
+    m_virtualScreenStaging = new VirtualScreenStaging(&m_owner);
     m_sessionServices.virtualScreens = m_virtualScreenStaging;
-    connect(m_virtualScreenStaging, &VirtualScreenStaging::edited, this, [this] {
+    QObject::connect(m_virtualScreenStaging, &VirtualScreenStaging::edited, &m_owner, [this] {
         m_session->setNeedsSave(true);
     });
-    connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, m_virtualScreenStaging,
-            &VirtualScreenStaging::stagingChanged);
+    QObject::connect(m_pages.get(), &PageRegistry::dirtyPagesChanged, m_virtualScreenStaging,
+                     &VirtualScreenStaging::stagingChanged);
     m_virtualScreensPage =
         new ConfigPage(QStringLiteral("virtualscreens"), *m_settingsValues, {},
                        {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                         {QStringLiteral("virtualScreens"), QVariant::fromValue<QObject*>(m_virtualScreenStaging)}},
-                       this);
+                       &m_owner);
     // The chord recorders of the Editor page and the workspace pages: the
     // `shortcuts` part.
-    m_shortcutRecorder = new ShortcutRecorder(m_settings, this);
+    m_shortcutRecorder = new ShortcutRecorder(m_settings, &m_owner);
     // The Workspaces pages. Their Settings keys are Q_PROPERTY on Settings,
     // and the two HostSettings keys reach dirty tracking through
     // Settings::hostValueChanged, so no changed() of these pages is
@@ -474,63 +458,63 @@ SettingsController::SettingsController(QObject* parent)
         const QVariant shortcutsPart = QVariant::fromValue<QObject*>(m_shortcutRecorder);
         m_workspacesBehaviorPage =
             new ConfigPage(QStringLiteral("workspaces-behavior"), *m_settingsValues, workspacesBehaviorPageEntries(),
-                           {{QStringLiteral("workspaces"), workspacesPart}}, this);
+                           {{QStringLiteral("workspaces"), workspacesPart}}, &m_owner);
         m_workspacesNamedPage =
             new ConfigPage(QStringLiteral("workspaces-named"), *m_settingsValues, workspacesNamedPageEntries(),
                            {{QStringLiteral("workspaces"), workspacesPart},
                             {QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                             {QStringLiteral("shortcuts"), shortcutsPart}},
-                           this);
+                           &m_owner);
         m_workspacesShortcutsPage = new ConfigPage(
             QStringLiteral("workspaces-shortcuts"), *m_settingsValues, workspacesShortcutsPageEntries(),
-            {{QStringLiteral("workspaces"), workspacesPart}, {QStringLiteral("shortcuts"), shortcutsPart}}, this);
+            {{QStringLiteral("workspaces"), workspacesPart}, {QStringLiteral("shortcuts"), shortcutsPart}}, &m_owner);
     }
     m_editorPage =
         new ConfigPage(QStringLiteral("editor"), *m_settingsValues, editorPageEntries(),
-                       {{QStringLiteral("shortcuts"), QVariant::fromValue<QObject*>(m_shortcutRecorder)}}, this);
-    connect(m_editorPage, &ConfigPage::changed, m_session.get(), &SettingsSession::onSettingsPropertyChanged);
-    m_fontStyles = new FontStyles(this);
+                       {{QStringLiteral("shortcuts"), QVariant::fromValue<QObject*>(m_shortcutRecorder)}}, &m_owner);
+    QObject::connect(m_editorPage, &ConfigPage::changed, m_session.get(), &SettingsSession::onSettingsPropertyChanged);
+    m_fontStyles = new FontStyles(&m_owner);
     // The Scrolling.TabIndicator settings are Q_PROPERTY on Settings, so the
     // meta-object loop above already drives dirty tracking for them, and
     // this page's changed() is not connected.
     m_scrollingTabsPage =
         new ConfigPage(QStringLiteral("scrolling-tabs"), *m_settingsValues, scrollingTabsPageEntries(),
                        {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)},
-                        {QStringLiteral("scrollingConstants"), scrollingConstants()}},
-                       this);
+                        {QStringLiteral("scrollingConstants"), PlasmaZones::scrollingConstants()}},
+                       &m_owner);
     // Appearance > Overlays > Appearance. Its settings are Q_PROPERTY on
     // Settings too, so its changed() is not connected.
     m_overlaysAppearancePage =
         new ConfigPage(QStringLiteral("overlays-appearance"), *m_settingsValues, overlaysAppearancePageEntries(),
-                       {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)}}, this);
+                       {{QStringLiteral("fonts"), QVariant::fromValue<QObject*>(m_fontStyles)}}, &m_owner);
     // The Snapping, Tiling and Scrolling pages that share the trigger lists
     // of their mode, as their `triggers` part. Their settings are Q_PROPERTY on
     // Settings, so their changed() is not connected either.
     const auto triggersPage = [this](const QString& id, const QList<PhosphorControl::ConfigEntry>& entries,
                                      QObject* triggers) {
         return new ConfigPage(id, *m_settingsValues, entries,
-                              {{QStringLiteral("triggers"), QVariant::fromValue(triggers)}}, this);
+                              {{QStringLiteral("triggers"), QVariant::fromValue(triggers)}}, &m_owner);
     };
-    m_snappingTriggers = new SnappingTriggers(m_settings, this);
+    m_snappingTriggers = new SnappingTriggers(m_settings, &m_owner);
     m_snappingSimplePage =
         triggersPage(QStringLiteral("snapping-simple"), snappingSimplePageEntries(), m_snappingTriggers);
     m_snappingOverlayBehaviorPage = triggersPage(QStringLiteral("snapping-overlay-behavior"),
                                                  snappingOverlayBehaviorPageEntries(), m_snappingTriggers);
     m_snappingWindowBehaviorPage = triggersPage(QStringLiteral("snapping-window-behavior"),
                                                 snappingWindowBehaviorPageEntries(), m_snappingTriggers);
-    m_tilingTriggers = new TilingTriggers(m_settings, this);
+    m_tilingTriggers = new TilingTriggers(m_settings, &m_owner);
     m_tilingBehaviorPage =
         triggersPage(QStringLiteral("tiling-behavior"), tilingBehaviorPageEntries(), m_tilingTriggers);
     // The simple Tiling page binds only the shared cards, which use no
     // trigger list, so it has no part.
     // The per-screen overrides of autotile and of scrolling, which the
     // per-monitor cards of their mode share as their `overrides` part.
-    m_autotileOverrides = PerScreenOverrides::autotile(m_settings, this);
-    m_scrollingOverrides = PerScreenOverrides::scrolling(m_settings, this);
+    m_autotileOverrides = PerScreenOverrides::autotile(m_settings, &m_owner);
+    m_scrollingOverrides = PerScreenOverrides::scrolling(m_settings, &m_owner);
     // The algorithm catalog and the tuning of each algorithm, the `tuning`
     // part of Tiling > Algorithm and of the simple Tiling page. It borrows the
     // algorithm registry, so a unique_ptr declared after the registry destroys
-    // it first. The parent `this` only marks the owner: the unique_ptr deletes
+    // it first. The parent m_owner only marks the owner: the unique_ptr deletes
     // it, and ~QObject then finds nothing to delete. Its writes go to the
     // per-algorithm map only, so its changed() drives the dirty mark.
     m_algorithmTuning = std::make_unique<AlgorithmTuning>(
@@ -538,14 +522,14 @@ SettingsController::SettingsController(QObject* parent)
         [this] {
             return m_algorithmService->availableAlgorithms();
         },
-        this);
-    connect(this, &SettingsController::availableAlgorithmsChanged, m_algorithmTuning.get(),
-            &AlgorithmTuning::algorithmsChanged);
-    connect(m_algorithmTuning.get(), &AlgorithmTuning::changed, m_session.get(),
-            &SettingsSession::onSettingsPropertyChanged);
+        &m_owner);
+    QObject::connect(m_algorithmService.get(), &AlgorithmService::availableAlgorithmsChanged, m_algorithmTuning.get(),
+                     &AlgorithmTuning::algorithmsChanged);
+    QObject::connect(m_algorithmTuning.get(), &AlgorithmTuning::changed, m_session.get(),
+                     &SettingsSession::onSettingsPropertyChanged);
     // The algorithm list and the zone previews: the `algorithms` part of the
     // tiling pages and the library pages.
-    m_algorithmCatalog = new AlgorithmCatalog(*m_algorithmService, this);
+    m_algorithmCatalog = new AlgorithmCatalog(*m_algorithmService, &m_owner);
     // Tiling > Algorithm and the simple Tiling page. The Algorithm card is
     // per-monitor, and the simple page shows a notice while a monitor has an
     // override of the "algorithm" section, so both have the `scope` and
@@ -559,11 +543,11 @@ SettingsController::SettingsController(QObject* parent)
                                {QStringLiteral("tuning"), QVariant::fromValue<QObject*>(m_algorithmTuning.get())},
                                {QStringLiteral("catalog"), QVariant::fromValue<QObject*>(m_catalog)},
                                {QStringLiteral("algorithms"), QVariant::fromValue<QObject*>(m_algorithmCatalog)}},
-                              this);
+                              &m_owner);
     };
     m_tilingSimplePage = tilingAlgorithmPage(QStringLiteral("tiling-simple"), tilingSimplePageEntries());
     m_tilingAlgorithmPage = tilingAlgorithmPage(QStringLiteral("tiling-algorithm"), tilingAlgorithmPageEntries());
-    m_scrollingTriggers = new ScrollingTriggers(m_settings, this);
+    m_scrollingTriggers = new ScrollingTriggers(m_settings, &m_owner);
     // Scrolling > Window hosts the Strip direction card, which is
     // per-monitor, so it has the `scope` and `overrides` parts too.
     m_scrollingWindowPage =
@@ -571,7 +555,7 @@ SettingsController::SettingsController(QObject* parent)
                        {{QStringLiteral("triggers"), QVariant::fromValue<QObject*>(m_scrollingTriggers)},
                         {QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                         {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_scrollingOverrides)}},
-                       this);
+                       &m_owner);
     // The simple Scrolling page shows a notice while a monitor has an
     // override of the "sizing" section, hosts the per-monitor Strip direction
     // card, and its width rows take their ranges from the scrolling
@@ -581,21 +565,20 @@ SettingsController::SettingsController(QObject* parent)
                        {{QStringLiteral("triggers"), QVariant::fromValue<QObject*>(m_scrollingTriggers)},
                         {QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                         {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_scrollingOverrides)},
-                        {QStringLiteral("scrollingConstants"), scrollingConstants()}},
-                       this);
+                        {QStringLiteral("scrollingConstants"), PlasmaZones::scrollingConstants()}},
+                       &m_owner);
     // The Quick Shortcuts pages have no settings: the daemon keeps the slots,
     // and the dirty tracking of the staged slots is isPageDirty's.
     const auto quickShortcutsPage = [this](int wireMode) {
-        auto* slots = new QuickLayoutSlots(*m_layoutStore, m_settings, m_staging, wireMode, this);
+        auto* slots = new QuickLayoutSlots(*m_layoutStore, m_settings, m_staging, wireMode, &m_owner);
         // An edit of one mode marks the page dirty and refreshes the slot
         // cards of every mode, as a reset, a discard or a daemon change does.
-        connect(slots, &QuickLayoutSlots::edited, this, [this] {
-            m_session->setNeedsSave(true);
-            Q_EMIT quickLayoutSlotsChanged();
-        });
-        connect(this, &SettingsController::quickLayoutSlotsChanged, slots, &QuickLayoutSlots::slotsChanged);
+        QObject::connect(slots, &QuickLayoutSlots::edited, m_session.get(),
+                         &SettingsSession::markQuickLayoutSlotsEdited);
+        QObject::connect(m_session.get(), &SettingsSession::quickLayoutSlotsChanged, slots,
+                         &QuickLayoutSlots::slotsChanged);
         return new ConfigPage(quickShortcutsPageId(wireMode), *m_settingsValues, {},
-                              {{QStringLiteral("quickLayoutSlots"), QVariant::fromValue<QObject*>(slots)}}, this);
+                              {{QStringLiteral("quickLayoutSlots"), QVariant::fromValue<QObject*>(slots)}}, &m_owner);
     };
     m_snappingShortcutsPage = quickShortcutsPage(QuickSlotModeSnapping);
     m_tilingShortcutsPage = quickShortcutsPage(QuickSlotModeTiling);
@@ -603,23 +586,25 @@ SettingsController::SettingsController(QObject* parent)
     // The Priority pages have no settings either: each order part stages its
     // order until Save, and the dirty mark of the staged order is
     // isPageDirty's, which an edit reconciles. The library page of the same
-    // mode reads the order too, as its `order` part. @p itemsChanged is the
-    // signal of this controller that changes the items of the mode.
+    // mode reads the order too, as its `order` part. @p itemsChanged of
+    // @p source is the signal that changes the items of the mode.
     const auto orderingPage = [this](const QString& id, PlacementOrder::Mode mode,
-                                     PlacementOrder::Candidates candidates, auto itemsChanged, PlacementOrder*& order) {
-        order = new PlacementOrder(m_settings, mode, std::move(candidates), this);
-        connect(this, itemsChanged, order, &PlacementOrder::itemsChanged);
-        connect(order, &PlacementOrder::edited, this, [this, id] {
+                                     PlacementOrder::Candidates candidates, const auto* source, auto itemsChanged,
+                                     PlacementOrder*& order) {
+        order = new PlacementOrder(m_settings, mode, std::move(candidates), &m_owner);
+        QObject::connect(source, itemsChanged, order, &PlacementOrder::itemsChanged);
+        QObject::connect(order, &PlacementOrder::edited, &m_owner, [this, id] {
             m_session->reconcilePageDirty(id);
         });
         return new ConfigPage(id, *m_settingsValues, {},
-                              {{QStringLiteral("order"), QVariant::fromValue<QObject*>(order)}}, this);
+                              {{QStringLiteral("order"), QVariant::fromValue<QObject*>(order)}}, &m_owner);
     };
     const auto layoutRows = [this](bool) {
-        return layouts();
+        return m_layoutStore->layouts();
     };
-    m_snappingOrderingPage = orderingPage(QStringLiteral("snapping-ordering"), PlacementOrder::Mode::Snapping,
-                                          layoutRows, &SettingsController::layoutsChanged, m_snappingOrder);
+    m_snappingOrderingPage =
+        orderingPage(QStringLiteral("snapping-ordering"), PlacementOrder::Mode::Snapping, layoutRows,
+                     m_layoutStore.get(), &LayoutStore::layoutsChanged, m_snappingOrder);
     m_tilingOrderingPage = orderingPage(
         QStringLiteral("tiling-ordering"), PlacementOrder::Mode::Tiling,
         [this](bool withPreviews) {
@@ -641,9 +626,10 @@ SettingsController::SettingsController(QObject* parent)
             }
             return rows;
         },
-        &SettingsController::availableAlgorithmsChanged, m_tilingOrder);
-    m_scrollingOrderingPage = orderingPage(QStringLiteral("scrolling-ordering"), PlacementOrder::Mode::Scrolling,
-                                           layoutRows, &SettingsController::layoutsChanged, m_scrollingOrder);
+        m_algorithmService.get(), &AlgorithmService::availableAlgorithmsChanged, m_tilingOrder);
+    m_scrollingOrderingPage =
+        orderingPage(QStringLiteral("scrolling-ordering"), PlacementOrder::Mode::Scrolling, layoutRows,
+                     m_layoutStore.get(), &LayoutStore::layoutsChanged, m_scrollingOrder);
     m_sessionServices.snappingOrder = m_snappingOrder;
     m_sessionServices.tilingOrder = m_tilingOrder;
     m_sessionServices.scrollingOrder = m_scrollingOrder;
@@ -664,14 +650,14 @@ SettingsController::SettingsController(QObject* parent)
                               {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                                {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(overrides)},
                                {QStringLiteral("previewSizes"), previewSizes}},
-                              this);
+                              &m_owner);
     };
     m_snappingZoneSelectorPage =
         zoneSelectorPage(QStringLiteral("snapping-zoneselector"), snappingZoneSelectorPageEntries(),
-                         PerScreenOverrides::zoneSelector(m_settings, this));
+                         PerScreenOverrides::zoneSelector(m_settings, &m_owner));
     m_scrollingZoneSelectorPage =
         zoneSelectorPage(QStringLiteral("scrolling-zoneselector"), scrollingZoneSelectorPageEntries(),
-                         PerScreenOverrides::scrollingZoneSelector(m_settings, this));
+                         PerScreenOverrides::scrollingZoneSelector(m_settings, &m_owner));
     // Scrolling > Columns binds the "sizing" section of the scrolling
     // overrides. Its settings are Q_PROPERTY on Settings, so its changed() is
     // not connected.
@@ -679,8 +665,8 @@ SettingsController::SettingsController(QObject* parent)
         new ConfigPage(QStringLiteral("scrolling-columns"), *m_settingsValues, scrollingColumnsPageEntries(),
                        {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                         {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_scrollingOverrides)},
-                        {QStringLiteral("scrollingConstants"), scrollingConstants()}},
-                       this);
+                        {QStringLiteral("scrollingConstants"), PlasmaZones::scrollingConstants()}},
+                       &m_owner);
 
     // Appearance > Decorations > General. Its Gaps card is per-monitor (the
     // "gap" section of the autotile overrides). Its settings are Q_PROPERTY
@@ -690,7 +676,7 @@ SettingsController::SettingsController(QObject* parent)
                        {{QStringLiteral("scope"), QVariant::fromValue<QObject*>(m_monitorScope)},
                         {QStringLiteral("overrides"), QVariant::fromValue<QObject*>(m_autotileOverrides)},
                         {QStringLiteral("view"), QVariant::fromValue<QObject*>(m_appState->view())}},
-                       this);
+                       &m_owner);
 
     // General page — its `general` part owns the rendering-backend picker
     // data, the shader frame-rate and audio-spectrum bounds with the cava
@@ -700,7 +686,7 @@ SettingsController::SettingsController(QObject* parent)
     // completion before any of this ctor body does. Declaration position has
     // nothing to do with it — m_localRuleStore is the first member, and says
     // so itself).
-    m_generalController = new GeneralPageController(m_hostSettings, this);
+    m_generalController = new GeneralPageController(m_hostSettings, &m_owner);
     // Its keys are Q_PROPERTY on Settings, and the two HostSettings keys reach
     // dirty tracking through Settings::hostValueChanged, so no changed() of
     // this page is connected.
@@ -711,14 +697,14 @@ SettingsController::SettingsController(QObject* parent)
                         {QStringLiteral("view"), QVariant::fromValue<QObject*>(m_appState->view())},
                         {QStringLiteral("edits"), QVariant::fromValue<QObject*>(m_appState->edits())},
                         {QStringLiteral("transfer"), QVariant::fromValue<QObject*>(m_appState->transfer())}},
-                       this);
+                       &m_owner);
 
     // Animation shader registry — settings-side mirror of the daemon's.
     // Both processes scan the same XDG dirs independently; FS watching
     // keeps each in sync without IPC. Mirrors daemon.cpp:setupAnimation
     // ShaderEffects (XDG search paths + user dir, materialised before
     // registration so the watcher attaches a direct watch).
-    m_animationShaderRegistry = new PhosphorAnimationShaders::AnimationShaderRegistry(this);
+    m_animationShaderRegistry = new PhosphorAnimationShaders::AnimationShaderRegistry(&m_owner);
     // The centralised subdir constant matches
     // AnimationsPageController::userShaderDirectoryPath so the two
     // settings-side consumers can never drift apart.
@@ -728,13 +714,13 @@ SettingsController::SettingsController(QObject* parent)
     // animation-event drilldown. Both halves of an event persist as config
     // keys since schema v8: timing via Settings::motionProfileTree and the
     // pack assignment via Settings::shaderProfileTree.
-    m_animationsPage = new AnimationsPageController(m_animationShaderRegistry, &m_settings, this);
+    m_animationsPage = new AnimationsPageController(m_animationShaderRegistry, &m_settings, &m_owner);
     m_sessionServices.animations = m_animationsPage;
     // Mark dirty whenever the user has unsaved animation changes the
     // Discard button could revert. We don't auto-clear when pending
     // becomes false (commit/revert do that explicitly) — that would
     // race with `m_session->setNeedsSave(false)` in load()/save().
-    connect(m_animationsPage, &AnimationsPageController::pendingChangesChanged, this, [this]() {
+    QObject::connect(m_animationsPage, &AnimationsPageController::pendingChangesChanged, &m_owner, [this]() {
         if (m_session->loading() || m_session->saving() || !m_animationsPage->hasPendingChanges())
             return;
         // An animations pending-change flip can fire from a daemon-side
@@ -765,14 +751,14 @@ SettingsController::SettingsController(QObject* parent)
     // the animation-shader registry block above (XDG search paths + user
     // dir, materialised before registration so the watcher attaches a
     // direct watch).
-    m_surfaceShaderRegistry = new PhosphorSurfaceShaders::SurfaceShaderRegistry(this);
+    m_surfaceShaderRegistry = new PhosphorSurfaceShaders::SurfaceShaderRegistry(&m_owner);
     registerXdgPackDirs(m_surfaceShaderRegistry, ConfigDefaults::userSurfaceSubdir());
 
     // Pointer shader registry — the fourth pack family, scanning the XDG
     // `plasmazones/pointer` dirs the same way the two registries above scan
     // theirs. Built BEFORE the decoration page: the pointer is a decoration
     // surface, so that page owns the pointer chain and takes this registry.
-    m_pointerShaderRegistry = new PhosphorPointerShaders::PointerShaderRegistry(this);
+    m_pointerShaderRegistry = new PhosphorPointerShaders::PointerShaderRegistry(&m_owner);
     registerXdgPackDirs(m_pointerShaderRegistry, ConfigDefaults::userPointerSubdir());
 
     // ── Shader presets ────────────────────────────────────────────────────
@@ -795,10 +781,10 @@ SettingsController::SettingsController(QObject* parent)
         //
         // Each lambda reaches the store through `m_presetStore` and checks it,
         // rather than capturing a reference into the registry. Every other
-        // late-bound dependency in this controller is hand-cleared in the
+        // late-bound dependency of this root is hand-cleared in the
         // destructor precisely so a deferred callback cannot reach a dangling
         // one, and a captured `ShaderPresetRegistry&` could not join that
-        // discipline: these are connected with `this` as context, so Qt
+        // discipline: these are connected with m_owner as context, so Qt
         // disconnects them in ~QObject, which runs AFTER the unique_ptr members
         // are destroyed. An effectsChanged arriving in that window would have
         // seeded freed memory. Asking the owning pointer each time puts this
@@ -831,21 +817,21 @@ SettingsController::SettingsController(QObject* parent)
         // its own null guard and every overlay pack's shipped presets stayed invisible to the settings UI. It is
         // seeded, and its reload edge connected, immediately after that registry is built.
 
-        connect(m_animationShaderRegistry, &PhosphorAnimationShaders::AnimationShaderRegistry::effectsChanged, this,
-                syncAnimation);
-        connect(m_surfaceShaderRegistry, &PhosphorSurfaceShaders::SurfaceShaderRegistry::effectsChanged, this,
-                syncSurface);
-        connect(m_pointerShaderRegistry, &PhosphorPointerShaders::PointerShaderRegistry::effectsChanged, this,
-                syncPointer);
+        QObject::connect(m_animationShaderRegistry, &PhosphorAnimationShaders::AnimationShaderRegistry::effectsChanged,
+                         &m_owner, syncAnimation);
+        QObject::connect(m_surfaceShaderRegistry, &PhosphorSurfaceShaders::SurfaceShaderRegistry::effectsChanged,
+                         &m_owner, syncSurface);
+        QObject::connect(m_pointerShaderRegistry, &PhosphorPointerShaders::PointerShaderRegistry::effectsChanged,
+                         &m_owner, syncPointer);
 
         m_animationPresets =
-            std::make_unique<ShaderPresetBridge>(*m_presetStore, PhosphorShaders::ShaderFamily::Animation, this);
+            std::make_unique<ShaderPresetBridge>(*m_presetStore, PhosphorShaders::ShaderFamily::Animation, &m_owner);
         m_surfacePresets =
-            std::make_unique<ShaderPresetBridge>(*m_presetStore, PhosphorShaders::ShaderFamily::Surface, this);
+            std::make_unique<ShaderPresetBridge>(*m_presetStore, PhosphorShaders::ShaderFamily::Surface, &m_owner);
         m_pointerPresets =
-            std::make_unique<ShaderPresetBridge>(*m_presetStore, PhosphorShaders::ShaderFamily::Pointer, this);
+            std::make_unique<ShaderPresetBridge>(*m_presetStore, PhosphorShaders::ShaderFamily::Pointer, &m_owner);
         m_overlayPresets =
-            std::make_unique<ShaderPresetBridge>(*m_presetStore, PhosphorShaders::ShaderFamily::Overlay, this);
+            std::make_unique<ShaderPresetBridge>(*m_presetStore, PhosphorShaders::ShaderFamily::Overlay, &m_owner);
     }
 
     // Decoration drill-down sub-controller. PER-SURFACE scope: edits a
@@ -853,21 +839,21 @@ SettingsController::SettingsController(QObject* parent)
     // baseline global default + walk-up inheritance. The tree persists via the
     // Settings decorationProfileTreeJson Q_PROPERTY, whose NOTIFY
     // (decorationProfileTreeChanged) the meta-object loop above already routes
-    // into onSettingsPropertyChanged for dirty tracking — so this controller
+    // into onSettingsPropertyChanged for dirty tracking — so the root
     // needs no per-page staging (isDirty/apply/discard are no-ops). It is
     // registered with the framework as a headless domain (the drill-down nav
     // nodes are virtual PageAdapters) in buildApplicationController. It takes
     // both pack registries: `pointer` is one of its surfaces.
     m_decorationPage =
-        new DecorationPageController(m_surfaceShaderRegistry, &m_settings, m_pointerShaderRegistry, this);
+        new DecorationPageController(m_surfaceShaderRegistry, &m_settings, m_pointerShaderRegistry, &m_owner);
 
     // Rules page sub-controller — the unified rule surface. It owns
     // its own RuleModel and talks to the daemon's
     // org.phosphor_works.Placement.Rules adaptor. Dirty-tracking mirrors the
     // animations page: a staged edit flips needsSave; commit/revert run
-    // from this controller's save()/load() so they don't race the
+    // from the session's save() and load() so they don't race the
     // m_session->setNeedsSave(false) those methods emit.
-    m_rulesPage = new RuleController(this);
+    m_rulesPage = new RuleController(&m_owner);
     m_sessionServices.rules = m_rulesPage;
     // Attribute rule-model dirtiness to the Rules page. Window appearance and
     // per-monitor gaps are config-backed now (refreshed via
@@ -894,7 +880,7 @@ SettingsController::SettingsController(QObject* parent)
             return;
         m_session->reconcileRuleBackedDirty();
     };
-    connect(m_rulesPage, &RuleController::dirtyChanged, this, reattributeRuleDirty);
+    QObject::connect(m_rulesPage, &RuleController::dirtyChanged, &m_owner, reattributeRuleDirty);
     // rulesLoaded fires after fetchAndLoad re-baselines the snapshot (both the
     // initial/broadcast reload and the revert path), so reconciling here sees the
     // fresh snapshot and clears any dirty the daemon set didn't actually change.
@@ -902,21 +888,21 @@ SettingsController::SettingsController(QObject* parent)
     // m_session->setNeedsSave(false) blanket-clear; reconcile unconditionally so a failed
     // revert/push (model still divergent from the snapshot) re-marks the right
     // page, and a successful one leaves both clean.
-    connect(m_rulesPage, &RuleController::rulesLoaded, this, [this]() {
+    QObject::connect(m_rulesPage, &RuleController::rulesLoaded, &m_owner, [this]() {
         m_session->reconcileRuleBackedDirty();
     });
-    connect(m_rulesPage, &RuleController::revertFinished, this, [this](bool) {
+    QObject::connect(m_rulesPage, &RuleController::revertFinished, &m_owner, [this](bool) {
         m_session->reconcileRuleBackedDirty();
     });
-    connect(m_rulesPage, &RuleController::applyResult, this, [this](bool, const QString&) {
+    QObject::connect(m_rulesPage, &RuleController::applyResult, &m_owner, [this](bool, const QString&) {
         m_session->reconcileRuleBackedDirty();
     });
     if (m_rulesPage->model() != nullptr) {
         RuleModel* ruleModel = m_rulesPage->model();
-        connect(ruleModel, &QAbstractItemModel::dataChanged, this, reattributeRuleDirty);
-        connect(ruleModel, &QAbstractItemModel::rowsInserted, this, reattributeRuleDirty);
-        connect(ruleModel, &QAbstractItemModel::rowsRemoved, this, reattributeRuleDirty);
-        connect(ruleModel, &QAbstractItemModel::rowsMoved, this, reattributeRuleDirty);
+        QObject::connect(ruleModel, &QAbstractItemModel::dataChanged, &m_owner, reattributeRuleDirty);
+        QObject::connect(ruleModel, &QAbstractItemModel::rowsInserted, &m_owner, reattributeRuleDirty);
+        QObject::connect(ruleModel, &QAbstractItemModel::rowsRemoved, &m_owner, reattributeRuleDirty);
+        QObject::connect(ruleModel, &QAbstractItemModel::rowsMoved, &m_owner, reattributeRuleDirty);
     }
 
     // Profiles page — settings-profile CRUD + inheritance. Its ProfileStore is
@@ -926,7 +912,7 @@ SettingsController::SettingsController(QObject* parent)
     // domain in buildApplicationController() and attached to the "profiles"
     // page (m_profilesConfigPage), so its isDirty / apply / discard
     // participate in the framework's Save/Discard.
-    m_profilesPage = std::make_unique<ProfilePageController>(m_settings, *m_rulesPage, this);
+    m_profilesPage = std::make_unique<ProfilePageController>(m_settings, *m_rulesPage, &m_owner);
     m_sessionServices.profiles = m_profilesPage.get();
 
     // Overlay shader registry — settings-side mirror of the daemon's. The
@@ -941,7 +927,7 @@ SettingsController::SettingsController(QObject* parent)
     // `m_localLayoutManager` (see header), so member-destructor reverse-order
     // tears it down BEFORE the borrowed layout registry. It does take a QObject
     // parent as well; see its construction below for what that is for.
-    m_overlayShaderRegistry = new PlasmaZones::ShaderRegistry(this);
+    m_overlayShaderRegistry = new PlasmaZones::ShaderRegistry(&m_owner);
 
     // The rule-list label lookups, the two zone enumerators the rule editor's
     // pickers read, and the refreshes that keep them live. Installed exactly
@@ -980,7 +966,8 @@ SettingsController::SettingsController(QObject* parent)
             }
         };
         syncOverlay();
-        connect(m_overlayShaderRegistry, &PhosphorShaders::ShaderRegistry::shadersChanged, this, syncOverlay);
+        QObject::connect(m_overlayShaderRegistry, &PhosphorShaders::ShaderRegistry::shadersChanged, &m_owner,
+                         syncOverlay);
     }
 
     // Shared live-preview feed (T3.1): backed by the local overlay registry +
@@ -990,12 +977,12 @@ SettingsController::SettingsController(QObject* parent)
     m_shaderPreviewBackend = std::make_unique<RegistryShaderPreviewBackend>(m_overlayShaderRegistry, &m_settings);
     m_shaderPreviewController = std::make_unique<ShaderPreviewController>(m_shaderPreviewBackend.get());
 
-    // Parented to `this` because registerPage adopts a page with no parent to
+    // Parented to m_owner because registerPage adopts a page with no parent to
     // m_app (destroyed first), and the unique_ptr would then double-free it on
     // close. The unique_ptr still drives destruction in member order, before
     // the borrowed registries.
     m_overlaysPage = std::make_unique<OverlaysPageController>(m_overlayShaderRegistry, m_localLayoutManager.get(),
-                                                              &m_settings, m_shaderPreviewController.get(), this);
+                                                              &m_settings, m_shaderPreviewController.get(), &m_owner);
 
     // The pages that edit or browse the shader domains through their domain
     // controller: a ConfigPage each, with the controller (or its set store)
@@ -1004,7 +991,7 @@ SettingsController::SettingsController(QObject* parent)
     // changed() of these pages is connected.
     const auto domainPage = [this](const QString& id, const QList<PhosphorControl::ConfigEntry>& entries,
                                    const QVariantMap& parts) {
-        return new ConfigPage(id, *m_settingsValues, entries, parts, this);
+        return new ConfigPage(id, *m_settingsValues, entries, parts, &m_owner);
     };
     const auto part = [](QObject* object) {
         return QVariant::fromValue(object);
@@ -1064,16 +1051,19 @@ SettingsController::SettingsController(QObject* parent)
                                         {QStringLiteral("presets"), part(m_overlayPresets.get())}});
     // A refusal of a domain controller can come while another page is shown,
     // so the shell shows its toast. One forwarded signal in place of three.
-    connect(m_animationsPage, &AnimationsPageController::toastRequested, m_appState, &AppState::toastRequested);
-    connect(m_decorationPage, &DecorationPageController::toastRequested, m_appState, &AppState::toastRequested);
-    connect(m_overlaysPage.get(), &OverlaysPageController::toastRequested, m_appState, &AppState::toastRequested);
+    QObject::connect(m_animationsPage, &AnimationsPageController::toastRequested, m_appState,
+                     &AppState::toastRequested);
+    QObject::connect(m_decorationPage, &DecorationPageController::toastRequested, m_appState,
+                     &AppState::toastRequested);
+    QObject::connect(m_overlaysPage.get(), &OverlaysPageController::toastRequested, m_appState,
+                     &AppState::toastRequested);
     // The Rules page. RuleController stages the rules and is the page object,
     // so the catalogs and helpers that the rule editor reads are its parts.
     m_runningWindows = new RunningWindows(
         [this] {
             return m_daemonController.isRunning();
         },
-        this);
+        &m_owner);
     m_runningWindows->subscribeToDaemon(failedSubscriptions);
     m_rulesPage->setParts({{QStringLiteral("catalog"), part(m_catalog)},
                            {QStringLiteral("scope"), part(m_monitorScope)},
@@ -1090,16 +1080,16 @@ SettingsController::SettingsController(QObject* parent)
     // The three library pages: the layout list, the actions on the stores,
     // the algorithm list and the order of their mode. The stores write at
     // once, so the pages have no settings and are never dirty.
-    m_layoutLibrary = new LayoutLibrary(*m_layoutStore, *m_algorithmService, this);
-    connect(m_session.get(), &SettingsSession::layoutOperationFailed, m_layoutLibrary,
-            &LayoutLibrary::layoutOperationFailed);
+    m_layoutLibrary = new LayoutLibrary(*m_layoutStore, *m_algorithmService, &m_owner);
+    QObject::connect(m_session.get(), &SettingsSession::layoutOperationFailed, m_layoutLibrary,
+                     &LayoutLibrary::layoutOperationFailed);
     const auto libraryPage = [this, &part](const QString& id, PlacementOrder* order) {
         return new ConfigPage(id, *m_settingsValues, {},
                               {{QStringLiteral("catalog"), part(m_catalog)},
                                {QStringLiteral("library"), part(m_layoutLibrary)},
                                {QStringLiteral("algorithms"), part(m_algorithmCatalog)},
                                {QStringLiteral("order"), part(order)}},
-                              this);
+                              &m_owner);
     };
     m_snappingLayoutsPage = libraryPage(QStringLiteral("snapping-layouts"), m_snappingOrder);
     m_tilingLibraryPage = libraryPage(QStringLiteral("tiling-library"), m_tilingOrder);
@@ -1122,13 +1112,14 @@ SettingsController::SettingsController(QObject* parent)
     // forwarders (and the dirty-tracking guard). Previously refreshScreens
     // ran first and any same-tick screensChanged was lost, leaving QML
     // bindings stale until the next external daemon-driven refresh.
-    connect(&m_screenHelper, &ScreenHelper::screensChanged, m_screenAssignments, &ScreenAssignments::scheduleRefresh);
+    QObject::connect(&m_screenHelper, &ScreenHelper::screensChanged, m_screenAssignments,
+                     &ScreenAssignments::scheduleRefresh);
     // The daemon's screenStatesChanged reports each state move. The states
     // are also re-read whenever the window regains focus, which is when the
     // user comes back to look, so a signal missed while the daemon was
     // restarting cannot leave the tiles stale. The refresh skips a daemon
     // that is not running, so focusing the window never starts one.
-    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+    QObject::connect(qGuiApp, &QGuiApplication::applicationStateChanged, &m_owner, [this](Qt::ApplicationState state) {
         if (state == Qt::ApplicationActive) {
             m_screenAssignments->scheduleRefresh();
         }
@@ -1140,9 +1131,8 @@ SettingsController::SettingsController(QObject* parent)
     // when no scope UI is open. Connected BEFORE the QML-facing screensChanged
     // forward below so a QML onScreensChanged handler observes the
     // already-pruned scope.
-    connect(&m_screenHelper, &ScreenHelper::screensChanged, m_monitorScope, &MonitorScope::refreshScreens);
-    connect(&m_screenHelper, &ScreenHelper::screensChanged, this, &SettingsController::screensChanged);
-    connect(&m_screenHelper, &ScreenHelper::needsSave, this, [this]() {
+    QObject::connect(&m_screenHelper, &ScreenHelper::screensChanged, m_monitorScope, &MonitorScope::refreshScreens);
+    QObject::connect(&m_screenHelper, &ScreenHelper::needsSave, &m_owner, [this]() {
         // A daemon-driven screen refresh that fires while load()/save() is
         // batching its own state-transitions must not flip the page dirty
         // — the same guard every other dirty-tracking path uses.
@@ -1159,7 +1149,7 @@ SettingsController::SettingsController(QObject* parent)
     m_screenAssignments->seed();
 
     // (The Editor page reads its values through its ConfigPage, so no
-    // SettingsController-side plumbing is needed here.)
+    // plumbing is needed here.)
 
     // PhosphorControl integration — must run AFTER every page controller
     // has been constructed (the registry holds stable pointers to them).
@@ -1172,7 +1162,7 @@ SettingsController::SettingsController(QObject* parent)
     // per-call warnings throughout the log.
     if (!failedSubscriptions.isEmpty()) {
         qCWarning(PlasmaZones::lcCore)
-            << "SettingsController: " << failedSubscriptions.size()
+            << "CompositionRoot: " << failedSubscriptions.size()
             << " D-Bus signal subscription(s) failed at construction — affected routes:"
             << failedSubscriptions.join(QStringLiteral(", "))
             << "— corresponding live-update features will be inert until the next settings-app launch.";
@@ -1183,8 +1173,5 @@ SettingsController::SettingsController(QObject* parent)
     m_catalog->refreshDesktops();
     m_catalog->refreshActivities();
 }
-
-// setActivePage / dirty-tracking / external-edit methods live in
-// settingscontroller_pagestate.cpp.
 
 } // namespace PlasmaZones

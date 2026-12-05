@@ -33,7 +33,7 @@ Kirigami.Dialog {
     /// subjects) and the editor body (action types / match fields / Save
     /// gate / validation).
     required property var controller
-    /// The SettingsController bridge — threaded into the editor body so the
+    /// The page controller, threaded into the editor body so the
     /// picker-kind params (screen / activity / layout) populate from real
     /// catalogues instead of showing raw ids.
     required property var appSettings

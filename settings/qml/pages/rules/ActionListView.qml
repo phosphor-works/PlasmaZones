@@ -217,7 +217,7 @@ ColumnLayout {
             // Tiling-algorithm actions store the BARE registry token
             // ("bsp"), while the layouts list keys autotile entries as
             // "autotile:<token>" — so prefix before matching, mirroring the C++
-            // summary resolver (SettingsController::resolveTilingAlgorithmLookup)
+            // summary resolver (RuleController::setTilingAlgorithmLookup)
             // and the editor's `_tilingAlgorithmEditor`. Try the prefixed form
             // first, then the bare token (covering already-prefixed / bare-keyed
             // data) before falling back to the raw id.

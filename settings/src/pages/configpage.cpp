@@ -58,7 +58,7 @@ void ConfigPage::discard()
 
 void ConfigPage::resetToDefaults()
 {
-    // SettingsController::resetPage resets a page, from pageOwnedConfigKeys.
+    // SettingsSession::resetPage resets a page, from pageOwnedConfigKeys.
 }
 
 } // namespace PlasmaZones

@@ -47,7 +47,7 @@ bool SingleInstanceService::claim()
     // ExportAdaptors (the default) exposes any QDBusAbstractAdaptor child of
     // the registered object. Callers attach their adaptor to the object
     // before calling claim() — see EditorLaunchController and
-    // SettingsController, which each instantiate their *AppAdaptor in their
+    // SettingsLaunchController, which each instantiate their *AppAdaptor in their
     // constructors. We deliberately don't include ExportScriptableSlots: the
     // adaptor is the D-Bus contract, and leaking Q_SCRIPTABLE annotations
     // into the domain objects mixes transport with model.

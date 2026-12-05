@@ -157,8 +157,8 @@ Kirigami.Dialog {
     // The `Connections` block below replaces `windowList` when the
     // daemon signals runningWindowsAvailable — the dialog never blocks
     // on the D-Bus call even if the KWin effect is unloaded or slow.
-    // A client-side timeout in SettingsController surfaces
-    // runningWindowsTimedOut() if no reply arrives, which flips
+    // A client-side timeout in the runningWindows part emits
+    // timedOut() if no reply arrives, which flips
     // requestTimedOut so the placeholder can switch to an error state.
     function refresh() {
         searchField.text = "";

@@ -8,7 +8,7 @@
  *        surface and pointer families as their `presets` and
  *        `pointerPresets` parts.
  *
- * SettingsController makes one ConfigPage for each child of
+ * The composition root makes one ConfigPage for each child of
  * "decorations-surfaces" in pageGroupChildren() and registers each one by its
  * id. These cases pin that the group, the constructor, the registration and
  * the QML agree: an id that the registration names but the group does not
@@ -24,7 +24,7 @@
 #include <QTest>
 
 #include "pages/pagetopology.h"
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 
 using namespace PlasmaZones;
 
@@ -53,7 +53,7 @@ QList<Registration> registeredPages()
     static const QRegularExpression kCall(
         QStringLiteral("regPage\\(m_decorationSurfacePages\\.value\\(QStringLiteral\\(\"([^\"]+)\"\\)\\),"
                        "[^;]*?QStringLiteral\\(\"(pages/[^\"]+\\.qml)\"\\)[^;]*;"));
-    const QString src = readSource(QStringLiteral("src/controller/settingscontroller_pageregistration.cpp"));
+    const QString src = readSource(QStringLiteral("src/app/compositionroot_pages.cpp"));
     QList<Registration> out;
     auto it = kCall.globalMatch(src);
     while (it.hasNext()) {
@@ -94,7 +94,7 @@ private Q_SLOTS:
     /// registration below gets a null page.
     void constructor_makesAPageForEachChildOfTheGroup()
     {
-        const QString src = readSource(QStringLiteral("src/controller/settingscontroller.cpp"));
+        const QString src = readSource(QStringLiteral("src/app/compositionroot.cpp"));
         static const QRegularExpression kLoop(
             QStringLiteral("for \\(const QString& id : pageGroupChildren\\(\\)\\.value\\(QStringLiteral\\("
                            "\"decorations-surfaces\"\\)\\)\\) \\{\\s*m_decorationSurfacePages\\.insert\\(id,"));

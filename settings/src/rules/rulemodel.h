@@ -67,7 +67,7 @@ class RuleModel : public QAbstractListModel
     QML_NAMED_ELEMENT(RuleModel)
     QML_UNCREATABLE(
         "RuleModel is owned by RuleController; access "
-        "the live instance via SettingsController.rulesPage.model.")
+        "the live instance through the model of the Rules page controller.")
 
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
@@ -224,7 +224,7 @@ public:
 
     /// Inject the screen-id → display-label resolver used when rendering
     /// `ScreenId` leaf predicates. The settings layer wires this from
-    /// `SettingsController::screens()` so the model never reaches into the UI.
+    /// `ScreenHelper::screens()` so the model never reaches into the UI.
     /// Install-once setter; lookups are read live every time `data()` is
     /// invoked. To refresh visible labels after a lookup-source change,
     /// call @ref refreshLabels.

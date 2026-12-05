@@ -67,7 +67,7 @@ bool hasMethod(const QMetaObject& meta, const QByteArray& name)
     return false;
 }
 
-/// The services that ScreenAssignments reads, as SettingsController builds
+/// The services that ScreenAssignments reads, as the composition root builds
 /// them, with the daemon reported as @p running.
 struct Fixture
 {
@@ -281,18 +281,18 @@ private Q_SLOTS:
         }
     }
 
-    /// SettingsController builds the page with its three parts and registers
+    /// The composition root builds the page with its three parts and registers
     /// it with passesContext.
     void controller_buildsAndRegistersThePage()
     {
-        const QString ctor = readSource("settings/src/controller/settingscontroller.cpp");
+        const QString ctor = readSource("settings/src/app/compositionroot.cpp");
         QVERIFY(ctor.contains(QStringLiteral("new ConfigPage(QStringLiteral(\"overview\")")));
         for (const char* part : {"scope", "catalog", "assignments"}) {
             QVERIFY2(
                 ctor.contains(QStringLiteral("{QStringLiteral(\"") + QLatin1String(part) + QStringLiteral("\"), ")),
                 part);
         }
-        const QString reg = readSource("settings/src/controller/settingscontroller_pageregistration.cpp");
+        const QString reg = readSource("settings/src/app/compositionroot_pages.cpp");
         QVERIFY(reg.contains(QStringLiteral("regPage(m_overviewPage, QString()")));
         QVERIFY(!reg.contains(QStringLiteral("regVirtual(QStringLiteral(\"overview\")")));
     }

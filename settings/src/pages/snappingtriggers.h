@@ -27,7 +27,7 @@ namespace PlasmaZones {
 /// chip of the list.
 ///
 /// Dirty tracking: the trigger lists are Q_PROPERTY on Settings, so the
-/// meta-object loop of SettingsController already drives the dirty mark. This
+/// meta-object loop of SettingsSession already drives the dirty mark. This
 /// object only forwards the change signals to QML.
 class SnappingTriggers : public QObject
 {

@@ -40,7 +40,7 @@ inline QDBusMessage callDaemon(const QString& interface, const QString& method, 
 
 /// Send a synchronous reloadSettings call to the daemon.
 /// Must be synchronous so the daemon processes the reload (and emits
-/// its settingsChanged D-Bus signal) before SettingsController clears
+/// its settingsChanged D-Bus signal) before SettingsSession clears
 /// its m_saving guard.  An async call here races: the settingsChanged
 /// signal can arrive after m_saving is false, triggering a spurious
 /// load() that reverts just-saved assignments.

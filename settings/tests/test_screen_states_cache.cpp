@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// ScreenStatesCache: the bookkeeping SettingsController::refreshScreenStates
+// ScreenStatesCache: the bookkeeping ScreenAssignments::refresh
 // hands each getScreenStates reply to. Coalescing, request numbering, the
 // failed-call arm and the publish-on-difference rule, driven without D-Bus.
 
-#include "controller/screenstatescache.h"
+#include "pages/screenstatescache.h"
 #include <QSignalSpy>
 #include <QTest>
 

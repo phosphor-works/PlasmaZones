@@ -14,14 +14,14 @@
 // stack are PageRegistry's (services/pageregistry.h). Per-page Reset/Discard
 // is the sibling settingssession_pagereset.cpp; the page-class predicates
 // and shared-domain key lists both halves use live in
-// settingscontroller_pagekeys.h.
+// pages/pagekeys.h.
 
 #include "settingssession.h"
 #include "common/engineruntimenamespace.h"
 
 #include "pages/animationpagescope.h"
 #include "pages/decorationpagescope.h"
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 #include "pages/pagetopology.h"
 #include "pages/animationspagecontroller.h"
 #include "pages/placementorder.h"

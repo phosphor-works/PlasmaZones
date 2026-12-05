@@ -150,7 +150,7 @@ Rectangle {
 
             Repeater {
                 // The two global shortcuts (Open Settings, Open Editor)
-                // are user-rebindable via SettingsController — read
+                // are user-rebindable in Settings. Read
                 // the live values so the overlay stays truthful after
                 // the user remaps them. Ctrl+PgUp/Down and "?" are
                 // local to this window (not user-configurable), so

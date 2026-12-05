@@ -5,7 +5,7 @@
 #include <PhosphorEngineRuntime/ConfigLogging.h>
 #include "common/engineruntimenamespace.h"
 
-#include "controller/settingscontroller_pagekeys.h"
+#include "pages/pagekeys.h"
 #include "utils/dbusutils.h"
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/Logging.h>

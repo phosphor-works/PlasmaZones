@@ -36,7 +36,7 @@ ColumnLayout {
     /// domain: "context"|"window" }`. The `domain` field is consulted by the
     /// row-level incompatibility flag below (`_currentTypeIncompatible`).
     required property var actionTypeOptions
-    /// The SettingsController — drives the snappingLayout / tilingAlgorithm
+    /// The page controller. Its parts drive the snappingLayout / tilingAlgorithm
     /// picker dropdowns.
     required property var appSettings
     /// True when the current match references only context fields — passed in

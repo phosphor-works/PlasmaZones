@@ -33,7 +33,7 @@ namespace PlasmaZones {
 /// on exit (not a hard clear), so nesting is safe and an exception escaping the
 /// scope cannot strand the flag raised.
 ///
-/// Three flags use it. Raising SettingsController::m_loading suppresses
+/// Three flags use it. Raising the loading flag of SettingsSession suppresses
 /// onSettingsPropertyChanged, so a reset/discard's own writes do not mark the
 /// page dirty again. PageRegistry raises m_navigating for the same reason
 /// while it announces a new page, and m_settingActivePage to refuse a
@@ -116,8 +116,8 @@ int quickSlotModeForPage(const QString& page);
 QString quickShortcutsPageId(int wireMode);
 
 /// Quick-layout slots are numbered 1..QUICK_LAYOUT_SLOT_COUNT. Shared by the
-/// slot accessors' bounds checks (settingscontroller_session.cpp) and the
-/// Quick Shortcuts reset loop (settingscontroller_pagereset.cpp), so the bound
+/// slot accessors' bounds checks (pages/quicklayoutslots.cpp) and the
+/// Quick Shortcuts reset loop (services/settingssession_pagereset.cpp), so the bound
 /// and the loop that walks it cannot drift apart. Aliases the protocol-level
 /// constant the daemon validates against (layoutservice.cpp), so the two trees
 /// cannot disagree about how many slots exist either.
@@ -141,7 +141,7 @@ bool isAnimationPage(const QString& page);
 /// The leaves of the Animations tree that read the animations controller: the
 /// event pages (AnimationEventCardList.qml) and Animations > Presets. Each is a
 /// ConfigPage with that controller as its `shaders` part. Consumers: the
-/// SettingsController constructor, which makes the pages, and the page
+/// CompositionRoot constructor, which makes the pages, and the page
 /// registration.
 const QStringList& animationControllerPageIds();
 

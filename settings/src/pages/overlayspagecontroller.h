@@ -53,7 +53,7 @@ namespace PlasmaZones {
 /// All mutators read the tree from `ISettings::overlayShaderTree()`,
 /// mutate, and write back through `setOverlayShaderTree()`. That
 /// setter's NOTIFY (`overlayShaderTreeChanged`) rides the
-/// SettingsController meta-object dirty loop, so this controller
+/// SettingsSession meta-object dirty loop, so this controller
 /// carries NO per-page staged state: `isDirty()` / `apply()` /
 /// `discard()` are no-ops, exactly like `DecorationPageController`.
 ///
@@ -80,7 +80,7 @@ class OverlaysPageController : public PhosphorControl::PageController
 public:
     // ── PhosphorControl::StagingDomain contract ───────────────────────────
     // No per-page staged state — mutations write straight to Settings and
-    // the global SettingsController dirty loop tracks them (see class doc).
+    // the global SettingsSession dirty loop tracks them (see class doc).
     // The inherited applyResult / discardResult still fire so the
     // framework's wait-counter ticks down.
     bool isDirty() const override
@@ -323,7 +323,7 @@ private:
     PlasmaZones::ShaderRegistry* m_shaderRegistry = nullptr;
     PhosphorZones::IZoneLayoutRegistry* m_layoutRegistry = nullptr;
     ISettings* m_settings = nullptr;
-    ShaderPreviewController* m_previewController = nullptr; // borrowed; owned by SettingsController
+    ShaderPreviewController* m_previewController = nullptr; // borrowed; owned by the composition root
 };
 
 } // namespace PlasmaZones

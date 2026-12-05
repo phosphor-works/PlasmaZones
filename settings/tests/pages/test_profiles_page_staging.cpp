@@ -10,7 +10,7 @@
  * Save. ProfilePageController holds the staged pointer as a staging domain.
  * The page object is a ConfigPage with parts, and the staging controller is a
  * headless domain attached to it. These cases register both with an
- * ApplicationController as SettingsController does, and check what the window
+ * ApplicationController as the composition root does, and check what the window
  * reads: the `dirty` property that the footer message follows, the dirty mark
  * of the app, the "profiles" entry of dirtyPageIds() (the list that a failed
  * Apply on close shows), and what Apply and Discard do with the pointer.
@@ -206,17 +206,17 @@ private Q_SLOTS:
         QVERIFY(!f.app.isDirty());
     }
 
-    /// SettingsController registers and attaches the staging controller as
+    /// The composition root registers and attaches the staging controller as
     /// the fixture does.
     void registration_attachesTheStagingDomain()
     {
-        const QString text = readSource("settings/src/controller/settingscontroller_pageregistration.cpp");
+        const QString text = readSource("settings/src/app/compositionroot_pages.cpp");
         QVERIFY(text.contains(QStringLiteral("m_app->registerDomain(m_profilesPage.get());")));
         QVERIFY(text.contains(QStringLiteral("regPage(m_profilesConfigPage, QString()")));
         QVERIFY(text.contains(
             QStringLiteral("m_app->attachDomainToPage(m_profilesPage.get(), QStringLiteral(\"profiles\"));")));
         QVERIFY(!text.contains(QStringLiteral("regPage(m_profilesPage")));
-        const QString ctor = readSource("settings/src/controller/settingscontroller.cpp");
+        const QString ctor = readSource("settings/src/app/compositionroot.cpp");
         for (const char* part : {"profiles", "catalog", "scope", "animations", "decorations", "overlays"}) {
             QVERIFY2(ctor.contains(QStringLiteral("{QStringLiteral(\"") + QLatin1String(part)
                                    + QStringLiteral("\"), part(")),
@@ -246,8 +246,8 @@ private Q_SLOTS:
     void window_readsTheStagingController()
     {
         const QString mainCpp = readSource("settings/src/main.cpp");
-        QVERIFY(mainCpp.contains(QStringLiteral(
-            "{QStringLiteral(\"profiles\"), QVariant::fromValue<QObject*>(controller.profilesPage())}")));
+        QVERIFY(mainCpp.contains(
+            QStringLiteral("{QStringLiteral(\"profiles\"), QVariant::fromValue<QObject*>(root.profilesPage())}")));
         const QString main = readSource("settings/qml/Main.qml");
         QVERIFY(main.contains(QStringLiteral("unsavedChangesMessage: window.profiles.dirty")));
     }

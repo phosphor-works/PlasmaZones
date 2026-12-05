@@ -26,7 +26,7 @@ namespace PlasmaZones {
 /// the list).
 ///
 /// Dirty tracking: the list is Q_PROPERTY on Settings, so the meta-object loop
-/// of SettingsController already drives the dirty mark. This object only
+/// of SettingsSession already drives the dirty mark. This object only
 /// forwards the change signal to QML, and caches the derived values so that
 /// they fire only when they change.
 class TilingTriggers : public QObject

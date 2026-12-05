@@ -10,27 +10,29 @@
 
 namespace PlasmaZones {
 
-class SettingsController;
+class LayoutStore;
+class ProfilePageController;
+class RuleController;
 
 /**
  * @brief ISearchProvider feeding user layouts into the global search index.
  *
- * Snapshots `SettingsController::layouts()` on demand; results navigate to the
- * Layouts page. Re-snapshot is driven by the controller's `layoutsChanged`
+ * Snapshots `LayoutStore::layouts()` on demand; results navigate to the
+ * Layouts page. Re-snapshot is driven by the store's `layoutsChanged`
  * signal wired to SearchController::invalidate in main.cpp.
  */
 class LayoutsSearchProvider : public PhosphorControl::ISearchProvider
 {
 public:
-    explicit LayoutsSearchProvider(SettingsController* controller)
-        : m_controller(controller)
+    explicit LayoutsSearchProvider(const LayoutStore* source)
+        : m_source(source)
     {
     }
 
     QVector<PhosphorControl::SearchEntry> searchEntries() const override;
 
 private:
-    SettingsController* m_controller = nullptr;
+    const LayoutStore* m_source = nullptr;
 };
 
 /**
@@ -43,15 +45,15 @@ private:
 class RulesSearchProvider : public PhosphorControl::ISearchProvider
 {
 public:
-    explicit RulesSearchProvider(SettingsController* controller)
-        : m_controller(controller)
+    explicit RulesSearchProvider(RuleController* source)
+        : m_source(source)
     {
     }
 
     QVector<PhosphorControl::SearchEntry> searchEntries() const override;
 
 private:
-    SettingsController* m_controller = nullptr;
+    RuleController* m_source = nullptr;
 };
 
 /**
@@ -66,15 +68,15 @@ private:
 class ProfilesSearchProvider : public PhosphorControl::ISearchProvider
 {
 public:
-    explicit ProfilesSearchProvider(SettingsController* controller)
-        : m_controller(controller)
+    explicit ProfilesSearchProvider(const ProfilePageController* source)
+        : m_source(source)
     {
     }
 
     QVector<PhosphorControl::SearchEntry> searchEntries() const override;
 
 private:
-    SettingsController* m_controller = nullptr;
+    const ProfilePageController* m_source = nullptr;
 };
 
 } // namespace PlasmaZones

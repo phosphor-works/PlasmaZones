@@ -307,7 +307,7 @@ private Q_SLOTS:
     /// The page does not do the reverting: every value it writes is a config
     /// key, so `Settings::load()` is the revert and `revertPending()` only
     /// re-announces it so an open page rebinds. That pairing is the caller
-    /// contract `SettingsController::load()` implements, and this pins it.
+    /// contract `SettingsSession::load()` implements, and this pins it.
     void discardRestoresTheCommittedOverride()
     {
         QTemporaryDir tmp;

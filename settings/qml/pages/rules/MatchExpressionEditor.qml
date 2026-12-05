@@ -33,7 +33,7 @@ ColumnLayout {
     required property var node
     /// The RuleController, threaded down for leaf field/operator lists.
     required property QtObject controller
-    /// The SettingsController, threaded into MatchLeafEditor so picker-kind
+    /// The page controller, threaded into MatchLeafEditor so picker-kind
     /// leaves (screen / activity) can populate their dropdowns.
     required property QtObject appSettings
     /// Cached `controller.matchFields()` from RuleEditorSheet — the Q_INVOKABLE

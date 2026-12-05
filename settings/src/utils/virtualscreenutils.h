@@ -11,7 +11,7 @@
 namespace PlasmaZones::VirtualScreenUtils {
 
 /// Convert a QVariantMap (from QML virtual screen editor) to a VirtualScreenDef.
-/// Shared by SettingsController's immediate-apply path and StagingService's
+/// Shared by the immediate-apply path of VirtualScreenStaging and StagingService's
 /// persistence + D-Bus flush paths so both emit the same shape regardless of
 /// which entry point the user hit.
 PhosphorScreens::VirtualScreenDef variantMapToVirtualScreenDef(const QVariantMap& map, const QString& physicalScreenId,

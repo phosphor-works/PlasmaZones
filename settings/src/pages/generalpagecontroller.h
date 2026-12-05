@@ -30,13 +30,13 @@ class HostSettings;
 /// animationsGeneralPageEntries), and the stagger and minimum-distance bounds
 /// from the `animationConstants` part of Animations > General.
 ///
-/// Import/export of the full config stays on SettingsController — those are
+/// Import/export of the full config stays on SettingsTransfer — those are
 /// top-level app actions that touch every page, not a "General" concern.
 ///
 /// It is the `general` part of the General page, which is a ConfigPage with
 /// the page data generalPageEntries(). It holds no staged state. Value-based
 /// dirty tracking for General flows through the pageOwnedConfigKeys manifest
-/// (settingscontroller_pagetopology.cpp), with SettingsController's
+/// (pages/pagetopology.cpp), with the SettingsSession
 /// meta-object NOTIFY loop attributing edits to the active page.
 class GeneralPageController : public QObject
 {
@@ -98,7 +98,7 @@ public:
     explicit GeneralPageController(HostSettings& settings, QObject* parent = nullptr);
 
     /// Re-snapshot the startup backend/GPU values from the live settings.
-    /// SettingsController calls this on the daemon's running rising edge:
+    /// The composition root calls this on the daemon's running rising edge:
     /// a freshly started daemon has just read the current config, so the
     /// "restart required" banner must stop comparing against the values the
     /// SETTINGS APP started with.

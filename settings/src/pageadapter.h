@@ -8,7 +8,7 @@
 
 namespace PlasmaZones {
 
-/// Thin PhosphorControl::PageController wrapper that lets SettingsController
+/// Thin PhosphorControl::PageController wrapper that lets the composition root
 /// register virtual / parent pages with the framework's PageRegistry without
 /// providing a concrete controller.
 ///
@@ -18,7 +18,7 @@ namespace PlasmaZones {
 /// directly instead, and PageHost hands it to the page as `controller`.
 ///
 /// Per-page apply/discard semantics are deliberately no-ops here — dirty
-/// tracking is centralised in SettingsController and orchestrated through
+/// tracking is centralised in SettingsSession and orchestrated through
 /// the single SettingsStagingDomain registered alongside these adapters.
 class PageAdapter : public PhosphorControl::PageController
 {

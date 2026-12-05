@@ -8,7 +8,7 @@
 #include "core/utils/translationloader.h"
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/ConfigMigration.h>
-#include "controller/settingscontroller.h"
+#include "app/compositionroot.h"
 #include "settingslaunchcontroller.h"
 #include "version.h"
 #include "phosphor_i18n.h"
@@ -197,11 +197,11 @@ int main(int argc, char* argv[])
     // entirely by the Settings UI's per-node overrides, which are applied
     // from config further down. Must outlive the QML engine (Behavior
     // bindings keep registry handles).
-    // Declared BEFORE the controller, deliberately: bindToSettings below wires
+    // Declared BEFORE the app, deliberately: bindToSettings below wires
     // connections that capture this bootstrap and are scoped to the settings
-    // object the controller owns, so the bootstrap has to outlive it. Reverse
+    // object the app owns, so the bootstrap has to outlive it. Reverse
     // these two declarations and those connections hold a dangling pointer
-    // through the controller's teardown, which nothing here can detect.
+    // through the app's teardown, which nothing here can detect.
     PlasmaZones::AnimationBootstrap animationBootstrap;
 
     // Publish the bootstrap-owned registries + a fresh clock manager as
@@ -219,13 +219,13 @@ int main(int argc, char* argv[])
         PhosphorAnimation::QtQuickClockManager::setDefaultManager(nullptr);
     });
 
-    PlasmaZones::SettingsController controller;
+    PlasmaZones::CompositionRoot root;
 
     // The launch controller owns the D-Bus single-instance lifecycle. Holds a
-    // non-owning pointer to the page registry of `controller`, which must outlive it (guaranteed by
-    // reverse destruction order: `controller` is declared first and destroyed
+    // non-owning pointer to the page registry of `root`, which must outlive it (guaranteed by
+    // reverse destruction order: `root` is declared first and destroyed
     // last).
-    PlasmaZones::SettingsLaunchController launcher(controller.pageRegistry());
+    PlasmaZones::SettingsLaunchController launcher(root.pageRegistry());
 
     // Register D-Bus service so future launches can forward to us.
     // If registration fails, another instance registered between our
@@ -274,48 +274,48 @@ int main(int argc, char* argv[])
     //      searchController, which holds them non-owning with no removal
     //      path (ISearchProvider is not a QObject, so no parent applies).
     //   2. searchController is an UNPARENTED unique_ptr local declared after
-    //      them — parenting it to `controller` would destroy it inside
-    //      ~SettingsController's child teardown, AFTER these providers are
-    //      gone, and ~SettingsController's own body emits signals wired to
+    //      them. An owner inside `root` would destroy it inside
+    //      ~CompositionRoot's child teardown, AFTER these providers are
+    //      gone, and ~CompositionRoot's own body emits signals wired to
     //      invalidate() (refreshLabels → dataChanged), which recomputes
     //      synchronously when a query is pending and dereferences every
     //      registered provider in buildIndex().
     //   3. `engine` is declared later still, so the QML side drops its
     //      references before any of this tears down.
-    auto layoutsProvider = std::make_unique<PlasmaZones::LayoutsSearchProvider>(&controller);
-    auto rulesProvider = std::make_unique<PlasmaZones::RulesSearchProvider>(&controller);
-    auto profilesProvider = std::make_unique<PlasmaZones::ProfilesSearchProvider>(&controller);
-    auto searchController = std::make_unique<PhosphorControl::SearchController>(controller.app(), nullptr);
+    auto layoutsProvider = std::make_unique<PlasmaZones::LayoutsSearchProvider>(root.layoutStore());
+    auto rulesProvider = std::make_unique<PlasmaZones::RulesSearchProvider>(root.rulesPage());
+    auto profilesProvider = std::make_unique<PlasmaZones::ProfilesSearchProvider>(root.profilesPage());
+    auto searchController = std::make_unique<PhosphorControl::SearchController>(root.app(), nullptr);
     PlasmaZones::seedSearchCatalog(searchController.get());
     searchController->registerProvider(layoutsProvider.get());
     searchController->registerProvider(rulesProvider.get());
     searchController->registerProvider(profilesProvider.get());
-    QObject::connect(&controller, &PlasmaZones::SettingsController::layoutsChanged, searchController.get(),
+    QObject::connect(root.layoutStore(), &PlasmaZones::LayoutStore::layoutsChanged, searchController.get(),
                      &PhosphorControl::SearchController::invalidate);
-    if (controller.rulesPage() != nullptr && controller.rulesPage()->model() != nullptr) {
+    if (root.rulesPage() != nullptr && root.rulesPage()->model() != nullptr) {
         // Both add/remove (countChanged) and any in-place edit (rename,
         // match-summary, … via dataChanged) must refresh the index. invalidate()
         // is lazy, so over-firing on unrelated role changes is cheap.
-        QObject::connect(controller.rulesPage()->model(), &PlasmaZones::RuleModel::countChanged, searchController.get(),
+        QObject::connect(root.rulesPage()->model(), &PlasmaZones::RuleModel::countChanged, searchController.get(),
                          &PhosphorControl::SearchController::invalidate);
-        QObject::connect(controller.rulesPage()->model(), &PlasmaZones::RuleModel::dataChanged, searchController.get(),
+        QObject::connect(root.rulesPage()->model(), &PlasmaZones::RuleModel::dataChanged, searchController.get(),
                          &PhosphorControl::SearchController::invalidate);
     }
 
-    if (controller.profilesPage() != nullptr && controller.profilesPage()->bridge() != nullptr) {
+    if (root.profilesPage() != nullptr && root.profilesPage()->bridge() != nullptr) {
         // One signal covers the lot: profilesChanged fires on create, rename,
         // duplicate, delete, import, reparent, and activation.
-        QObject::connect(controller.profilesPage()->bridge(), &PlasmaZones::ProfileStore::profilesChanged,
+        QObject::connect(root.profilesPage()->bridge(), &PlasmaZones::ProfileStore::profilesChanged,
                          searchController.get(), &PhosphorControl::SearchController::invalidate);
     }
 
     // Apply the user's per-event animation TIMING overrides
     // (`Animations/MotionProfileTree`) to the bootstrap registry, and keep
     // them applied. The bootstrap ctor cannot do this itself: it runs before
-    // the controller exists, and the tree changes while the app is open.
+    // the app exists, and the tree changes while the app is open.
     // Without it this process resolves every event at the family seed while
     // the daemon animates at the user's value.
-    if (auto* appSettings = controller.settings()) {
+    if (auto* appSettings = root.settings()) {
         // One call rather than four hand-written steps. The editor does the
         // same, and the two had already drifted doing it separately.
         animationBootstrap.bindToSettings(*appSettings, /*keepLive=*/true);
@@ -326,12 +326,12 @@ int main(int argc, char* argv[])
     auto* localizedContext = new PhosphorLocalizedContext(&engine);
     engine.rootContext()->setContextObject(localizedContext);
 
-    engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), controller.settings());
-    engine.rootContext()->setContextProperty(QStringLiteral("hostSettings"), controller.hostSettings());
+    engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), root.settings());
+    engine.rootContext()->setContextProperty(QStringLiteral("hostSettings"), root.hostSettings());
     engine.rootContext()->setContextProperty(QStringLiteral("searchController"), searchController.get());
 
     if (!requestedAddress.isEmpty()) {
-        controller.pageRegistry()->navigateTo(requestedAddress);
+        root.pageRegistry()->navigateTo(requestedAddress);
     }
 
     // The shell reads the app-wide state, the profile staging and the
@@ -339,12 +339,12 @@ int main(int argc, char* argv[])
     // slices that it reads. `controller` is the ApplicationController that
     // drives the sidebar, the breadcrumbs and the footer.
     engine.setInitialProperties({
-        {QStringLiteral("controller"), QVariant::fromValue<QObject*>(controller.app())},
-        {QStringLiteral("appState"), QVariant::fromValue<QObject*>(controller.appState())},
-        {QStringLiteral("profiles"), QVariant::fromValue<QObject*>(controller.profilesPage())},
-        {QStringLiteral("workspaces"), QVariant::fromValue<QObject*>(controller.namedWorkspaces())},
-        {QStringLiteral("layoutLibrary"), QVariant::fromValue<QObject*>(controller.layoutLibrary())},
-        {QStringLiteral("scope"), QVariant::fromValue<QObject*>(controller.monitorScope())},
+        {QStringLiteral("controller"), QVariant::fromValue<QObject*>(root.app())},
+        {QStringLiteral("appState"), QVariant::fromValue<QObject*>(root.appState())},
+        {QStringLiteral("profiles"), QVariant::fromValue<QObject*>(root.profilesPage())},
+        {QStringLiteral("workspaces"), QVariant::fromValue<QObject*>(root.namedWorkspaces())},
+        {QStringLiteral("layoutLibrary"), QVariant::fromValue<QObject*>(root.layoutLibrary())},
+        {QStringLiteral("scope"), QVariant::fromValue<QObject*>(root.monitorScope())},
     });
 
     engine.loadFromModule("org.plasmazones.settings", "Main");

@@ -1029,8 +1029,8 @@ private:
 
     /// Debounces D-Bus layout-mutation bursts (layoutCreated / layoutDeleted /
     /// layoutChanged / layoutListChanged / layoutPropertyChanged) into a
-    /// single reloadLocalLayouts() call. Mirrors the SettingsController
-    /// m_layoutLoadTimer pattern so a typical editor save — which fires
+    /// single reloadLocalLayouts() call. Mirrors the LayoutStore
+    /// m_loadTimer pattern so a typical editor save — which fires
     /// layoutChanged + layoutListChanged back-to-back — only hits the
     /// PhosphorZones::LayoutRegistry once.
     QTimer m_layoutReloadTimer;
@@ -1081,7 +1081,7 @@ private:
     /// Recompute zone geometry for every manual layout against the primary
     /// screen, at that output's logical scale, so a layout opened through the
     /// in-process registry carries its fixed-geometry zones at their authored
-    /// dimensions — see SettingsController for the matching implementation.
+    /// dimensions. See LayoutStore in the settings app for the matching implementation.
     void recalcLocalLayouts();
 
     bool m_gridOverlayVisible = true; // Grid overlay visibility (independent of snapping)

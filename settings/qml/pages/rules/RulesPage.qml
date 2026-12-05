@@ -16,7 +16,7 @@ import "../../js/MatchWireValue.js" as MatchWireValue
  *
  * One surface for every window-matching rule — monitors, applications,
  * activities, animations. Backed by a single `RuleModel` exposed by
- * `SettingsController.rulesPage`.
+ * the Rules page controller.
  *
  * The page is ONE flat, drag-reorderable priority list — highest precedence on
  * top. A drop re-stamps the single GLOBAL priority sequence
@@ -77,7 +77,7 @@ SettingsFlickable {
     // evaluate against current. They are re-read whenever the page comes
     // into view too, which also covers a signal missed while the daemon was
     // restarting (the window regaining focus is covered by
-    // SettingsController itself).
+    // the composition root).
     onVisibleChanged: {
         if (visible)
             page.assignments.scheduleRefresh();
@@ -102,7 +102,7 @@ SettingsFlickable {
         if (typeof window !== "undefined" && window && window._pageOwnedModalOpen !== undefined)
             window._pageOwnedModalOpen = false;
         // Symmetric teardown for onCompleted's resolver install: the
-        // controller outlives this page (SettingsController owns it),
+        // controller outlives this page (the composition root owns it),
         // and a closure whose QML context is gone degrades every later
         // refreshLabels() to raw wire strings while pinning the destroyed
         // context alive. An invalid QJSValue is the documented clear.

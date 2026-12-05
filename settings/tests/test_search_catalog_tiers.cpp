@@ -1030,8 +1030,8 @@ private Q_SLOTS:
     void catalogueAnchorsExistOnTheirPage()
     {
         const QString registration =
-            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp"));
-        QVERIFY2(!registration.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
+            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/app/compositionroot_pages.cpp"));
+        QVERIFY2(!registration.isEmpty(), "app/compositionroot_pages.cpp unreadable");
         const QString regSrc = stripLineComments(registration);
 
         // pageId → the QML file that page renders. Both registration shapes
@@ -1230,9 +1230,9 @@ private Q_SLOTS:
     /// page shipped invisible.
     void everyRegisteredLeafPageIsNavigable()
     {
-        const QString registration = stripLineComments(
-            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp")));
-        QVERIFY2(!registration.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
+        const QString registration =
+            stripLineComments(readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/app/compositionroot_pages.cpp")));
+        QVERIFY2(!registration.isEmpty(), "app/compositionroot_pages.cpp unreadable");
         QString why;
         const QSet<QString> valid = validPageIds(&why);
         QVERIFY2(!valid.isEmpty(), qPrintable(why));
@@ -1292,10 +1292,10 @@ private Q_SLOTS:
     {
         const QString catalogSrc =
             stripLineComments(readAll(m_catalog) + readAll(m_catalogAnimations) + readAll(m_catalogSimple));
-        const QString registration = stripLineComments(
-            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp")));
+        const QString registration =
+            stripLineComments(readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/app/compositionroot_pages.cpp")));
         QVERIFY2(!catalogSrc.isEmpty(), "search catalogue sources unreadable");
-        QVERIFY2(!registration.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
+        QVERIFY2(!registration.isEmpty(), "app/compositionroot_pages.cpp unreadable");
 
         // Pages that legitimately contribute nothing searchable. Empty today:
         // every rendered leaf earns its way into the catalogue. Each future
@@ -1384,9 +1384,9 @@ private Q_SLOTS:
     ///     the pair is one SimpleOnly and one AdvancedOnly page.
     void registrationTopologyIsConsistent()
     {
-        const QString regSrc = stripLineComments(
-            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp")));
-        QVERIFY2(!regSrc.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
+        const QString regSrc =
+            stripLineComments(readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/app/compositionroot_pages.cpp")));
+        QVERIFY2(!regSrc.isEmpty(), "app/compositionroot_pages.cpp unreadable");
 
         enum class Tier {
             Always,
@@ -1492,9 +1492,9 @@ private Q_SLOTS:
     /// `controller` fails here too.
     void passesContextMatchesRequiredControllerPages()
     {
-        const QString regSrc = stripLineComments(
-            readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/controller/settingscontroller_pageregistration.cpp")));
-        QVERIFY2(!regSrc.isEmpty(), "settingscontroller_pageregistration.cpp unreadable");
+        const QString regSrc =
+            stripLineComments(readAll(QStringLiteral(P_SOURCE_DIR "/settings/src/app/compositionroot_pages.cpp")));
+        QVERIFY2(!regSrc.isEmpty(), "app/compositionroot_pages.cpp unreadable");
 
         const QList<Registration> regs = registrationsInOrder(regSrc);
         QSet<QString> passing;
