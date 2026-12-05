@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "desktoplegkind.h"
+
 #include <PhosphorAnimation/AnimationShaderContract.h> // kMaxCustomParams
 #include <PhosphorAnimation/Curve.h> // per-event timing curve + CurveState
 
@@ -197,11 +199,7 @@ private:
     /// = the bare desktop (captured live on the hide leg, replayed from the
     /// per-output cache on the show leg — it cannot be re-captured once the
     /// windows return).
-    enum class Kind {
-        Switch,
-        PeekHide,
-        PeekShow,
-    };
+    using Kind = DesktopLegKind;
 
     struct OutputTransition
     {
@@ -255,9 +253,10 @@ private:
         // progress — matching the canonical animation contract's iFrame.
         int frameCount = 0;
         // Per-leg random seed uploaded as iLegSeed, in [0, 1). Drawn once in
-        // the shared resolve prologue, so the outputs of one switch share one
-        // value, and the next switch or peek leg draws a new one. A peek leg
-        // that resumes the displaced one keeps that leg's seed.
+        // the shared resolve prologue, so the outputs of one switch or peek
+        // leg share one value, and the next leg draws a new one. A peek leg
+        // that resumes the displaced one continues its visible motion, so
+        // every output of it takes that leg's seed (see beginPeek).
         float legSeed = 0.0f;
         bool captured = false;
     };

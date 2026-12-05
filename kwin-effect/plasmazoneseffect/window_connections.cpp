@@ -23,6 +23,7 @@
 #include <QTimer>
 
 #include <memory>
+#include <optional>
 #include <utility>
 
 namespace PlasmaZones {
@@ -964,8 +965,13 @@ void PlasmaZonesEffect::beginMaximizeShaderMorph(KWin::EffectWindow* window, con
     // now (see ShaderTransition::maximizeLeg). The drawn rect mirrors the paint
     // predictor's split: position on the raw progress, size on the clamped one.
     QRectF drawnDeparture;
+    // The superseding leg continues the visible motion of the live one, so it
+    // keeps that leg's iLegSeed, as a snap or tile retarget does (see
+    // ShaderTransition::legSeed).
+    std::optional<float> continuedLegSeed;
     if (ShaderTransition* live = m_shaderManager.findTransition(window); live && live->maximizeLeg) {
         drawnDeparture = predictedMorphRect(*live, ShaderInternal::shaderClockNowMs());
+        continuedLegSeed = live->legSeed;
         endShaderTransition(window);
     }
     const ShaderTransition* liveBefore = m_shaderManager.findTransition(window);
@@ -1017,6 +1023,9 @@ void PlasmaZonesEffect::beginMaximizeShaderMorph(KWin::EffectWindow* window, con
     if (!liveBefore || st->generation != generationBefore) {
         st->maximizeLeg = true;
         st->fromGeometry = preFrame;
+        if (continuedLegSeed) {
+            st->legSeed = *continuedLegSeed;
+        }
         // preFrame is a REAL rect the window occupied, so any synthetic-origin
         // marker a kept scroll leg carried no longer describes fromGeometry.
         // Clear it, or the pending capture wrongly takes the raw path and the

@@ -312,6 +312,19 @@ void DesktopTransitionManager::beginPeek(bool showing, const QString& effectId, 
     bool insertedAny = false;
     const Kind desiredKind = showing ? Kind::PeekHide : Kind::PeekShow;
     const QList<KWin::LogicalOutput*> screens = KWin::effects->screens();
+    // One iLegSeed for every output of this peek leg. When an output resumes
+    // the displaced opposite leg, the leg continues the visible motion, so
+    // every output takes that leg's seed. Else the new leg keeps the seed that
+    // the prototype drew. Chosen before the loop, so an output that has no live
+    // leg (it settled a frame early, or was just plugged in) cannot get a
+    // second seed.
+    for (KWin::LogicalOutput* screen : screens) {
+        const auto live = m_active.find(screen);
+        if (live != m_active.end() && peekLegResumes(live->second.kind, desiredKind)) {
+            proto.legSeed = live->second.legSeed;
+            break;
+        }
+    }
     for (KWin::LogicalOutput* screen : screens) {
         if (!screen) {
             continue;
@@ -379,12 +392,10 @@ void DesktopTransitionManager::beginPeek(bool showing, const QString& effectId, 
         // two kinds completely differently.
         // `live` is still valid here: the only erase above is followed by a
         // `continue`, and nothing between them touches m_active.
-        if (live != m_active.end() && live->second.kind != Kind::Switch && live->second.kind != desiredKind) {
+        if (live != m_active.end() && peekLegResumes(live->second.kind, desiredKind)) {
             const OutputTransition& old = live->second;
-            // A resumed leg is the same leg played back, so it keeps its seed.
-            // A new one would jump a seed-reading pack to another pattern at
-            // the handover.
-            tr.legSeed = old.legSeed;
+            // tr.legSeed already holds the seed of the resumed leg (see the
+            // loop above).
             // The split is on the NEW leg's curve, because that alone decides
             // how paintOutput reads t back out: easeProgress returns
             // state.value for a stateful curve and IGNORES the linear clock,

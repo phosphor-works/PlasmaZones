@@ -445,14 +445,14 @@ Item {
                         running: field.configured && root.animating && root._class === "appearance"
                         loops: Animation.Infinite
 
-                        // Open. Each leg draws a fresh iLegSeed, as
+                        // Open. Each leg starts with startLeg, which sets
+                        // isReversed and draws a new iLegSeed, as
                         // SurfaceAnimator and the compositor do, so a
-                        // seed-reading pack shows a new pattern per leg.
+                        // seed-reading pack shows a new pattern on each leg.
                         ScriptAction {
                             script: {
                                 field.iconPhase = false;
-                                shaderItem.isReversed = false;
-                                shaderItem.legSeed = root.previewController.drawLegSeed();
+                                root.previewController.startLeg(shaderItem, false);
                             }
                         }
                         NumberAnimation {
@@ -470,8 +470,7 @@ Item {
                         ScriptAction {
                             script: {
                                 field.iconPhase = true;
-                                shaderItem.isReversed = true;
-                                shaderItem.legSeed = root.previewController.drawLegSeed();
+                                root.previewController.startLeg(shaderItem, true);
                             }
                         }
                         NumberAnimation {
@@ -487,10 +486,7 @@ Item {
                         }
                         // Restore from it.
                         ScriptAction {
-                            script: {
-                                shaderItem.isReversed = false;
-                                shaderItem.legSeed = root.previewController.drawLegSeed();
-                            }
+                            script: root.previewController.startLeg(shaderItem, false)
                         }
                         NumberAnimation {
                             target: shaderItem
@@ -507,8 +503,7 @@ Item {
                         ScriptAction {
                             script: {
                                 field.iconPhase = false;
-                                shaderItem.isReversed = true;
-                                shaderItem.legSeed = root.previewController.drawLegSeed();
+                                root.previewController.startLeg(shaderItem, true);
                             }
                         }
                         NumberAnimation {
@@ -536,7 +531,7 @@ Item {
 
                         ScriptAction {
                             script: {
-                                shaderItem.legSeed = root.previewController.drawLegSeed();
+                                root.previewController.startLeg(shaderItem, false);
                                 root.previewController.driveTransitionState(shaderItem, {
                                     "switchDelta": Qt.vector4d(1, 0, 1, 0)
                                 });
@@ -555,7 +550,7 @@ Item {
                         }
                         ScriptAction {
                             script: {
-                                shaderItem.legSeed = root.previewController.drawLegSeed();
+                                root.previewController.startLeg(shaderItem, false);
                                 root.previewController.driveTransitionState(shaderItem, {
                                     "switchDelta": Qt.vector4d(-1, 0, -1, 0)
                                 });
@@ -582,10 +577,7 @@ Item {
                         loops: Animation.Infinite
 
                         ScriptAction {
-                            script: {
-                                shaderItem.isReversed = false;
-                                shaderItem.legSeed = root.previewController.drawLegSeed();
-                            }
+                            script: root.previewController.startLeg(shaderItem, false)
                         }
                         NumberAnimation {
                             target: shaderItem
@@ -723,7 +715,7 @@ Item {
                         ScriptAction {
                             script: {
                                 field.stripDir = -field.stripDir;
-                                shaderItem.legSeed = root.previewController.drawLegSeed();
+                                root.previewController.startLeg(shaderItem, false);
                             }
                         }
                     }

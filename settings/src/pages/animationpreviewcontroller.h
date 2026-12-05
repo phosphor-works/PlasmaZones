@@ -109,10 +109,14 @@ public:
     /// is unknown.
     Q_INVOKABLE QVariantMap packInfo(const QString& packId) const;
 
-    /// A fresh `iLegSeed` value in [0, 1) for one preview leg. It uses
-    /// AnimationShaderContract::drawLegSeed(), the generator and range that
-    /// SurfaceAnimator and the compositor use.
-    Q_INVOKABLE qreal drawLegSeed() const;
+    /// Start a preview leg on @p item (a PhosphorRendering::ShaderEffect):
+    /// set isReversed to @p reversed, draw a new iLegSeed with
+    /// AnimationShaderContract::drawLegSeed() (the generator that
+    /// SurfaceAnimator and the compositor use), and restart driveFrameClock's
+    /// frame counter, as the compositor does at each leg. The pane calls this
+    /// at each leg start, so the leg-start state has one owner. A non-shader
+    /// item is ignored.
+    Q_INVOKABLE void startLeg(QQuickItem* item, bool reversed);
 
     /// Advance the move-class simulation by one pane frame and upload its
     /// products: the 15 ms trail ring (phosphor-vortex's ghosts) and the

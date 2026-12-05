@@ -235,10 +235,15 @@ struct ShaderTransition
     /// "fully revealed", which is exactly the semantic users expect for
     /// the corresponding `disappear` event.
     bool reverse = false;
-    /// Per-leg random seed pushed as `iLegSeed`, in [0, 1). Drawn once at
-    /// install with `AnimationShaderContract::drawLegSeed()`, the generator
+    /// Per-leg random seed pushed as `iLegSeed`, in [0, 1). Drawn at install
+    /// with `AnimationShaderContract::drawLegSeed()`, the generator
     /// SurfaceAnimator uses on the daemon, and held for the whole leg so a
-    /// pack that offsets its hash by it gets a new pattern on each play.
+    /// pack that offsets its hash by it gets a new pattern on each play. A
+    /// leg that restarts its progress draws a new one, a superseding install
+    /// included. A leg that continues the visible motion keeps it: the
+    /// same-effect short-circuit of a snap or tile retarget keeps the record,
+    /// and a rapid maximize toggle, which departs from the drawn rect, carries
+    /// the seed of the leg it supersedes.
     float legSeed = 0.0f;
     /// True for a leg beginMaximizeShaderMorph installed for a KWin maximize
     /// edge. A second edge inside it (a rapid toggle) supersedes it from the
