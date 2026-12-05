@@ -9,6 +9,7 @@
 #include "plasmazoneseffect/desktopvisibility.h"
 #include "plasmazoneseffect/plasmazoneseffect.h"
 #include "snapassisthandler.h"
+#include "snapmarkedges.h"
 #include "compositor/effectlogging.h"
 
 #include <PhosphorIdentity/WindowId.h>
@@ -75,6 +76,7 @@ void SnapHandler::markWindowSnapped(const QString& windowId, const QString& scre
     // A window can only be snap-managed by one screen at a time. Strip stale
     // tiled tracking from any OTHER screen before recording the new owner
     // (mirrors the autotile cross-screen-transfer cleanup in tiling.cpp).
+    const bool wasMarked = isTiledWindow(windowId);
     TilingStateHelpers::removeFromOtherScreens(m_border, windowId, screenId);
     TilingStateHelpers::addTiledOnScreen(m_border, screenId, windowId);
     m_restartSnapCandidates.remove(windowId);
@@ -82,16 +84,19 @@ void SnapHandler::markWindowSnapped(const QString& windowId, const QString& scre
     // parks the window to re-apply its zone when the desktop is shown.
     m_desktopArrivalParks.onZoneApplied(windowId, isOnOwnOutputCurrentDesktop(w) && w->isOnCurrentActivity());
 
-    // Title-bar (borderless) state is driven entirely by rules through
-    // the effect's reconcileRuleHiddenTitleBar → DecorationManager path; this
-    // handler only records snap tiled-tracking for border RENDERING.
-
     // Border overlays are visual-only, so skip the off-desktop case (consistent
     // with updateAllDecorations): redirecting an invisible window through the border
     // shader is wasted work. When the user switches to that window's desktop, the
     // desktopChanged → updateAllDecorations connection rebuilds its border.
-    if (isOnOwnOutputCurrentDesktop(w)) {
+    // The title bar and the layer are not rebuilt here: a mark that flips queues
+    // the rule re-resolve, which reconciles them (snapmarkedges.h says why the
+    // daemon's own notices cannot be left to do it).
+    const SnapMarkEdges::Actions actions = SnapMarkEdges::actionsFor(SnapMarkEdges::Write::Mark, wasMarked);
+    if (actions.rebuildDecoration && isOnOwnOutputCurrentDesktop(w)) {
         m_effect->updateWindowDecoration(windowId, w);
+    }
+    if (actions.reresolveRules) {
+        m_effect->invalidateRuleCacheForStateChange(windowId);
     }
 }
 
@@ -100,7 +105,7 @@ void SnapHandler::clearWindowSnapped(const QString& windowId)
     if (windowId.isEmpty()) {
         return;
     }
-    TilingStateHelpers::removeFromAllScreens(m_border, windowId);
+    const bool wasMarked = TilingStateHelpers::removeFromAllScreens(m_border, windowId);
     m_restartSnapCandidates.remove(windowId);
     // The desktop-arrival park is deliberately NOT dropped here, unlike in
     // markWindowSnapped. Unsnapping answers where the window sits in the CURRENT
@@ -128,7 +133,15 @@ void SnapHandler::clearWindowSnapped(const QString& windowId)
     // bare removeWindowDecoration here blanked EVERY pack — interior blur
     // included — until some later push happened to rebuild the entry
     // mid-drag. The shared funnel swaps update-or-remove in the same turn.
-    m_effect->reconcileDecorationOnPlacementFlip(windowId);
+    // A mark that flips also queues the rule re-resolve, which reconciles the
+    // title bar and the layer, as markWindowSnapped does.
+    const SnapMarkEdges::Actions actions = SnapMarkEdges::actionsFor(SnapMarkEdges::Write::Clear, wasMarked);
+    if (actions.rebuildDecoration) {
+        m_effect->reconcileDecorationOnPlacementFlip(windowId);
+    }
+    if (actions.reresolveRules) {
+        m_effect->invalidateRuleCacheForStateChange(windowId);
+    }
 }
 
 void SnapHandler::clearSnapTracking()

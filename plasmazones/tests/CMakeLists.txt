@@ -1705,6 +1705,14 @@ target_link_libraries(test_window_flag_edges PRIVATE Qt6::Test Qt6::Core)
 target_include_directories(test_window_flag_edges PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
 add_test(NAME test_window_flag_edges COMMAND test_window_flag_edges)
 
+# Pure-logic test for the snap mark edges (handlers/snapmarkedges.h): which
+# writes of snapping's tiled mark rebuild the border and re-resolve the rules
+# that hide the title bar. Same header-only reach.
+add_executable(test_snap_mark_edges ui/effect/test_snap_mark_edges.cpp)
+target_link_libraries(test_snap_mark_edges PRIVATE Qt6::Test Qt6::Core)
+target_include_directories(test_snap_mark_edges PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
+add_test(NAME test_snap_mark_edges COMMAND test_snap_mark_edges)
+
 # Pure-logic test for the minimize-float qualifiers
 # (tilinghandler/minimizefloatmarks.h) — whether a restoring window's frame
 # can still be the tile it is about to get. Same header-only reach.
