@@ -183,7 +183,8 @@ private Q_SLOTS:
         const QString ctor = readSource(QStringLiteral("settings/src/app/compositionroot.cpp"));
         const QList<std::pair<QString, QStringList>> expected{
             {QStringLiteral("general"),
-             {QStringLiteral("daemon"), QStringLiteral("view"), QStringLiteral("edits"), QStringLiteral("transfer")}},
+             {QStringLiteral("daemon"), QStringLiteral("view"), QStringLiteral("edits"), QStringLiteral("transfer"),
+              QStringLiteral("rendering")}},
             {QStringLiteral("window-appearance"), {QStringLiteral("view")}},
             {QStringLiteral("editor"), {QStringLiteral("shortcuts")}},
             {QStringLiteral("workspaces-named"), {QStringLiteral("shortcuts")}},

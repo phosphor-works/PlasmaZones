@@ -21,10 +21,13 @@ SettingsFlickable {
     required property QtObject controller
     required property ApplicationController settingsApp
 
-    // The `general` part (GeneralPageController): the startup rendering
-    // snapshots, the GPU list, the slider bounds and the cava probe. The
-    // options of each picker come from controller.options(anchor).
+    // The `general` part (GeneralPageController): the slider bounds and the
+    // cava probe. The options of each picker come from
+    // controller.options(anchor).
     readonly property QtObject general: root.controller.parts.general
+    // The `rendering` part (HostRendering): the startup rendering snapshots
+    // and the GPU list.
+    readonly property QtObject rendering: root.controller.parts.rendering
     // The app-wide slices this page reads: whether the daemon runs, the
     // advanced mode, the external-edit actions and the settings transfer.
     readonly property QtObject daemon: root.controller.parts.daemon
@@ -90,7 +93,7 @@ SettingsFlickable {
                         valueRole: "value"
                         // Machine-dependent, so enumerated by the page
                         // controller instead of declared in the schema.
-                        model: root.general.availableGpus
+                        model: root.rendering.availableGpus
                         storedValue: hostSettings.gpuDevice
                         // Guard the write: `enabled` does not reach an
                         // already-open popup (it re-parents to the Overlay),
@@ -143,7 +146,7 @@ SettingsFlickable {
                     Layout.rightMargin: Kirigami.Units.largeSpacing
                     type: Kirigami.MessageType.Information
                     text: root.daemon.running ? i18n("Stop the daemon to change rendering settings.") : i18n("Rendering changes take effect the next time the daemon starts.")
-                    visible: root.daemon.running || hostSettings.renderingBackend !== root.general.startupRenderingBackend || hostSettings.gpuDevice !== root.general.startupGpuDevice
+                    visible: root.daemon.running || hostSettings.renderingBackend !== root.rendering.startupRenderingBackend || hostSettings.gpuDevice !== root.rendering.startupGpuDevice
                 }
             }
         }

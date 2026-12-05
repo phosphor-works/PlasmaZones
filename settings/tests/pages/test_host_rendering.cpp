@@ -21,7 +21,7 @@
 
 #include "common/hostsettings.h"
 #include "helpers/IsolatedConfigGuard.h"
-#include "pages/generalpagecontroller.h"
+#include "pages/hostrendering.h"
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
@@ -66,7 +66,7 @@ private Q_SLOTS:
         IsolatedConfigGuard guard;
         Settings settings(nullptr, nullptr);
         HostSettings host(&settings);
-        GeneralPageController rendering(host);
+        HostRendering rendering(host);
         const QVariantList rows = rendering.availableGpus();
         QVERIFY(!rows.isEmpty());
         QCOMPARE(rowValue(rows.first()), HostSettings::defaultGpuDevice());
@@ -84,9 +84,9 @@ private Q_SLOTS:
         IsolatedConfigGuard guard;
         Settings settings(nullptr, nullptr);
         HostSettings host(&settings);
-        GeneralPageController rendering(host);
+        HostRendering rendering(host);
         const int presentRows = rendering.availableGpus().size();
-        QSignalSpy changed(&rendering, &GeneralPageController::availableGpusChanged);
+        QSignalSpy changed(&rendering, &HostRendering::availableGpusChanged);
 
         host.setGpuDevice(kAbsentDevice);
         QCOMPARE(host.gpuDevice(), kAbsentDevice);
@@ -110,10 +110,10 @@ private Q_SLOTS:
         Settings settings(nullptr, nullptr);
         HostSettings host(&settings);
         const QString startBackend = host.renderingBackend();
-        GeneralPageController rendering(host);
+        HostRendering rendering(host);
         QCOMPARE(rendering.startupRenderingBackend(), startBackend);
         QCOMPARE(rendering.startupGpuDevice(), host.gpuDevice());
-        QSignalSpy rebased(&rendering, &GeneralPageController::startupSnapshotsChanged);
+        QSignalSpy rebased(&rendering, &HostRendering::startupSnapshotsChanged);
 
         const QString edited = otherBackend(startBackend);
         QVERIFY(edited != startBackend);
