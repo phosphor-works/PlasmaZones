@@ -384,28 +384,63 @@ foreach(_pz_module IN LISTS PLASMAZONES_SETTINGS_MODULES)
     target_link_libraries(plasmazones-settings PRIVATE plasmazones_settings_module_${_pz_module})
 endforeach()
 
-# update-ts also refreshes the catalogs of each module from the strings of
-# its metadata (MODULE_STRINGS_FILE, context PhosphorControlModule), which the
-# metadata target writes. See cmake/PhosphorTranslations.cmake.
+# The catalog of each part of the settings app, and update-ts for them.
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SettingsCatalogs.cmake)
+
+# update-ts refreshes the catalog of each part of the settings app
+# (settings/cmake/SettingsCatalogs.cmake) from the sources of that part: the C++, the QML
+# through the stubs of tools/qml-i18n-stubs.py, and for a module the strings
+# of its metadata (MODULE_STRINGS_FILE, context PhosphorControlModule). One
+# lupdate run for each catalog, so -no-obsolete drops only what the part no
+# longer uses. See cmake/PhosphorTranslations.cmake for the main catalog.
 find_package(Qt6LinguistTools QUIET)
-if(Qt6LinguistTools_FOUND AND TARGET update-ts)
-    set(_pz_module_lupdate "")
-    foreach(_pz_module IN LISTS PLASMAZONES_SETTINGS_MODULES)
-        get_target_property(_pz_module_strings plasmazones_settings_module_${_pz_module} MODULE_STRINGS_FILE)
-        file(GLOB _pz_module_all_ts CONFIGURE_DEPENDS
-            "${PROJECT_SOURCE_DIR}/plasmazones/data/translations/control-module-${_pz_module}_*.ts")
-        list(APPEND _pz_module_lupdate
-            COMMAND Qt6::lupdate -no-obsolete -locations none ${_pz_module_strings} -ts ${_pz_module_all_ts})
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Qt6LinguistTools_FOUND AND Python3_Interpreter_FOUND AND TARGET update-ts)
+    set(_pz_ts_dir "${PROJECT_SOURCE_DIR}/plasmazones/data/translations")
+    set(_pz_stub_dir "${_pz_ts_dir}/.qml-stubs")
+    set(_pz_update "")
+    foreach(_pz_part IN ITEMS placement plasmazones host)
+        if(_pz_part STREQUAL "host")
+            set(_pz_catalog facet)
+            # The chrome of phosphor-control is the window of the app shell.
+            file(GLOB_RECURSE _pz_part_extra CONFIGURE_DEPENDS
+                "${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/src/*.cpp"
+                "${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/qml/*.qml")
+        else()
+            set(_pz_catalog control-module-${_pz_part})
+            get_target_property(_pz_part_extra plasmazones_settings_module_${_pz_part} MODULE_STRINGS_FILE)
+        endif()
+        set(_pz_part_cpp "")
+        set(_pz_part_qml "")
+        foreach(_pz_file IN LISTS PLASMAZONES_SETTINGS_I18N_${_pz_part})
+            if(_pz_file MATCHES "\\.qml$")
+                list(APPEND _pz_part_qml "${CMAKE_CURRENT_SOURCE_DIR}/${_pz_file}")
+            else()
+                list(APPEND _pz_part_cpp "${CMAKE_CURRENT_SOURCE_DIR}/${_pz_file}")
+            endif()
+        endforeach()
+        file(GLOB _pz_part_ts CONFIGURE_DEPENDS "${_pz_ts_dir}/${_pz_catalog}_*.ts")
+        set(_pz_list "${_pz_stub_dir}/settings-${_pz_part}.txt")
+        list(APPEND _pz_update
+            COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/qml-i18n-stubs.py
+                --source-root ${PROJECT_SOURCE_DIR} --out-dir ${_pz_stub_dir} --list ${_pz_list} ${_pz_part_qml}
+            COMMAND Qt6::lupdate -no-obsolete
+                -I ${PROJECT_SOURCE_DIR}/libs/plasmazones-core/src
+                -I ${CMAKE_CURRENT_SOURCE_DIR}/src
+                -I ${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/include
+                ${_pz_part_cpp} ${_pz_part_extra} "@${_pz_list}"
+                -ts ${_pz_part_ts})
     endforeach()
-    add_custom_target(update-ts-settings-modules
-        ${_pz_module_lupdate}
-        COMMENT "Updating the catalogs of the settings modules from their metadata (lupdate)"
+    add_custom_target(update-ts-settings
+        COMMAND ${CMAKE_COMMAND} -E rm -rf ${_pz_stub_dir}
+        ${_pz_update}
+        COMMENT "Updating the catalogs of the settings app from its sources (lupdate)"
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         VERBATIM)
     foreach(_pz_module IN LISTS PLASMAZONES_SETTINGS_MODULES)
-        add_dependencies(update-ts-settings-modules plasmazones_settings_module_${_pz_module}_module_metadata)
+        add_dependencies(update-ts-settings plasmazones_settings_module_${_pz_module}_module_metadata)
     endforeach()
-    add_dependencies(update-ts update-ts-settings-modules)
+    add_dependencies(update-ts update-ts-settings)
 endif()
 
 # GCC 16 LTO false positive: stageEntries() builds a QList of entries whose

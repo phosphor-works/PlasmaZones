@@ -13,15 +13,20 @@ These are the catalogs:
 
 | Catalog | Owner | Notes |
 | --- | --- | --- |
-| `plasmazones_<lang>.ts` | The application | The code and QML of every PlasmaZones program and of `libs/`. |
-| `control-module-<module>_<lang>.ts` | A module of the settings app (`placement`, `plasmazones`) | The page names and search labels of the module. See below. |
+| `plasmazones_<lang>.ts` | The application | The code and QML of every PlasmaZones program except the settings app, and of `libs/`. |
+| `control-module-<module>_<lang>.ts` | A module of the settings app (`placement`, `plasmazones`) | The code and QML of the module, and its page names and search labels. See below. |
+| `facet_<lang>.ts` | The shell of the settings app | The window, the About page, the shared widgets and dialogs, and the chrome of phosphor-control. |
 | `phosphor-engine-runtime_<lang>.ts` | The engine runtime (`libs/phosphor-engine-runtime` in phosphor-engine-libs) | See below. |
+
+`settings/cmake/SettingsCatalogs.cmake` gives the part of the settings app that each of its files belongs to. A string that two
+parts, or a part and another program, use is in the catalog of each of them, with the same translation. The settings
+app loads the `plasmazones` catalog, the `facet` catalog and the catalog of each module.
 
 The settings app keeps the labels of its pages in the metadata of its modules, `settings/modules/<module>.json`: the
 page names, the page keywords and the search entries. Their strings are in the context `PhosphorControlModule` of the
-catalog of the module. The build does not compile these catalogs. `phosphor_add_control_module_metadata()` (from
-phosphor-control) adds their translations to the metadata, which the app reads as a resource. The English catalog is
-the template and is not read. Unfinished translations are used, as `lrelease` uses them for the other catalogs.
+catalog of the module. `phosphor_add_control_module_metadata()` (from phosphor-control) adds their translations to
+the metadata, which the app reads as a resource. Unfinished translations are used, as `lrelease` uses them for the
+compiled catalogs.
 
 The C++ code of the engine runtime calls `RuntimeI18n::tr()`. Its shortcut names are marked
 `QT_TRANSLATE_NOOP("PhosphorEngineRuntime", ...)`, under the `PhosphorEngineRuntime` context. The catalog installs to
@@ -47,7 +52,8 @@ plasmazones/data/translations/
   README.md
 ```
 
-The runtime catalog has the same languages, in `phosphor-engine-runtime_<lang>.ts` files.
+The runtime catalog and the catalogs of the settings app have the same languages, in
+`phosphor-engine-runtime_<lang>.ts`, `control-module-<module>_<lang>.ts` and `facet_<lang>.ts` files.
 
 The files are named `plasmazones_<lang>.ts`. At build time, `lrelease` compiles each file to
 `plasmazones_<lang>.qm`. At runtime, `QTranslator::load(locale, "plasmazones", "_", dir)` finds the `.qm` file for
@@ -65,8 +71,9 @@ After you change translatable strings in C++ or QML, run:
 cmake --build build --target update-ts
 ```
 
-This runs `lupdate` on all source files and updates each `.ts` file. It also runs `lupdate` on the strings of each
-module of the settings app (the `MODULE_STRINGS_FILE` of its metadata target) and updates the catalogs of the module.
+This runs `lupdate` on all source files and updates each `.ts` file. It also runs `lupdate` on the sources of each part of
+the settings app and updates the catalog of that part. For a module, the sources include the strings of its metadata
+(the `MODULE_STRINGS_FILE` of its metadata target).
 
 ## Add a language
 
@@ -77,7 +84,8 @@ cp plasmazones/data/translations/plasmazones_en.ts plasmazones/data/translations
 # Edit with Qt Linguist, set language="fr" in the <TS> tag
 ```
 
-Copy the English template of each module catalog in the same way (`control-module-<module>_en.ts`). Then configure
+Copy the English template of each catalog of the settings app in the same way (`control-module-<module>_en.ts` and
+`facet_en.ts`). Then configure
 CMake again, so that it finds the new files.
 
 Each `%n` message needs one `<numerusform>` for each plural category of the target language:

@@ -15,6 +15,11 @@
 
 class QCoreApplication;
 
+#include <QStringList>
+
 namespace PlasmaZones {
-PLASMAZONES_EXPORT void loadTranslations(QCoreApplication* app);
+/// Installs the plasmazones catalog, the catalogs @p appCatalogs of the parts
+/// of this program (the settings app has one for each of its modules and one
+/// for its shell), and the Phosphor.Components catalog.
+PLASMAZONES_EXPORT void loadTranslations(QCoreApplication* app, const QStringList& appCatalogs = {});
 }

@@ -38,7 +38,7 @@ bool installCatalog(QCoreApplication* app, const QString& name, const QStringLis
 }
 } // namespace
 
-void loadTranslations(QCoreApplication* app)
+void loadTranslations(QCoreApplication* app, const QStringList& appCatalogs)
 {
     Q_ASSERT(app && "loadTranslations() must be called after QCoreApplication is created");
     if (!app)
@@ -49,13 +49,16 @@ void loadTranslations(QCoreApplication* app)
     // 2. Build tree root: ../ from bin/ (qt_add_lrelease puts .qm in build root)
     // 3. Build tree: ../translations/ (manual lrelease)
     const QString appDir = QCoreApplication::applicationDirPath();
-    installCatalog(
-        app, QStringLiteral("plasmazones"),
-        {
-            appDir + QStringLiteral("/../share/") + PhosphorPaths::appSubdir() + QStringLiteral("/translations"),
-            appDir + QStringLiteral("/.."),
-            appDir + QStringLiteral("/../translations"),
-        });
+    const QStringList appDirs{
+        appDir + QStringLiteral("/../share/") + PhosphorPaths::appSubdir() + QStringLiteral("/translations"),
+        appDir + QStringLiteral("/.."),
+        appDir + QStringLiteral("/../translations"),
+    };
+    installCatalog(app, QStringLiteral("plasmazones"), appDirs);
+    // The catalogs of the parts of one program, in the same directories.
+    for (const QString& name : appCatalogs) {
+        installCatalog(app, name, appDirs);
+    }
     // Phosphor.Components' own catalog, for the shared components every
     // PlasmaZones app draws, in the suite's shared translations.
     installCatalog(

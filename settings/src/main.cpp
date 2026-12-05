@@ -120,7 +120,11 @@ int main(int argc, char* argv[])
     // (see ConfigMigration::CorruptConfigHandling).
     PlasmaZones::ConfigMigration::setCorruptConfigHandling(
         PlasmaZones::ConfigMigration::CorruptConfigHandling::LeaveInPlace);
-    PlasmaZones::loadTranslations(&app);
+    // The settings app also has the catalog of its shell and of each of its
+    // modules (settings/cmake/SettingsCatalogs.cmake).
+    PlasmaZones::loadTranslations(&app,
+                                  {QStringLiteral("facet"), QStringLiteral("control-module-placement"),
+                                   QStringLiteral("control-module-plasmazones")});
 
     app.setApplicationName(QStringLiteral("plasmazones-settings"));
     app.setApplicationVersion(PlasmaZones::VERSION_STRING);

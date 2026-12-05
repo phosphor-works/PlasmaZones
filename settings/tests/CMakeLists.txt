@@ -1202,6 +1202,16 @@ target_link_libraries(test_screen_states_cache
 )
 add_test(NAME test_screen_states_cache COMMAND test_screen_states_cache)
 
+# The compiled catalogs of the parts of the settings app (settings/cmake/SettingsCatalogs.cmake),
+# read from the build tree, where lrelease writes them.
+if(TARGET plasmazones_settings_translations AND TARGET plasmazones_translations)
+    add_executable(test_settings_catalogs test_settings_catalogs.cpp)
+    target_compile_definitions(test_settings_catalogs PRIVATE "P_QM_DIR=\"${PROJECT_BINARY_DIR}\"")
+    target_link_libraries(test_settings_catalogs PRIVATE Qt6::Test Qt6::Core)
+    add_dependencies(test_settings_catalogs plasmazones_settings_translations plasmazones_translations)
+    add_test(NAME test_settings_catalogs COMMAND test_settings_catalogs)
+endif()
+
 # What the global search finds and where it lands, seeded as main.cpp seeds it.
 # The labels come from the metadata of the modules, which the module object
 # libraries of the app build in as resources.
