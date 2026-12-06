@@ -10,6 +10,7 @@
 #include <PhosphorProtocol/ClientHelpers.h>
 #include <PhosphorProtocol/ZoneMarshalling.h>
 #include <PhosphorCompositor/SnapAssistFilter.h>
+#include <PhosphorEngine/SnapAssistSizing.h>
 
 #include <functional>
 
@@ -144,8 +145,8 @@ void SnapAssistHandler::asyncShow(const QString& excludeWindowId, const QString&
                 }
                 const KWin::LogicalOutput* output = m_effect->outputForScreenId(screenId);
                 const double outputScale = output ? output->scale() : 1.0;
-                const int boxPx = PhosphorProtocol::Service::snapAssistThumbnailBoxPx(
-                    zoneMinAxis, int(candidates.size()), outputScale);
+                const int boxPx =
+                    PhosphorEngine::SnapAssist::thumbnailBoxPx(zoneMinAxis, int(candidates.size()), outputScale);
                 QVector<SnapAssistThumbnailCapture::Candidate> captureList;
                 captureList.reserve(candidates.size());
                 for (const auto& c : candidates) {
