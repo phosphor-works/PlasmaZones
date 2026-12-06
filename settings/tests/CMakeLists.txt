@@ -996,7 +996,6 @@ add_executable(test_settings_session
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_pagestate.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_pagereset.cpp
-    ${PROJECT_SOURCE_DIR}/settings/src/services/settingssession_prune.cpp
     ${PROJECT_SOURCE_DIR}/settings/src/services/settingsedits.cpp
     ${PZ_TEST_PAGE_KEYS_SOURCES}
     ${PROJECT_SOURCE_DIR}/settings/src/services/pageregistry.cpp

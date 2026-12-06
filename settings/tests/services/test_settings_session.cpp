@@ -241,32 +241,6 @@ private Q_SLOTS:
             QCOMPARE(args.at(1).toString(), QString(SettingsSession::ReasonDaemonUnreachable));
         }
     }
-
-    /// The prune of the disabled activities keeps every entry when the
-    /// catalog has no activity id: an empty list says nothing about removal.
-    void pruneActivities_withNoIdsKeepsTheEntries()
-    {
-        Fixture f;
-        const auto mode = PhosphorZones::AssignmentEntry::Mode::Snapping;
-        f.settings.setDisabledActivities(mode, {QStringLiteral("DP-1/activity-1")});
-        f.session->setNeedsSave(false);
-        f.session->pruneDisabledActivities();
-        QCOMPARE(f.settings.disabledActivities(mode), QStringList{QStringLiteral("DP-1/activity-1")});
-        QVERIFY(!f.session->needsSave());
-    }
-
-    /// The prune of the disabled desktops runs only on a count that came
-    /// from the daemon.
-    void pruneDesktops_withNoDaemonCountKeepsTheEntries()
-    {
-        Fixture f;
-        const auto mode = PhosphorZones::AssignmentEntry::Mode::Snapping;
-        f.settings.setDisabledDesktops(mode, {QStringLiteral("DP-1/7")});
-        f.session->setNeedsSave(false);
-        f.session->pruneDisabledDesktops(false);
-        QCOMPARE(f.settings.disabledDesktops(mode), QStringList{QStringLiteral("DP-1/7")});
-        QVERIFY(!f.session->needsSave());
-    }
 };
 
 QTEST_MAIN(TestSettingsSession)

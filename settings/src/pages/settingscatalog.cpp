@@ -218,8 +218,7 @@ void SettingsCatalog::subscribeToDaemon(QStringList& failed)
 
 void SettingsCatalog::onDaemonDesktopsChanged()
 {
-    const bool fromDaemon = refreshDesktops();
-    Q_EMIT desktopsRefreshed(fromDaemon);
+    refreshDesktops();
     // Unconditional on purpose, against the usual emit-on-change discipline.
     // This is an externally driven session event: the compositor is the
     // change authority, so it only tells us when something actually moved,
@@ -230,7 +229,6 @@ void SettingsCatalog::onDaemonDesktopsChanged()
 void SettingsCatalog::onDaemonActivitiesChanged()
 {
     refreshActivities();
-    Q_EMIT activitiesRefreshed();
     // Unconditional for the same reason as virtualDesktopsChanged above.
     Q_EMIT activitiesChanged();
 }

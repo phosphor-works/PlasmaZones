@@ -178,42 +178,26 @@ private Q_SLOTS:
     }
 
     /// A daemon desktop signal reads the desktops again and announces the
-    /// read before the change, so the prune runs first. With no daemon on
-    /// the bus, the count is the fallback and the read did not succeed.
-    void catalog_desktopSignalAnnouncesTheReadFirst()
+    /// change. With no daemon on the bus, the count is the fallback of 1.
+    void catalog_desktopSignalAnnouncesTheChange()
     {
         IsolatedConfigGuard guard;
         Store s;
         SettingsCatalog catalog(s.store);
-        QStringList order;
-        bool fromDaemon = true;
-        connect(&catalog, &SettingsCatalog::desktopsRefreshed, this, [&](bool ok) {
-            order << QStringLiteral("refreshed");
-            fromDaemon = ok;
-        });
-        connect(&catalog, &SettingsCatalog::virtualDesktopsChanged, this, [&] {
-            order << QStringLiteral("changed");
-        });
+        QSignalSpy changed(&catalog, &SettingsCatalog::virtualDesktopsChanged);
         QVERIFY(QMetaObject::invokeMethod(&catalog, "onDaemonDesktopsChanged"));
-        QCOMPARE(order, (QStringList{QStringLiteral("refreshed"), QStringLiteral("changed")}));
-        QVERIFY(!fromDaemon);
+        QCOMPARE(changed.count(), 1);
         QCOMPARE(catalog.virtualDesktopCount(), 1);
     }
 
-    void catalog_activitySignalAnnouncesTheReadFirst()
+    void catalog_activitySignalAnnouncesTheChange()
     {
         IsolatedConfigGuard guard;
         Store s;
         SettingsCatalog catalog(s.store);
-        QStringList order;
-        connect(&catalog, &SettingsCatalog::activitiesRefreshed, this, [&] {
-            order << QStringLiteral("refreshed");
-        });
-        connect(&catalog, &SettingsCatalog::activitiesChanged, this, [&] {
-            order << QStringLiteral("changed");
-        });
+        QSignalSpy changed(&catalog, &SettingsCatalog::activitiesChanged);
         QVERIFY(QMetaObject::invokeMethod(&catalog, "onDaemonActivitiesChanged"));
-        QCOMPARE(order, (QStringList{QStringLiteral("refreshed"), QStringLiteral("changed")}));
+        QCOMPARE(changed.count(), 1);
     }
 
     /// After a daemon start, an unchanged state announces nothing.

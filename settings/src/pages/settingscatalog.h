@@ -103,13 +103,6 @@ Q_SIGNALS:
     void layoutsChanged();
     void virtualDesktopsChanged();
     void activitiesChanged();
-    /// The daemon announced a desktop change and the desktops were read
-    /// again. @p fromDaemon is the return of refreshDesktops. Emitted before
-    /// virtualDesktopsChanged, so the owner of the settings can prune the
-    /// entries of removed desktops first.
-    void desktopsRefreshed(bool fromDaemon);
-    /// The same for an activity change, before activitiesChanged.
-    void activitiesRefreshed();
 
 private Q_SLOTS:
     void onDaemonDesktopsChanged();

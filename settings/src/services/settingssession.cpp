@@ -17,8 +17,7 @@
 //                   clears the config reset cannot cover, and recompute
 //                   the dirty set.
 // The dirty tracking and the value truth are settingssession_pagestate.cpp,
-// Reset and Discard of a page settingssession_pagereset.cpp, and the prune
-// of removed desktops and activities settingssession_prune.cpp.
+// and Reset and Discard of a page settingssession_pagereset.cpp.
 
 #include "settingssession.h"
 #include <PhosphorEngineRuntime/ConfigLogging.h>

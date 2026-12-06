@@ -328,16 +328,11 @@ CompositionRoot::CompositionRoot()
     // Q_PROPERTY, so the meta-object loop above already wires their dirty
     // tracking.
     // The layouts, virtual desktops and activities that several pages show
-    // names from. It owns the desktops and the activities. When the daemon
-    // reports a change, the disabled entries of removed desktops and
-    // activities are pruned BEFORE the catalog announces the change: the
-    // two prune handlers are connected first.
+    // names from. It owns the desktops and the activities. The disabled
+    // entries of a desktop or an activity that is absent now stay, and apply
+    // again when it is back.
     m_catalog = new SettingsCatalog(*m_layoutStore, &m_owner);
     m_sessionServices.catalog = m_catalog;
-    QObject::connect(m_catalog, &SettingsCatalog::desktopsRefreshed, m_session.get(),
-                     &SettingsSession::pruneDisabledDesktops);
-    QObject::connect(m_catalog, &SettingsCatalog::activitiesRefreshed, m_session.get(),
-                     &SettingsSession::pruneDisabledActivities);
     m_catalog->subscribeToDaemon(failedSubscriptions);
     m_workspaces = new NamedWorkspaces(
         m_settings, m_hostSettings,

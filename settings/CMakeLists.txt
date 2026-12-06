@@ -94,7 +94,6 @@ set(plasmazones_settings_SRCS
     src/services/settingssession.cpp
     src/services/settingssession_pagestate.cpp
     src/services/settingssession_pagereset.cpp
-    src/services/settingssession_prune.cpp
     # Page-class predicates + shared-domain key lists both halves need (was an
     # anonymous namespace in pagestate; internal linkage cannot span two TUs).
     src/pages/pagekeys.h
