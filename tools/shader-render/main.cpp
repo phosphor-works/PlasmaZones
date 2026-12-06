@@ -32,6 +32,7 @@
 #include <QGuiApplication>
 #include <QStandardPaths>
 #include <QSize>
+#include <QVariant>
 
 #include <iostream>
 
@@ -318,6 +319,13 @@ int main(int argc, char* argv[])
         QStringLiteral("24"));
     parser.addOption(cursorSizeOpt);
 
+    QCommandLineOption pointerParamOpt(
+        QStringLiteral("pointer-param"),
+        QStringLiteral("A value for one parameter of the pointer pack, as ID=VALUE, over its declared default. "
+                       "Give the option again for each parameter. A colour takes #AARRGGBB."),
+        QStringLiteral("ID=VALUE"));
+    parser.addOption(pointerParamOpt);
+
     parser.process(app);
 
     if (!parser.isSet(shaderOpt)) {
@@ -393,6 +401,17 @@ int main(int argc, char* argv[])
             std::cerr << "error: --pointer-heading, --pointer-speed, --pointer-stop-at, --pointer-slowdown, "
                          "--press-at, --release-at and --cursor-size must be numbers\n";
             return 2;
+        }
+        for (const QString& pair : parser.values(pointerParamOpt)) {
+            const qsizetype eq = pair.indexOf(QLatin1Char('='));
+            if (eq <= 0) {
+                std::cerr << "error: --pointer-param must be ID=VALUE, got " << pair.toStdString() << "\n";
+                return 2;
+            }
+            const QString value = pair.mid(eq + 1);
+            bool numeric = false;
+            const double number = value.toDouble(&numeric);
+            pointerOptions.parameters.insert(pair.left(eq), numeric ? QVariant(number) : QVariant(value));
         }
         if (pointerOptions.slowdownSeconds < 0.0
             || (pointerOptions.stopAt >= 0.0 && pointerOptions.slowdownSeconds > pointerOptions.stopAt)) {

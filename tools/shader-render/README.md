@@ -58,6 +58,7 @@ plasmazones-shader-render \
 | `--pointer-still` | off | hold the pointer still at the canvas centre instead of sweeping |
 | `--pointer-stop-at` | `-1` (never) | seconds at which the sweep comes to rest |
 | `--pointer-slowdown` | `0` | seconds before `--pointer-stop-at` over which the speed falls in a straight line to 0 |
+| `--pointer-param` | none | `ID=VALUE` for one parameter of the pointer pack, over its declared default. Give it again for each parameter |
 | `--press-at` | `0.4` | seconds at which the button goes down (negative: no click) |
 | `--release-at` | `0.55` | seconds at which the button comes back up (negative: held for the whole render) |
 | `--pointer-button` | `1` | which button the synthetic click uses: 1 left, 2 right, 3 middle |

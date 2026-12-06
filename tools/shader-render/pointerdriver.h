@@ -11,6 +11,7 @@
 #include <QPointF>
 #include <QSize>
 #include <QString>
+#include <QVariantMap>
 
 namespace PhosphorRendering {
 class ShaderEffect;
@@ -36,7 +37,7 @@ namespace PlasmaZones::ShaderRender {
  * same parse rather than reading metadata.json twice.
  */
 bool installPointerPack(PhosphorRendering::ShaderEffect& effect, const QString& metadataPath,
-                        PhosphorPointerShaders::PointerShaderEffect& parsedOut);
+                        const QVariantMap& parameters, PhosphorPointerShaders::PointerShaderEffect& parsedOut);
 
 /**
  * @brief How the synthetic pointer behaves for a `--pointer` render.
@@ -75,6 +76,11 @@ struct PointerDriveOptions
     /// slowdown, before the pointer is at rest.
     double stopAt = -1.0;
     double slowdownSeconds = 0.0;
+
+    /// Values for the pack's own parameters, by parameter id, over the
+    /// declared defaults. A parameter that is not here keeps its default. The
+    /// shader, the reach and the trail window all read the same values.
+    QVariantMap parameters;
 
     /// Seconds at which the button goes down, and comes back up. A negative
     /// `releaseAt` leaves the button DOWN for the rest of the render, which is
@@ -138,8 +144,9 @@ public:
     /// back the ring is spaced. Re-deriving those here from the raw JSON is how
     /// the two drift: the library caps the reach and clamps the window to the
     /// pack's liveness, and a hand-rolled copy of that arithmetic silently does
-    /// not. An empty parameter map means every parameter takes its declared
-    /// default, which is exactly what installPointerPack seeds the shader with.
+    /// not. Both read `parameters` of the drive options, the map that
+    /// installPointerPack seeds the shader with, and a parameter that is not in
+    /// it takes its declared default in all three.
     void applyPackContract(const PhosphorPointerShaders::PointerShaderEffect& effect);
 
     /// True when the pack asked for the cursor sprite. A caller binds the
