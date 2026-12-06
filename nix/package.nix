@@ -121,11 +121,11 @@ let
       };
     }
     {
-      name = "phosphor-shader-packs-cd6bab31f2c82ea284984ceb216c696ca9f76107.tar.gz";
+      name = "phosphor-shader-packs-01c1543f55f03ac3cff10bdaf5a280a9fb7c64ac.tar.gz";
       path = fetchurl {
-        url = "https://github.com/phosphor-works/phosphor-shader-packs/archive/cd6bab31f2c82ea284984ceb216c696ca9f76107.tar.gz";
-        # sha256 bd8d6feafe05118f369c243cdbc94082f7d74570d9d198ed07af6e9a1d1dddea
-        hash = "sha256-vY1v6v4FEY82nCQ828lAgvfXRXDZ0ZjtB69umh0d3eo=";
+        url = "https://github.com/phosphor-works/phosphor-shader-packs/archive/01c1543f55f03ac3cff10bdaf5a280a9fb7c64ac.tar.gz";
+        # sha256 89a18a71553bb77f9d29177a838cb0c2079ae4ae66dae5218b7ecc2efdf05d12
+        hash = "sha256-iaGKcVU7t3+dKRd6g4ywwgea5K5m2uUhi37MLv3wXRI=";
       };
     }
     {
