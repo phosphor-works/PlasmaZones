@@ -165,8 +165,9 @@ void drawSceneCursor(const KWin::RenderTarget& renderTarget, const KWin::RenderV
     }
     const ShaderInternal::ScopedGlState glStateGuard;
     // This runs once a frame, so a failed draw is a debug line, not a warning.
-    if (!renderer->renderItem(renderTarget, viewport, scene->cursorItem(), KWin::Effect::PAINT_SCREEN_TRANSFORMED,
-                              KWin::Region::infinite(), KWin::WindowPaintData{}, {}, {})) {
+    if (!KWinCompat::renderItemChecked(renderer, renderTarget, viewport, scene->cursorItem(),
+                                       KWin::Effect::PAINT_SCREEN_TRANSFORMED, KWin::Region::infinite(),
+                                       KWin::WindowPaintData{})) {
         qCDebug(lcEffect) << "the scene cursor did not draw on this pass";
     }
 }

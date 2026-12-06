@@ -11,8 +11,10 @@
 # this tree is version-conditional. Both versions are supported because the
 # distro channels reach 6.8 weeks apart, and a source tree that only built
 # against 6.8 would leave every lagging channel with no package at all.
-# CI compiles both halves: the Arch jobs in .github/workflows/ci.yml build
-# against Arch stable's KWin 6.8, and the `nix` jobs against nixpkgs' KWin 6.7.
+# The Arch, Fedora and Nix jobs of .github/workflows/ci.yml compile the 6.8
+# half. Only the Debian jobs of plasmazones-release.yml in the packaging
+# repository compile the 6.7 half, against Debian's KWin 6.7. They run nightly
+# and on each pull request there that changes a recipe or that workflow.
 #
 # The 6.7 half comes OUT once every channel the release pipeline builds for
 # (Debian unstable, Fedora, openSUSE Tumbleweed) and nixpkgs carries KWin 6.8.
