@@ -9,7 +9,7 @@
                     "title": "Changes coming in PlasmaZones 4.0",
                     "paragraphs": [
                         "The next major release is PlasmaZones 4.0. It comes after the 3.x releases, and it has no date yet. This note tells you what changes, so that you can prepare.",
-                        "In 4.0, the PlasmaZones Settings app becomes Facet, a settings app of its own. PlasmaZones adds its pages to Facet. The pages and their settings stay the same.",
+                        "PlasmaZones 4.0 comes with a full redesign of its user experience. The PlasmaZones Settings app becomes Facet, a settings app of its own, and PlasmaZones adds its pages to Facet. The pages look different, but your settings stay the same.",
                         "Facet comes in a package of its own, which is released together with PlasmaZones 4.0. The facet command replaces plasmazones-settings. The PlasmaZones module in System Settings and the actions of PlasmaZones that open its settings open the same pages in Facet. Installing PlasmaZones 4.0 installs Facet too.",
                         "In 4.0, the Fedora, openSUSE, Debian, Ubuntu and Arch packages come from one project on the openSUSE Build Service (OBS). Add its repository to your package manager once, and PlasmaZones updates with your system. OBS also rebuilds PlasmaZones when your distribution updates KWin.",
                         "The Fedora COPR repository and the AUR package plasmazones-bin stop at the last 3.x release. If you use one of them, change to the OBS repository when 4.0 comes out. The AUR source package plasmazones and the Nix flake stay as they are.",
