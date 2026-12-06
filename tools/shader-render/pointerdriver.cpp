@@ -49,7 +49,7 @@ Qt::MouseButtons buttonsFor(int code)
 } // namespace
 
 bool installPointerPack(PhosphorRendering::ShaderEffect& effect, const QString& metadataPath,
-                        PhosphorPointerShaders::PointerShaderEffect& parsedOut)
+                        const QVariantMap& parameters, PhosphorPointerShaders::PointerShaderEffect& parsedOut)
 {
     using Registry = PhosphorPointerShaders::PointerShaderRegistry;
 
@@ -101,7 +101,7 @@ bool installPointerPack(PhosphorRendering::ShaderEffect& effect, const QString& 
     // at a lane nothing was written to and the pack would render with zeros.
     QVariantMap friendly;
     for (const auto& p : eff.parameters) {
-        friendly.insert(p.id, p.defaultValue);
+        friendly.insert(p.id, parameters.value(p.id, p.defaultValue));
     }
     effect.setShaderParams(Registry::translatePointerParams(eff, friendly));
 
@@ -123,19 +123,19 @@ void PointerDriver::applyPackContract(const PhosphorPointerShaders::PointerShade
 {
     m_needsCursor = effect.needsCursor;
 
-    // An EMPTY parameter map, deliberately. resolvedReach / resolvedTrailWindow
-    // fall back to each named parameter's own declared default when the map has
-    // no entry for it, and the declared defaults are exactly what
-    // installPointerPack seeds the shader with, so the figures below are the
-    // ones this render actually draws with.
+    // The caller's parameter map, the one installPointerPack seeds the shader
+    // with. resolvedReach / resolvedTrailWindow fall back to each named
+    // parameter's own declared default when the map has no entry for it, as
+    // installPointerPack does, so the figures below are the ones this render
+    // actually draws with.
     //
     // Both go through the pack's own resolvers rather than being re-derived
     // here. They carry bounds a hand-rolled copy does not: the reach is capped
     // at kMaxReach, and the read window is clamped to the pack's trailSeconds
     // (a pack cannot read further back than the host keeps it alive) and is 0
     // for a pack that does not sample the trail at all.
-    m_reachLogicalPx = effect.resolvedReach({});
-    m_history.setTrailSeconds(effect.resolvedTrailWindow({}));
+    m_reachLogicalPx = effect.resolvedReach(m_opts.parameters);
+    m_history.setTrailSeconds(effect.resolvedTrailWindow(m_opts.parameters));
 }
 
 QImage PointerDriver::cursorSprite() const

@@ -744,7 +744,7 @@ int Renderer::render(const RenderOptions& opts)
         // before the uniform extension so a parse failure leaves the zone path
         // standing rather than half-swapping the two.
         PhosphorPointerShaders::PointerShaderEffect parsed;
-        if (!installPointerPack(*effect, opts.metadataPath, parsed)) {
+        if (!installPointerPack(*effect, opts.metadataPath, opts.pointer.parameters, parsed)) {
             qCWarning(lcRenderer) << "pointer pack" << opts.metadata.id
                                   << "could not be installed; refusing to render it as an overlay pack";
             return 1;

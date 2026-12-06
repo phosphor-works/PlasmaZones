@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Renders the pinned windtrail pointer pack offscreen through the
-// shader-render pipeline, with a sweep that slows down and stops, and checks
-// how the trail ends (PlasmaZones#1445). The pack must fade its trail out. It
-// must not cut it off in one frame when the filtered speed falls below the
-// activation speed during the slowdown, which is how the pack ended a trail
-// on a real hand stroke.
+// Renders each pinned pointer pack that gates a trail by activationSpeed
+// offscreen through the shader-render pipeline, with a sweep that slows down
+// and stops, and checks how the trail ends (PlasmaZones#1445). A pack must let
+// its trail age out. It must not cut it off in one frame when the filtered
+// speed falls below the activation speed during the slowdown, which is how
+// these packs ended a trail on a real hand stroke.
 //
 // The pure sweep arithmetic is checked first, with no GPU. The render needs a
 // graphics API that QQuickRenderControl can start. Without one the test exits
@@ -23,6 +23,7 @@
 #include <QTest>
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstdio>
 #include <vector>
 
@@ -47,18 +48,19 @@ public:
 };
 
 /// The light that the trail adds over the renderer's clear colour (#31363b):
-/// the sum over all pixels of the green and blue channels above it. The
-/// default windtrail colour is cyan, so the ribbon raises both.
+/// the sum over all pixels of how far each channel is from it. The packs draw
+/// in different colours, so every channel counts.
 double trailEnergy(const QImage& frame)
 {
-    constexpr int kClearGreen = 0x36;
-    constexpr int kClearBlue = 0x3b;
+    constexpr int kClear[3] = {0x31, 0x36, 0x3b};
     double sum = 0.0;
     for (int y = 0; y < frame.height(); ++y) {
         const uchar* row = frame.constScanLine(y);
         for (int x = 0; x < frame.width(); ++x) {
             const uchar* px = row + 4 * x;
-            sum += std::max(0, px[1] - kClearGreen) + std::max(0, px[2] - kClearBlue);
+            for (int c = 0; c < 3; ++c) {
+                sum += std::abs(px[c] - kClear[c]);
+            }
         }
     }
     return sum;
@@ -101,8 +103,33 @@ private Q_SLOTS:
         QCOMPARE(sweepTravelSeconds(o, 0.9), 0.5);
     }
 
-    void windtrail_fadesOutAfterSlowStop()
+    void trail_fadesOutAfterSlowStop_data()
     {
+        QTest::addColumn<QString>("pack");
+        QTest::addColumn<double>("activationSpeed");
+        QTest::addColumn<bool>("steady");
+        // Each pack that gates a trail by activationSpeed. A negative speed
+        // keeps the pack's own default (windtrail ships 120 px/s). The others
+        // ship 0, which turns the gate off, so the test sets 120.
+        // `steady` is false for arc: its arcs crackle, so its light pulses
+        // from frame to frame by design, and only "still lit after the stop"
+        // is checked for it.
+        QTest::newRow("windtrail") << QStringLiteral("windtrail") << -1.0 << true;
+        QTest::newRow("comet") << QStringLiteral("comet") << 120.0 << true;
+        QTest::newRow("filament") << QStringLiteral("filament") << 120.0 << true;
+        QTest::newRow("phosphor-trail") << QStringLiteral("phosphor-trail") << 120.0 << true;
+        QTest::newRow("prism") << QStringLiteral("prism") << 120.0 << true;
+        QTest::newRow("sparks") << QStringLiteral("sparks") << 120.0 << true;
+        QTest::newRow("charge") << QStringLiteral("charge") << 120.0 << true;
+        QTest::newRow("echo") << QStringLiteral("echo") << 120.0 << true;
+        QTest::newRow("arc") << QStringLiteral("arc") << 120.0 << false;
+    }
+
+    void trail_fadesOutAfterSlowStop()
+    {
+        QFETCH(QString, pack);
+        QFETCH(double, activationSpeed);
+        QFETCH(bool, steady);
         if (!Renderer::graphicsAvailable()) {
             m_environmentSkipped = true;
             QSKIP("QQuickRenderControl cannot start a graphics API here");
@@ -114,7 +141,7 @@ private Q_SLOTS:
         const QString checkout = qEnvironmentVariable("PHOSPHOR_SHADER_PACKS_DIR");
         const QString packsDir = checkout.isEmpty() ? QStringLiteral(PZ_SHADER_RENDER_POINTER_PACKS_DIR)
                                                     : QDir(checkout).filePath(QStringLiteral("packs/pointer"));
-        const QString metadataPath = QDir(packsDir).filePath(QStringLiteral("windtrail/metadata.json"));
+        const QString metadataPath = QDir(packsDir).filePath(pack + QStringLiteral("/metadata.json"));
         QVERIFY2(QFileInfo::exists(metadataPath), qPrintable(metadataPath));
 
         RenderOptions opts;
@@ -122,9 +149,10 @@ private Q_SLOTS:
         opts.metadataPath = QFileInfo(metadataPath).absoluteFilePath();
         opts.resolution = QSize(640, 360);
         opts.fps = 60;
-        // The sweep stops at 0.5 s, and the pack's longest life is 1.4 s.
+        // The sweep stops at 0.5 s. The longest trail window of these packs is
+        // 2 s, so 3 s of frames reach past it.
         constexpr double kStopAt = 0.5;
-        opts.frameCount = 60 * 2;
+        opts.frameCount = 60 * 3;
         opts.pointer.enabled = true;
         opts.pointer.headingDegrees = 0.0;
         opts.pointer.speedPxPerSec = 700.0;
@@ -133,10 +161,13 @@ private Q_SLOTS:
         opts.pointer.releaseAt = -1.0;
         opts.pointer.cursorSprite = false;
         opts.pointer.stopAt = kStopAt;
-        // A long slowdown: the speed is under the default activation speed
-        // (120 px/s) for the last 50 ms before the stop, so the filtered speed
-        // closes the gate of this frame before the pointer is at rest.
+        // A long slowdown: the speed is under 120 px/s for the last 50 ms
+        // before the stop, so the filtered speed closes the gate of this frame
+        // before the pointer is at rest.
         opts.pointer.slowdownSeconds = 0.3;
+        if (activationSpeed >= 0.0) {
+            opts.pointer.parameters.insert(QStringLiteral("activationSpeed"), activationSpeed);
+        }
 
         MemorySink sink;
         opts.sink = &sink;
@@ -154,24 +185,34 @@ private Q_SLOTS:
         };
 
         // The trail is drawn while the pointer moves at full speed.
-        const double fullSpeed = energy[frameAt(0.15)];
-        QVERIFY2(fullSpeed > 0.0, "windtrail drew nothing at full speed");
+        const double fullSpeed = *std::max_element(energy.begin(), energy.begin() + frameAt(0.2));
+        QVERIFY2(fullSpeed > 0.0, qPrintable(pack + QStringLiteral(" drew nothing at full speed")));
 
         // At the stop and just after it the trail is still there.
         const size_t stopFrame = frameAt(kStopAt);
-        for (size_t f = stopFrame; f <= stopFrame + 3; ++f) {
-            QVERIFY2(energy[f] > 0.05 * fullSpeed,
-                     qPrintable(QStringLiteral("frame %1 (%2 s after the stop) has %3 of the full-speed light, "
+        if (steady) {
+            for (size_t f = stopFrame; f <= stopFrame + 3; ++f) {
+                QVERIFY2(energy[f] > 0.05 * fullSpeed,
+                         qPrintable(QStringLiteral("frame %1 (%2 s after the stop) has %3 of the full-speed light, "
+                                                   "so the trail was cut off instead of fading")
+                                        .arg(f)
+                                        .arg((static_cast<double>(f) - static_cast<double>(stopFrame)) / opts.fps)
+                                        .arg(energy[f] / fullSpeed)));
+            }
+        } else {
+            const double after = *std::max_element(energy.begin() + stopFrame, energy.begin() + stopFrame + 9);
+            QVERIFY2(after > 0.05 * fullSpeed,
+                     qPrintable(QStringLiteral("the 0.15 s after the stop have at most %1 of the full-speed light, "
                                                "so the trail was cut off instead of fading")
-                                    .arg(f)
-                                    .arg((static_cast<double>(f) - static_cast<double>(stopFrame)) / opts.fps)
-                                    .arg(energy[f] / fullSpeed)));
+                                    .arg(after / fullSpeed)));
         }
 
-        // It fades: from the stop until it is nearly gone, no frame loses more
-        // than half of the light of the frame before it.
-        for (size_t f = stopFrame + 1; f < energy.size(); ++f) {
-            if (energy[f - 1] < 0.02 * fullSpeed) {
+        // It fades: from the stop until it has less than 5 % of its full-speed
+        // light, no frame loses more than half of the light of the frame
+        // before it. Below that, the last frames of any smooth fade to 0 lose
+        // more than half from frame to frame.
+        for (size_t f = stopFrame + 1; steady && f < energy.size(); ++f) {
+            if (energy[f - 1] < 0.05 * fullSpeed) {
                 break;
             }
             QVERIFY2(energy[f] >= 0.5 * energy[f - 1],
