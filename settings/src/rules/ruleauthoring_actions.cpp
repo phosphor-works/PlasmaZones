@@ -16,6 +16,7 @@
 #include "phosphor_i18n.h"
 
 #include <PhosphorRules/RuleAction.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <QLatin1StringView>
 #include <QList>
@@ -26,7 +27,7 @@ namespace PlasmaZones::RuleAuthoring {
 
 namespace {
 
-namespace ActionType = PhosphorRules::ActionType;
+namespace ActionType = PhosphorEngineRules::ActionType;
 using PhosphorRules::RuleAction;
 
 // Picker order for every top-level bucket and every Window submenu.

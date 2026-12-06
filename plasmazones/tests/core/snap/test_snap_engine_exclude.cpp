@@ -3,7 +3,8 @@
 
 #include "helpers/SnapEngineTestFixture.h"
 
-#include <PhosphorRules/ExclusionRules.h>
+#include <PhosphorEngineRules/ExclusionRules.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 /**
  * @brief SnapEngine exclusion + cross-mode handoff coverage: setExcludeRuleSet
@@ -64,7 +65,7 @@ private Q_SLOTS:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::AppId, PhosphorRules::Operator::AppIdMatches, QStringLiteral("firefox"));
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Exclude);
+        action.type = QString(PhosphorEngineRules::ActionType::Exclude);
         rule.actions.append(action);
         QVERIFY(set.addRule(rule));
 
@@ -93,7 +94,7 @@ private Q_SLOTS:
             PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId, PhosphorRules::Operator::AppIdMatches,
                                                      QStringLiteral("org.deskflow.deskflow"));
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::ExcludePlacement);
+        action.type = QString(PhosphorEngineRules::ActionType::ExcludePlacement);
         rule.actions.append(action);
         QVERIFY(set.addRule(rule));
 
@@ -121,14 +122,14 @@ private Q_SLOTS:
         decoRule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::AppId, PhosphorRules::Operator::AppIdMatches, QStringLiteral("mpv"));
         PhosphorRules::RuleAction decoAction;
-        decoAction.type = QString(PhosphorRules::ActionType::ExcludeDecorations);
+        decoAction.type = QString(PhosphorEngineRules::ActionType::ExcludeDecorations);
         decoRule.actions.append(decoAction);
         QVERIFY(fullStore.addRule(decoRule));
 
         // What the daemon actually binds: the placement slice of that store,
         // which is empty — so the engine must not exclude the app.
         PhosphorRules::RuleSet placementSlice;
-        placementSlice.setRules(PhosphorRules::ExclusionRules::excludePlacementRulesFrom(fullStore).rules());
+        placementSlice.setRules(PhosphorEngineRules::ExclusionRules::excludePlacementRulesFrom(fullStore).rules());
         QVERIFY(placementSlice.isEmpty());
         engine.setExcludeRuleSet(&placementSlice);
         QVERIFY(!engine.isAppIdExcluded(QStringLiteral("mpv")));
@@ -145,7 +146,7 @@ private Q_SLOTS:
         firefoxRule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::AppId, PhosphorRules::Operator::AppIdMatches, QStringLiteral("firefox"));
         PhosphorRules::RuleAction firefoxAction;
-        firefoxAction.type = QString(PhosphorRules::ActionType::Exclude);
+        firefoxAction.type = QString(PhosphorEngineRules::ActionType::Exclude);
         firefoxRule.actions.append(firefoxAction);
         QVERIFY(firefoxSet.addRule(firefoxRule));
 
@@ -156,7 +157,7 @@ private Q_SLOTS:
         konsoleRule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::AppId, PhosphorRules::Operator::AppIdMatches, QStringLiteral("konsole"));
         PhosphorRules::RuleAction konsoleAction;
-        konsoleAction.type = QString(PhosphorRules::ActionType::Exclude);
+        konsoleAction.type = QString(PhosphorEngineRules::ActionType::Exclude);
         konsoleRule.actions.append(konsoleAction);
         QVERIFY(konsoleSet.addRule(konsoleRule));
 
@@ -195,7 +196,7 @@ private Q_SLOTS:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::Title, PhosphorRules::Operator::Contains, QStringLiteral("scratch"));
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Exclude);
+        action.type = QString(PhosphorEngineRules::ActionType::Exclude);
         rule.actions.append(action);
         QVERIFY(set.addRule(rule));
         engine.setExcludeRuleSet(&set);
@@ -441,7 +442,7 @@ private Q_SLOTS:
             r.match = PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId,
                                                                PhosphorRules::Operator::AppIdMatches, pattern);
             PhosphorRules::RuleAction a;
-            a.type = QString(PhosphorRules::ActionType::Exclude);
+            a.type = QString(PhosphorEngineRules::ActionType::Exclude);
             r.actions.append(a);
             return r;
         };
@@ -561,7 +562,7 @@ private:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId,
                                                               PhosphorRules::Operator::AppIdMatches, appId);
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Exclude);
+        action.type = QString(PhosphorEngineRules::ActionType::Exclude);
         rule.actions.append(action);
         return rule;
     }

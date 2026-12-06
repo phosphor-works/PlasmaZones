@@ -30,6 +30,9 @@
  */
 
 #include <QTest>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <QDir>
 #include <QSignalSpy>
 #include <QScopedPointer>
@@ -86,12 +89,13 @@ private Q_SLOTS:
 
         // Seed the assignment, then edit it the way the Rules editor can.
         mgr->assignLayout(QStringLiteral("DP-1"), 0, QString(), layoutA);
-        const QUuid ruleId = PWR::ContextRuleBridge::assignmentRuleIdFor(QStringLiteral("DP-1"), 0, QString());
+        const QUuid ruleId =
+            PhosphorEngineRules::ContextRuleBridge::assignmentRuleIdFor(QStringLiteral("DP-1"), 0, QString());
         std::optional<PWR::Rule> seeded = store->ruleSet().ruleById(ruleId);
         QVERIFY(seeded.has_value());
         PWR::RuleAction opacity;
-        opacity.type = QString(PWR::ActionType::SetOpacity);
-        opacity.params.insert(QString(PWR::ActionParam::Value), 0.9);
+        opacity.type = QString(PhosphorEngineRules::ActionType::SetOpacity);
+        opacity.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 0.9);
         seeded->actions.append(opacity);
         seeded->name = QStringLiteral("Work monitor");
         seeded->managed = true;
@@ -102,7 +106,7 @@ private Q_SLOTS:
                 return false;
             }
             for (const PWR::RuleAction& a : r->actions) {
-                if (a.type == QLatin1String(PWR::ActionType::SetOpacity)) {
+                if (a.type == QLatin1String(PhosphorEngineRules::ActionType::SetOpacity)) {
                     return true;
                 }
             }
@@ -135,10 +139,10 @@ private Q_SLOTS:
         QVERIFY2(afterClear.has_value(), "clearing the assignment must not delete a rule carrying other actions");
         QVERIFY(ruleHasOpacity(afterClear));
         for (const PWR::RuleAction& a : afterClear->actions) {
-            QVERIFY2(a.type != QLatin1String(PWR::ActionType::SetEngineMode)
-                         && a.type != QLatin1String(PWR::ActionType::SetSnappingLayout)
-                         && a.type != QLatin1String(PWR::ActionType::SetTilingAlgorithm)
-                         && a.type != QLatin1String(PWR::ActionType::SetScrollingTemplate),
+            QVERIFY2(a.type != QLatin1String(PhosphorEngineRules::ActionType::SetEngineMode)
+                         && a.type != QLatin1String(PhosphorEngineRules::ActionType::SetSnappingLayout)
+                         && a.type != QLatin1String(PhosphorEngineRules::ActionType::SetTilingAlgorithm)
+                         && a.type != QLatin1String(PhosphorEngineRules::ActionType::SetScrollingTemplate),
                      "the clear must strip all four assignment slots");
         }
 
@@ -154,7 +158,8 @@ private Q_SLOTS:
 
         // CONTROL: a PURE assignment rule is deleted outright on clear.
         mgr->assignLayout(QStringLiteral("DP-2"), 0, QString(), layoutA);
-        const QUuid pureId = PWR::ContextRuleBridge::assignmentRuleIdFor(QStringLiteral("DP-2"), 0, QString());
+        const QUuid pureId =
+            PhosphorEngineRules::ContextRuleBridge::assignmentRuleIdFor(QStringLiteral("DP-2"), 0, QString());
         QVERIFY(store->ruleSet().ruleById(pureId).has_value());
         mgr->assignLayout(QStringLiteral("DP-2"), 0, QString(), nullptr);
         QVERIFY2(!store->ruleSet().ruleById(pureId).has_value(),
@@ -714,12 +719,13 @@ private Q_SLOTS:
 
         auto* ruleStore = mgr->findChild<PWR::RuleStore*>();
         QVERIFY(ruleStore != nullptr);
-        const QUuid ruleId = PWR::ContextRuleBridge::assignmentRuleIdFor(QStringLiteral("DP-1"), 0, QString());
+        const QUuid ruleId =
+            PhosphorEngineRules::ContextRuleBridge::assignmentRuleIdFor(QStringLiteral("DP-1"), 0, QString());
         std::optional<PWR::Rule> seeded = ruleStore->ruleSet().ruleById(ruleId);
         QVERIFY(seeded.has_value());
         PWR::RuleAction opacity;
-        opacity.type = QString(PWR::ActionType::SetOpacity);
-        opacity.params.insert(QString(PWR::ActionParam::Value), 0.9);
+        opacity.type = QString(PhosphorEngineRules::ActionType::SetOpacity);
+        opacity.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 0.9);
         seeded->actions.append(opacity);
         seeded->name = QStringLiteral("Recording monitor");
         QVERIFY(ruleStore->updateRule(*seeded));
@@ -740,7 +746,7 @@ private Q_SLOTS:
         QCOMPARE(after->name, QStringLiteral("Recording monitor"));
         bool hasOpacity = false;
         for (const PWR::RuleAction& action : after->actions) {
-            if (action.type == QLatin1String(PWR::ActionType::SetOpacity)) {
+            if (action.type == QLatin1String(PhosphorEngineRules::ActionType::SetOpacity)) {
                 hasOpacity = true;
             }
         }
@@ -1001,12 +1007,13 @@ private Q_SLOTS:
 
         auto* ruleStore = mgr->findChild<PWR::RuleStore*>();
         QVERIFY(ruleStore != nullptr);
-        const QUuid ruleId = PWR::ContextRuleBridge::assignmentRuleIdFor(QStringLiteral("DP-1"), 0, QString());
+        const QUuid ruleId =
+            PhosphorEngineRules::ContextRuleBridge::assignmentRuleIdFor(QStringLiteral("DP-1"), 0, QString());
         std::optional<PWR::Rule> seeded = ruleStore->ruleSet().ruleById(ruleId);
         QVERIFY(seeded.has_value());
         PWR::RuleAction opacity;
-        opacity.type = QString(PWR::ActionType::SetOpacity);
-        opacity.params.insert(QString(PWR::ActionParam::Value), 0.9);
+        opacity.type = QString(PhosphorEngineRules::ActionType::SetOpacity);
+        opacity.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 0.9);
         seeded->actions.append(opacity);
         seeded->name = QStringLiteral("Recording monitor");
         QVERIFY(ruleStore->updateRule(*seeded));
@@ -1019,7 +1026,7 @@ private Q_SLOTS:
         QCOMPARE(after->name, QStringLiteral("Recording monitor"));
         bool hasOpacity = false;
         for (const PWR::RuleAction& action : after->actions) {
-            if (action.type == QLatin1String(PWR::ActionType::SetOpacity)) {
+            if (action.type == QLatin1String(PhosphorEngineRules::ActionType::SetOpacity)) {
                 hasOpacity = true;
             }
         }
@@ -1439,11 +1446,12 @@ private Q_SLOTS:
         layoutOnly.id = QUuid::createUuid();
         layoutOnly.name = QStringLiteral("test-layout-only");
         layoutOnly.enabled = true;
-        layoutOnly.priority = PWR::ContextRuleBridge::kContextBandBase;
-        layoutOnly.match = PWR::ContextRuleBridge::makeContextMatch(QStringLiteral("DP-1"), 0, QString());
+        layoutOnly.priority = PhosphorEngineRules::ContextRuleBridge::kContextBandBase;
+        layoutOnly.match =
+            PhosphorEngineRules::ContextRuleBridge::makeContextMatch(QStringLiteral("DP-1"), 0, QString());
         PWR::RuleAction setLayout;
-        setLayout.type = QString(PWR::ActionType::SetSnappingLayout);
-        setLayout.params.insert(PWR::ActionParam::LayoutId, layoutA->id().toString());
+        setLayout.type = QString(PhosphorEngineRules::ActionType::SetSnappingLayout);
+        setLayout.params.insert(PhosphorEngineRules::ActionParam::LayoutId, layoutA->id().toString());
         layoutOnly.actions.append(setLayout);
         QVERIFY(store->addRule(layoutOnly));
         QCOMPARE(store->ruleSet().rules().size(), 1);
@@ -1577,10 +1585,10 @@ private Q_SLOTS:
         // A window-property match, NOT the (screen, desktop, activity) shape.
         rule.match =
             PWR::MatchExpression::makeLeaf(PWR::Field::AppId, PWR::Operator::AppIdMatches, QStringLiteral("konsole"));
-        rule.actions = PWR::ContextRuleBridge::makeAssignmentActions(QStringLiteral("snapping"), QString(),
-                                                                     QStringLiteral("dwindle"), QString());
+        rule.actions = PhosphorEngineRules::ContextRuleBridge::makeAssignmentActions(
+            QStringLiteral("snapping"), QString(), QStringLiteral("dwindle"), QString());
         PWR::RuleAction floatAction;
-        floatAction.type = QString(PWR::ActionType::Float);
+        floatAction.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(floatAction);
         QVERIFY(store->addRule(rule));
 
@@ -1599,10 +1607,11 @@ private Q_SLOTS:
             bool hasFloat = false;
             bool stillSnapping = false;
             for (const PWR::RuleAction& action : stored.actions) {
-                if (action.type == QLatin1String(PWR::ActionType::Float)) {
+                if (action.type == QLatin1String(PhosphorEngineRules::ActionType::Float)) {
                     hasFloat = true;
-                } else if (action.type == QLatin1String(PWR::ActionType::SetEngineMode)) {
-                    stillSnapping = action.params.value(PWR::ActionParam::Mode).toString() == QLatin1String("snapping");
+                } else if (action.type == QLatin1String(PhosphorEngineRules::ActionType::SetEngineMode)) {
+                    stillSnapping = action.params.value(PhosphorEngineRules::ActionParam::Mode).toString()
+                        == QLatin1String("snapping");
                 }
             }
             QVERIFY2(hasFloat, "the rule's non-assignment action must survive the restore walk");
@@ -1632,7 +1641,7 @@ private Q_SLOTS:
         // An exact-context autotile assignment (DP-1, desktop 1) carrying both
         // layout fields, so makeAssignmentActions emits all three slots on
         // every rebuild and the action count stays comparable across the flips.
-        PWR::Rule rule = PWR::ContextRuleBridge::makeAssignmentRule(
+        PWR::Rule rule = PhosphorEngineRules::ContextRuleBridge::makeAssignmentRule(
             QString(), QStringLiteral("DP-1"), 1, QString(), QStringLiteral("autotile"), snap->id().toString(),
             QStringLiteral("dwindle"), /*priority=*/100, QString());
         // TWO non-assignment actions, so the assertions can discriminate the
@@ -1640,12 +1649,12 @@ private Q_SLOTS:
         // survival: a rebuild that reversed or re-sorted survivors would keep
         // the count and lose the pair's order.
         PWR::RuleAction opacityAction;
-        opacityAction.type = QString(PWR::ActionType::SetOpacity);
+        opacityAction.type = QString(PhosphorEngineRules::ActionType::SetOpacity);
         // SetOpacity's validator requires a wire-encoded [0.0, 1.0] Value.
-        opacityAction.params.insert(QString(PWR::ActionParam::Value), 0.8);
+        opacityAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 0.8);
         rule.actions.append(opacityAction);
         PWR::RuleAction floatAction;
-        floatAction.type = QString(PWR::ActionType::Float);
+        floatAction.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(floatAction);
         QCOMPARE(rule.actions.size(), 5);
         QVERIFY(store->addRule(rule));
@@ -1660,11 +1669,12 @@ private Q_SLOTS:
             QVERIFY(stored.has_value());
             countOut = stored->actions.size();
             survivorsInOrderOut = stored->actions.size() >= 2
-                && stored->actions.at(stored->actions.size() - 2).type == QLatin1String(PWR::ActionType::SetOpacity)
-                && stored->actions.last().type == QLatin1String(PWR::ActionType::Float);
+                && stored->actions.at(stored->actions.size() - 2).type
+                    == QLatin1String(PhosphorEngineRules::ActionType::SetOpacity)
+                && stored->actions.last().type == QLatin1String(PhosphorEngineRules::ActionType::Float);
             for (const PWR::RuleAction& action : stored->actions) {
-                if (action.type == QLatin1String(PWR::ActionType::SetEngineMode)) {
-                    modeOut = action.params.value(PWR::ActionParam::Mode).toString();
+                if (action.type == QLatin1String(PhosphorEngineRules::ActionType::SetEngineMode)) {
+                    modeOut = action.params.value(PhosphorEngineRules::ActionParam::Mode).toString();
                 }
             }
         };

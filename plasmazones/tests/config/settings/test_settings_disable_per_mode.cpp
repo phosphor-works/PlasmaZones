@@ -25,8 +25,10 @@
 #include <PhosphorEngineRuntime/SettingsInterfaces.h>
 #include "helpers/IsolatedConfigGuard.h"
 
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
@@ -118,9 +120,9 @@ private Q_SLOTS:
         PhosphorRules::RuleStore store(ConfigDefaults::rulesFilePath(), nullptr);
         Settings settings(&store, nullptr);
 
-        PhosphorRules::Rule off = PhosphorRules::ContextRuleBridge::makeDisableRule(
+        PhosphorRules::Rule off = PhosphorEngineRules::ContextRuleBridge::makeDisableRule(
             QStringLiteral("Snapping off · ") + kScreenB, kScreenB, 0, QString(),
-            PhosphorZones::modeToWireString(Mode::Snapping), PhosphorRules::ContextRuleBridge::kContextBandBase);
+            PhosphorZones::modeToWireString(Mode::Snapping), PhosphorEngineRules::ContextRuleBridge::kContextBandBase);
         off.enabled = false;
         QVERIFY(store.addRule(off));
 
@@ -155,9 +157,9 @@ private Q_SLOTS:
         PhosphorRules::RuleStore store(ConfigDefaults::rulesFilePath(), nullptr);
         Settings settings(&store, nullptr);
 
-        PhosphorRules::Rule off = PhosphorRules::ContextRuleBridge::makeDisableRule(
+        PhosphorRules::Rule off = PhosphorEngineRules::ContextRuleBridge::makeDisableRule(
             QStringLiteral("Snapping off · ") + kScreenB, kScreenB, 0, QString(),
-            PhosphorZones::modeToWireString(Mode::Snapping), PhosphorRules::ContextRuleBridge::kContextBandBase);
+            PhosphorZones::modeToWireString(Mode::Snapping), PhosphorEngineRules::ContextRuleBridge::kContextBandBase);
         off.enabled = false;
         QVERIFY(store.addRule(off));
 
@@ -491,6 +493,7 @@ private Q_SLOTS:
     static PhosphorRules::Rule makeOrientationDisableRule(const QString& screen, const QString& modeToken)
     {
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.name = QStringLiteral("Snapping off · portrait only");

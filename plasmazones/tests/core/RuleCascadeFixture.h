@@ -10,13 +10,16 @@
 #include <QUuid>
 #include <memory>
 
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleEvaluator.h>
 #include <PhosphorRules/RuleSet.h>
 #include <PhosphorRules/RuleStore.h>
 #include <PhosphorRules/WindowQuery.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionSlots.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <PhosphorZones/AssignmentEntry.h>
 #include <PhosphorZones/LayoutRegistry.h>
@@ -26,7 +29,7 @@
 #include <PhosphorEngineRuntime/ConfigKeys.h>
 
 namespace PWR = PhosphorRules;
-namespace CRB = PhosphorRules::ContextRuleBridge;
+namespace CRB = PhosphorEngineRules::ContextRuleBridge;
 
 using PlasmaZones::ConfigDefaults;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
@@ -55,25 +58,25 @@ protected:
     QString resolvedMode(const PWR::RuleEvaluator& evaluator, const PWR::WindowQuery& q)
     {
         const PWR::ResolvedActions actions = evaluator.resolve(q);
-        const auto slot = actions.slot(QString(PWR::ActionSlot::EngineMode));
+        const auto slot = actions.slot(QString(PhosphorEngineRules::ActionSlot::EngineMode));
         if (!slot) {
             return QString();
         }
-        return slot->params.value(PWR::ActionParam::Mode).toString();
+        return slot->params.value(PhosphorEngineRules::ActionParam::Mode).toString();
     }
 
     /// The layout slot's layoutId / algorithm for a query.
     QString resolvedLayoutId(const PWR::RuleEvaluator& evaluator, const PWR::WindowQuery& q)
     {
         const PWR::ResolvedActions actions = evaluator.resolve(q);
-        const auto slot = actions.slot(QString(PWR::ActionSlot::Layout));
+        const auto slot = actions.slot(QString(PhosphorEngineRules::ActionSlot::Layout));
         if (!slot) {
             return QString();
         }
-        if (slot->type == QString(PWR::ActionType::SetSnappingLayout)) {
-            return slot->params.value(PWR::ActionParam::LayoutId).toString();
+        if (slot->type == QString(PhosphorEngineRules::ActionType::SetSnappingLayout)) {
+            return slot->params.value(PhosphorEngineRules::ActionParam::LayoutId).toString();
         }
-        return slot->params.value(PWR::ActionParam::Algorithm).toString();
+        return slot->params.value(PhosphorEngineRules::ActionParam::Algorithm).toString();
     }
 
     /// Per-test fixture for the LayoutRegistry-boundary cases: an isolated XDG

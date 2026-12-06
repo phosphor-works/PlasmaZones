@@ -23,6 +23,8 @@
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 using PhosphorEngine::RestoreReason;
 
@@ -185,6 +187,7 @@ private:
         m_wta->setWindowRegistry(registry);
         m_wta->setWindowMetadata(instance, appId, QString(), QString(), QString(), 0, 0, QString(), 0, QVariantMap());
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{1});

@@ -16,7 +16,7 @@
 #include "rules/rulelookups.h"
 
 #include <PhosphorEngineRuntime/Settings.h>
-#include <PhosphorRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorZones/Layout.h>
 #include <PhosphorZones/Zone.h>
 
@@ -124,7 +124,7 @@ private Q_SLOTS:
         addZone(*first, QString());
         addZone(*second, QStringLiteral("MAIN"));
         addZone(*second, QStringLiteral("Aside"));
-        addZone(*second, QString(PhosphorRules::MaxZoneNameLength + 1, QLatin1Char('z')));
+        addZone(*second, QString(PhosphorEngineRules::MaxZoneNameLength + 1, QLatin1Char('z')));
         QCOMPARE(zoneNames({first.get(), nullptr, second.get()}),
                  (QStringList{QStringLiteral("Aside"), QStringLiteral("Browser"), QStringLiteral("Main")}));
     }

@@ -33,12 +33,13 @@
 
 #include "FakePhysicalScreenSource.h"
 #include <PhosphorEngine/WindowRegistry.h>
-#include <PhosphorRules/ActionTypes.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleSet.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorScreens/Manager.h>
 #include <PhosphorScrollEngine/ScrollEngine.h>
 #include <PhosphorScrollEngine/ScrollState.h>
@@ -410,6 +411,7 @@ private Q_SLOTS:
         f.wta->setWindowMetadata(QStringLiteral("inst1"), QStringLiteral("dropapp"), QString(), QString(), QString(), 0,
                                  1, QString(), 0, QVariantMap());
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;

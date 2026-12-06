@@ -31,7 +31,7 @@
 #include <QUuid>
 #include <memory>
 
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleStore.h>
 
@@ -71,9 +71,9 @@ const QString kDisabledScreenBorrow = QStringLiteral("TestVendor:PanelC:0003");
 /// Settings-side disable write runs.
 PhosphorRules::Rule makeTestAssignmentRule()
 {
-    return PhosphorRules::ContextRuleBridge::makeAssignmentRule(
+    return PhosphorEngineRules::ContextRuleBridge::makeAssignmentRule(
         QStringLiteral("Test assignment rule"), QStringLiteral("DP-1"), 0, QString(), QStringLiteral("snapping"),
-        QUuid::createUuid().toString(), QString(), PhosphorRules::ContextRuleBridge::kContextBandBase, QString());
+        QUuid::createUuid().toString(), QString(), PhosphorEngineRules::ContextRuleBridge::kContextBandBase, QString());
 }
 
 /// True iff @p store contains a rule with the assignment-action shape — i.e.,
@@ -82,7 +82,7 @@ PhosphorRules::Rule makeTestAssignmentRule()
 bool hasAssignmentRule(const PhosphorRules::RuleStore& store)
 {
     for (const PhosphorRules::Rule& rule : store.ruleSet().rules()) {
-        if (!PhosphorRules::ContextRuleBridge::disableRuleMode(rule)) {
+        if (!PhosphorEngineRules::ContextRuleBridge::disableRuleMode(rule)) {
             return true;
         }
     }
@@ -206,9 +206,9 @@ private Q_SLOTS:
         // Inject a disable rule directly through the daemon-owned store
         // (the path RuleAdaptor takes when KCM edits a rule by id).
         const QString& disabledScreen = kDisabledScreenBorrow;
-        const auto rule = PhosphorRules::ContextRuleBridge::makeDisableRule(
+        const auto rule = PhosphorEngineRules::ContextRuleBridge::makeDisableRule(
             QStringLiteral("Snapping off · %1").arg(disabledScreen), disabledScreen, 0, QString(),
-            QStringLiteral("snapping"), PhosphorRules::ContextRuleBridge::kContextBandBase);
+            QStringLiteral("snapping"), PhosphorEngineRules::ContextRuleBridge::kContextBandBase);
         QVERIFY(daemonStore->addRule(rule));
 
         // Settings reads through the same store, so the disable is visible

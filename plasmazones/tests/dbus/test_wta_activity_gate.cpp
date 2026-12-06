@@ -25,6 +25,8 @@
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorSnapEngine/SnapEngine.h>
 #include <PhosphorWorkspaces/VirtualDesktopManager.h>
 #include <PhosphorZones/Layout.h>
@@ -200,8 +202,8 @@ private Q_SLOTS:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId,
                                                               PhosphorRules::Operator::Equals, QStringLiteral("app"));
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::SetRestoreToZoneOnLogin);
-        action.params.insert(QString(PhosphorRules::ActionParam::Value), false);
+        action.type = QString(PhosphorEngineRules::ActionType::SetRestoreToZoneOnLogin);
+        action.params.insert(QString(PhosphorEngineRules::ActionParam::Value), false);
         rule.actions = {action};
         PhosphorRules::RuleStore store(ConfigDefaults::rulesFilePath(), nullptr);
         QVERIFY(store.addRule(rule));
@@ -211,7 +213,7 @@ private Q_SLOTS:
         });
         QCOMPARE(m_wta->getPendingRestoreGeometries(), QStringLiteral("{}"));
 
-        rule.actions.first().params.insert(QString(PhosphorRules::ActionParam::Value), true);
+        rule.actions.first().params.insert(QString(PhosphorEngineRules::ActionParam::Value), true);
         QVERIFY(store.updateRule(rule));
         QVERIFY(m_wta->getPendingRestoreGeometries().contains(QStringLiteral("\"app\"")));
     }

@@ -265,7 +265,7 @@ ColumnLayout {
     /// other shader actions carry, so one key never means two JSON types.
     readonly property string _decorationPresetsKey: "presetIds"
     // The SnapToZone action payload has two target lists, ordinals under
-    // "zones" and names under "zoneNames" (PhosphorRules::ActionParam). Each
+    // "zones" and names under "zoneNames" (PhosphorEngineRules::ActionParam). Each
     // editor's empty guard has to read the OTHER list to know whether clearing
     // its own still leaves a target, so both keys are named once here.
     readonly property string _zoneOrdinalsKey: "zones"

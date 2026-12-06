@@ -20,6 +20,7 @@
 #include <window.h>
 
 #include <PhosphorRules/RuleAction.h>
+#include <PhosphorEngineRules/ActionParams.h>
 
 #include "shader_resolve.h"
 #include "tilinghandler/tilinghandler.h"
@@ -139,7 +140,7 @@ void PlasmaZonesEffect::reconcileRuleWindowLayer(const QString& windowId, KWin::
             layer = resolveWindowLayer(resolveRuleActions(w, windowId));
         }
         if (!layer && keepFloatingAboveDefault(windowId, w)) {
-            layer = QString(PhosphorRules::WindowLayerToken::Above);
+            layer = QString(PhosphorEngineRules::WindowLayerToken::Above);
         }
     }
     const auto it = m_ruleWindowLayerSnapshots.find(windowId);
@@ -170,8 +171,8 @@ void PlasmaZonesEffect::reconcileRuleWindowLayer(const QString& windowId, KWin::
     // flag leaves the opposite one stale on an above→below rule flip (the
     // Krohnkite asymmetry bug); KWin's setters are change-gated, so the
     // re-asserts are free in the steady state.
-    const bool above = (*layer == PhosphorRules::WindowLayerToken::Above);
-    const bool below = (*layer == PhosphorRules::WindowLayerToken::Below);
+    const bool above = (*layer == PhosphorEngineRules::WindowLayerToken::Above);
+    const bool below = (*layer == PhosphorEngineRules::WindowLayerToken::Below);
     kw->setKeepAbove(above);
     kw->setKeepBelow(below);
 }

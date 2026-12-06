@@ -19,12 +19,13 @@
 #include "phosphor_i18n.h"
 
 #include <PhosphorRules/RuleAction.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 namespace PlasmaZones::RuleAuthoring {
 
 QString actionDescription(const QString& type)
 {
-    namespace ActionType = PhosphorRules::ActionType;
+    namespace ActionType = PhosphorEngineRules::ActionType;
     // ── Engine / assignment (context) ──
     if (type == ActionType::SetEngineMode) {
         return PhosphorI18n::tr(

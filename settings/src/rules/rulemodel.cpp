@@ -5,11 +5,12 @@
 #include "phosphor_i18n.h"
 
 #include <PhosphorAnimation/ProfilePaths.h>
-#include <PhosphorRules/ActionParams.h>
-#include <PhosphorRules/ActionTypes.h>
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
+#include <PhosphorEngineRules/Tags.h>
 
 #include <QStringList>
 
@@ -19,8 +20,8 @@ namespace PlasmaZones {
 
 namespace {
 
-namespace ActionType = PhosphorRules::ActionType;
-namespace Tag = PhosphorRules::Tag;
+namespace ActionType = PhosphorEngineRules::ActionType;
+namespace Tag = PhosphorEngineRules::Tag;
 using PhosphorRules::Field;
 using PhosphorRules::MatchExpression;
 using PhosphorRules::Operator;
@@ -163,7 +164,7 @@ int inertAnimationActionCount(const Rule& rule)
             && action.type != ActionType::OverrideAnimationCurve) {
             continue;
         }
-        const QString event = action.params.value(PhosphorRules::ActionParam::Event).toString();
+        const QString event = action.params.value(PhosphorEngineRules::ActionParam::Event).toString();
         if (event.isEmpty()) {
             continue;
         }
@@ -588,8 +589,8 @@ QString RuleModel::displayName(const PhosphorRules::Rule& rule) const
     QString screenId;
     int virtualDesktop = 0;
     QString activity;
-    PhosphorRules::ContextRuleBridge::contextDimsOf(rule.match, screenId, virtualDesktop, activity);
-    if (rule.name == PhosphorRules::ContextRuleBridge::contextRuleName(screenId, virtualDesktop, activity)) {
+    PhosphorEngineRules::ContextRuleBridge::contextDimsOf(rule.match, screenId, virtualDesktop, activity);
+    if (rule.name == PhosphorEngineRules::ContextRuleBridge::contextRuleName(screenId, virtualDesktop, activity)) {
         return QString();
     }
     return rule.name;

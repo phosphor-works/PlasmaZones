@@ -28,12 +28,13 @@
 
 #include <PhosphorEngine/WindowRegistry.h>
 #include <PhosphorProtocol/ServiceConstants.h>
-#include <PhosphorRules/ActionTypes.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleSet.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/TilingService.h>
@@ -284,6 +285,7 @@ private Q_SLOTS:
                                QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -403,6 +405,7 @@ private Q_SLOTS:
         registry->upsert(QStringLiteral("inst1"), meta);
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         const auto colourRule = [](Field field, QLatin1StringView type, const QString& colour) {
             Rule rule;
             rule.id = QUuid::createUuid();

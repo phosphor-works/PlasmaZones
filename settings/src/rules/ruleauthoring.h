@@ -135,7 +135,7 @@ QVariantMap defaultPayloadFor(const QString& typeWire);
 /// @p text on `,` and `;` outside straight double quotes (a quoted token may
 /// contain separators; a doubled quote inside it stands for one literal
 /// quote), trims every entry, drops blank entries and entries longer than
-/// PhosphorRules::MaxZoneNameLength, and deduplicates case-insensitively,
+/// PhosphorEngineRules::MaxZoneNameLength, and deduplicates case-insensitively,
 /// keeping the first spelling and order. formatZoneNameList is its inverse:
 /// it joins with ", " and quotes any name the parser could not otherwise read
 /// back verbatim, so `parseZoneNameList(formatZoneNameList(x)) == x` for every

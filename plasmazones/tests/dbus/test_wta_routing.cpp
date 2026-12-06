@@ -12,6 +12,9 @@
  */
 
 #include "wta_convenience_fixture.h"
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionSlots.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorEngineRuntime/TilingService.h>
 #include <PhosphorEngineRuntime/WindowLifecycleRelay.h>
 
@@ -54,6 +57,7 @@ struct RouteToDp2Rig
                                0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -163,6 +167,7 @@ private Q_SLOTS:
 
         // Rule: route "routeapp" onto DP-2 and onto virtual desktop 2.
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -217,6 +222,7 @@ private Q_SLOTS:
         m_settings->setSnappingRestoreFloatedWindowsOnLogin(false);
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule decoRule;
         decoRule.id = QUuid::createUuid();
         decoRule.enabled = true;
@@ -295,6 +301,7 @@ private Q_SLOTS:
                                  QString(), 0, 0, QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -335,6 +342,7 @@ private Q_SLOTS:
                                  0, 0, QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -380,6 +388,7 @@ private Q_SLOTS:
                                  0, QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -430,6 +439,7 @@ private Q_SLOTS:
         m_wta->setWindowRegistry(registry);
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -603,11 +613,11 @@ private Q_SLOTS:
         // and it is why this branch is testable even though it is unreachable
         // from a rules.json.
         PhosphorRules::RuleAction desk;
-        desk.type = QString(PhosphorRules::ActionType::RouteToDesktop);
-        desk.params.insert(QString(PhosphorRules::ActionParam::TargetDesktop), 0);
+        desk.type = QString(PhosphorEngineRules::ActionType::RouteToDesktop);
+        desk.params.insert(QString(PhosphorEngineRules::ActionParam::TargetDesktop), 0);
 
         PhosphorRules::ResolvedActions resolved;
-        QVERIFY(resolved.fillSlot(QString(PhosphorRules::ActionSlot::RouteDesktop), desk));
+        QVERIFY(resolved.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteDesktop), desk));
 
         QSignalSpy desktopSpy(m_wta, &WindowTracker::windowDesktopMoveRequested);
         QVERIFY2(m_wta->emitOpenRoutingIfMatched(resolved, QStringLiteral("deskapp|inst")),
@@ -700,6 +710,7 @@ private Q_SLOTS:
                                0, QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -879,6 +890,7 @@ private Q_SLOTS:
                                0, QString(), 0, frame);
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -953,6 +965,7 @@ private Q_SLOTS:
                                0, QString(), 0, frame);
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -1037,6 +1050,7 @@ private Q_SLOTS:
                                0, QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -1101,6 +1115,7 @@ private Q_SLOTS:
                                QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -1174,6 +1189,7 @@ private Q_SLOTS:
                                0, QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule named;
         named.id = QUuid::createUuid();
         named.enabled = true;
@@ -1382,6 +1398,7 @@ private Q_SLOTS:
                                  0, QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -1461,15 +1478,15 @@ private Q_SLOTS:
         QSignalSpy desktopSpy(m_wta, &WindowTracker::windowDesktopMoveRequested);
 
         PhosphorRules::ResolvedActions alone;
-        QVERIFY(
-            alone.fillSlot(QString(PhosphorRules::ActionSlot::RouteWorkspace), workspaceRoute(QStringLiteral("Work"))));
+        QVERIFY(alone.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteWorkspace),
+                               workspaceRoute(QStringLiteral("Work"))));
         QVERIFY(!m_wta->emitOpenRoutingIfMatched(alone, QStringLiteral("wsapp|alone")));
         QCOMPARE(desktopSpy.count(), 0);
 
         PhosphorRules::ResolvedActions withDesktop;
-        QVERIFY(withDesktop.fillSlot(QString(PhosphorRules::ActionSlot::RouteWorkspace),
+        QVERIFY(withDesktop.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteWorkspace),
                                      workspaceRoute(QStringLiteral("Work"))));
-        QVERIFY(withDesktop.fillSlot(QString(PhosphorRules::ActionSlot::RouteDesktop), desktopRoute(3)));
+        QVERIFY(withDesktop.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteDesktop), desktopRoute(3)));
         QVERIFY(m_wta->emitOpenRoutingIfMatched(withDesktop, QStringLiteral("wsapp|withdesk")));
         QCOMPARE(desktopSpy.count(), 1);
         QCOMPARE(desktopSpy.at(0).at(1).toInt(), 3);
@@ -1491,9 +1508,9 @@ private Q_SLOTS:
 
         const QString entryId = QUuid::createUuid().toString();
         PhosphorRules::ResolvedActions resolved;
-        QVERIFY(resolved.fillSlot(QString(PhosphorRules::ActionSlot::RouteWorkspace),
+        QVERIFY(resolved.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteWorkspace),
                                   workspaceRoute(QStringLiteral("  Work  "), QStringLiteral("  ") + entryId)));
-        QVERIFY(resolved.fillSlot(QString(PhosphorRules::ActionSlot::RouteDesktop), desktopRoute(3)));
+        QVERIFY(resolved.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteDesktop), desktopRoute(3)));
 
         QSignalSpy desktopSpy(m_wta, &WindowTracker::windowDesktopMoveRequested);
         const QString w = QStringLiteral("wsapp|realized");
@@ -1525,9 +1542,9 @@ private Q_SLOTS:
         QSignalSpy desktopSpy(m_wta, &WindowTracker::windowDesktopMoveRequested);
 
         PhosphorRules::ResolvedActions withDesktop;
-        QVERIFY(withDesktop.fillSlot(QString(PhosphorRules::ActionSlot::RouteWorkspace),
+        QVERIFY(withDesktop.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteWorkspace),
                                      workspaceRoute(QStringLiteral("Elsewhere"))));
-        QVERIFY(withDesktop.fillSlot(QString(PhosphorRules::ActionSlot::RouteDesktop), desktopRoute(3)));
+        QVERIFY(withDesktop.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteDesktop), desktopRoute(3)));
         QVERIFY(m_wta->emitOpenRoutingIfMatched(withDesktop, QStringLiteral("wsapp|undeclared")));
         QCOMPARE(calls.size(), 1);
         QCOMPARE(desktopSpy.count(), 1);
@@ -1536,15 +1553,15 @@ private Q_SLOTS:
                  QStringLiteral("DP-1"));
 
         PhosphorRules::ResolvedActions alone;
-        QVERIFY(alone.fillSlot(QString(PhosphorRules::ActionSlot::RouteWorkspace),
+        QVERIFY(alone.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteWorkspace),
                                workspaceRoute(QStringLiteral("Elsewhere"))));
         QVERIFY(!m_wta->emitOpenRoutingIfMatched(alone, QStringLiteral("wsapp|undeclared-alone")));
         QCOMPARE(calls.size(), 2);
 
         PhosphorRules::ResolvedActions blank;
-        QVERIFY(blank.fillSlot(QString(PhosphorRules::ActionSlot::RouteWorkspace),
+        QVERIFY(blank.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteWorkspace),
                                workspaceRoute(QStringLiteral("   "), QStringLiteral("  "))));
-        QVERIFY(blank.fillSlot(QString(PhosphorRules::ActionSlot::RouteDesktop), desktopRoute(5)));
+        QVERIFY(blank.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteDesktop), desktopRoute(5)));
         QVERIFY(m_wta->emitOpenRoutingIfMatched(blank, QStringLiteral("wsapp|blank")));
         QCOMPARE(calls.size(), 2);
         QCOMPARE(desktopSpy.count(), 2);
@@ -1565,9 +1582,9 @@ private Q_SLOTS:
         });
 
         PhosphorRules::ResolvedActions resolved;
-        QVERIFY(resolved.fillSlot(QString(PhosphorRules::ActionSlot::RouteWorkspace),
+        QVERIFY(resolved.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteWorkspace),
                                   workspaceRoute(QStringLiteral("Work"))));
-        QVERIFY(resolved.fillSlot(QString(PhosphorRules::ActionSlot::RouteDesktop), desktopRoute(3)));
+        QVERIFY(resolved.fillSlot(QString(PhosphorEngineRules::ActionSlot::RouteDesktop), desktopRoute(3)));
 
         QSignalSpy desktopSpy(m_wta, &WindowTracker::windowDesktopMoveRequested);
         const QString w = QStringLiteral("wsapp|parked");
@@ -1594,6 +1611,7 @@ private Q_SLOTS:
         }
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -1677,6 +1695,7 @@ private Q_SLOTS:
         }
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
@@ -1864,10 +1883,10 @@ private:
     static PhosphorRules::RuleAction workspaceRoute(const QString& name, const QString& entryId = QString())
     {
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::RouteToWorkspace);
-        action.params.insert(QString(PhosphorRules::ActionParam::TargetWorkspaceName), name);
+        action.type = QString(PhosphorEngineRules::ActionType::RouteToWorkspace);
+        action.params.insert(QString(PhosphorEngineRules::ActionParam::TargetWorkspaceName), name);
         if (!entryId.isNull()) {
-            action.params.insert(QString(PhosphorRules::ActionParam::TargetWorkspaceId), entryId);
+            action.params.insert(QString(PhosphorEngineRules::ActionParam::TargetWorkspaceId), entryId);
         }
         return action;
     }
@@ -1875,8 +1894,8 @@ private:
     static PhosphorRules::RuleAction desktopRoute(int desktop)
     {
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::RouteToDesktop);
-        action.params.insert(QString(PhosphorRules::ActionParam::TargetDesktop), desktop);
+        action.type = QString(PhosphorEngineRules::ActionType::RouteToDesktop);
+        action.params.insert(QString(PhosphorEngineRules::ActionParam::TargetDesktop), desktop);
         return action;
     }
 };

@@ -23,11 +23,14 @@
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/Rule.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include "rules/rulemodel.h"
 
 using namespace PlasmaZones;
 using namespace PhosphorRules;
+using namespace PhosphorEngineRules;
 
 namespace {
 
@@ -933,10 +936,10 @@ void TestRuleModel::routeTargetsTrimBoundAndFollowWorkspaceRenames()
     RuleModel model;
     model.setRules({
         screenRuleWith(QStringLiteral("  DP-2  ")),
-        screenRuleWith(QString(PhosphorRules::MaxScreenIdLength + 1, QLatin1Char('x'))),
+        screenRuleWith(QString(PhosphorEngineRules::MaxScreenIdLength + 1, QLatin1Char('x'))),
         workspaceRuleWith(entryId, QStringLiteral("  Web  ")),
         workspaceRuleWith(QString(), QStringLiteral("Mail")),
-        workspaceRuleWith(entryId, QString(PhosphorRules::MaxWorkspaceNameLength + 1, QLatin1Char('n'))),
+        workspaceRuleWith(entryId, QString(PhosphorEngineRules::MaxWorkspaceNameLength + 1, QLatin1Char('n'))),
     });
     const auto summaryAt = [&](int row) {
         return model.data(model.index(row, 0), RuleModel::ActionSummaryRole).toString();
@@ -1055,7 +1058,7 @@ void TestRuleModel::scrollingActionsRenderDistinctLabels()
         ruleWith(ActionType::OpenTabGroup, QStringLiteral("  work  ")),
         ruleWith(ActionType::OpenTabGroup, QStringLiteral("   ")),
         ruleWith(ActionType::OpenTabGroup, 7),
-        ruleWith(ActionType::OpenTabGroup, QString(PhosphorRules::MaxTabGroupNameLength + 1, QLatin1Char('x'))),
+        ruleWith(ActionType::OpenTabGroup, QString(PhosphorEngineRules::MaxTabGroupNameLength + 1, QLatin1Char('x'))),
     });
 
     const auto summaryAt = [&](int row) {

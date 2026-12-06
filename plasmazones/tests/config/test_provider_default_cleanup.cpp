@@ -33,14 +33,14 @@
 #include <PhosphorEngineRuntime/ConfigMigration.h>
 #include "helpers/IsolatedConfigGuard.h"
 
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleSet.h>
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
 namespace PWR = PhosphorRules;
-namespace CRB = PhosphorRules::ContextRuleBridge;
+namespace CRB = PhosphorEngineRules::ContextRuleBridge;
 
 class TestProviderDefaultCleanup : public QObject
 {

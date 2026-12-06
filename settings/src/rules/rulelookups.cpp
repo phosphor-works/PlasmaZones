@@ -7,7 +7,7 @@
 
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorLayoutApi/LayoutId.h>
-#include <PhosphorRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorZones/Layout.h>
 #include <PhosphorZones/Zone.h>
 
@@ -114,7 +114,7 @@ QStringList zoneNames(const QList<PhosphorZones::Layout*>& layouts)
             // Never offer a name the rule validator would refuse (the editor
             // caps zone names far below this; only a hand-edited layout can
             // carry one this long).
-            if (name.isEmpty() || name.size() > PhosphorRules::MaxZoneNameLength) {
+            if (name.isEmpty() || name.size() > PhosphorEngineRules::MaxZoneNameLength) {
                 continue;
             }
             const QString key = name.toCaseFolded();

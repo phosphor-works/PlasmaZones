@@ -26,6 +26,8 @@
  */
 
 #include <QColor>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include "common/engineruntimenamespace.h"
 #include <QJsonObject>
 #include <QJsonValue>
@@ -61,7 +63,7 @@ private Q_SLOTS:
         const auto intGapAction = [](QLatin1StringView type, int value) {
             PWR::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PWR::ActionParam::Value), value);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), value);
             return a;
         };
         const auto gapRule = [](const QString& name, int priority, const QString& screenId,
@@ -83,9 +85,9 @@ private Q_SLOTS:
         // A distinctive inner gap: 0 would be indistinguishable from a
         // default-constructed int if the slot were ever filled by accident.
         const PWR::Rule pad = gapRule(QStringLiteral("pad"), 400, QStringLiteral("DP-1"),
-                                      {intGapAction(PWR::ActionType::SetInnerGap, 7)});
+                                      {intGapAction(PhosphorEngineRules::ActionType::SetInnerGap, 7)});
         const PWR::Rule gap = gapRule(QStringLiteral("gap"), 300, QStringLiteral("DP-1"),
-                                      {intGapAction(PWR::ActionType::SetOuterGap, 12)});
+                                      {intGapAction(PhosphorEngineRules::ActionType::SetOuterGap, 12)});
         QVERIFY(f.store->setAllRules({pad, gap}));
 
         const PhosphorZones::ContextGapOverride resolved =
@@ -100,7 +102,7 @@ private Q_SLOTS:
         // has to carry it through, or "no gaps on this screen" reads as unset
         // and the global default comes back instead.
         const PWR::Rule zeroPad = gapRule(QStringLiteral("zero-pad"), 400, QStringLiteral("DP-1"),
-                                          {intGapAction(PWR::ActionType::SetInnerGap, 0)});
+                                          {intGapAction(PhosphorEngineRules::ActionType::SetInnerGap, 0)});
         QVERIFY(f.store->setAllRules({zeroPad, gap}));
         const PhosphorZones::ContextGapOverride zeroed =
             f.registry->resolveContextGaps(QStringLiteral("DP-1"), 0, QString());
@@ -131,8 +133,8 @@ private Q_SLOTS:
         });
 
         PWR::RuleAction gapAction;
-        gapAction.type = QString(PWR::ActionType::SetInnerGap);
-        gapAction.params.insert(QString(PWR::ActionParam::Value), 20);
+        gapAction.type = QString(PhosphorEngineRules::ActionType::SetInnerGap);
+        gapAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 20);
         PWR::Rule r;
         r.id = QUuid::createUuid();
         r.name = QStringLiteral("portrait gap");
@@ -213,7 +215,7 @@ private Q_SLOTS:
         // Int operators: a narrow-mode gap.
         PWR::Rule narrowGap = shapeContextRule(
             400, PWR::MatchExpression::makeLeaf(PWR::Field::ScreenWidth, PWR::Operator::LessThan, 3000),
-            {shapeValueAction(PWR::ActionType::SetInnerGap, 7)});
+            {shapeValueAction(PhosphorEngineRules::ActionType::SetInnerGap, 7)});
         QVERIFY(f.store->setAllRules({narrowGap}));
 
         size = QSize(2560, 1440);
@@ -231,7 +233,7 @@ private Q_SLOTS:
         // key that folded the width alone would hand back the stale gap.
         PWR::Rule shortGap = shapeContextRule(
             400, PWR::MatchExpression::makeLeaf(PWR::Field::ScreenHeight, PWR::Operator::LessThan, 1300),
-            {shapeValueAction(PWR::ActionType::SetInnerGap, 9)});
+            {shapeValueAction(PhosphorEngineRules::ActionType::SetInnerGap, 9)});
         QVERIFY(f.store->setAllRules({shortGap}));
         size = QSize(2560, 1080);
         const PhosphorZones::ContextGapOverride shortScreen =
@@ -386,7 +388,7 @@ private Q_SLOTS:
             {shapeContextRule(400,
                               PWR::MatchExpression::makeLeaf(PWR::Field::ScreenOrientation, PWR::Operator::Equals,
                                                              QStringLiteral("portrait")),
-                              {shapeValueAction(PWR::ActionType::SetInnerGap, 11)})}));
+                              {shapeValueAction(PhosphorEngineRules::ActionType::SetInnerGap, 11)})}));
         const auto portraitGap = [&f]() {
             return f.registry->resolveContextGaps(QStringLiteral("DP-1"), 0, QString()).innerGap.has_value();
         };
@@ -569,8 +571,8 @@ private Q_SLOTS:
         suppressDefault = true;
         const auto algorithmOnlyRule = [](const PWR::MatchExpression& match) {
             PWR::RuleAction algorithm;
-            algorithm.type = QString(PWR::ActionType::SetTilingAlgorithm);
-            algorithm.params.insert(QString(PWR::ActionParam::Algorithm), QStringLiteral("bsp"));
+            algorithm.type = QString(PhosphorEngineRules::ActionType::SetTilingAlgorithm);
+            algorithm.params.insert(QString(PhosphorEngineRules::ActionParam::Algorithm), QStringLiteral("bsp"));
             return shapeContextRule(500, match, {algorithm});
         };
         QVERIFY(
@@ -683,8 +685,8 @@ private Q_SLOTS:
 
         const auto gapRuleForLayout = [](const QString& id) {
             PWR::RuleAction gapAction;
-            gapAction.type = QString(PWR::ActionType::SetInnerGap);
-            gapAction.params.insert(QString(PWR::ActionParam::Value), 15);
+            gapAction.type = QString(PhosphorEngineRules::ActionType::SetInnerGap);
+            gapAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 15);
             PWR::Rule r;
             r.id = QUuid::createUuid();
             r.name = QStringLiteral("active-layout gap");
@@ -727,8 +729,8 @@ private Q_SLOTS:
 
         const auto gapRuleForActiveLayout = [](const QString& id) {
             PWR::RuleAction gapAction;
-            gapAction.type = QString(PWR::ActionType::SetInnerGap);
-            gapAction.params.insert(QString(PWR::ActionParam::Value), 21);
+            gapAction.type = QString(PhosphorEngineRules::ActionType::SetInnerGap);
+            gapAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 21);
             PWR::Rule r;
             r.id = QUuid::createUuid();
             r.name = QStringLiteral("template gap");
@@ -869,8 +871,8 @@ private Q_SLOTS:
             r.priority = 500;
             r.match = match;
             PWR::RuleAction action;
-            action.type = QString(PWR::ActionType::DefaultLayoutAssignment);
-            action.params.insert(QString(PWR::ActionParam::Value), allow);
+            action.type = QString(PhosphorEngineRules::ActionType::DefaultLayoutAssignment);
+            action.params.insert(QString(PhosphorEngineRules::ActionParam::Value), allow);
             r.actions.append(action);
             return r;
         };
@@ -997,7 +999,7 @@ private Q_SLOTS:
         const auto valueAction = [](QLatin1StringView type, const QVariant& value) {
             PWR::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PWR::ActionParam::Value), QJsonValue::fromVariant(value));
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), QJsonValue::fromVariant(value));
             return a;
         };
         const auto tilingRule = [&](const QString& name, int priority, const QString& screenId,
@@ -1015,30 +1017,30 @@ private Q_SLOTS:
         RegistryFixture f = makeRegistryFixture();
         // Separate rules fill separate slots — all compose (per-slot read).
         const PWR::Rule mw = tilingRule(QStringLiteral("mw"), 400, QStringLiteral("DP-1"),
-                                        {valueAction(PWR::ActionType::SetMaxWindows, 3)});
+                                        {valueAction(PhosphorEngineRules::ActionType::SetMaxWindows, 3)});
         const PWR::Rule sr = tilingRule(QStringLiteral("sr"), 300, QStringLiteral("DP-1"),
-                                        {valueAction(PWR::ActionType::SetSplitRatio, 0.6)});
+                                        {valueAction(PhosphorEngineRules::ActionType::SetSplitRatio, 0.6)});
         const PWR::Rule mc = tilingRule(QStringLiteral("mc"), 200, QStringLiteral("DP-1"),
-                                        {valueAction(PWR::ActionType::SetMasterCount, 2)});
+                                        {valueAction(PhosphorEngineRules::ActionType::SetMasterCount, 2)});
         // Insert position carries a wire token → resolves to the AutotileInsertPosition int.
-        const PWR::Rule ip =
-            tilingRule(QStringLiteral("ip"), 100, QStringLiteral("DP-1"),
-                       {valueAction(PWR::ActionType::SetInsertPosition, QString(PWR::InsertPositionToken::AsMaster))});
+        const PWR::Rule ip = tilingRule(QStringLiteral("ip"), 100, QStringLiteral("DP-1"),
+                                        {valueAction(PhosphorEngineRules::ActionType::SetInsertPosition,
+                                                     QString(PhosphorEngineRules::InsertPositionToken::AsMaster))});
         // Overflow behavior carries a wire token → AutotileOverflowBehavior int.
-        const PWR::Rule ob = tilingRule(
-            QStringLiteral("ob"), 50, QStringLiteral("DP-1"),
-            {valueAction(PWR::ActionType::SetOverflowBehavior, QString(PWR::OverflowBehaviorToken::Unlimited))});
+        const PWR::Rule ob = tilingRule(QStringLiteral("ob"), 50, QStringLiteral("DP-1"),
+                                        {valueAction(PhosphorEngineRules::ActionType::SetOverflowBehavior,
+                                                     QString(PhosphorEngineRules::OverflowBehaviorToken::Unlimited))});
         // Drag behavior carries a wire token → AutotileDragBehavior int.
-        const PWR::Rule db =
-            tilingRule(QStringLiteral("db"), 25, QStringLiteral("DP-1"),
-                       {valueAction(PWR::ActionType::SetDragBehavior, QString(PWR::DragBehaviorToken::Reorder))});
+        const PWR::Rule db = tilingRule(QStringLiteral("db"), 25, QStringLiteral("DP-1"),
+                                        {valueAction(PhosphorEngineRules::ActionType::SetDragBehavior,
+                                                     QString(PhosphorEngineRules::DragBehaviorToken::Reorder))});
         // SetAlgorithmParam carries a target algorithm token + a free-form params blob.
         PWR::RuleAction apAction;
-        apAction.type = QString(PWR::ActionType::SetAlgorithmParam);
-        apAction.params.insert(QString(PWR::ActionParam::Algorithm), QStringLiteral("bsp"));
+        apAction.type = QString(PhosphorEngineRules::ActionType::SetAlgorithmParam);
+        apAction.params.insert(QString(PhosphorEngineRules::ActionParam::Algorithm), QStringLiteral("bsp"));
         QJsonObject apParams;
         apParams.insert(QStringLiteral("ratio"), 0.7);
-        apAction.params.insert(QString(PWR::ActionParam::Params), apParams);
+        apAction.params.insert(QString(PhosphorEngineRules::ActionParam::Params), apParams);
         const PWR::Rule ap = tilingRule(QStringLiteral("ap"), 10, QStringLiteral("DP-1"), {apAction});
         QVERIFY(f.store->setAllRules({mw, sr, mc, ip, ob, db, ap}));
 
@@ -1074,7 +1076,7 @@ private Q_SLOTS:
         const auto valueAction = [](QLatin1StringView type, const QVariant& value) {
             PWR::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PWR::ActionParam::Value), QJsonValue::fromVariant(value));
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), QJsonValue::fromVariant(value));
             return a;
         };
         const auto scrollRule = [&](const QString& name, int priority, const QString& screenId,
@@ -1091,21 +1093,23 @@ private Q_SLOTS:
 
         RegistryFixture f = makeRegistryFixture();
         // Separate rules fill separate slots — all compose (per-slot read).
-        const PWR::Rule cw = scrollRule(QStringLiteral("cw"), 400, QStringLiteral("DP-1"),
-                                        {valueAction(PWR::ActionType::SetScrollDefaultColumnWidth, 0.75)});
+        const PWR::Rule cw =
+            scrollRule(QStringLiteral("cw"), 400, QStringLiteral("DP-1"),
+                       {valueAction(PhosphorEngineRules::ActionType::SetScrollDefaultColumnWidth, 0.75)});
         // Centering carries a wire token → the centering int.
-        const PWR::Rule cf = scrollRule(
-            QStringLiteral("cf"), 300, QStringLiteral("DP-1"),
-            {valueAction(PWR::ActionType::SetCenterFocusedColumn, QString(PWR::CenterFocusedColumnToken::OnOverflow))});
+        const PWR::Rule cf =
+            scrollRule(QStringLiteral("cf"), 300, QStringLiteral("DP-1"),
+                       {valueAction(PhosphorEngineRules::ActionType::SetCenterFocusedColumn,
+                                    QString(PhosphorEngineRules::CenterFocusedColumnToken::OnOverflow))});
         // Column display carries a wire token → the display int.
-        const PWR::Rule cd = scrollRule(
-            QStringLiteral("cd"), 200, QStringLiteral("DP-1"),
-            {valueAction(PWR::ActionType::SetScrollDefaultColumnDisplay, QString(PWR::ColumnDisplayToken::Tabbed))});
+        const PWR::Rule cd = scrollRule(QStringLiteral("cd"), 200, QStringLiteral("DP-1"),
+                                        {valueAction(PhosphorEngineRules::ActionType::SetScrollDefaultColumnDisplay,
+                                                     QString(PhosphorEngineRules::ColumnDisplayToken::Tabbed))});
         // The strip axis carries a wire token → the Scrolling.StripAxis
         // config int (the INTENT space, not the engine's ScrollAxis).
-        const PWR::Rule ax =
-            scrollRule(QStringLiteral("ax"), 100, QStringLiteral("DP-1"),
-                       {valueAction(PWR::ActionType::SetScrollStripAxis, QString(PWR::StripAxisToken::Vertical))});
+        const PWR::Rule ax = scrollRule(QStringLiteral("ax"), 100, QStringLiteral("DP-1"),
+                                        {valueAction(PhosphorEngineRules::ActionType::SetScrollStripAxis,
+                                                     QString(PhosphorEngineRules::StripAxisToken::Vertical))});
         QVERIFY(f.store->setAllRules({cw, cf, cd, ax}));
 
         const PhosphorZones::ContextScrollingParams p =
@@ -1131,8 +1135,9 @@ private Q_SLOTS:
         // on THEIR admission and prove nothing. A rule whose only action is the
         // cap is the shape the settings UI produces for a single-action rule,
         // and it is the shape that fails when the set is wrong.
-        const PWR::Rule capOnly = scrollRule(QStringLiteral("cap"), 500, QStringLiteral("DP-3"),
-                                             {valueAction(PWR::ActionType::SetScrollFocusFollowsMouseMaxScroll, 0.4)});
+        const PWR::Rule capOnly =
+            scrollRule(QStringLiteral("cap"), 500, QStringLiteral("DP-3"),
+                       {valueAction(PhosphorEngineRules::ActionType::SetScrollFocusFollowsMouseMaxScroll, 0.4)});
         QVERIFY(f.store->setAllRules({capOnly}));
         const PhosphorZones::ContextScrollingParams capParams =
             f.registry->resolveContextScrollingParams(QStringLiteral("DP-3"), 0, QString());
@@ -1158,7 +1163,7 @@ private Q_SLOTS:
         const auto valueAction = [](QLatin1StringView type, const QVariant& value) {
             PWR::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PWR::ActionParam::Value), QJsonValue::fromVariant(value));
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), QJsonValue::fromVariant(value));
             return a;
         };
         const auto scrollRule = [&](const QString& name, int priority, const QString& screenId,
@@ -1177,16 +1182,16 @@ private Q_SLOTS:
         // A font-ONLY rule. Nothing else about the indicator is touched, which
         // is what makes the hasTabIndicatorOverrides() assertion mean
         // something: the font slots have to count towards it on their own.
-        const PWR::Rule fr =
-            scrollRule(QStringLiteral("font"), 500, QStringLiteral("DP-1"),
-                       {valueAction(PWR::ActionType::SetTabIndicatorFontFamily, QStringLiteral("Noto Sans")),
-                        valueAction(PWR::ActionType::SetTabIndicatorFontWeight, 400),
-                        valueAction(PWR::ActionType::SetTabIndicatorFontItalic, true),
-                        // FALSE, not absent. A bool slot has to survive as a
-                        // VALUE, or "turn underline off for this screen" is
-                        // indistinguishable from "say nothing about underline".
-                        valueAction(PWR::ActionType::SetTabIndicatorFontUnderline, false),
-                        valueAction(PWR::ActionType::SetTabIndicatorFontStrikeout, true)});
+        const PWR::Rule fr = scrollRule(
+            QStringLiteral("font"), 500, QStringLiteral("DP-1"),
+            {valueAction(PhosphorEngineRules::ActionType::SetTabIndicatorFontFamily, QStringLiteral("Noto Sans")),
+             valueAction(PhosphorEngineRules::ActionType::SetTabIndicatorFontWeight, 400),
+             valueAction(PhosphorEngineRules::ActionType::SetTabIndicatorFontItalic, true),
+             // FALSE, not absent. A bool slot has to survive as a
+             // VALUE, or "turn underline off for this screen" is
+             // indistinguishable from "say nothing about underline".
+             valueAction(PhosphorEngineRules::ActionType::SetTabIndicatorFontUnderline, false),
+             valueAction(PhosphorEngineRules::ActionType::SetTabIndicatorFontStrikeout, true)});
         QVERIFY(f.store->setAllRules({fr}));
 
         const PhosphorZones::ContextScrollingParams p =
@@ -1209,8 +1214,9 @@ private Q_SLOTS:
         // QVariant into Null, the descriptor REJECTS Null, and the whole rule
         // would then be dropped at the store — this pin would quietly become a
         // no-op row that still passed.
-        const PWR::Rule er = scrollRule(QStringLiteral("empty"), 400, QStringLiteral("DP-2"),
-                                        {valueAction(PWR::ActionType::SetTabIndicatorFontFamily, QString())});
+        const PWR::Rule er =
+            scrollRule(QStringLiteral("empty"), 400, QStringLiteral("DP-2"),
+                       {valueAction(PhosphorEngineRules::ActionType::SetTabIndicatorFontFamily, QString())});
         QVERIFY(f.store->setAllRules({fr, er}));
         const PhosphorZones::ContextScrollingParams e =
             f.registry->resolveContextScrollingParams(QStringLiteral("DP-2"), 0, QString());
@@ -1231,8 +1237,9 @@ private Q_SLOTS:
         // whole at the STORE boundary and the resolver's own 100..900 bound is
         // never consulted. Both guards agree on the outcome the user sees —
         // the screen keeps the global weight — which is what this pins.
-        const PWR::Rule br = scrollRule(QStringLiteral("bad"), 300, QStringLiteral("DP-4"),
-                                        {valueAction(PWR::ActionType::SetTabIndicatorFontWeight, 9999)});
+        const PWR::Rule br =
+            scrollRule(QStringLiteral("bad"), 300, QStringLiteral("DP-4"),
+                       {valueAction(PhosphorEngineRules::ActionType::SetTabIndicatorFontWeight, 9999)});
         QVERIFY(f.store->setAllRules({fr, er, br}));
         QVERIFY(!f.registry->resolveContextScrollingParams(QStringLiteral("DP-4"), 0, QString())
                      .tabIndicatorFontWeight.has_value());
@@ -1252,7 +1259,7 @@ private Q_SLOTS:
         const auto intGapAction = [](QLatin1StringView type, int value) {
             PWR::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PWR::ActionParam::Value), value);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), value);
             return a;
         };
 
@@ -1272,7 +1279,7 @@ private Q_SLOTS:
         baseline.managed = true;
         baseline.priority = std::numeric_limits<int>::min();
         baseline.match = PWR::MatchExpression{}; // catch-all All{}
-        baseline.actions = {intGapAction(PWR::ActionType::SetInnerGap, 4)};
+        baseline.actions = {intGapAction(PhosphorEngineRules::ActionType::SetInnerGap, 4)};
 
         // A non-managed per-monitor gap override RULE for DP-1 (inner = 20). The
         // settings page authors per-monitor gaps as config now, but the rule
@@ -1286,7 +1293,7 @@ private Q_SLOTS:
         perScreen.priority = 310; // context band, well above the baseline floor
         perScreen.match =
             PWR::MatchExpression::makeLeaf(PWR::Field::ScreenId, PWR::Operator::Equals, QStringLiteral("DP-1"));
-        perScreen.actions = {intGapAction(PWR::ActionType::SetInnerGap, 20)};
+        perScreen.actions = {intGapAction(PhosphorEngineRules::ActionType::SetInnerGap, 20)};
 
         QVERIFY(f.store->setAllRules({baseline, perScreen}));
 
@@ -1316,7 +1323,7 @@ private Q_SLOTS:
         // (which testPerScreenGapBeatsPerModeGap covers on its own).
         userCatchAll.priority = 300;
         userCatchAll.match = PWR::MatchExpression{}; // catch-all All{}
-        userCatchAll.actions = {intGapAction(PWR::ActionType::SetInnerGap, 9)};
+        userCatchAll.actions = {intGapAction(PhosphorEngineRules::ActionType::SetInnerGap, 9)};
         QVERIFY(f.store->setAllRules({baseline, perScreen, userCatchAll}));
 
         const PhosphorZones::ContextGapOverride dp2User =
@@ -1338,7 +1345,7 @@ private:
     {
         PWR::RuleAction a;
         a.type = QString(type);
-        a.params.insert(QString(PWR::ActionParam::Value), value);
+        a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), value);
         return a;
     }
 
@@ -1367,18 +1374,21 @@ private:
     static QList<PWR::Rule> oneShapeRulePerResolver(const PWR::MatchExpression& match)
     {
         PWR::RuleAction shader;
-        shader.type = QString(PWR::ActionType::OverrideOverlayShader);
-        shader.params.insert(QString(PWR::ActionParam::EffectId), QStringLiteral("shape-glow"));
+        shader.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayShader);
+        shader.params.insert(QString(PhosphorEngineRules::ActionParam::EffectId), QStringLiteral("shape-glow"));
         return {
             shapeAssignmentRule(400, match, QString(kShapeLayout)),
-            shapeContextRule(400, match, {shapeValueAction(PWR::ActionType::SetInnerGap, 13)}),
-            shapeContextRule(400, match, {shapeValueAction(PWR::ActionType::LockContext, true)}),
-            shapeContextRule(400, match, {shapeValueAction(PWR::ActionType::DefaultLayoutAssignment, true)}),
-            shapeContextRule(400, match, {shapeValueAction(PWR::ActionType::SetOsdEnabled, false)}),
-            shapeContextRule(400, match, {shapeValueAction(PWR::ActionType::SetDragSelectorEnabled, false)}),
+            shapeContextRule(400, match, {shapeValueAction(PhosphorEngineRules::ActionType::SetInnerGap, 13)}),
+            shapeContextRule(400, match, {shapeValueAction(PhosphorEngineRules::ActionType::LockContext, true)}),
+            shapeContextRule(400, match,
+                             {shapeValueAction(PhosphorEngineRules::ActionType::DefaultLayoutAssignment, true)}),
+            shapeContextRule(400, match, {shapeValueAction(PhosphorEngineRules::ActionType::SetOsdEnabled, false)}),
+            shapeContextRule(400, match,
+                             {shapeValueAction(PhosphorEngineRules::ActionType::SetDragSelectorEnabled, false)}),
             shapeContextRule(400, match, {shader}),
-            shapeContextRule(400, match, {shapeValueAction(PWR::ActionType::SetMaxWindows, 3)}),
-            shapeContextRule(400, match, {shapeValueAction(PWR::ActionType::SetScrollDefaultColumnWidth, 0.75)}),
+            shapeContextRule(400, match, {shapeValueAction(PhosphorEngineRules::ActionType::SetMaxWindows, 3)}),
+            shapeContextRule(400, match,
+                             {shapeValueAction(PhosphorEngineRules::ActionType::SetScrollDefaultColumnWidth, 0.75)}),
         };
     }
 

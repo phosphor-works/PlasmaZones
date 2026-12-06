@@ -410,7 +410,7 @@ ColumnLayout {
         if (kind === "workspaceName") {
             // The name shown follows the C++ twin in rulemodel_labels.cpp: the
             // live name of the declaration carrying the stored entry id
-            // (PhosphorRules::ActionParam::TargetWorkspaceId), else the stored
+            // (PhosphorEngineRules::ActionParam::TargetWorkspaceId), else the stored
             // name, trimmed and bounded by the descriptor. A stored name past
             // the bound or blank is one the validator rejects, so the pill
             // stays empty, as the C++ summary drops to its bare label.

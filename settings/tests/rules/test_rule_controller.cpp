@@ -30,9 +30,12 @@
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/Rule.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 using namespace PlasmaZones;
 using namespace PhosphorRules;
+using namespace PhosphorEngineRules;
 
 class TestRuleController : public QObject
 {

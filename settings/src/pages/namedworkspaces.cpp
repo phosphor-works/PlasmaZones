@@ -10,7 +10,7 @@
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
-#include <PhosphorRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionParams.h>
 
 #include <QFileInfo>
 #include <QFileSystemWatcher>
@@ -25,11 +25,11 @@ namespace PlasmaZones {
 // be able to carry, or the rule editor's workspace picker would offer a name
 // the rule validator then refuses. The rule bound is the wider one by design,
 // so the app pins the ordering here, where the picker and the page meet.
-static_assert(PhosphorRules::MaxWorkspaceNameLength >= ConfigDefaults::WorkspaceNameMaxLength,
+static_assert(PhosphorEngineRules::MaxWorkspaceNameLength >= ConfigDefaults::WorkspaceNameMaxLength,
               "a declared workspace name must fit the RouteToWorkspace rule bound");
 // The rule's id field carries an entry id as canonicalWorkspaceEntryId spells
 // it: a braced QUuid string.
-static_assert(PhosphorRules::MaxWorkspaceIdLength >= 38,
+static_assert(PhosphorEngineRules::MaxWorkspaceIdLength >= 38,
               "a braced QUuid string must fit the RouteToWorkspace id bound");
 
 namespace {

@@ -46,6 +46,8 @@
  */
 
 #include <QString>
+#include <PhosphorEngineRules/ActionSlots.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <QTest>
 #include <QUuid>
 
@@ -175,7 +177,7 @@ private Q_SLOTS:
         // so the first one in action order wins (the snapping layout, by
         // ContextRuleBridge::makeAssignmentActions order).
         const PWR::ResolvedActions actions = evaluator.resolve(q);
-        QVERIFY(actions.hasSlot(QString(PWR::ActionSlot::Layout)));
+        QVERIFY(actions.hasSlot(QString(PhosphorEngineRules::ActionSlot::Layout)));
         // Crucially: the slot is won by the SetSnappingLayout action, NOT the
         // SetTilingAlgorithm. The resolved layout id must be the preserved
         // snapping layout — if SetTilingAlgorithm wrongly took the slot this
@@ -201,7 +203,7 @@ private Q_SLOTS:
         // The mode is still resolved — the engine-mode slot is filled.
         QCOMPARE(resolvedMode(evaluator, q), QStringLiteral("autotile"));
         // No layout slot — the entry was mode-only.
-        QVERIFY(!evaluator.resolve(q).hasSlot(QString(PWR::ActionSlot::Layout)));
+        QVERIFY(!evaluator.resolve(q).hasSlot(QString(PhosphorEngineRules::ActionSlot::Layout)));
     }
 
     // ─── Catch-all floor fallback ─────────────────────────────────────────
@@ -643,7 +645,7 @@ private Q_SLOTS:
             // makeAssignmentActions with a snapping mode, and the UI's layout-only
             // rule carries no engine-mode action at all.
             layoutOnly.actions.removeIf([](const PWR::RuleAction& a) {
-                return a.type == QString(PWR::ActionType::SetEngineMode);
+                return a.type == QString(PhosphorEngineRules::ActionType::SetEngineMode);
             });
             QVERIFY(f.store->addRule(layoutOnly));
 
@@ -665,7 +667,7 @@ private Q_SLOTS:
             PWR::Rule layoutOnly =
                 makeUserCatchAllRule(/*autotileMode=*/false, QStringLiteral("{columns-3}"), QString(), 1);
             layoutOnly.actions.removeIf([](const PWR::RuleAction& a) {
-                return a.type == QString(PWR::ActionType::SetEngineMode);
+                return a.type == QString(PhosphorEngineRules::ActionType::SetEngineMode);
             });
             QVERIFY(f.store->addRule(layoutOnly));
 
@@ -690,7 +692,7 @@ private Q_SLOTS:
             PWR::Rule layoutOnly =
                 makeUserCatchAllRule(/*autotileMode=*/false, QStringLiteral("{columns-3}"), QString(), 1);
             layoutOnly.actions.removeIf([](const PWR::RuleAction& a) {
-                return a.type == QString(PWR::ActionType::SetEngineMode);
+                return a.type == QString(PhosphorEngineRules::ActionType::SetEngineMode);
             });
             QVERIFY(f.store->setAllRules({layoutOnly, pinnedMode}));
 
@@ -728,7 +730,7 @@ private Q_SLOTS:
         PWR::Rule layoutOnly =
             makeUserCatchAllRule(/*autotileMode=*/false, QStringLiteral("{columns-3}"), QString(), 1);
         layoutOnly.actions.removeIf([](const PWR::RuleAction& a) {
-            return a.type == QString(PWR::ActionType::SetEngineMode);
+            return a.type == QString(PhosphorEngineRules::ActionType::SetEngineMode);
         });
         QVERIFY(f.store->addRule(layoutOnly));
 

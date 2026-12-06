@@ -138,7 +138,7 @@ QtObject {
             id: workspaceCombo
 
             readonly property var _param: parent.modelData
-            // PhosphorRules::ActionParam::TargetWorkspaceId. The id has no
+            // PhosphorEngineRules::ActionParam::TargetWorkspaceId. The id has no
             // param descriptor of its own (nobody types it), so its key is
             // named here, beside the one picker that writes it.
             readonly property string _idKey: "targetWorkspaceId"

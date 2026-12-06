@@ -19,6 +19,8 @@
 #include "helpers/VirtualScreenTestHelpers.h"
 
 #include <PhosphorRules/Rule.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <QScopeGuard>
 
 /// Two outputs side by side, a local adaptor on a real ScreenManager, a snap
@@ -52,6 +54,7 @@ public:
         wta->setWindowMetadata(QStringLiteral("inst1"), QStringLiteral("routeapp"), QString(), QString(), QString(), 0,
                                0, QString(), 0, QVariantMap());
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;

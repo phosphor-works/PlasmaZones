@@ -14,6 +14,7 @@
 #include <PhosphorAudio/IAudioSpectrumProvider.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleAction.h>
+#include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorSurface/SurfaceShaderEffect.h>
 
 #include <QImage>
@@ -117,7 +118,7 @@ bool PlasmaZonesEffect::hasAudioReactiveAnimation() const
             continue;
         }
         for (const PhosphorRules::RuleAction& action : rule.actions) {
-            if (isAudioPack(action.params.value(PhosphorRules::ActionParam::EffectId).toString())) {
+            if (isAudioPack(action.params.value(PhosphorEngineRules::ActionParam::EffectId).toString())) {
                 return true;
             }
         }

@@ -3564,7 +3564,7 @@ private:
     // mirrors over D-Bus. Filled by loadRuleAnimationsFromDbus's parse step
     // (which already deserialises the full rule set for the animation
     // override path), via
-    // `PhosphorRules::ExclusionRules::excludePlacementRulesFrom`. The
+    // `PhosphorEngineRules::ExclusionRules::excludePlacementRulesFrom`. The
     // bound RuleEvaluator drives shouldHandleWindow()'s exclusion gate.
     // Declaration ORDER MATTERS — the rule set must precede (and outlive)
     // the evaluator that binds a reference to it.
@@ -3574,7 +3574,7 @@ private:
     // Decoration exclusion rule set — the decoration-exclusion slice
     // (Exclude ∪ ExcludeDecorations) of the unified Rule store, filled at
     // the same loadRuleAnimationsFromDbus sync point via
-    // `PhosphorRules::ExclusionRules::excludeDecorationsRulesFrom`. The
+    // `PhosphorEngineRules::ExclusionRules::excludeDecorationsRulesFrom`. The
     // bound RuleEvaluator drives shouldDecorateWindow()'s exclusion gate:
     // blanket Exclude keeps stripping decorations (the behavior from when
     // that gate reused the snapping slice), while the scoped
@@ -3721,7 +3721,7 @@ private:
     // Filled by loadRuleAnimationsFromDbus's parse step (which
     // already deserialises the full rule set for the animation override
     // path), via
-    // `PhosphorRules::ExclusionRules::excludeAnimationsRulesFrom`.
+    // `PhosphorEngineRules::ExclusionRules::excludeAnimationsRulesFrom`.
     // The bound RuleEvaluator drives shouldAnimateWindow()'s exclusion
     // gate. Declaration ORDER MATTERS — the rule set must precede (and
     // outlive) the evaluator that binds a reference to it.

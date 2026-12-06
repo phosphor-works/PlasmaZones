@@ -39,6 +39,8 @@
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleSet.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <PhosphorEngineRuntime/RuleService.h>
 
@@ -145,8 +147,8 @@ private Q_SLOTS:
         // requires a non-empty `mode`, so the action cannot be committed.
         Rule invalid = makeRule(QStringLiteral("konsole"));
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::SetEngineMode);
-        action.params.insert(QString(PhosphorRules::ActionParam::Mode), QString());
+        action.type = QString(PhosphorEngineRules::ActionType::SetEngineMode);
+        action.params.insert(QString(PhosphorEngineRules::ActionParam::Mode), QString());
         invalid.actions = {action};
         QVERIFY2(!invalid.isValid(), "fixture must be a rule the commit filter rejects, or this test proves nothing");
 
@@ -286,7 +288,7 @@ private:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId,
                                                               PhosphorRules::Operator::Equals, appId);
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Exclude);
+        action.type = QString(PhosphorEngineRules::ActionType::Exclude);
         rule.actions = {action};
         return rule;
     }

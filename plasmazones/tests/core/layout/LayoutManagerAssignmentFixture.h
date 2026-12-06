@@ -14,10 +14,12 @@
 #include <memory>
 #include <vector>
 
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorZones/Layout.h>
 #include <PhosphorZones/LayoutRegistry.h>
 #include <PhosphorZones/ScrollingTemplate.h>
@@ -103,12 +105,12 @@ protected:
         rule.id = QUuid::createUuid();
         rule.name = QStringLiteral("test-default-assignment");
         rule.enabled = true;
-        rule.priority = PWR::ContextRuleBridge::kContextBandBase;
-        rule.match = PWR::ContextRuleBridge::makeContextMatch(screenId, virtualDesktop, activity);
+        rule.priority = PhosphorEngineRules::ContextRuleBridge::kContextBandBase;
+        rule.match = PhosphorEngineRules::ContextRuleBridge::makeContextMatch(screenId, virtualDesktop, activity);
 
         PWR::RuleAction action;
-        action.type = QString(PWR::ActionType::DefaultLayoutAssignment);
-        action.params.insert(PWR::ActionParam::Value, allow);
+        action.type = QString(PhosphorEngineRules::ActionType::DefaultLayoutAssignment);
+        action.params.insert(PhosphorEngineRules::ActionParam::Value, allow);
         rule.actions.append(action);
 
         QVERIFY(store->addRule(rule));
@@ -122,9 +124,9 @@ protected:
         namespace PWR = PhosphorRules;
         auto* store = mgr->findChild<PWR::RuleStore*>();
         QVERIFY(store != nullptr);
-        const PWR::Rule rule = PWR::ContextRuleBridge::makeAssignmentRule(
+        const PWR::Rule rule = PhosphorEngineRules::ContextRuleBridge::makeAssignmentRule(
             QStringLiteral("test-mode"), screenId, virtualDesktop, activity, modeToken, QString(), QString(),
-            PWR::ContextRuleBridge::kContextBandBase, QString());
+            PhosphorEngineRules::ContextRuleBridge::kContextBandBase, QString());
         QVERIFY(store->addRule(rule));
     }
 

@@ -37,11 +37,12 @@
 #include <PhosphorConfig/JsonBackend.h>
 #include <PhosphorConfig/Schema.h>
 #include <PhosphorConfig/Store.h>
-#include <PhosphorRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <memory>
 
@@ -1913,6 +1914,7 @@ private Q_SLOTS:
     void testGapResync_followsEnableAndIgnoresPriorityRenumbering()
     {
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         IsolatedConfigGuard guard;
         auto store = std::make_unique<RuleStore>(ConfigDefaults::rulesFilePath());
         Settings settings(store.get(), nullptr);

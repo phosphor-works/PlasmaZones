@@ -11,6 +11,8 @@
 #include <PhosphorProtocol/WindowTypeEnum.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <QLatin1StringView>
 #include <QList>
@@ -23,7 +25,7 @@ namespace PlasmaZones::RuleAuthoring {
 
 namespace {
 
-namespace ActionType = PhosphorRules::ActionType;
+namespace ActionType = PhosphorEngineRules::ActionType;
 using PhosphorRules::Field;
 using PhosphorRules::Operator;
 
@@ -407,7 +409,7 @@ QString templateDisplayLabel(const QString& templateName)
 
 QString enumOptionLabel(const QString& type, const QString& key, const QString& wireValue)
 {
-    namespace ActionParam = PhosphorRules::ActionParam;
+    namespace ActionParam = PhosphorEngineRules::ActionParam;
     if ((type == ActionType::SetEngineMode || type == ActionType::DisableEngine) && key == ActionParam::Mode) {
         if (wireValue == QLatin1String("snapping")) {
             return PhosphorI18n::tr("Snapping");
@@ -423,116 +425,116 @@ QString enumOptionLabel(const QString& type, const QString& key, const QString& 
         }
     }
     if (type == ActionType::OverrideOverlayStyle && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::OverlayStyleToken::Rectangles) {
+        if (wireValue == PhosphorEngineRules::OverlayStyleToken::Rectangles) {
             return PhosphorI18n::tr("Zone rectangles");
         }
-        if (wireValue == PhosphorRules::OverlayStyleToken::Preview) {
+        if (wireValue == PhosphorEngineRules::OverlayStyleToken::Preview) {
             return PhosphorI18n::tr("Layout preview");
         }
     }
     if (type == ActionType::SetInsertPosition && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::InsertPositionToken::End) {
+        if (wireValue == PhosphorEngineRules::InsertPositionToken::End) {
             return PhosphorI18n::tr("End of stack");
         }
-        if (wireValue == PhosphorRules::InsertPositionToken::AfterFocused) {
+        if (wireValue == PhosphorEngineRules::InsertPositionToken::AfterFocused) {
             return PhosphorI18n::tr("After focused window");
         }
-        if (wireValue == PhosphorRules::InsertPositionToken::AsMaster) {
+        if (wireValue == PhosphorEngineRules::InsertPositionToken::AsMaster) {
             return PhosphorI18n::tr("As master");
         }
     }
     if (type == ActionType::SetOverflowBehavior && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::OverflowBehaviorToken::Float) {
+        if (wireValue == PhosphorEngineRules::OverflowBehaviorToken::Float) {
             return PhosphorI18n::tr("Float overflow windows");
         }
-        if (wireValue == PhosphorRules::OverflowBehaviorToken::Unlimited) {
+        if (wireValue == PhosphorEngineRules::OverflowBehaviorToken::Unlimited) {
             return PhosphorI18n::tr("Unlimited (no cap)");
         }
     }
     if (type == ActionType::SetDragBehavior && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::DragBehaviorToken::Float) {
+        if (wireValue == PhosphorEngineRules::DragBehaviorToken::Float) {
             return PhosphorI18n::tr("Float on drag");
         }
-        if (wireValue == PhosphorRules::DragBehaviorToken::Reorder) {
+        if (wireValue == PhosphorEngineRules::DragBehaviorToken::Reorder) {
             return PhosphorI18n::tr("Reorder in stack");
         }
     }
     if (type == ActionType::SetCenterFocusedColumn && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::CenterFocusedColumnToken::Never) {
+        if (wireValue == PhosphorEngineRules::CenterFocusedColumnToken::Never) {
             return PhosphorI18n::tr("Never");
         }
-        if (wireValue == PhosphorRules::CenterFocusedColumnToken::Always) {
+        if (wireValue == PhosphorEngineRules::CenterFocusedColumnToken::Always) {
             return PhosphorI18n::tr("Always");
         }
-        if (wireValue == PhosphorRules::CenterFocusedColumnToken::OnOverflow) {
+        if (wireValue == PhosphorEngineRules::CenterFocusedColumnToken::OnOverflow) {
             return PhosphorI18n::tr("On overflow");
         }
     }
     if (type == ActionType::SetScrollDefaultColumnDisplay && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::ColumnDisplayToken::Normal) {
+        if (wireValue == PhosphorEngineRules::ColumnDisplayToken::Normal) {
             return PhosphorI18n::tr("Normal");
         }
-        if (wireValue == PhosphorRules::ColumnDisplayToken::Tabbed) {
+        if (wireValue == PhosphorEngineRules::ColumnDisplayToken::Tabbed) {
             return PhosphorI18n::tr("Tabbed");
         }
     }
     if (type == ActionType::SetTabIndicatorStyle && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::TabIndicatorStyleToken::Chips) {
+        if (wireValue == PhosphorEngineRules::TabIndicatorStyleToken::Chips) {
             return PhosphorI18n::tr("Titled chips");
         }
-        if (wireValue == PhosphorRules::TabIndicatorStyleToken::Bar) {
+        if (wireValue == PhosphorEngineRules::TabIndicatorStyleToken::Bar) {
             return PhosphorI18n::tr("Segment bar");
         }
     }
     if (type == ActionType::SetTabIndicatorPosition && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::TabIndicatorPositionToken::Left) {
+        if (wireValue == PhosphorEngineRules::TabIndicatorPositionToken::Left) {
             return PhosphorI18n::tr("Left");
         }
-        if (wireValue == PhosphorRules::TabIndicatorPositionToken::Right) {
+        if (wireValue == PhosphorEngineRules::TabIndicatorPositionToken::Right) {
             return PhosphorI18n::tr("Right");
         }
-        if (wireValue == PhosphorRules::TabIndicatorPositionToken::Top) {
+        if (wireValue == PhosphorEngineRules::TabIndicatorPositionToken::Top) {
             return PhosphorI18n::tr("Top");
         }
-        if (wireValue == PhosphorRules::TabIndicatorPositionToken::Bottom) {
+        if (wireValue == PhosphorEngineRules::TabIndicatorPositionToken::Bottom) {
             return PhosphorI18n::tr("Bottom");
         }
     }
     if (type == ActionType::OpenColumnPlacement && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::ColumnPlacementToken::NewColumn) {
+        if (wireValue == PhosphorEngineRules::ColumnPlacementToken::NewColumn) {
             return PhosphorI18n::tr("New column");
         }
-        if (wireValue == PhosphorRules::ColumnPlacementToken::Consume) {
+        if (wireValue == PhosphorEngineRules::ColumnPlacementToken::Consume) {
             return PhosphorI18n::tr("Consume into focused column");
         }
     }
     if (type == ActionType::SetScrollInsertPosition && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::ScrollInsertPositionToken::RightOfActive) {
+        if (wireValue == PhosphorEngineRules::ScrollInsertPositionToken::RightOfActive) {
             return PhosphorI18n::tr("Right of the focused column");
         }
-        if (wireValue == PhosphorRules::ScrollInsertPositionToken::LeftOfActive) {
+        if (wireValue == PhosphorEngineRules::ScrollInsertPositionToken::LeftOfActive) {
             return PhosphorI18n::tr("Left of the focused column");
         }
-        if (wireValue == PhosphorRules::ScrollInsertPositionToken::First) {
+        if (wireValue == PhosphorEngineRules::ScrollInsertPositionToken::First) {
             return PhosphorI18n::tr("Start of the strip");
         }
-        if (wireValue == PhosphorRules::ScrollInsertPositionToken::Last) {
+        if (wireValue == PhosphorEngineRules::ScrollInsertPositionToken::Last) {
             return PhosphorI18n::tr("End of the strip");
         }
-        if (wireValue == PhosphorRules::ScrollInsertPositionToken::IntoActiveColumn) {
+        if (wireValue == PhosphorEngineRules::ScrollInsertPositionToken::IntoActiveColumn) {
             return PhosphorI18n::tr("Into the focused column");
         }
     }
     if (type == ActionType::SetScrollStickyWindowHandling && key == ActionParam::Value) {
         // Same phrasing as the Scrolling settings page's own choices, so the
         // rule and the setting it overrides read alike.
-        if (wireValue == PhosphorRules::StickyWindowHandlingToken::TreatAsNormal) {
+        if (wireValue == PhosphorEngineRules::StickyWindowHandlingToken::TreatAsNormal) {
             return PhosphorI18n::tr("Treat as normal windows");
         }
-        if (wireValue == PhosphorRules::StickyWindowHandlingToken::RestoreOnly) {
+        if (wireValue == PhosphorEngineRules::StickyWindowHandlingToken::RestoreOnly) {
             return PhosphorI18n::tr("Restore only");
         }
-        if (wireValue == PhosphorRules::StickyWindowHandlingToken::IgnoreAll) {
+        if (wireValue == PhosphorEngineRules::StickyWindowHandlingToken::IgnoreAll) {
             return PhosphorI18n::tr("Ignore entirely");
         }
     }
@@ -540,24 +542,24 @@ QString enumOptionLabel(const QString& type, const QString& key, const QString& 
         // Same phrasing as the Strip direction row's own choices
         // (settingsvaluelabels.cpp), so the rule and the setting it overrides
         // read alike.
-        if (wireValue == PhosphorRules::StripAxisToken::Auto) {
+        if (wireValue == PhosphorEngineRules::StripAxisToken::Auto) {
             return PhosphorI18n::tr("Match the screen shape");
         }
-        if (wireValue == PhosphorRules::StripAxisToken::Horizontal) {
+        if (wireValue == PhosphorEngineRules::StripAxisToken::Horizontal) {
             return PhosphorI18n::tr("Side to side");
         }
-        if (wireValue == PhosphorRules::StripAxisToken::Vertical) {
+        if (wireValue == PhosphorEngineRules::StripAxisToken::Vertical) {
             return PhosphorI18n::tr("Top to bottom");
         }
     }
     if (type == ActionType::SetWindowLayer && key == ActionParam::Value) {
-        if (wireValue == PhosphorRules::WindowLayerToken::Above) {
+        if (wireValue == PhosphorEngineRules::WindowLayerToken::Above) {
             return PhosphorI18n::tr("Above other windows");
         }
-        if (wireValue == PhosphorRules::WindowLayerToken::Normal) {
+        if (wireValue == PhosphorEngineRules::WindowLayerToken::Normal) {
             return PhosphorI18n::tr("Normal stacking");
         }
-        if (wireValue == PhosphorRules::WindowLayerToken::Below) {
+        if (wireValue == PhosphorEngineRules::WindowLayerToken::Below) {
             return PhosphorI18n::tr("Below other windows");
         }
     }

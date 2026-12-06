@@ -23,8 +23,8 @@
 #include "rules/ruleauthoring.h"
 #include "rules/rulecontroller.h"
 
-#include <PhosphorRules/ActionParams.h>
-#include <PhosphorRules/ActionTypes.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/MatchTypes.h>
 
@@ -570,8 +570,8 @@ void TestRuleControllerVocabulary::zoneNameListParsesAndFormatsRoundTrip()
     QCOMPARE(controller.parseZoneNameList(QStringLiteral("\" \"")), QStringList{});
 
     // Over the per-name bound: dropped, the rest survive.
-    const QString tooLong(PhosphorRules::MaxZoneNameLength + 1, QLatin1Char('a'));
-    const QString atBound(PhosphorRules::MaxZoneNameLength, QLatin1Char('b'));
+    const QString tooLong(PhosphorEngineRules::MaxZoneNameLength + 1, QLatin1Char('a'));
+    const QString atBound(PhosphorEngineRules::MaxZoneNameLength, QLatin1Char('b'));
     QCOMPARE(controller.parseZoneNameList(tooLong + QStringLiteral(", ") + atBound), QStringList{atBound});
 
     // Formatting quotes only what needs it, and round-trips.
@@ -595,6 +595,7 @@ void TestRuleControllerVocabulary::modeScopedInertHintNamesActionsDecidedBeforeT
     // A rule without a Mode leaf, or a Mode rule whose actions all apply once
     // the mode is known, gets no hint.
     using namespace PhosphorRules;
+    using namespace PhosphorEngineRules;
     RuleController controller;
 
     const auto ruleWith = [](const MatchExpression& match, const QList<QLatin1StringView>& types) {
@@ -634,6 +635,7 @@ void TestRuleControllerVocabulary::modeScopedInertHintJoinsInTheTranslationLangu
     // translation loaded the sentence is English, so a German system locale
     // must not put "und" into it.
     using namespace PhosphorRules;
+    using namespace PhosphorEngineRules;
     const QLocale previous;
     QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
     const auto restoreLocale = qScopeGuard([previous] {

@@ -22,7 +22,7 @@
 
 #include <PhosphorRules/RuleStore.h>
 
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleSet.h>
 
@@ -44,10 +44,10 @@ private:
     // A valid context rule that round-trips cleanly.
     PWR::Rule makeRule(const QString& screenId, int priorityHint = -1)
     {
-        PWR::Rule rule =
-            PWR::ContextRuleBridge::makeAssignmentRule(screenId, screenId, 0, QString(), QStringLiteral("snapping"),
-                                                       QStringLiteral("{11111111-2222-3333-4444-555555555555}"),
-                                                       QString(), PWR::ContextRuleBridge::kContextBandBase, QString());
+        PWR::Rule rule = PhosphorEngineRules::ContextRuleBridge::makeAssignmentRule(
+            screenId, screenId, 0, QString(), QStringLiteral("snapping"),
+            QStringLiteral("{11111111-2222-3333-4444-555555555555}"), QString(),
+            PhosphorEngineRules::ContextRuleBridge::kContextBandBase, QString());
         if (priorityHint >= 0) {
             rule.priority = priorityHint;
         }
@@ -121,15 +121,15 @@ private Q_SLOTS:
 
     void testMalformedRule_droppedOnLoad()
     {
-        // One valid rule, one rule with an unregistered action type, one
-        // entry that is not an object. The store must load with just the
-        // valid rule.
+        // One valid rule, one rule whose only action has params its
+        // descriptor rejects, one entry that is not an object. The store must
+        // load with just the valid rule.
         const PWR::Rule good = makeRule(QStringLiteral("DP-1"));
         QJsonObject root;
         root.insert(QStringLiteral("_version"), 4);
         QJsonArray rules;
         rules.append(good.toJson());
-        // Malformed: action type that is not registered.
+        // Malformed: a registered action type with params it rejects.
         QJsonObject badRule;
         badRule.insert(QStringLiteral("id"), QUuid::createUuid().toString());
         badRule.insert(QStringLiteral("enabled"), true);
@@ -137,7 +137,8 @@ private Q_SLOTS:
         badRule.insert(QStringLiteral("match"), good.match.toJson());
         QJsonArray badActions;
         QJsonObject badAction;
-        badAction.insert(QStringLiteral("type"), QStringLiteral("noSuchActionTypeXYZ"));
+        badAction.insert(QStringLiteral("type"), QStringLiteral("setOpacity"));
+        badAction.insert(QStringLiteral("value"), QStringLiteral("not a number"));
         badActions.append(badAction);
         badRule.insert(QStringLiteral("actions"), badActions);
         rules.append(badRule);
@@ -150,6 +151,37 @@ private Q_SLOTS:
         // Only the good rule survives.
         QCOMPARE(store.count(), 1);
         QVERIFY(store.contains(good.id));
+    }
+
+    /// An action of a type that this process did not register is kept and
+    /// saved back unchanged: a process with part of the vocabulary must not
+    /// delete the rest from the file.
+    void testUnregisteredActionType_keptAndSavedBack()
+    {
+        const PWR::Rule good = makeRule(QStringLiteral("DP-1"));
+        QJsonObject other;
+        other.insert(QStringLiteral("id"), QUuid::createUuid().toString());
+        other.insert(QStringLiteral("name"), QStringLiteral("other"));
+        other.insert(QStringLiteral("enabled"), true);
+        other.insert(QStringLiteral("priority"), 100);
+        other.insert(QStringLiteral("match"), good.match.toJson());
+        const QJsonObject unknown{{QStringLiteral("type"), QStringLiteral("noSuchActionTypeXYZ")},
+                                  {QStringLiteral("value"), 3}};
+        other.insert(QStringLiteral("actions"), QJsonArray{unknown});
+        QJsonObject root;
+        root.insert(QStringLiteral("_version"), 4);
+        root.insert(QStringLiteral("rules"), QJsonArray{good.toJson(), other});
+        writeRaw(QString::fromUtf8(QJsonDocument(root).toJson()));
+
+        RuleStore store(storePath());
+        QCOMPARE(store.count(), 2);
+        QVERIFY(store.save());
+
+        QFile f(storePath());
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QJsonArray saved = QJsonDocument::fromJson(f.readAll()).object().value(QStringLiteral("rules")).toArray();
+        QCOMPARE(saved.size(), 2);
+        QCOMPARE(saved.at(1).toObject().value(QStringLiteral("actions")).toArray().first().toObject(), unknown);
     }
 
     void testMalformedFile_startsEmpty()

@@ -19,6 +19,7 @@
 #include <PhosphorCompositor/DecorationDefaults.h>
 #include <PhosphorProtocol/WindowTypeEnum.h>
 #include <PhosphorRules/RuleAction.h>
+#include <PhosphorEngineRules/ActionParams.h>
 
 #include <QColor>
 #include <QLoggingCategory>
@@ -44,7 +45,7 @@ std::optional<QColor> resolveDefaultBorderColor(const QString& value, const QCol
     if (value.isEmpty()) {
         return std::nullopt;
     }
-    if (value == PhosphorRules::BorderColorToken::Accent) {
+    if (value == PhosphorEngineRules::BorderColorToken::Accent) {
         return systemColor.isValid() ? std::optional<QColor>(systemColor) : std::nullopt;
     }
     const QColor color(value);

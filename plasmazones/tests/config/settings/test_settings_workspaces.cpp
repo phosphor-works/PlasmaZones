@@ -36,7 +36,7 @@
 
 #include <PhosphorConfig/JsonBackend.h>
 #include <PhosphorConfig/Schema.h>
-#include <PhosphorRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionParams.h>
 
 #include "common/hostsettings.h"
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -343,7 +343,7 @@ private Q_SLOTS:
 
         const QVariantList out = validateNamed({
             namedEntry(QVariant(), QStringLiteral("Long output"),
-                       QString(PhosphorRules::MaxScreenIdLength + 72, QLatin1Char('x'))),
+                       QString(PhosphorEngineRules::MaxScreenIdLength + 72, QLatin1Char('x'))),
             namedEntry(QVariant(), QStringLiteral("Padded output"), QStringLiteral("  DP-1 "), 3),
             namedEntry(QVariant(), QStringLiteral("Bad position"), QString(), QStringLiteral("abc")),
         });
