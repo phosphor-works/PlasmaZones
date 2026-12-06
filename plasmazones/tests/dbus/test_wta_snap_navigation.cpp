@@ -13,6 +13,7 @@
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleSet.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <QScopeGuard>
 #include <QSignalSpy>
@@ -740,7 +741,7 @@ private:
         rule.enabled = true;
         rule.match = match;
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Exclude);
+        action.type = QString(PhosphorEngineRules::ActionType::Exclude);
         rule.actions.append(action);
         if (!m_rules->addRule(rule)) {
             return false;

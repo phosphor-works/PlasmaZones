@@ -42,6 +42,7 @@
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/Rule.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include "common/hostsettings.h"
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -51,6 +52,7 @@
 
 using namespace PlasmaZones;
 using namespace PhosphorRules;
+using namespace PhosphorEngineRules;
 
 namespace {
 

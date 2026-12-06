@@ -48,6 +48,8 @@
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorScrollEngine/ScrollEngine.h>
 #include <PhosphorTileEngine/AutotileEngine.h>
 #include <PhosphorZones/LayoutRegistry.h>
@@ -460,9 +462,9 @@ private Q_SLOTS:
         RuleFixture f;
 
         PhosphorRules::RuleAction behavior;
-        behavior.type = QString(PhosphorRules::ActionType::SetDragBehavior);
-        behavior.params.insert(QString(PhosphorRules::ActionParam::Value),
-                               QString(PhosphorRules::DragBehaviorToken::Reorder));
+        behavior.type = QString(PhosphorEngineRules::ActionType::SetDragBehavior);
+        behavior.params.insert(QString(PhosphorEngineRules::ActionParam::Value),
+                               QString(PhosphorEngineRules::DragBehaviorToken::Reorder));
         PhosphorRules::Rule rule;
         rule.id = QUuid::createUuid();
         rule.name = QStringLiteral("reorder on DP-1");

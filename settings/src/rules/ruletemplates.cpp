@@ -8,6 +8,8 @@
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/Rule.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <PhosphorZones/AssignmentEntry.h>
 
@@ -19,8 +21,8 @@ namespace PlasmaZones::RuleTemplates {
 
 namespace {
 
-namespace ActionType = PhosphorRules::ActionType;
-namespace ActionParam = PhosphorRules::ActionParam;
+namespace ActionType = PhosphorEngineRules::ActionType;
+namespace ActionParam = PhosphorEngineRules::ActionParam;
 using PhosphorRules::Field;
 using PhosphorRules::MatchExpression;
 using PhosphorRules::Operator;

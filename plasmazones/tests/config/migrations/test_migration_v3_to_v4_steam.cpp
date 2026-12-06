@@ -25,13 +25,14 @@
 
 #include <optional>
 
-#include <PhosphorRules/ExclusionRules.h>
+#include <PhosphorEngineRules/ExclusionRules.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleSet.h>
 #include <PhosphorRules/WindowQuery.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/ConfigMigration.h>
@@ -184,8 +185,8 @@ private Q_SLOTS:
         // blanket-Exclude slice is empty: nothing seeded uses that action now.
         const auto set = PhosphorRules::RuleSet::loadFromFile(ConfigDefaults::rulesFilePath());
         QVERIFY(set.has_value());
-        QCOMPARE(PhosphorRules::ExclusionRules::excludeRulesFrom(*set).count(), 0);
-        QCOMPARE(PhosphorRules::ExclusionRules::excludePlacementRulesFrom(*set).count(), 1);
+        QCOMPARE(PhosphorEngineRules::ExclusionRules::excludeRulesFrom(*set).count(), 0);
+        QCOMPARE(PhosphorEngineRules::ExclusionRules::excludePlacementRulesFrom(*set).count(), 1);
     }
 
     /// The regression the narrowing exists for, evaluated against the exact
@@ -205,7 +206,7 @@ private Q_SLOTS:
 
         const auto set = PhosphorRules::RuleSet::loadFromFile(ConfigDefaults::rulesFilePath());
         QVERIFY(set.has_value());
-        const PhosphorRules::RuleSet placement = PhosphorRules::ExclusionRules::excludePlacementRulesFrom(*set);
+        const PhosphorRules::RuleSet placement = PhosphorEngineRules::ExclusionRules::excludePlacementRulesFrom(*set);
         QCOMPARE(placement.count(), 1);
         const PhosphorRules::MatchExpression& match = placement.rules().first().match;
 
@@ -334,7 +335,7 @@ private Q_SLOTS:
                  PhosphorRules::Field::Title, PhosphorRules::Operator::Equals, QStringLiteral("Steam"))})});
         retired.actions.clear();
         PhosphorRules::RuleAction blanket;
-        blanket.type = QString(PhosphorRules::ActionType::Exclude);
+        blanket.type = QString(PhosphorEngineRules::ActionType::Exclude);
         retired.actions.append(blanket);
         QVERIFY(stale.updateRule(retired));
         QVERIFY(stale.saveToFile(rulesPath));
@@ -350,8 +351,8 @@ private Q_SLOTS:
         // jump position in the Rules page.
         const auto repairedRule = repairedSet->ruleById(steamId);
         QVERIFY2(repairedRule.has_value(), "the repair must rewrite the rule, not replace it with a new id");
-        QCOMPARE(PhosphorRules::ExclusionRules::excludeRulesFrom(*repairedSet).count(), 0);
-        QCOMPARE(PhosphorRules::ExclusionRules::excludePlacementRulesFrom(*repairedSet).count(), 1);
+        QCOMPARE(PhosphorEngineRules::ExclusionRules::excludeRulesFrom(*repairedSet).count(), 0);
+        QCOMPARE(PhosphorEngineRules::ExclusionRules::excludePlacementRulesFrom(*repairedSet).count(), 1);
 
         // The priority is carried across, not re-stamped. The fixture put the
         // rule in the Advanced band where a real pre-narrowing config has it.
@@ -360,7 +361,7 @@ private Q_SLOTS:
         QCOMPARE(repairedRule->name, QStringLiteral("Steam notifications and dialogs"));
 
         const PhosphorRules::MatchExpression& match =
-            PhosphorRules::ExclusionRules::excludePlacementRulesFrom(*repairedSet).rules().first().match;
+            PhosphorEngineRules::ExclusionRules::excludePlacementRulesFrom(*repairedSet).rules().first().match;
 
         // POSITIVE shape check. Without this the negative below is decided by
         // the title leaf alone, so a repair that stamped only half the match
@@ -429,7 +430,7 @@ private Q_SLOTS:
                                                            QStringLiteral("notificationtoasts"))})});
         gen2.actions.clear();
         PhosphorRules::RuleAction scoped;
-        scoped.type = QString(PhosphorRules::ActionType::ExcludePlacement);
+        scoped.type = QString(PhosphorEngineRules::ActionType::ExcludePlacement);
         gen2.actions.append(scoped);
         QVERIFY(stale.updateRule(gen2));
         QVERIFY(stale.saveToFile(rulesPath));
@@ -509,7 +510,7 @@ private Q_SLOTS:
                  PhosphorRules::Field::Title, PhosphorRules::Operator::Equals, QStringLiteral("Steam"))})});
         retired.actions.clear();
         PhosphorRules::RuleAction blanket;
-        blanket.type = QString(PhosphorRules::ActionType::Exclude);
+        blanket.type = QString(PhosphorEngineRules::ActionType::Exclude);
         retired.actions.append(blanket);
         QVERIFY(stale.updateRule(retired));
         QVERIFY(stale.saveToFile(rulesPath));
@@ -524,7 +525,7 @@ private Q_SLOTS:
 
         // The shape WAS corrected...
         QCOMPARE(repairedRule->actions.size(), 1);
-        QCOMPARE(repairedRule->actions.first().type, QString(PhosphorRules::ActionType::ExcludePlacement));
+        QCOMPARE(repairedRule->actions.first().type, QString(PhosphorEngineRules::ActionType::ExcludePlacement));
         // ...but the two things the user owns were left alone.
         QVERIFY2(!repairedRule->enabled, "a rule the user disabled must stay disabled");
         QCOMPARE(repairedRule->priority, 543);
@@ -577,7 +578,7 @@ private Q_SLOTS:
             PhosphorRules::Field::Title, PhosphorRules::Operator::Contains, QStringLiteral("Friends"));
         mine.actions.clear();
         PhosphorRules::RuleAction blanket;
-        blanket.type = QString(PhosphorRules::ActionType::Exclude);
+        blanket.type = QString(PhosphorEngineRules::ActionType::Exclude);
         mine.actions.append(blanket);
         const QJsonObject mineJson = mine.toJson();
         QVERIFY(edited.updateRule(mine));
@@ -621,7 +622,7 @@ private Q_SLOTS:
         // themselves. That is their edit, and it must be left alone.
         mine.actions.clear();
         PhosphorRules::RuleAction scoped;
-        scoped.type = QString(PhosphorRules::ActionType::ExcludePlacement);
+        scoped.type = QString(PhosphorEngineRules::ActionType::ExcludePlacement);
         mine.actions.append(scoped);
         const QJsonObject mineJson = mine.toJson();
         QVERIFY(edited.updateRule(mine));

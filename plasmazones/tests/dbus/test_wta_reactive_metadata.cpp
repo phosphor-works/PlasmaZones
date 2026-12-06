@@ -40,6 +40,8 @@
 #include <PhosphorRules/Rule.h>
 #include <PhosphorIdentity/WindowId.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorProtocol/ServiceConstants.h>
 #include <PhosphorProtocol/WindowTypeEnum.h>
 #include <PhosphorZones/Zone.h>
@@ -243,8 +245,8 @@ private Q_SLOTS:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::AppId, PhosphorRules::Operator::Equals, QStringLiteral("org.kde.dolphin"));
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::RestorePosition);
-        action.params.insert(QString(PhosphorRules::ActionParam::Value), false);
+        action.type = QString(PhosphorEngineRules::ActionType::RestorePosition);
+        action.params.insert(QString(PhosphorEngineRules::ActionParam::Value), false);
         rule.actions.append(action);
         QVERIFY(store.addRule(rule));
 
@@ -300,7 +302,7 @@ private Q_SLOTS:
         const auto boolAction = [](QLatin1StringView type, bool value) {
             PhosphorRules::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PhosphorRules::ActionParam::Value), value);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), value);
             return a;
         };
         PhosphorRules::Rule rule;
@@ -310,8 +312,8 @@ private Q_SLOTS:
         rule.priority = 100;
         rule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::AppId, PhosphorRules::Operator::Equals, QStringLiteral("org.kde.dolphin"));
-        rule.actions.append(boolAction(PhosphorRules::ActionType::SetRestoreToZoneOnLogin, false));
-        rule.actions.append(boolAction(PhosphorRules::ActionType::SetRestoreSizeOnUnsnap, false));
+        rule.actions.append(boolAction(PhosphorEngineRules::ActionType::SetRestoreToZoneOnLogin, false));
+        rule.actions.append(boolAction(PhosphorEngineRules::ActionType::SetRestoreSizeOnUnsnap, false));
         QVERIFY(store.addRule(rule));
 
         m_wta->setRuleStore(&store);
@@ -353,7 +355,7 @@ private Q_SLOTS:
         zoneOnlyRule.priority = 100;
         zoneOnlyRule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::AppId, PhosphorRules::Operator::Equals, QStringLiteral("org.kde.gwenview"));
-        zoneOnlyRule.actions.append(boolAction(PhosphorRules::ActionType::SetRestoreToZoneOnLogin, false));
+        zoneOnlyRule.actions.append(boolAction(PhosphorEngineRules::ActionType::SetRestoreToZoneOnLogin, false));
         QVERIFY(store.addRule(zoneOnlyRule));
 
         const QString gwenInstance = QStringLiteral("gwenview-uuid-1");
@@ -394,7 +396,7 @@ private Q_SLOTS:
              PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::Mode, PhosphorRules::Operator::Equals,
                                                       QStringLiteral("scrolling"))});
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Float);
+        action.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(action);
         QVERIFY(store.addRule(rule));
 
@@ -470,7 +472,7 @@ private Q_SLOTS:
              PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::Mode, PhosphorRules::Operator::Equals,
                                                       QStringLiteral("scrolling"))});
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Float);
+        action.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(action);
         QVERIFY(store.addRule(rule));
         m_wta->setRuleStore(&store);
@@ -540,7 +542,7 @@ private Q_SLOTS:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::AppId, PhosphorRules::Operator::Equals, QStringLiteral("org.kde.dolphin"));
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Float);
+        action.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(action);
         QVERIFY(store.addRule(rule));
 
@@ -608,7 +610,7 @@ private Q_SLOTS:
              PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::Width, PhosphorRules::Operator::LessThan,
                                                       500)});
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Float);
+        action.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(action);
         QVERIFY(store.addRule(rule));
 
@@ -680,7 +682,7 @@ private Q_SLOTS:
              PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::IsMaximizable,
                                                       PhosphorRules::Operator::Equals, false)});
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Float);
+        action.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(action);
         QVERIFY(store.addRule(rule));
 
@@ -752,7 +754,7 @@ private Q_SLOTS:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::IsModal,
                                                               PhosphorRules::Operator::Equals, true);
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Float);
+        action.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(action);
         QVERIFY(store.addRule(rule));
 

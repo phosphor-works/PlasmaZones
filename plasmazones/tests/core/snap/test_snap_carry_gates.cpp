@@ -40,6 +40,7 @@
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleSet.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorSnapEngine/INavigationStateProvider.h>
 #include <PhosphorSnapEngine/SnapEngine.h>
 #include <PhosphorSnapEngine/SnapState.h>
@@ -538,7 +539,7 @@ private:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId,
                                                               PhosphorRules::Operator::AppIdMatches, appId);
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Exclude);
+        action.type = QString(PhosphorEngineRules::ActionType::Exclude);
         rule.actions.append(action);
         QVERIFY(m_excludeSet->addRule(rule));
         m_engine->setExcludeRuleSet(m_excludeSet.get());

@@ -19,11 +19,12 @@
 #include <PhosphorAnimation/ShaderProfileTree.h>
 #include <PhosphorProtocol/ClientHelpers.h>
 #include <PhosphorProtocol/ServiceConstants.h>
-#include <PhosphorRules/ExclusionRules.h>
+#include <PhosphorEngineRules/ExclusionRules.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleSet.h>
 #include <PhosphorRules/WindowQuery.h>
+#include <PhosphorEngineRules/Tags.h>
 
 #include <QCryptographicHash>
 #include <QDBusConnection>
@@ -981,10 +982,11 @@ void PlasmaZonesEffect::fetchAllRulesOnce()
                 // carries both tags today (pinned in test_ruleaction), but an
                 // else-if would admit such an action to the appearance set
                 // ONLY, silently contradicting the both-sets rule stated above.
-                if (PhosphorRules::ActionRegistry::instance().hasTag(action.type, PhosphorRules::Tag::Effect)) {
+                if (PhosphorRules::ActionRegistry::instance().hasTag(action.type, PhosphorEngineRules::Tag::Effect)) {
                     admitted = true;
                 }
-                if (PhosphorRules::ActionRegistry::instance().hasTag(action.type, PhosphorRules::Tag::EffectVerdict)) {
+                if (PhosphorRules::ActionRegistry::instance().hasTag(action.type,
+                                                                     PhosphorEngineRules::Tag::EffectVerdict)) {
                     admittedVerdict = true;
                 }
                 if (admitted && admittedVerdict) {
@@ -1052,7 +1054,7 @@ void PlasmaZonesEffect::fetchAllRulesOnce()
         // changes are not, which is why rule_invalidation.cpp clears that
         // cache explicitly.
         m_snappingExclusionRuleSet.setRules(
-            withoutNeverStampedRules(PhosphorRules::ExclusionRules::excludePlacementRulesFrom(*setOpt).rules(),
+            withoutNeverStampedRules(PhosphorEngineRules::ExclusionRules::excludePlacementRulesFrom(*setOpt).rules(),
                                      layoutsSeeded, &activeLayoutWithheld));
 
         // Same refresh for the decoration-exclusion rule set (Exclude ∪
@@ -1061,7 +1063,7 @@ void PlasmaZonesEffect::fetchAllRulesOnce()
         // removed exclusion applies to every window on this very edit, not on
         // the next incidental sweep.
         m_decorationExclusionRuleSet.setRules(
-            withoutNeverStampedRules(PhosphorRules::ExclusionRules::excludeDecorationsRulesFrom(*setOpt).rules(),
+            withoutNeverStampedRules(PhosphorEngineRules::ExclusionRules::excludeDecorationsRulesFrom(*setOpt).rules(),
                                      layoutsSeeded, &activeLayoutWithheld));
 
         // The geometry- and caption-scoped rule gates for the frame-geometry
@@ -1081,7 +1083,7 @@ void PlasmaZonesEffect::fetchAllRulesOnce()
         // independent so a user can have a window excluded from animations
         // but NOT from snap (or vice versa).
         m_animationExclusionRuleSet.setRules(
-            withoutNeverStampedRules(PhosphorRules::ExclusionRules::excludeAnimationsRulesFrom(*setOpt).rules(),
+            withoutNeverStampedRules(PhosphorEngineRules::ExclusionRules::excludeAnimationsRulesFrom(*setOpt).rules(),
                                      layoutsSeeded, &activeLayoutWithheld));
         // Publish the pass verdict for the seeding edge. Always assigned, not
         // ORed into the member: this reply IS the current answer over the

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "shadertransitionmanager.h"
+#include <PhosphorEngineRules/ActionTypes.h>
+#include <PhosphorEngineRules/Registration.h>
 
 namespace PlasmaZones {
 
@@ -22,15 +24,16 @@ ShaderTransitionManager::ShaderTransitionManager(PlasmaZonesEffect* effect)
     // not cancel animation/appearance resolution, per those actions'
     // documented scope. The dedicated exclusion evaluators still enforce
     // their own families regardless of what happens in this one.
-    m_animationRuleEvaluator.setTerminalActionScope(
-        {QString(PhosphorRules::ActionType::Exclude), QString(PhosphorRules::ActionType::ExcludeAnimations)});
+    m_animationRuleEvaluator.useEvaluatorScope(
+        PhosphorEngineRules::evaluatorScope(PhosphorEngineRules::Scope::Appearance));
 
     // The VERDICT evaluator (OpenFullscreen / ScrollFactor) honours the
     // BLANKET Exclude only. ExcludeAnimations is deliberately absent: neither
     // verdict is an animation, so a rule saying "no animations for this app"
     // must not stop the walk before the verdict slot fills — which is exactly
     // what happened while these two actions rode the animation evaluator.
-    m_effectVerdictRuleEvaluator.setTerminalActionScope({QString(PhosphorRules::ActionType::Exclude)});
+    m_effectVerdictRuleEvaluator.useEvaluatorScope(
+        PhosphorEngineRules::evaluatorScope(PhosphorEngineRules::Scope::Verdict));
 }
 
 ShaderTransitionManager::~ShaderTransitionManager() = default;
@@ -54,9 +57,9 @@ void ShaderTransitionManager::rebuildAnimationRuleSet()
             continue;
         }
         for (const PhosphorRules::RuleAction& action : rule.actions) {
-            if (action.type == PhosphorRules::ActionType::SetOpacity) {
+            if (action.type == PhosphorEngineRules::ActionType::SetOpacity) {
                 m_hasOpacityRules = true;
-            } else if (action.type == PhosphorRules::ActionType::SetWindowLayer) {
+            } else if (action.type == PhosphorEngineRules::ActionType::SetWindowLayer) {
                 m_hasWindowLayerRules = true;
             }
         }
@@ -92,11 +95,11 @@ void ShaderTransitionManager::rebuildEffectVerdictRuleSet()
             continue;
         }
         for (const PhosphorRules::RuleAction& action : rule.actions) {
-            if (action.type == PhosphorRules::ActionType::OpenFullscreen) {
+            if (action.type == PhosphorEngineRules::ActionType::OpenFullscreen) {
                 m_hasOpenFullscreenRules = true;
-            } else if (action.type == PhosphorRules::ActionType::ScrollFactor) {
+            } else if (action.type == PhosphorEngineRules::ActionType::ScrollFactor) {
                 m_hasScrollFactorRules = true;
-            } else if (action.type == PhosphorRules::ActionType::KeepPlacement) {
+            } else if (action.type == PhosphorEngineRules::ActionType::KeepPlacement) {
                 m_hasKeepPlacementRules = true;
             }
         }

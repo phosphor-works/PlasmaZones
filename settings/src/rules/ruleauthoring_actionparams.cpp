@@ -16,6 +16,8 @@
 #include "phosphor_i18n.h"
 
 #include <PhosphorRules/RuleAction.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <QLatin1StringView>
 #include <QSet>
@@ -25,7 +27,7 @@ namespace PlasmaZones::RuleAuthoring {
 
 namespace {
 
-namespace ActionType = PhosphorRules::ActionType;
+namespace ActionType = PhosphorEngineRules::ActionType;
 
 /// Translated label for one param key on action @p type. The structural
 /// schema (kind, min/max, scale, enum wire values) lives on the LGPL
@@ -36,7 +38,7 @@ namespace ActionType = PhosphorRules::ActionType;
 /// entry stands out for the next translator pass.
 QString paramLabel(const QString& type, const QString& key)
 {
-    namespace ActionParam = PhosphorRules::ActionParam;
+    namespace ActionParam = PhosphorEngineRules::ActionParam;
     if (type == ActionType::SetEngineMode && key == ActionParam::Mode) {
         return PhosphorI18n::tr("Engine mode");
     }
@@ -407,7 +409,7 @@ QString paramLabel(const QString& type, const QString& key)
 /// `(type, key)` so the hint stays next to the label it explains.
 QString paramHint(const QString& type, const QString& key)
 {
-    namespace ActionParam = PhosphorRules::ActionParam;
+    namespace ActionParam = PhosphorEngineRules::ActionParam;
     if (type == ActionType::SnapToZone && key == ActionParam::Zones) {
         return PhosphorI18n::tr(
             "Zone numbers like “1, 2”, or a range like “1-3”. "
@@ -437,7 +439,7 @@ QString paramHint(const QString& type, const QString& key)
 }
 
 /// Whether @p typeWire's colour param accepts the "accent" sentinel
-/// (PhosphorRules::BorderColorToken::Accent) — the trio whose validator is
+/// (PhosphorEngineRules::BorderColorToken::Accent) — the trio whose validator is
 /// hasHexColorOrAccent and whose consumer resolves the token. The SINGLE
 /// source for this set: defaultPayloadFor seeds the sentinel from it, and
 /// paramsForActionType publishes it to QML as `acceptsAccent` so the
@@ -445,29 +447,30 @@ QString paramHint(const QString& type, const QString& key)
 /// read the same truth instead of each hardcoding the type ladder.
 bool actionAcceptsAccent(const QString& typeWire)
 {
-    return typeWire == PhosphorRules::ActionType::SetBorderColorActive
-        || typeWire == PhosphorRules::ActionType::SetBorderColorInactive
-        || typeWire == PhosphorRules::ActionType::SetTintColor;
+    return typeWire == PhosphorEngineRules::ActionType::SetBorderColorActive
+        || typeWire == PhosphorEngineRules::ActionType::SetBorderColorInactive
+        || typeWire == PhosphorEngineRules::ActionType::SetTintColor;
 }
 
 } // namespace
 
 QString paramEmptyValueLabel(const QString& typeWire, const QString& key)
 {
-    if (typeWire == PhosphorRules::ActionType::SetTabIndicatorFontFamily && key == PhosphorRules::ActionParam::Value) {
+    if (typeWire == PhosphorEngineRules::ActionType::SetTabIndicatorFontFamily
+        && key == PhosphorEngineRules::ActionParam::Value) {
         return PhosphorI18n::tr("System font");
     }
-    if (typeWire == PhosphorRules::ActionType::OverrideOverlayShader) {
+    if (typeWire == PhosphorEngineRules::ActionType::OverrideOverlayShader) {
         // Both of this action's empty values are real choices, mirroring the
         // OverlayShaderTree the rule overrides: an empty node is the tree's
         // global default, and an empty shader is its "no shader" suppression
         // node. The wording is the assignments page's own for the same two
         // states, uncontexted / contexted exactly as it spells them, so each
         // shares that page's catalogue entry and translations.
-        if (key == PhosphorRules::ActionParam::LayoutId) {
+        if (key == PhosphorEngineRules::ActionParam::LayoutId) {
             return PhosphorI18n::tr("Global default");
         }
-        if (key == PhosphorRules::ActionParam::EffectId) {
+        if (key == PhosphorEngineRules::ActionParam::EffectId) {
             return PhosphorI18n::tr("None", "@item no overlay shader assigned");
         }
     }
@@ -624,7 +627,7 @@ QVariantMap defaultPayloadFor(const QString& typeWire)
             // resolves no token — validator is plain hex), so seed a concrete
             // hex (the Plasma default blue, matching the colour picker's own
             // empty-value fallback) that passes `hasHexColor`.
-            payload[key] = actionAcceptsAccent(typeWire) ? QString(PhosphorRules::BorderColorToken::Accent)
+            payload[key] = actionAcceptsAccent(typeWire) ? QString(PhosphorEngineRules::BorderColorToken::Accent)
                                                          : QStringLiteral("#FF3DAEE9");
         } else if (kind == QLatin1String("zoneOrdinals")) {
             // Seed a valid single-zone default ([1]) so a fresh SnapToZone rule
@@ -689,7 +692,7 @@ QStringList parseZoneNameList(const QString& text)
     QSet<QString> seen;
     const auto push = [&out, &seen](QString token) {
         token = token.trimmed();
-        if (token.isEmpty() || token.size() > PhosphorRules::MaxZoneNameLength) {
+        if (token.isEmpty() || token.size() > PhosphorEngineRules::MaxZoneNameLength) {
             return;
         }
         const QString key = token.toCaseFolded();

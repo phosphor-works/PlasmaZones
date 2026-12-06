@@ -62,7 +62,7 @@
 #include <PhosphorConfig/Schema.h>
 // For the drop indicator's radius default, which is deliberately the zone
 // overlay's constant rather than a literal.
-#include <PhosphorRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorZones/ZoneDefaults.h>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
@@ -448,10 +448,10 @@ private Q_SLOTS:
         // Implausibly long SNAPS to the system font rather than truncating,
         // because a truncated family names a face that does not exist and Qt
         // would substitute something arbitrary for it.
-        const QString overlong(PhosphorRules::MaxFontFamilyLength + 1, QLatin1Char('x'));
+        const QString overlong(PhosphorEngineRules::MaxFontFamilyLength + 1, QLatin1Char('x'));
         QCOMPARE(fontFamily->validator(overlong).toString(), QString());
         // …and the boundary itself is accepted, so the cap is off-by-one safe.
-        const QString atCap(PhosphorRules::MaxFontFamilyLength, QLatin1Char('x'));
+        const QString atCap(PhosphorEngineRules::MaxFontFamilyLength, QLatin1Char('x'));
         QCOMPARE(fontFamily->validator(atCap).toString(), atCap);
 
         const auto* fontWeight = findKey(schema, tabGroup, ConfigDefaults::fontWeightKey());

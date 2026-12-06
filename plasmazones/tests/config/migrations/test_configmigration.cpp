@@ -22,7 +22,7 @@
 #include <PhosphorZones/LayoutSettingsStore.h>
 
 #include <PhosphorConfig/Schema.h>
-#include <PhosphorRules/ActionTypes.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/Rule.h>
@@ -1216,7 +1216,7 @@ private Q_SLOTS:
             rule.id = id;
             rule.name = name;
             rule.managed = managed;
-            rule.actions.append(PhosphorRules::RuleAction{QString(PhosphorRules::ActionType::Exclude), {}});
+            rule.actions.append(PhosphorRules::RuleAction{QString(PhosphorEngineRules::ActionType::Exclude), {}});
             return rule;
         };
         const QUuid user = QUuid::createUuid();

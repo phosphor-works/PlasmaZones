@@ -9,6 +9,8 @@
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/Rule.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorZones/ZoneJsonKeys.h>
 
 #include <QDBusMessage>
@@ -236,9 +238,9 @@ ImportResult importLayouts(const QJsonArray& kzonesArray)
                     rule.match =
                         PWR::MatchExpression::makeLeaf(PWR::Field::AppId, PWR::Operator::AppIdMatches, it.key());
                     PWR::RuleAction action;
-                    action.type = QString(PWR::ActionType::SnapToZone);
+                    action.type = QString(PhosphorEngineRules::ActionType::SnapToZone);
                     QJsonObject params;
-                    params.insert(QString(PWR::ActionParam::Zones), QJsonArray{it.value()});
+                    params.insert(QString(PhosphorEngineRules::ActionParam::Zones), QJsonArray{it.value()});
                     action.params = params;
                     rule.actions.append(action);
                     const QString ruleJson =

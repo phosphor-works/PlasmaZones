@@ -129,6 +129,10 @@ target_link_libraries(plasmazones_core
         # migrations build rules during the v3→v4 conversion,
         # so consumers of plasmazones_core need the include path + link edge.
         PhosphorRules::PhosphorRules
+        # The rule action vocabulary of the engines and the compositor, which
+        # every process registers at its composition root
+        # (registerRuleVocabulary in core/rulevocabulary.h).
+        PhosphorEngineRules::PhosphorEngineRules
         # Frozen-snapshot per-screen mode + disable/lock resolver. PUBLIC
         # because runtime classes compiled into plasmazones_core
         # (DragResolver, WindowTracker, SnapService) hold

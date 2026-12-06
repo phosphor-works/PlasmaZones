@@ -33,6 +33,8 @@
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
@@ -51,6 +53,7 @@ const QUuid BorderRuleNamespace(QStringLiteral("{0a5e1b00-0000-4000-8000-0000000
 PhosphorRules::Rule makePerScreenGapRule(const QString& connector, int innerGap, int outerGap)
 {
     using namespace PhosphorRules;
+    using namespace PhosphorEngineRules;
     const auto action = [](QLatin1StringView type, const QJsonValue& value) {
         RuleAction a;
         a.type = QString(type);
@@ -532,6 +535,7 @@ private Q_SLOTS:
     void testGapResyncOnlyOnGapRuleChange()
     {
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         IsolatedConfigGuard guard;
 
         auto store = std::make_unique<RuleStore>(ConfigDefaults::rulesFilePath());

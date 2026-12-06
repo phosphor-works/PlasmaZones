@@ -17,6 +17,8 @@
 #include "phosphor_i18n.h"
 
 #include <PhosphorRules/RuleAction.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 
 #include <PhosphorZones/AssignmentEntry.h>
 
@@ -31,7 +33,7 @@ namespace PlasmaZones {
 
 namespace {
 
-namespace ActionType = PhosphorRules::ActionType;
+namespace ActionType = PhosphorEngineRules::ActionType;
 using PhosphorRules::RuleAction;
 
 /// Localise a single engine-mode wire token. Returns an empty QString
@@ -176,7 +178,7 @@ bool paramInRange(const QString& type, QLatin1StringView key, double wire)
 /// The single-`value` shorthand, which is what most callers here want.
 bool valueParamInRange(const QString& type, double wire)
 {
-    return paramInRange(type, PhosphorRules::ActionParam::Value, wire);
+    return paramInRange(type, PhosphorEngineRules::ActionParam::Value, wire);
 }
 
 /// The integer payload of @p type's @p key param, or nullopt when the staged
@@ -200,7 +202,7 @@ std::optional<int> intParam(const QString& type, QLatin1StringView key, const QJ
 /// The single-`value` shorthand, which is what most integer renderers want.
 std::optional<int> intValueParam(const QString& type, const QJsonValue& raw)
 {
-    return intParam(type, PhosphorRules::ActionParam::Value, raw);
+    return intParam(type, PhosphorEngineRules::ActionParam::Value, raw);
 }
 
 /// True when a closed-vocabulary token failed to resolve to a label.
@@ -239,12 +241,12 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
     };
 
     if (action.type == ActionType::SetEngineMode) {
-        const QString mode = action.params.value(PhosphorRules::ActionParam::Mode).toString();
+        const QString mode = action.params.value(PhosphorEngineRules::ActionParam::Mode).toString();
         const QString label = engineModeDisplayLabel(mode);
         return PhosphorI18n::tr("Engine: %1").arg(label.isEmpty() ? mode : label);
     }
     if (action.type == ActionType::SetSnappingLayout) {
-        const QString layoutId = action.params.value(PhosphorRules::ActionParam::LayoutId).toString();
+        const QString layoutId = action.params.value(PhosphorEngineRules::ActionParam::LayoutId).toString();
         if (layoutId.isEmpty()) {
             return PhosphorI18n::tr("Snapping layout");
         }
@@ -260,7 +262,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // Same raw-UUID value shape as SetSnappingLayout, and the shared
         // layouts model behind the lookup carries the native template rows
         // under that same id, so one lookup resolves both.
-        const QString layoutId = action.params.value(PhosphorRules::ActionParam::LayoutId).toString();
+        const QString layoutId = action.params.value(PhosphorEngineRules::ActionParam::LayoutId).toString();
         if (layoutId.isEmpty()) {
             return PhosphorI18n::tr("Scrolling template");
         }
@@ -276,7 +278,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         return PhosphorI18n::tr("Scrolling template: %1").arg(resolveWith(layoutId, snappingLayoutLookup));
     }
     if (action.type == ActionType::SetTilingAlgorithm) {
-        const QString algo = action.params.value(PhosphorRules::ActionParam::Algorithm).toString();
+        const QString algo = action.params.value(PhosphorEngineRules::ActionParam::Algorithm).toString();
         // Algorithms are wire tokens (`bsp`, `grid`, …). The dedicated
         // tilingAlgorithm lookup knows about autotile entries — the
         // RuleController wires it from the layouts of LayoutStore,
@@ -299,7 +301,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // otherwise reads as two identical "Disabled" rows. Empty mode → fall back to
         // the generic "Disabled" label so a malformed rule still reads
         // sensibly.
-        const QString mode = action.params.value(PhosphorRules::ActionParam::Mode).toString();
+        const QString mode = action.params.value(PhosphorEngineRules::ActionParam::Mode).toString();
         const QString label = engineModeDisplayLabel(mode);
         if (label.isEmpty()) {
             return PhosphorI18n::tr("Disabled");
@@ -329,8 +331,8 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         return PhosphorI18n::tr("Float");
     }
     if (action.type == ActionType::SnapToZone) {
-        const QJsonArray zones = action.params.value(PhosphorRules::ActionParam::Zones).toArray();
-        const QJsonArray names = action.params.value(PhosphorRules::ActionParam::ZoneNames).toArray();
+        const QJsonArray zones = action.params.value(PhosphorEngineRules::ActionParam::Zones).toArray();
+        const QJsonArray names = action.params.value(PhosphorEngineRules::ActionParam::ZoneNames).toArray();
         // Ordinals first, then quoted names — the order the editor shows them.
         // Both loops apply the validator's RANGE bounds (1..MaxZoneOrdinal;
         // non-blank, at most MaxZoneNameLength after trimming), so the summary
@@ -351,7 +353,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
                 continue;
             }
             const int ordinal = z.toInt();
-            if (ordinal < 1 || ordinal > PhosphorRules::MaxZoneOrdinal || seenOrdinals.contains(ordinal)) {
+            if (ordinal < 1 || ordinal > PhosphorEngineRules::MaxZoneOrdinal || seenOrdinals.contains(ordinal)) {
                 continue;
             }
             seenOrdinals.insert(ordinal);
@@ -364,7 +366,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         QSet<QString> seenNames;
         for (const QJsonValue& n : names) {
             const QString name = n.isString() ? n.toString().trimmed() : QString();
-            if (name.isEmpty() || name.size() > PhosphorRules::MaxZoneNameLength) {
+            if (name.isEmpty() || name.size() > PhosphorEngineRules::MaxZoneNameLength) {
                 continue;
             }
             const QString key = name.toCaseFolded();
@@ -406,8 +408,9 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // and has to be trimmed here to resolve against the live monitor
         // lookup. A hand-edited id past the wire bound falls back to the bare
         // label instead of flooding the summary.
-        const QString screenId = action.params.value(PhosphorRules::ActionParam::TargetScreenId).toString().trimmed();
-        if (screenId.isEmpty() || screenId.size() > PhosphorRules::MaxScreenIdLength) {
+        const QString screenId =
+            action.params.value(PhosphorEngineRules::ActionParam::TargetScreenId).toString().trimmed();
+        if (screenId.isEmpty() || screenId.size() > PhosphorEngineRules::MaxScreenIdLength) {
             return PhosphorI18n::tr("Open on monitor");
         }
         return PhosphorI18n::tr("Open on monitor: %1").arg(resolveWith(screenId, screenLookup));
@@ -430,14 +433,15 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // Both params are trimmed and bounded the way the validator measures
         // them: a hand-edited payload past a wire bound falls back to the bare
         // label instead of flooding the summary.
-        const QString id = action.params.value(PhosphorRules::ActionParam::TargetWorkspaceId).toString().trimmed();
+        const QString id =
+            action.params.value(PhosphorEngineRules::ActionParam::TargetWorkspaceId).toString().trimmed();
         QString name;
-        if (!id.isEmpty() && id.size() <= PhosphorRules::MaxWorkspaceIdLength && workspaceLookup) {
+        if (!id.isEmpty() && id.size() <= PhosphorEngineRules::MaxWorkspaceIdLength && workspaceLookup) {
             name = workspaceLookup(id);
         }
         if (name.isEmpty()) {
-            name = action.params.value(PhosphorRules::ActionParam::TargetWorkspaceName).toString().trimmed();
-            if (name.isEmpty() || name.size() > PhosphorRules::MaxWorkspaceNameLength) {
+            name = action.params.value(PhosphorEngineRules::ActionParam::TargetWorkspaceName).toString().trimmed();
+            if (name.isEmpty() || name.size() > PhosphorEngineRules::MaxWorkspaceNameLength) {
                 return PhosphorI18n::tr("Open on workspace");
             }
         }
@@ -447,8 +451,8 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // Both ends of the descriptor's bound, not just the floor: a
         // hand-edited ordinal the loader would have rejected must fall back to
         // the bare label rather than being printed as a real target.
-        const int desktop = action.params.value(PhosphorRules::ActionParam::TargetDesktop).toInt();
-        return (desktop >= 1 && desktop <= PhosphorRules::MaxVirtualDesktopOrdinal)
+        const int desktop = action.params.value(PhosphorEngineRules::ActionParam::TargetDesktop).toInt();
+        return (desktop >= 1 && desktop <= PhosphorEngineRules::MaxVirtualDesktopOrdinal)
             ? PhosphorI18n::tr("Open on desktop %1").arg(desktop)
             : PhosphorI18n::tr("Open on desktop");
     }
@@ -458,7 +462,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // honour: null/undefined → label-only, a non-number (a bool, or a
         // string the validator refuses even when it spells a number) or an
         // out-of-range value → "Opacity (invalid)".
-        return fractionSummary(action.params.value(PhosphorRules::ActionParam::Value), 0.0, 1.0,
+        return fractionSummary(action.params.value(PhosphorEngineRules::ActionParam::Value), 0.0, 1.0,
                                PhosphorI18n::tr("Opacity"), PhosphorI18n::tr("Opacity (invalid)"),
                                PhosphorI18n::tr("Opacity: %1%"));
     }
@@ -468,11 +472,11 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
     // not-yet-saved editor row: the validators refuse it at load) falls back to
     // the event-less wording.
     const auto animationEvent = [&]() -> QString {
-        const QString event = action.params.value(PhosphorRules::ActionParam::Event).toString();
+        const QString event = action.params.value(PhosphorEngineRules::ActionParam::Event).toString();
         return event.isEmpty() ? QString() : resolveWith(event, animationEventLookup);
     };
     if (action.type == ActionType::OverrideAnimationShader) {
-        const QString id = action.params.value(PhosphorRules::ActionParam::EffectId).toString();
+        const QString id = action.params.value(PhosphorEngineRules::ActionParam::EffectId).toString();
         const QString event = animationEvent();
         if (id.isEmpty()) {
             return event.isEmpty() ? PhosphorI18n::tr("Block animation shader")
@@ -483,7 +487,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
                                : PhosphorI18n::tr("%1 shader: %2").arg(event, shader);
     }
     if (action.type == ActionType::OverrideDecorationChain) {
-        const QJsonArray chain = action.params.value(PhosphorRules::ActionParam::Chain).toArray();
+        const QJsonArray chain = action.params.value(PhosphorEngineRules::ActionParam::Chain).toArray();
         if (chain.isEmpty()) {
             // The empty-chain sentinel clears the CUSTOM packs; the config-
             // backed border and opacity-tint layers still render (easy mode).
@@ -511,8 +515,8 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // toInt() with a `> 0` test: the declared range is 0..60000 ms, so a
         // hand-edited 999999 printed a duration the runtime discards and a
         // legal 0 read as unset. Keyed on DurationMs, not `value`.
-        const QJsonValue ms = action.params.value(PhosphorRules::ActionParam::DurationMs);
-        const auto duration = intParam(action.type, PhosphorRules::ActionParam::DurationMs, ms);
+        const QJsonValue ms = action.params.value(PhosphorEngineRules::ActionParam::DurationMs);
+        const auto duration = intParam(action.type, PhosphorEngineRules::ActionParam::DurationMs, ms);
         const QString event = animationEvent();
         if (!duration) {
             // Absent is the editor's normal pre-configuration state and keeps
@@ -528,7 +532,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
                                : PhosphorI18n::tr("%1 duration: %2 ms").arg(event, QString::number(*duration));
     }
     if (action.type == ActionType::OverrideAnimationCurve) {
-        const QString curve = action.params.value(PhosphorRules::ActionParam::Curve).toString();
+        const QString curve = action.params.value(PhosphorEngineRules::ActionParam::Curve).toString();
         const QString event = animationEvent();
         if (curve.isEmpty()) {
             return event.isEmpty() ? PhosphorI18n::tr("Animation curve") : PhosphorI18n::tr("%1 curve").arg(event);
@@ -547,9 +551,9 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // to its raw id, matching every sibling. An engaged-empty shader is
         // the "no shader" sentinel and says so, rather than reading as a rule
         // that has not been configured yet.
-        const QString node = action.params.value(PhosphorRules::ActionParam::LayoutId).toString();
+        const QString node = action.params.value(PhosphorEngineRules::ActionParam::LayoutId).toString();
         const QString layout = node.isEmpty() ? QString() : resolveWith(node, snappingLayoutLookup);
-        const QJsonValue effect = action.params.value(PhosphorRules::ActionParam::EffectId);
+        const QJsonValue effect = action.params.value(PhosphorEngineRules::ActionParam::EffectId);
         if (effect.isUndefined()) {
             // Only a staged editor row: the validator refuses the key's absence
             // at load, so a saved rule never reaches this arm.
@@ -566,7 +570,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
                                 : PhosphorI18n::tr("%1 overlay shader: %2").arg(layout, shader);
     }
     if (action.type == ActionType::OverrideOverlayStyle) {
-        const QString v = action.params.value(PhosphorRules::ActionParam::Value).toString();
+        const QString v = action.params.value(PhosphorEngineRules::ActionParam::Value).toString();
         if (v.isEmpty()) {
             return PhosphorI18n::tr("Overlay style");
         }
@@ -574,14 +578,14 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // editor uses) instead of re-hardcoding the vocabulary here, like the sibling
         // SetInsertPosition / SetOverflowBehavior / SetDragBehavior cases below, and
         // report an unresolved token the way the scrolling enum family does.
-        const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, v);
+        const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, v);
         return isUnresolvedEnumToken(v, shown) ? PhosphorI18n::tr("Overlay style (invalid)")
                                                : PhosphorI18n::tr("Overlay style: %1").arg(shown);
     }
     if (action.type == ActionType::SetAlgorithmParam) {
         // Keyed on ActionParam::Algorithm (the target algorithm token), not Value;
         // the free-form params blob is summarized by naming the algorithm it tunes.
-        const QString algo = action.params.value(PhosphorRules::ActionParam::Algorithm).toString();
+        const QString algo = action.params.value(PhosphorEngineRules::ActionParam::Algorithm).toString();
         return algo.isEmpty() ? PhosphorI18n::tr("Algorithm parameter")
                               : PhosphorI18n::tr("Algorithm: %1").arg(resolveWith(algo, tilingAlgorithmLookup));
     }
@@ -589,7 +593,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
     //    resolve through boolActionStateLabel first, everything else through
     //    the per-type value formatting below ──
     {
-        const QJsonValue raw = action.params.value(PhosphorRules::ActionParam::Value);
+        const QJsonValue raw = action.params.value(PhosphorEngineRules::ActionParam::Value);
         // Boolean actions render their polarity-aware phrase ("Show border" /
         // "Hide border", …). The wording lives in RuleAuthoring so the editor
         // toggle caption and this summary always read the same; a non-boolean
@@ -630,9 +634,9 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
             // whatever was staged made it the one colour renderer that echoed a
             // value the runtime drops.
             const QString value = raw.toString();
-            const QString shown = value == PhosphorRules::BorderColorToken::Accent ? PhosphorI18n::tr("Accent")
-                : isHexColorShape(value)                                           ? value.toUpper()
-                                                                                   : PhosphorI18n::tr("(invalid)");
+            const QString shown = value == PhosphorEngineRules::BorderColorToken::Accent ? PhosphorI18n::tr("Accent")
+                : isHexColorShape(value) ? value.toUpper()
+                                         : PhosphorI18n::tr("(invalid)");
             if (action.type == ActionType::SetBorderColorActive) {
                 return PhosphorI18n::tr("Focused border: %1").arg(shown);
             }
@@ -653,9 +657,9 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
             // Same accent-or-hex vocabulary as the two border colours above,
             // and the same hasHexColorOrAccent validator behind it.
             const QString value = raw.toString();
-            const QString shown = value == PhosphorRules::BorderColorToken::Accent ? PhosphorI18n::tr("Accent")
-                : isHexColorShape(value)                                           ? value.toUpper()
-                                                                                   : PhosphorI18n::tr("(invalid)");
+            const QString shown = value == PhosphorEngineRules::BorderColorToken::Accent ? PhosphorI18n::tr("Accent")
+                : isHexColorShape(value) ? value.toUpper()
+                                         : PhosphorI18n::tr("(invalid)");
             return PhosphorI18n::tr("Tint color: %1").arg(shown);
         }
         // ── autotile parameter overrides ──
@@ -690,19 +694,22 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // the scrolling enum family below states.
         if (action.type == ActionType::SetInsertPosition) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("Insert (invalid)")
                                                        : PhosphorI18n::tr("Insert: %1").arg(shown);
         }
         if (action.type == ActionType::SetOverflowBehavior) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("Overflow (invalid)")
                                                        : PhosphorI18n::tr("Overflow: %1").arg(shown);
         }
         if (action.type == ActionType::SetDragBehavior) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("Drag (invalid)")
                                                        : PhosphorI18n::tr("Drag: %1").arg(shown);
         }
@@ -714,34 +721,36 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // than echoing it. OpenTabbed is a bool action and already returned by
         // boolActionStateLabel.
         if (action.type == ActionType::SetScrollDefaultColumnWidth) {
-            return fractionSummary(raw, PhosphorRules::MinColumnWidthRatio, PhosphorRules::MaxColumnWidthRatio,
-                                   PhosphorI18n::tr("Column width"), PhosphorI18n::tr("Column width (invalid)"),
-                                   PhosphorI18n::tr("Column width: %1%"));
+            return fractionSummary(raw, PhosphorEngineRules::MinColumnWidthRatio,
+                                   PhosphorEngineRules::MaxColumnWidthRatio, PhosphorI18n::tr("Column width"),
+                                   PhosphorI18n::tr("Column width (invalid)"), PhosphorI18n::tr("Column width: %1%"));
         }
         if (action.type == ActionType::OpenColumnWidth) {
-            return fractionSummary(raw, PhosphorRules::MinColumnWidthRatio, PhosphorRules::MaxColumnWidthRatio,
-                                   PhosphorI18n::tr("Open at width"), PhosphorI18n::tr("Open at width (invalid)"),
-                                   PhosphorI18n::tr("Open at width: %1%"));
+            return fractionSummary(raw, PhosphorEngineRules::MinColumnWidthRatio,
+                                   PhosphorEngineRules::MaxColumnWidthRatio, PhosphorI18n::tr("Open at width"),
+                                   PhosphorI18n::tr("Open at width (invalid)"), PhosphorI18n::tr("Open at width: %1%"));
         }
         if (action.type == ActionType::SetScrollDefaultWindowHeight) {
-            return fractionSummary(raw, PhosphorRules::MinColumnWidthRatio, PhosphorRules::MaxColumnWidthRatio,
-                                   PhosphorI18n::tr("Window height"), PhosphorI18n::tr("Window height (invalid)"),
-                                   PhosphorI18n::tr("Window height: %1%"));
+            return fractionSummary(raw, PhosphorEngineRules::MinColumnWidthRatio,
+                                   PhosphorEngineRules::MaxColumnWidthRatio, PhosphorI18n::tr("Window height"),
+                                   PhosphorI18n::tr("Window height (invalid)"), PhosphorI18n::tr("Window height: %1%"));
         }
         if (action.type == ActionType::OpenWindowHeight) {
-            return fractionSummary(raw, PhosphorRules::MinColumnWidthRatio, PhosphorRules::MaxColumnWidthRatio,
-                                   PhosphorI18n::tr("Open at height"), PhosphorI18n::tr("Open at height (invalid)"),
+            return fractionSummary(raw, PhosphorEngineRules::MinColumnWidthRatio,
+                                   PhosphorEngineRules::MaxColumnWidthRatio, PhosphorI18n::tr("Open at height"),
+                                   PhosphorI18n::tr("Open at height (invalid)"),
                                    PhosphorI18n::tr("Open at height: %1%"));
         }
         if (action.type == ActionType::SetScrollFocusFollowsMouseMaxScroll) {
             return fractionSummary(
-                raw, PhosphorRules::MinFocusFollowsMouseMaxScrollRatio,
-                PhosphorRules::MaxFocusFollowsMouseMaxScrollRatio, PhosphorI18n::tr("Strip scroll limit"),
+                raw, PhosphorEngineRules::MinFocusFollowsMouseMaxScrollRatio,
+                PhosphorEngineRules::MaxFocusFollowsMouseMaxScrollRatio, PhosphorI18n::tr("Strip scroll limit"),
                 PhosphorI18n::tr("Strip scroll limit (invalid)"), PhosphorI18n::tr("Strip scroll limit: %1%"));
         }
         if (action.type == ActionType::SetScrollInsertPosition) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             // Distinct from SetScrollDefaultColumnDisplay below: this one says
             // where a new WINDOW's column enters the strip, that one says what
             // a new column looks like.
@@ -750,31 +759,36 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         }
         if (action.type == ActionType::SetScrollStickyWindowHandling) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("Sticky windows (invalid)")
                                                        : PhosphorI18n::tr("Sticky windows: %1").arg(shown);
         }
         if (action.type == ActionType::SetScrollStripAxis) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("Strip direction (invalid)")
                                                        : PhosphorI18n::tr("Strip direction: %1").arg(shown);
         }
         if (action.type == ActionType::SetCenterFocusedColumn) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("Centering (invalid)")
                                                        : PhosphorI18n::tr("Centering: %1").arg(shown);
         }
         if (action.type == ActionType::SetScrollDefaultColumnDisplay) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("New columns (invalid)")
                                                        : PhosphorI18n::tr("New columns: %1").arg(shown);
         }
         if (action.type == ActionType::OpenColumnPlacement) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("Open (invalid)")
                                                        : PhosphorI18n::tr("Open: %1").arg(shown);
         }
@@ -791,7 +805,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
                 return PhosphorI18n::tr("Tab group (invalid)");
             }
             const QString name = raw.toString().trimmed();
-            if (name.isEmpty() || name.size() > PhosphorRules::MaxTabGroupNameLength) {
+            if (name.isEmpty() || name.size() > PhosphorEngineRules::MaxTabGroupNameLength) {
                 return PhosphorI18n::tr("Tab group (invalid)");
             }
             return PhosphorI18n::tr("Tab group: %1").arg(name);
@@ -802,13 +816,15 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // indicator rules with column rules stays readable at a glance.
         if (action.type == ActionType::SetTabIndicatorStyle) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("Tab indicator style (invalid)")
                                                        : PhosphorI18n::tr("Tab indicator style: %1").arg(shown);
         }
         if (action.type == ActionType::SetTabIndicatorPosition) {
             const QString token = raw.toString();
-            const QString shown = RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, token);
+            const QString shown =
+                RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, token);
             return isUnresolvedEnumToken(token, shown) ? PhosphorI18n::tr("Tab indicator position (invalid)")
                                                        : PhosphorI18n::tr("Tab indicator position: %1").arg(shown);
         }
@@ -823,10 +839,10 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
                       : PhosphorI18n::tr("Tab indicator thickness (invalid)");
         }
         if (action.type == ActionType::SetTabIndicatorLength) {
-            return fractionSummary(raw, PhosphorRules::MinTabIndicatorLengthRatio,
-                                   PhosphorRules::MaxTabIndicatorLengthRatio, PhosphorI18n::tr("Tab indicator length"),
-                                   PhosphorI18n::tr("Tab indicator length (invalid)"),
-                                   PhosphorI18n::tr("Tab indicator length: %1%"));
+            return fractionSummary(
+                raw, PhosphorEngineRules::MinTabIndicatorLengthRatio, PhosphorEngineRules::MaxTabIndicatorLengthRatio,
+                PhosphorI18n::tr("Tab indicator length"), PhosphorI18n::tr("Tab indicator length (invalid)"),
+                PhosphorI18n::tr("Tab indicator length: %1%"));
         }
         if (action.type == ActionType::SetTabIndicatorGapsBetweenTabs) {
             const auto px = intValueParam(action.type, raw);
@@ -864,7 +880,7 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
             const QString family = raw.toString();
             return PhosphorI18n::tr("Tab label font: %1")
                 .arg(family.isEmpty()
-                         ? RuleAuthoring::paramEmptyValueLabel(action.type, PhosphorRules::ActionParam::Value)
+                         ? RuleAuthoring::paramEmptyValueLabel(action.type, PhosphorEngineRules::ActionParam::Value)
                          : family);
         }
         if (action.type == ActionType::SetTabIndicatorFontWeight) {
@@ -908,7 +924,8 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
         // upper-case a valid hex and read "(invalid)" otherwise so the summary
         // never claims a colour the runtime discards.
         if (action.type == ActionType::SetDropIndicatorOpacity) {
-            return fractionSummary(raw, PhosphorRules::MinDropIndicatorOpacity, PhosphorRules::MaxDropIndicatorOpacity,
+            return fractionSummary(raw, PhosphorEngineRules::MinDropIndicatorOpacity,
+                                   PhosphorEngineRules::MaxDropIndicatorOpacity,
                                    PhosphorI18n::tr("Drop indicator fill opacity"),
                                    PhosphorI18n::tr("Drop indicator fill opacity (invalid)"),
                                    PhosphorI18n::tr("Drop indicator fill opacity: %1%"));
@@ -953,12 +970,12 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
             // resolveWindowLayer): an unknown token produces no runtime
             // override, so the label must not claim one — same contract as
             // the SetOpacity "(invalid)" guard above.
-            namespace LayerToken = PhosphorRules::WindowLayerToken;
+            namespace LayerToken = PhosphorEngineRules::WindowLayerToken;
             if (v != LayerToken::Above && v != LayerToken::Normal && v != LayerToken::Below) {
                 return PhosphorI18n::tr("Window layer (invalid)");
             }
             return PhosphorI18n::tr("Layer: %1")
-                .arg(RuleAuthoring::enumOptionLabel(action.type, PhosphorRules::ActionParam::Value, v));
+                .arg(RuleAuthoring::enumOptionLabel(action.type, PhosphorEngineRules::ActionParam::Value, v));
         }
         if (action.type == ActionType::ScrollFactor) {
             // Mirror the resolver's reject-not-clamp bounds
@@ -966,7 +983,8 @@ QString actionLabel(const RuleAction& action, const RuleModel::LabelLookup& snap
             // non-numeric payload produces no runtime scaling, so the label
             // must not claim one.
             const double factor = raw.toDouble();
-            if (!raw.isDouble() || factor < PhosphorRules::MinScrollFactor || factor > PhosphorRules::MaxScrollFactor) {
+            if (!raw.isDouble() || factor < PhosphorEngineRules::MinScrollFactor
+                || factor > PhosphorEngineRules::MaxScrollFactor) {
                 return PhosphorI18n::tr("Scroll speed (invalid)");
             }
             // Rendered as a percent, not the raw multiplier: the editor is a

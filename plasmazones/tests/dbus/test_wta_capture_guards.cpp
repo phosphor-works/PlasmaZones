@@ -38,6 +38,7 @@
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleSet.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorScreens/Manager.h>
 #include <PhosphorScrollEngine/ScrollEngine.h>
 #include <PhosphorSnapEngine/SnapEngine.h>
@@ -814,7 +815,7 @@ private Q_SLOTS:
         rule.match = PhosphorRules::MatchExpression::makeLeaf(
             PhosphorRules::Field::AppId, PhosphorRules::Operator::AppIdMatches, QStringLiteral("ruledapp"));
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::Exclude);
+        action.type = QString(PhosphorEngineRules::ActionType::Exclude);
         rule.actions.append(action);
         QVERIFY(excludeSet.addRule(rule));
         // Engine before parent — see testMinimizedCapturePreservesPreMinimizePlacement.

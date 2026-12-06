@@ -37,9 +37,9 @@
 #include <PhosphorEngineRuntime/ConfigMigration.h>
 #include "helpers/IsolatedConfigGuard.h"
 
-#include <PhosphorRules/ActionParams.h>
-#include <PhosphorRules/ActionTypes.h>
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleSet.h>
@@ -47,7 +47,7 @@
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
 namespace PWR = PhosphorRules;
-namespace CRB = PhosphorRules::ContextRuleBridge;
+namespace CRB = PhosphorEngineRules::ContextRuleBridge;
 
 namespace {
 const QString kSnapIn = QStringLiteral("window.movement.snapIn");
@@ -154,9 +154,9 @@ private:
             CRB::makeAssignmentRule(name, name, 0, QString(), QStringLiteral("snapping"),
                                     QStringLiteral("{dp1-layout}"), QString(), CRB::kContextBandBase + 1, QString());
         PWR::RuleAction shader;
-        shader.type = QString(PWR::ActionType::OverrideAnimationShader);
-        shader.params.insert(QString(PWR::ActionParam::Event), event);
-        shader.params.insert(QString(PWR::ActionParam::EffectId), QStringLiteral("window-morph"));
+        shader.type = QString(PhosphorEngineRules::ActionType::OverrideAnimationShader);
+        shader.params.insert(QString(PhosphorEngineRules::ActionParam::Event), event);
+        shader.params.insert(QString(PhosphorEngineRules::ActionParam::EffectId), QStringLiteral("window-morph"));
         rule.actions.append(shader);
         return rule;
     }
@@ -164,8 +164,8 @@ private:
     QString shaderEventOf(const PWR::Rule& rule)
     {
         for (const PWR::RuleAction& a : rule.actions) {
-            if (a.type == PWR::ActionType::OverrideAnimationShader) {
-                return a.params.value(PWR::ActionParam::Event).toString();
+            if (a.type == PhosphorEngineRules::ActionType::OverrideAnimationShader) {
+                return a.params.value(PhosphorEngineRules::ActionParam::Event).toString();
             }
         }
         return {};

@@ -10,8 +10,8 @@
 #include <QRegularExpression>
 #include <QTest>
 
-#include <PhosphorRules/ActionParams.h>
-#include <PhosphorRules/ActionTypes.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/Rule.h>
@@ -461,16 +461,18 @@ private Q_SLOTS:
             return r;
         };
         PWR::RuleAction oldShape;
-        oldShape.type = QString(PWR::ActionType::OverrideOverlayShader);
-        oldShape.params.insert(QString(PWR::ActionParam::EffectId), QStringLiteral("cosmic-flow"));
-        oldShape.params.insert(QString(PWR::ActionParam::Params), QJsonObject{{QStringLiteral("speed"), 1.5}});
+        oldShape.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayShader);
+        oldShape.params.insert(QString(PhosphorEngineRules::ActionParam::EffectId), QStringLiteral("cosmic-flow"));
+        oldShape.params.insert(QString(PhosphorEngineRules::ActionParam::Params),
+                               QJsonObject{{QStringLiteral("speed"), 1.5}});
         PWR::RuleAction sibling;
-        sibling.type = QString(PWR::ActionType::OverrideOverlayStyle);
-        sibling.params.insert(QString(PWR::ActionParam::Value), QString(PWR::OverlayStyleToken::Preview));
+        sibling.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayStyle);
+        sibling.params.insert(QString(PhosphorEngineRules::ActionParam::Value),
+                              QString(PhosphorEngineRules::OverlayStyleToken::Preview));
         PWR::RuleAction alreadyNode;
-        alreadyNode.type = QString(PWR::ActionType::OverrideOverlayShader);
-        alreadyNode.params.insert(QString(PWR::ActionParam::LayoutId), layoutA());
-        alreadyNode.params.insert(QString(PWR::ActionParam::EffectId), QStringLiteral("neon-city"));
+        alreadyNode.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayShader);
+        alreadyNode.params.insert(QString(PhosphorEngineRules::ActionParam::LayoutId), layoutA());
+        alreadyNode.params.insert(QString(PhosphorEngineRules::ActionParam::EffectId), QStringLiteral("neon-city"));
 
         PWR::RuleSet seed;
         QVERIFY(seed.addRule(makeRule(QStringLiteral("old"), {oldShape, sibling})));
@@ -486,28 +488,32 @@ private Q_SLOTS:
             if (rule.name == QStringLiteral("old")) {
                 QCOMPARE(rule.actions.size(), 2);
                 const QJsonObject params = rule.actions.at(0).params;
-                QVERIFY2(params.contains(QString(PWR::ActionParam::LayoutId)),
+                QVERIFY2(params.contains(QString(PhosphorEngineRules::ActionParam::LayoutId)),
                          "the old-shape rule was not rewritten onto the node shape");
-                QVERIFY2(params.value(QString(PWR::ActionParam::LayoutId)).toString().isEmpty(),
+                QVERIFY2(params.value(QString(PhosphorEngineRules::ActionParam::LayoutId)).toString().isEmpty(),
                          "the old-shape rule was pinned to a layout rather than the global node");
-                QCOMPARE(params.value(QString(PWR::ActionParam::EffectId)).toString(), QStringLiteral("cosmic-flow"));
-                QCOMPARE(params.value(QString(PWR::ActionParam::Params))
+                QCOMPARE(params.value(QString(PhosphorEngineRules::ActionParam::EffectId)).toString(),
+                         QStringLiteral("cosmic-flow"));
+                QCOMPARE(params.value(QString(PhosphorEngineRules::ActionParam::Params))
                              .toObject()
                              .value(QStringLiteral("speed"))
                              .toDouble(),
                          1.5);
                 // The sibling action is another type and is not the rewrite's
                 // business, so it must not have grown a node.
-                QVERIFY(!rule.actions.at(1).params.contains(QString(PWR::ActionParam::LayoutId)));
-                QCOMPARE(rule.actions.at(1).params.value(QString(PWR::ActionParam::Value)).toString(),
-                         QString(PWR::OverlayStyleToken::Preview));
+                QVERIFY(!rule.actions.at(1).params.contains(QString(PhosphorEngineRules::ActionParam::LayoutId)));
+                QCOMPARE(rule.actions.at(1).params.value(QString(PhosphorEngineRules::ActionParam::Value)).toString(),
+                         QString(PhosphorEngineRules::OverlayStyleToken::Preview));
                 QVERIFY(rule.enabled);
                 QCOMPARE(rule.priority, 500);
             } else {
                 QCOMPARE(rule.name, QStringLiteral("node"));
-                QCOMPARE(rule.actions.at(0).params.value(QString(PWR::ActionParam::LayoutId)).toString(), layoutA());
-                QCOMPARE(rule.actions.at(0).params.value(QString(PWR::ActionParam::EffectId)).toString(),
-                         QStringLiteral("neon-city"));
+                QCOMPARE(
+                    rule.actions.at(0).params.value(QString(PhosphorEngineRules::ActionParam::LayoutId)).toString(),
+                    layoutA());
+                QCOMPARE(
+                    rule.actions.at(0).params.value(QString(PhosphorEngineRules::ActionParam::EffectId)).toString(),
+                    QStringLiteral("neon-city"));
             }
         }
 

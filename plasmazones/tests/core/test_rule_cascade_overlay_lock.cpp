@@ -27,6 +27,8 @@
  */
 
 #include <QColor>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QString>
@@ -77,11 +79,11 @@ private Q_SLOTS:
             r.priority = priority;
             r.match = PWR::MatchExpression::makeLeaf(PWR::Field::ScreenId, PWR::Operator::Equals, screenId);
             PWR::RuleAction a;
-            a.type = QString(PWR::ActionType::OverrideOverlayShader);
+            a.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayShader);
             if (!node.isEmpty()) {
-                a.params.insert(QString(PWR::ActionParam::LayoutId), node);
+                a.params.insert(QString(PhosphorEngineRules::ActionParam::LayoutId), node);
             }
-            a.params.insert(QString(PWR::ActionParam::EffectId), effectId);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::EffectId), effectId);
             r.actions = {a};
             return r;
         };
@@ -159,14 +161,14 @@ private Q_SLOTS:
         };
         const auto shaderAction = [](const QString& id) {
             PWR::RuleAction a;
-            a.type = QString(PWR::ActionType::OverrideOverlayShader);
-            a.params.insert(QString(PWR::ActionParam::EffectId), id);
+            a.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayShader);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::EffectId), id);
             return a;
         };
         const auto styleAction = [](const QString& token) {
             PWR::RuleAction a;
-            a.type = QString(PWR::ActionType::OverrideOverlayStyle);
-            a.params.insert(QString(PWR::ActionParam::Value), token);
+            a.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayStyle);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), token);
             return a;
         };
 
@@ -176,7 +178,7 @@ private Q_SLOTS:
         const PWR::Rule sh = overlayRule(QStringLiteral("sh"), 400, QStringLiteral("DP-1"),
                                          {shaderAction(QStringLiteral("plasma-glow"))});
         const PWR::Rule st = overlayRule(QStringLiteral("st"), 300, QStringLiteral("DP-1"),
-                                         {styleAction(QString(PWR::OverlayStyleToken::Preview))});
+                                         {styleAction(QString(PhosphorEngineRules::OverlayStyleToken::Preview))});
         QVERIFY(f.store->setAllRules({sh, st}));
 
         const PhosphorZones::ContextOverlayOverride resolved =
@@ -191,7 +193,7 @@ private Q_SLOTS:
 
         // The "rectangles" token maps to OverlayDisplayMode::ZoneRectangles (0).
         const PWR::Rule rect = overlayRule(QStringLiteral("rect"), 500, QStringLiteral("HDMI-1"),
-                                           {styleAction(QString(PWR::OverlayStyleToken::Rectangles))});
+                                           {styleAction(QString(PhosphorEngineRules::OverlayStyleToken::Rectangles))});
         QVERIFY(f.store->setAllRules({rect}));
         const PhosphorZones::ContextOverlayOverride r2 =
             f.registry->resolveContextOverlay(QStringLiteral("HDMI-1"), 0, QString());
@@ -205,9 +207,9 @@ private Q_SLOTS:
         // and decoded via toObject().toVariantMap().
         const auto shaderWithParams = [](const QString& id, const QJsonObject& params) {
             PWR::RuleAction a;
-            a.type = QString(PWR::ActionType::OverrideOverlayShader);
-            a.params.insert(QString(PWR::ActionParam::EffectId), id);
-            a.params.insert(QString(PWR::ActionParam::Params), params);
+            a.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayShader);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::EffectId), id);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Params), params);
             return a;
         };
         QJsonObject uniforms;
@@ -232,7 +234,7 @@ private Q_SLOTS:
         const auto valueAction = [](QLatin1StringView type, const QVariant& value) {
             PWR::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PWR::ActionParam::Value), QJsonValue::fromVariant(value));
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), QJsonValue::fromVariant(value));
             return a;
         };
         PWR::Rule r;
@@ -242,14 +244,14 @@ private Q_SLOTS:
         r.priority = 400;
         r.match = PWR::MatchExpression::makeLeaf(PWR::Field::ScreenId, PWR::Operator::Equals, QStringLiteral("DP-1"));
         r.actions = {
-            valueAction(PWR::ActionType::SetOverlayHighlightColor, QStringLiteral("#FF112233")),
-            valueAction(PWR::ActionType::SetOverlayInactiveColor, QStringLiteral("#80445566")),
-            valueAction(PWR::ActionType::SetOverlayBorderColor, QStringLiteral("#FFEEDDCC")),
-            valueAction(PWR::ActionType::SetOverlayActiveOpacity, 0.5),
-            valueAction(PWR::ActionType::SetOverlayInactiveOpacity, 0.25),
-            valueAction(PWR::ActionType::SetOverlayBorderWidth, 3),
-            valueAction(PWR::ActionType::SetOverlayBorderRadius, 12),
-            valueAction(PWR::ActionType::SetOverlayShowZoneNumbers, false),
+            valueAction(PhosphorEngineRules::ActionType::SetOverlayHighlightColor, QStringLiteral("#FF112233")),
+            valueAction(PhosphorEngineRules::ActionType::SetOverlayInactiveColor, QStringLiteral("#80445566")),
+            valueAction(PhosphorEngineRules::ActionType::SetOverlayBorderColor, QStringLiteral("#FFEEDDCC")),
+            valueAction(PhosphorEngineRules::ActionType::SetOverlayActiveOpacity, 0.5),
+            valueAction(PhosphorEngineRules::ActionType::SetOverlayInactiveOpacity, 0.25),
+            valueAction(PhosphorEngineRules::ActionType::SetOverlayBorderWidth, 3),
+            valueAction(PhosphorEngineRules::ActionType::SetOverlayBorderRadius, 12),
+            valueAction(PhosphorEngineRules::ActionType::SetOverlayShowZoneNumbers, false),
         };
 
         RegistryFixture f = makeRegistryFixture();
@@ -287,8 +289,8 @@ private Q_SLOTS:
     {
         const auto lockRule = [](const QString& name, PWR::Field field, const QVariant& value, bool locked) {
             PWR::RuleAction a;
-            a.type = QString(PWR::ActionType::LockContext);
-            a.params.insert(QString(PWR::ActionParam::Value), locked);
+            a.type = QString(PhosphorEngineRules::ActionType::LockContext);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), locked);
             PWR::Rule r;
             r.id = QUuid::createUuid();
             r.name = name;
@@ -318,8 +320,8 @@ private Q_SLOTS:
         // assignment-path mixed-rule inertness proof (the testMixedRule* slots
         // in test_rule_cascade_fidelity.cpp).
         PWR::RuleAction mixedLockAction;
-        mixedLockAction.type = QString(PWR::ActionType::LockContext);
-        mixedLockAction.params.insert(QString(PWR::ActionParam::Value), true);
+        mixedLockAction.type = QString(PhosphorEngineRules::ActionType::LockContext);
+        mixedLockAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), true);
         PWR::Rule mixedLock;
         mixedLock.id = QUuid::createUuid();
         mixedLock.name = QStringLiteral("mixed lock DP-4");
@@ -372,8 +374,8 @@ private Q_SLOTS:
     {
         const auto osdRule = [](const QString& name, PWR::Field field, const QVariant& value, bool enabled) {
             PWR::RuleAction a;
-            a.type = QString(PWR::ActionType::SetOsdEnabled);
-            a.params.insert(QString(PWR::ActionParam::Value), enabled);
+            a.type = QString(PhosphorEngineRules::ActionType::SetOsdEnabled);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), enabled);
             PWR::Rule r;
             r.id = QUuid::createUuid();
             r.name = name;
@@ -420,8 +422,8 @@ private Q_SLOTS:
     {
         const auto selectorRule = [](const QString& name, PWR::Field field, const QVariant& value, bool enabled) {
             PWR::RuleAction a;
-            a.type = QString(PWR::ActionType::SetDragSelectorEnabled);
-            a.params.insert(QString(PWR::ActionParam::Value), enabled);
+            a.type = QString(PhosphorEngineRules::ActionType::SetDragSelectorEnabled);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), enabled);
             PWR::Rule r;
             r.id = QUuid::createUuid();
             r.name = name;
@@ -474,8 +476,8 @@ private Q_SLOTS:
     void testContextLock_colorSchemeRuleFollowsProviderFlips()
     {
         PWR::RuleAction a;
-        a.type = QString(PWR::ActionType::LockContext);
-        a.params.insert(QString(PWR::ActionParam::Value), true);
+        a.type = QString(PhosphorEngineRules::ActionType::LockContext);
+        a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), true);
         PWR::Rule darkLock;
         darkLock.id = QUuid::createUuid();
         darkLock.name = QStringLiteral("lock in dark");
@@ -520,8 +522,8 @@ private Q_SLOTS:
     {
         const auto lockRuleAt = [](const QString& name, const QString& screenId, bool locked, int priority) {
             PWR::RuleAction a;
-            a.type = QString(PWR::ActionType::LockContext);
-            a.params.insert(QString(PWR::ActionParam::Value), locked);
+            a.type = QString(PhosphorEngineRules::ActionType::LockContext);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), locked);
             PWR::Rule r;
             r.id = QUuid::createUuid();
             r.name = name;
@@ -573,8 +575,8 @@ private Q_SLOTS:
         // A lock-only rule (Locked slot) and a separate layout-assignment rule
         // (engine/layout slots), both pinned to DP-7 (screen-only match).
         PWR::RuleAction lockAction;
-        lockAction.type = QString(PWR::ActionType::LockContext);
-        lockAction.params.insert(QString(PWR::ActionParam::Value), true);
+        lockAction.type = QString(PhosphorEngineRules::ActionType::LockContext);
+        lockAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), true);
         PWR::Rule lock;
         lock.id = QUuid::createUuid();
         lock.name = QStringLiteral("lock DP-7");
@@ -611,8 +613,8 @@ private Q_SLOTS:
         RegistryFixture f = makeRegistryFixture();
 
         PWR::RuleAction gapAction;
-        gapAction.type = QString(PWR::ActionType::SetInnerGap);
-        gapAction.params.insert(QString(PWR::ActionParam::Value), 14);
+        gapAction.type = QString(PhosphorEngineRules::ActionType::SetInnerGap);
+        gapAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 14);
         PWR::Rule tilingGap;
         tilingGap.id = QUuid::createUuid();
         tilingGap.name = QStringLiteral("Tiling inner gap");
@@ -648,8 +650,8 @@ private Q_SLOTS:
         // for a mode-agnostic call, so the rule stays inert here while still
         // firing for a caller that names a different mode.
         PWR::RuleAction negatedGapAction;
-        negatedGapAction.type = QString(PWR::ActionType::SetInnerGap);
-        negatedGapAction.params.insert(QString(PWR::ActionParam::Value), 33);
+        negatedGapAction.type = QString(PhosphorEngineRules::ActionType::SetInnerGap);
+        negatedGapAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 33);
         PWR::Rule negatedGap;
         negatedGap.id = QUuid::createUuid();
         negatedGap.name = QStringLiteral("Not-tiling inner gap");
@@ -676,8 +678,8 @@ private Q_SLOTS:
         // scrolling asker and stays inert for tiling — the third engine's
         // gap provider resolves with the "scrolling" token.
         PWR::RuleAction scrollGapAction;
-        scrollGapAction.type = QString(PWR::ActionType::SetInnerGap);
-        scrollGapAction.params.insert(QString(PWR::ActionParam::Value), 8);
+        scrollGapAction.type = QString(PhosphorEngineRules::ActionType::SetInnerGap);
+        scrollGapAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 8);
         PWR::Rule scrollGap;
         scrollGap.id = QUuid::createUuid();
         scrollGap.name = QStringLiteral("Scrolling inner gap");
@@ -701,8 +703,8 @@ private Q_SLOTS:
         // scrolling-pinned gap rule in the SAME rule set must each fire only
         // for their own mode token.
         PWR::RuleAction tilingGapAction2;
-        tilingGapAction2.type = QString(PWR::ActionType::SetInnerGap);
-        tilingGapAction2.params.insert(QString(PWR::ActionParam::Value), 14);
+        tilingGapAction2.type = QString(PhosphorEngineRules::ActionType::SetInnerGap);
+        tilingGapAction2.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 14);
         PWR::Rule tilingGap2;
         tilingGap2.id = QUuid::createUuid();
         tilingGap2.name = QStringLiteral("Tiling inner gap");
@@ -739,8 +741,8 @@ private Q_SLOTS:
         // A `none{AppId == firefox}` gap rule: without the guard it gaps every
         // context (the absent AppId leaf is false, so the None matches).
         PWR::RuleAction gapAction;
-        gapAction.type = QString(PWR::ActionType::SetInnerGap);
-        gapAction.params.insert(QString(PWR::ActionParam::Value), 44);
+        gapAction.type = QString(PhosphorEngineRules::ActionType::SetInnerGap);
+        gapAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 44);
         PWR::Rule negatedApp;
         negatedApp.id = QUuid::createUuid();
         negatedApp.name = QStringLiteral("Gap everywhere except firefox");
@@ -759,8 +761,8 @@ private Q_SLOTS:
         // Same shape on the LOCK resolver, whose spurious match would lock
         // every context.
         PWR::RuleAction lockAction;
-        lockAction.type = QString(PWR::ActionType::LockContext);
-        lockAction.params.insert(QString(PWR::ActionParam::Value), true);
+        lockAction.type = QString(PhosphorEngineRules::ActionType::LockContext);
+        lockAction.params.insert(QString(PhosphorEngineRules::ActionParam::Value), true);
         PWR::Rule negatedLock = negatedApp;
         negatedLock.id = QUuid::createUuid();
         negatedLock.actions = {lockAction};
@@ -834,7 +836,7 @@ private Q_SLOTS:
         const auto intGapAction = [](QLatin1StringView type, int value) {
             PWR::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PWR::ActionParam::Value), value);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), value);
             return a;
         };
 
@@ -849,8 +851,8 @@ private Q_SLOTS:
         perMode.priority = 500; // the per-mode rule's priority — deliberately higher
         perMode.match =
             PWR::MatchExpression::makeLeaf(PWR::Field::Mode, PWR::Operator::Equals, QStringLiteral("tiling"));
-        perMode.actions = {intGapAction(PWR::ActionType::SetInnerGap, 14),
-                           intGapAction(PWR::ActionType::SetOuterGap, 30)};
+        perMode.actions = {intGapAction(PhosphorEngineRules::ActionType::SetInnerGap, 14),
+                           intGapAction(PhosphorEngineRules::ActionType::SetOuterGap, 30)};
 
         // Per-monitor override for DP-1: lower raw priority, carries ONLY inner gap.
         PWR::Rule perScreen;
@@ -860,7 +862,7 @@ private Q_SLOTS:
         perScreen.priority = 300; // the per-monitor rule's priority — deliberately lower
         perScreen.match =
             PWR::MatchExpression::makeLeaf(PWR::Field::ScreenId, PWR::Operator::Equals, QStringLiteral("DP-1"));
-        perScreen.actions = {intGapAction(PWR::ActionType::SetInnerGap, 20)};
+        perScreen.actions = {intGapAction(PhosphorEngineRules::ActionType::SetInnerGap, 20)};
 
         QVERIFY(f.store->setAllRules({perMode, perScreen}));
 
@@ -907,26 +909,28 @@ private Q_SLOTS:
         const auto valueAction = [](QLatin1StringView type, const QJsonValue& value) {
             PWR::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PWR::ActionParam::Value), value);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), value);
             return a;
         };
 
         RegistryFixture f = makeRegistryFixture();
         PWR::RuleAction shader;
-        shader.type = QString(PWR::ActionType::OverrideOverlayShader);
-        shader.params.insert(QString(PWR::ActionParam::EffectId), QStringLiteral("night-glow"));
+        shader.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayShader);
+        shader.params.insert(QString(PhosphorEngineRules::ActionParam::EffectId), QStringLiteral("night-glow"));
         // A dark-scoped SNAPPING LAYOUT rule, so the assignment cache (whose
         // key carries the scheme token in its own "twc:|or:|sz:|cs:" composite
         // rather than through contextCacheKeyToken) is exercised too.
         PWR::RuleAction darkLayout;
-        darkLayout.type = QString(PWR::ActionType::SetSnappingLayout);
-        darkLayout.params.insert(QString(PWR::ActionParam::LayoutId), QStringLiteral("{dark-layout}"));
+        darkLayout.type = QString(PhosphorEngineRules::ActionType::SetSnappingLayout);
+        darkLayout.params.insert(QString(PhosphorEngineRules::ActionParam::LayoutId), QStringLiteral("{dark-layout}"));
 
         QVERIFY(f.store->setAllRules({
-            darkRule(QStringLiteral("dark gap"), {valueAction(PWR::ActionType::SetInnerGap, 21)}),
-            darkRule(QStringLiteral("dark osd"), {valueAction(PWR::ActionType::SetOsdEnabled, false)}),
-            darkRule(QStringLiteral("dark selector"), {valueAction(PWR::ActionType::SetDragSelectorEnabled, false)}),
-            darkRule(QStringLiteral("dark default"), {valueAction(PWR::ActionType::DefaultLayoutAssignment, false)}),
+            darkRule(QStringLiteral("dark gap"), {valueAction(PhosphorEngineRules::ActionType::SetInnerGap, 21)}),
+            darkRule(QStringLiteral("dark osd"), {valueAction(PhosphorEngineRules::ActionType::SetOsdEnabled, false)}),
+            darkRule(QStringLiteral("dark selector"),
+                     {valueAction(PhosphorEngineRules::ActionType::SetDragSelectorEnabled, false)}),
+            darkRule(QStringLiteral("dark default"),
+                     {valueAction(PhosphorEngineRules::ActionType::DefaultLayoutAssignment, false)}),
             darkRule(QStringLiteral("dark overlay"), {shader}),
             darkRule(QStringLiteral("dark layout"), {darkLayout}),
         }));
@@ -994,7 +998,7 @@ private:
         const auto boolAction = [&actionType](bool enabled) {
             PWR::RuleAction a;
             a.type = QString(actionType);
-            a.params.insert(QString(PWR::ActionParam::Value), enabled);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), enabled);
             return a;
         };
         const auto negatedRule = [&boolAction](const QString& name, PWR::Field field, const QVariant& value) {
@@ -1060,7 +1064,7 @@ private:
 private Q_SLOTS:
     void testContextOsd_structuralExclusionsAndPriority()
     {
-        runContextBoolStructuralContract(PWR::ActionType::SetOsdEnabled,
+        runContextBoolStructuralContract(PhosphorEngineRules::ActionType::SetOsdEnabled,
                                          [](RegistryFixture& f, const QString& screenId) {
                                              return f.registry->resolveContextOsdEnabled(screenId, 0, QString());
                                          });
@@ -1069,7 +1073,7 @@ private Q_SLOTS:
     void testContextDragSelector_structuralExclusionsAndPriority()
     {
         runContextBoolStructuralContract(
-            PWR::ActionType::SetDragSelectorEnabled, [](RegistryFixture& f, const QString& screenId) {
+            PhosphorEngineRules::ActionType::SetDragSelectorEnabled, [](RegistryFixture& f, const QString& screenId) {
                 return f.registry->resolveContextDragSelectorEnabled(screenId, 0, QString());
             });
     }
@@ -1087,7 +1091,7 @@ private Q_SLOTS:
 
         // A high-priority context Exclude on DP-1, carrying no context slot.
         PWR::RuleAction excludeAction;
-        excludeAction.type = QString(PWR::ActionType::Exclude);
+        excludeAction.type = QString(PhosphorEngineRules::ActionType::Exclude);
         PWR::Rule exclude;
         exclude.id = QUuid::createUuid();
         exclude.name = QStringLiteral("exclude on DP-1");
@@ -1110,17 +1114,17 @@ private Q_SLOTS:
         };
 
         PWR::RuleAction shader;
-        shader.type = QString(PWR::ActionType::OverrideOverlayShader);
-        shader.params.insert(QString(PWR::ActionParam::EffectId), QStringLiteral("plasma-glow"));
+        shader.type = QString(PhosphorEngineRules::ActionType::OverrideOverlayShader);
+        shader.params.insert(QString(PhosphorEngineRules::ActionParam::EffectId), QStringLiteral("plasma-glow"));
         PWR::RuleAction maxWindows;
-        maxWindows.type = QString(PWR::ActionType::SetMaxWindows);
-        maxWindows.params.insert(QString(PWR::ActionParam::Value), 4);
+        maxWindows.type = QString(PhosphorEngineRules::ActionType::SetMaxWindows);
+        maxWindows.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 4);
         PWR::RuleAction smartGaps;
-        smartGaps.type = QString(PWR::ActionType::SetScrollSmartGaps);
-        smartGaps.params.insert(QString(PWR::ActionParam::Value), true);
+        smartGaps.type = QString(PhosphorEngineRules::ActionType::SetScrollSmartGaps);
+        smartGaps.params.insert(QString(PhosphorEngineRules::ActionParam::Value), true);
         PWR::RuleAction innerGap;
-        innerGap.type = QString(PWR::ActionType::SetInnerGap);
-        innerGap.params.insert(QString(PWR::ActionParam::Value), 17);
+        innerGap.type = QString(PhosphorEngineRules::ActionType::SetInnerGap);
+        innerGap.params.insert(QString(PhosphorEngineRules::ActionParam::Value), 17);
 
         QVERIFY(f.store->setAllRules({
             exclude,
@@ -1171,7 +1175,7 @@ private Q_SLOTS:
         const auto paramRule = [](const QString& name, QLatin1StringView type, const QJsonValue& value) {
             PWR::RuleAction a;
             a.type = QString(type);
-            a.params.insert(QString(PWR::ActionParam::Value), value);
+            a.params.insert(QString(PhosphorEngineRules::ActionParam::Value), value);
             PWR::Rule r;
             r.id = QUuid::createUuid();
             r.name = name;
@@ -1187,8 +1191,10 @@ private Q_SLOTS:
 
         // A string payload leaves every slot unset (config wins).
         QVERIFY(f.store->setAllRules({
-            paramRule(QStringLiteral("bad max"), PWR::ActionType::SetMaxWindows, QStringLiteral("four")),
-            paramRule(QStringLiteral("bad ratio"), PWR::ActionType::SetSplitRatio, QStringLiteral("half")),
+            paramRule(QStringLiteral("bad max"), PhosphorEngineRules::ActionType::SetMaxWindows,
+                      QStringLiteral("four")),
+            paramRule(QStringLiteral("bad ratio"), PhosphorEngineRules::ActionType::SetSplitRatio,
+                      QStringLiteral("half")),
         }));
         const PhosphorZones::ContextTilingParams bad =
             f.registry->resolveContextTilingParams(QStringLiteral("DP-1"), 0, QString());
@@ -1201,7 +1207,8 @@ private Q_SLOTS:
         // non-integral payload ("reject rather than silently truncating a
         // hand-edited fractional count"), so a resolver that rounded would
         // resolve a count the store would never have admitted.
-        QVERIFY(f.store->setAllRules({paramRule(QStringLiteral("frac max"), PWR::ActionType::SetMaxWindows, 3.5)}));
+        QVERIFY(f.store->setAllRules(
+            {paramRule(QStringLiteral("frac max"), PhosphorEngineRules::ActionType::SetMaxWindows, 3.5)}));
         const PhosphorZones::ContextTilingParams frac =
             f.registry->resolveContextTilingParams(QStringLiteral("DP-1"), 0, QString());
         QVERIFY2(!frac.maxWindows.has_value(),
@@ -1209,8 +1216,8 @@ private Q_SLOTS:
 
         // Positive control: a well-formed payload still resolves.
         QVERIFY(f.store->setAllRules({
-            paramRule(QStringLiteral("good max"), PWR::ActionType::SetMaxWindows, 5),
-            paramRule(QStringLiteral("good ratio"), PWR::ActionType::SetSplitRatio, 0.6),
+            paramRule(QStringLiteral("good max"), PhosphorEngineRules::ActionType::SetMaxWindows, 5),
+            paramRule(QStringLiteral("good ratio"), PhosphorEngineRules::ActionType::SetSplitRatio, 0.6),
         }));
         const PhosphorZones::ContextTilingParams good =
             f.registry->resolveContextTilingParams(QStringLiteral("DP-1"), 0, QString());

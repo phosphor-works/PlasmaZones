@@ -367,6 +367,9 @@ target_link_libraries(kwin_effect_plasmazones PRIVATE
     # there is exactly one match-code implementation (GPL->LGPL link is
     # fine).
     PhosphorRules::PhosphorRules
+    # The rule action vocabulary, which the effect registers at its
+    # construction, and the exclusion slicers.
+    PhosphorEngineRules::PhosphorEngineRules
     # ShaderIncludeResolver: kwin-effect resolves `#include` directives
     # in animation shader source so the canonical header inlines before
     # the `#define PHOSPHOR_KWIN` injection selects its default-block

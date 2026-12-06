@@ -180,6 +180,7 @@ fkeep-placement-tile fkeep-placement.sh 1 US PZ_FKEEP_MODE=tile
 fkeep-placement-scroll fkeep-placement.sh 1 US PZ_FKEEP_MODE=scroll
 fkeep-placement-restart fkeep-placement.sh 1 US PZ_FKEEP_MODE=restart
 fkeep-placement-resnap fkeep-placement.sh 1 US PZ_FKEEP_MODE=resnap
+frules-vocabulary frules-vocabulary.sh 1 -
 funtiled-nudge-snap funtiled-nudge.sh 1 US PZ_FNUDGE_MODE=snap
 funtiled-nudge-supersede funtiled-nudge.sh 1 US PZ_FNUDGE_MODE=supersede
 funtiled-nudge-minimized funtiled-nudge.sh 1 US PZ_FNUDGE_MODE=minimized

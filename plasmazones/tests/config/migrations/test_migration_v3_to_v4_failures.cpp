@@ -42,14 +42,14 @@
 #include <PhosphorEngineRuntime/ConfigMigration.h>
 #include "helpers/IsolatedConfigGuard.h"
 
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/RuleSet.h>
 
 #include "MigrationV3V4Fixture.h"
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
-namespace CRB = PhosphorRules::ContextRuleBridge;
+namespace CRB = PhosphorEngineRules::ContextRuleBridge;
 
 class TestMigrationV3ToV4Failures : public QObject, public MigrationV3V4Fixture
 {
@@ -153,7 +153,7 @@ private Q_SLOTS:
         const PhosphorRules::Rule userRule =
             CRB::makeDisableRule(QStringLiteral("User-authored · DP-9"), QStringLiteral("DP-9"),
                                  /*virtualDesktop=*/0, QString(), QStringLiteral("snapping"),
-                                 PhosphorRules::ContextRuleBridge::kContextBandBase);
+                                 PhosphorEngineRules::ContextRuleBridge::kContextBandBase);
         const QUuid userRuleId = userRule.id;
         QVERIFY(setWithUserRule->addRule(userRule));
         QVERIFY(setWithUserRule->saveToFile(ConfigDefaults::rulesFilePath()));

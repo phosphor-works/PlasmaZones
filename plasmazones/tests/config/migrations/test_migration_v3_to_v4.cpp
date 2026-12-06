@@ -56,8 +56,8 @@
 #include <PhosphorEngineRuntime/ConfigMigration.h>
 #include "helpers/IsolatedConfigGuard.h"
 
-#include <PhosphorRules/ContextRuleBridge.h>
-#include <PhosphorRules/ExclusionRules.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ExclusionRules.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleAction.h>
@@ -68,7 +68,7 @@
 
 using namespace PlasmaZones;
 using PlasmaZones::TestHelpers::IsolatedConfigGuard;
-namespace CRB = PhosphorRules::ContextRuleBridge;
+namespace CRB = PhosphorEngineRules::ContextRuleBridge;
 
 class TestMigrationV3ToV4 : public QObject, public MigrationV3V4Fixture
 {
@@ -575,7 +575,7 @@ private Q_SLOTS:
         });
         QVERIFY(snapDesktop != disabled.cend());
         QCOMPARE(snapDesktop->value(QStringLiteral("priority")).toInt(),
-                 PhosphorRules::ContextRuleBridge::kContextBandBase);
+                 PhosphorEngineRules::ContextRuleBridge::kContextBandBase);
 
         // The "DP-1/act-uuid-7" AutotileDisabledActivities entry pins screen +
         // activity — also seeded at the band base (300).
@@ -585,7 +585,7 @@ private Q_SLOTS:
         });
         QVERIFY(autotileActivity != disabled.cend());
         QCOMPARE(autotileActivity->value(QStringLiteral("priority")).toInt(),
-                 PhosphorRules::ContextRuleBridge::kContextBandBase);
+                 PhosphorEngineRules::ContextRuleBridge::kContextBandBase);
 
         // A screen-only monitor disable sits at the band base (300) too.
         const auto snapMonitor = std::find_if(disabled.cbegin(), disabled.cend(), [&](const QJsonObject& r) {
@@ -594,7 +594,7 @@ private Q_SLOTS:
         });
         QVERIFY(snapMonitor != disabled.cend());
         QCOMPARE(snapMonitor->value(QStringLiteral("priority")).toInt(),
-                 PhosphorRules::ContextRuleBridge::kContextBandBase);
+                 PhosphorEngineRules::ContextRuleBridge::kContextBandBase);
 
         // Tie the migration's OUTPUT to the bridge's identity derivation.
         // Asserting that makeDisableRule returns the priority it was handed

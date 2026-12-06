@@ -34,8 +34,8 @@ namespace PlasmaZones {
 inline constexpr QLatin1String PlacementHostId{"plasmazones"};
 
 /// Ready this process as a PlasmaZones host: its app directory name, the surface
-/// packs' data subdirectory, and the settings PlasmaZones adds to the engine's (HostSettings, installed as the
-/// HostSettingsExtension). Call at the top of main(), before anything reads a
+/// packs' data subdirectory, the settings PlasmaZones adds to the engine's (HostSettings, installed as the
+/// HostSettingsExtension), and the rule vocabulary. Call at the top of main(), before anything reads a
 /// path or builds a Settings: a store built without the extension deletes
 /// PlasmaZones' own keys as undeclared on its next save.
 PLASMAZONES_EXPORT void initPlasmaZonesHost();

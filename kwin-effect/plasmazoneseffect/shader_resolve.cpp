@@ -29,6 +29,9 @@
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleEvaluator.h>
 #include <PhosphorRules/WindowQuery.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionSlots.h>
+#include <PhosphorEngineRules/LiveEffect.h>
 
 #include <QColor>
 #include <QJsonArray>
@@ -47,41 +50,41 @@ namespace PlasmaZones {
 // an out-of-range slot instead of clamping it, so a raised slider ceiling with
 // a stale rule bound would make the widest values authorable in settings vanish
 // from any rule that carried them.
-static_assert(PhosphorRules::MaxBorderWidth == PhosphorCompositor::DecorationDefaults::BorderWidthMax,
+static_assert(PhosphorEngineRules::MaxBorderWidth == PhosphorCompositor::DecorationDefaults::BorderWidthMax,
               "Rule border-width ceiling and the window-decoration slider ceiling must match");
-static_assert(PhosphorRules::MaxBorderRadius == PhosphorCompositor::DecorationDefaults::BorderRadiusMax,
+static_assert(PhosphorEngineRules::MaxBorderRadius == PhosphorCompositor::DecorationDefaults::BorderRadiusMax,
               "Rule border-radius ceiling and the window-decoration slider ceiling must match");
 // Same reasoning for the per-event animation duration override: the rule layer
 // publishes these as the editor's spin-box range, and resolveAnimationTiming
 // below qBounds an incoming value to the PhosphorAnimation limits. If the two
 // drifted apart the editor would offer durations the effect quietly rewrote.
-static_assert(PhosphorRules::MinAnimationDurationMs == PhosphorAnimation::Limits::MinAnimationDurationMs,
+static_assert(PhosphorEngineRules::MinAnimationDurationMs == PhosphorAnimation::Limits::MinAnimationDurationMs,
               "Rule animation-duration floor and the animation limit must match");
-static_assert(PhosphorRules::MaxAnimationDurationMs == PhosphorAnimation::Limits::MaxAnimationDurationMs,
+static_assert(PhosphorEngineRules::MaxAnimationDurationMs == PhosphorAnimation::Limits::MaxAnimationDurationMs,
               "Rule animation-duration ceiling and the animation limit must match");
 
 namespace {
 
 // OverrideAnimation* action param keys consumed by the resolvers below come
-// from the shared PhosphorRules::ActionParam vocabulary so the resolver,
-// the action-registry validators in ruleaction_builtins_*.cpp, the rule-editor UI, and
+// from the shared PhosphorEngineRules::ActionParam vocabulary so the resolver,
+// the action-registry validators in phosphor-engine-rules descriptors_*.cpp, the rule-editor UI, and
 // the v3→v4 migration in configmigration.cpp::buildAnimationAppRule all read
 // from one source of truth. A future rename of any of these wire keys flows
 // to every consumer in a single edit.
-namespace ActionParam = PhosphorRules::ActionParam;
+namespace ActionParam = PhosphorEngineRules::ActionParam;
 
 /// The event-scoped shader slot id for @p eventPath. Concatenation through
 /// the `QLatin1StringView + QString` overload allocates a single QString
 /// directly rather than materialising the prefix into its own QString first.
 QString shaderSlotFor(const QString& eventPath)
 {
-    return PhosphorRules::ActionSlot::AnimShaderPrefix + eventPath;
+    return PhosphorEngineRules::ActionSlot::AnimShaderPrefix + eventPath;
 }
 
 /// The event-scoped timing slot id for @p eventPath.
 QString timingSlotFor(const QString& eventPath)
 {
-    return PhosphorRules::ActionSlot::AnimTimingPrefix + eventPath;
+    return PhosphorEngineRules::ActionSlot::AnimTimingPrefix + eventPath;
 }
 
 /// The event-scoped curve-override slot id for @p eventPath. Curve and timing
@@ -89,7 +92,7 @@ QString timingSlotFor(const QString& eventPath)
 /// other so the user can change just the easing or just the duration.
 QString curveSlotFor(const QString& eventPath)
 {
-    return PhosphorRules::ActionSlot::AnimCurvePrefix + eventPath;
+    return PhosphorEngineRules::ActionSlot::AnimCurvePrefix + eventPath;
 }
 
 } // namespace
@@ -231,7 +234,7 @@ std::optional<qreal> resolveWindowOpacity(const PhosphorRules::ResolvedActions& 
     // out of the per-paint hot path so each `resolveWindowOpacity` call
     // reuses the same heap allocation. `static const` is thread-safe under
     // C++11+ [stmt.dcl] without further synchronisation.
-    static const QString kOpacitySlot = QString(PhosphorRules::ActionSlot::Opacity);
+    static const QString kOpacitySlot = QString(PhosphorEngineRules::ActionSlot::Opacity);
     const auto action = resolved.slot(kOpacitySlot);
     if (!action) {
         return std::nullopt;
@@ -256,7 +259,7 @@ std::optional<qreal> resolveWindowOpacity(const PhosphorRules::ResolvedActions& 
     // returns 0.0 for any non-Double JSON type. A `"value": "0.5"`
     // payload would pass the canConvert gate but `raw.toDouble()` would
     // return 0.0, silently rendering the window completely invisible.
-    const QJsonValue raw = action->params.value(PhosphorRules::ActionParam::Value);
+    const QJsonValue raw = action->params.value(PhosphorEngineRules::ActionParam::Value);
     if (raw.isNull() || raw.isUndefined()) {
         return std::nullopt;
     }
@@ -293,15 +296,15 @@ std::optional<ResolvedWindowAppearance> resolveWindowAppearance(const PhosphorRu
         if (!action) {
             return std::nullopt;
         }
-        const QJsonValue v = action->params.value(PhosphorRules::ActionParam::Value);
+        const QJsonValue v = action->params.value(PhosphorEngineRules::ActionParam::Value);
         if (!v.isBool()) {
             return std::nullopt;
         }
         return v.toBool();
     };
-    // Upper bounds are the SHARED PhosphorRules::MaxBorderWidth / MaxBorderRadius
+    // Upper bounds are the SHARED PhosphorEngineRules::MaxBorderWidth / MaxBorderRadius
     // constants that the load-time descriptor validators
-    // (ruleaction_builtins_appearance.cpp) also use, so this consumer
+    // (phosphor-engine-rules descriptors_appearance.cpp) also use, so this consumer
     // re-validation is genuinely symmetric — a programmatically-built /
     // hand-edited payload with width:5000 is rejected here, not drawn — and the
     // two boundaries can never silently drift. This translation unit is also
@@ -313,7 +316,7 @@ std::optional<ResolvedWindowAppearance> resolveWindowAppearance(const PhosphorRu
         if (!action) {
             return std::nullopt;
         }
-        const QJsonValue v = action->params.value(PhosphorRules::ActionParam::Value);
+        const QJsonValue v = action->params.value(PhosphorEngineRules::ActionParam::Value);
         if (!v.isDouble()) {
             return std::nullopt;
         }
@@ -335,12 +338,12 @@ std::optional<ResolvedWindowAppearance> resolveWindowAppearance(const PhosphorRu
         if (!action) {
             return std::nullopt;
         }
-        const QJsonValue v = action->params.value(PhosphorRules::ActionParam::Value);
+        const QJsonValue v = action->params.value(PhosphorEngineRules::ActionParam::Value);
         if (!v.isString()) {
             return std::nullopt;
         }
         const QString s = v.toString();
-        if (s == PhosphorRules::BorderColorToken::Accent) {
+        if (s == PhosphorEngineRules::BorderColorToken::Accent) {
             return systemColor.isValid() ? std::optional<QColor>(systemColor) : std::nullopt;
         }
         const QColor color(s);
@@ -357,7 +360,7 @@ std::optional<ResolvedWindowAppearance> resolveWindowAppearance(const PhosphorRu
         if (!action) {
             return std::nullopt;
         }
-        const QJsonValue v = action->params.value(PhosphorRules::ActionParam::Value);
+        const QJsonValue v = action->params.value(PhosphorEngineRules::ActionParam::Value);
         if (!v.isDouble()) {
             return std::nullopt;
         }
@@ -369,19 +372,19 @@ std::optional<ResolvedWindowAppearance> resolveWindowAppearance(const PhosphorRu
     };
 
     ResolvedWindowAppearance out;
-    out.hideTitleBar = boolSlot(PhosphorRules::ActionSlot::HideTitleBar);
-    out.showBorder = boolSlot(PhosphorRules::ActionSlot::BorderVisible);
-    out.borderWidth = intSlot(PhosphorRules::ActionSlot::BorderWidth, PhosphorRules::MaxBorderWidth);
-    out.borderRadius = intSlot(PhosphorRules::ActionSlot::BorderRadius, PhosphorRules::MaxBorderRadius);
-    out.activeColor = borderColorSlot(PhosphorRules::ActionSlot::BorderColorActive, accentColor);
-    out.inactiveColor = borderColorSlot(PhosphorRules::ActionSlot::BorderColorInactive, inactiveColor);
+    out.hideTitleBar = boolSlot(PhosphorEngineRules::ActionSlot::HideTitleBar);
+    out.showBorder = boolSlot(PhosphorEngineRules::ActionSlot::BorderVisible);
+    out.borderWidth = intSlot(PhosphorEngineRules::ActionSlot::BorderWidth, PhosphorEngineRules::MaxBorderWidth);
+    out.borderRadius = intSlot(PhosphorEngineRules::ActionSlot::BorderRadius, PhosphorEngineRules::MaxBorderRadius);
+    out.activeColor = borderColorSlot(PhosphorEngineRules::ActionSlot::BorderColorActive, accentColor);
+    out.inactiveColor = borderColorSlot(PhosphorEngineRules::ActionSlot::BorderColorInactive, inactiveColor);
     // Plain opacity+tint layer slots. The tint colour's accent sentinel
     // resolves to the system accent (focus-independent, so the active colour
     // is the right system fallback). `out.opacity` stays unset here — it is
     // config-only, filled by resolveEffectiveWindowAppearance.
-    out.showOpacityTint = boolSlot(PhosphorRules::ActionSlot::OpacityTintVisible);
-    out.tintStrength = unitDoubleSlot(PhosphorRules::ActionSlot::TintStrength);
-    out.tintColor = borderColorSlot(PhosphorRules::ActionSlot::TintColor, accentColor);
+    out.showOpacityTint = boolSlot(PhosphorEngineRules::ActionSlot::OpacityTintVisible);
+    out.tintStrength = unitDoubleSlot(PhosphorEngineRules::ActionSlot::TintStrength);
+    out.tintColor = borderColorSlot(PhosphorEngineRules::ActionSlot::TintColor, accentColor);
     // An omitted `inactive` mirrors the active colour, matching the retired
     // global behaviour where a window with no distinct inactive colour kept its
     // active border when unfocused.
@@ -397,7 +400,7 @@ std::optional<ResolvedWindowAppearance> resolveWindowAppearance(const PhosphorRu
 std::optional<ResolvedDecorationChain> resolveDecorationChain(const PhosphorRules::ResolvedActions& resolved)
 {
     // Constant slot id — same static-hoist rationale as resolveWindowOpacity.
-    static const QString kChainSlot = QString(PhosphorRules::ActionSlot::DecorationChain);
+    static const QString kChainSlot = QString(PhosphorEngineRules::ActionSlot::DecorationChain);
     const auto action = resolved.slot(kChainSlot);
     if (!action) {
         return std::nullopt;
@@ -409,7 +412,7 @@ std::optional<ResolvedDecorationChain> resolveDecorationChain(const PhosphorRule
     // layers, but the effect injects those ONLY for a window with no user packs,
     // and a non-empty rule chain IS user packs — so naming one here takes the
     // plain layer's place rather than stacking a second copy on top of it.
-    const QJsonValue chainVal = action->params.value(PhosphorRules::ActionParam::Chain);
+    const QJsonValue chainVal = action->params.value(PhosphorEngineRules::ActionParam::Chain);
     if (!chainVal.isArray()) {
         return std::nullopt;
     }
@@ -428,18 +431,18 @@ std::optional<ResolvedDecorationChain> resolveDecorationChain(const PhosphorRule
     // whole, including any "border" / "opacity-tint" entry: those ids are
     // ordinary packs in a rule chain, so a rule that names one must be able to
     // set its params too.
-    out.params = action->params.value(PhosphorRules::ActionParam::Params).toObject().toVariantMap();
+    out.params = action->params.value(PhosphorEngineRules::ActionParam::Params).toObject().toVariantMap();
     // Same nested shape, same reasoning: a rule chain can point one layer at a
     // preset while tuning the next by hand. Resolved against each pack by the
     // consumer, so an id belonging to another pack is inert rather than wrong.
-    out.presetIds = action->params.value(PhosphorRules::ActionParam::PresetIds).toObject().toVariantMap();
+    out.presetIds = action->params.value(PhosphorEngineRules::ActionParam::PresetIds).toObject().toVariantMap();
     return out;
 }
 
 std::optional<QString> resolveWindowLayer(const PhosphorRules::ResolvedActions& resolved)
 {
     // Constant slot id — same static-hoist rationale as resolveWindowOpacity.
-    static const QString kLayerSlot = QString(PhosphorRules::ActionSlot::WindowLayer);
+    static const QString kLayerSlot = QString(PhosphorEngineRules::ActionSlot::WindowLayer);
     const auto action = resolved.slot(kLayerSlot);
     if (!action) {
         return std::nullopt;
@@ -450,13 +453,13 @@ std::optional<QString> resolveWindowLayer(const PhosphorRules::ResolvedActions& 
     // (see the equivalent rationale in resolveWindowOpacity). An unknown token
     // must resolve to "no override", never to an implicit Normal (which would
     // clear a user's own keepAbove).
-    const QJsonValue v = action->params.value(PhosphorRules::ActionParam::Value);
+    const QJsonValue v = action->params.value(PhosphorEngineRules::ActionParam::Value);
     if (!v.isString()) {
         return std::nullopt;
     }
     const QString token = v.toString();
-    if (token != PhosphorRules::WindowLayerToken::Above && token != PhosphorRules::WindowLayerToken::Normal
-        && token != PhosphorRules::WindowLayerToken::Below) {
+    if (token != PhosphorEngineRules::WindowLayerToken::Above && token != PhosphorEngineRules::WindowLayerToken::Normal
+        && token != PhosphorEngineRules::WindowLayerToken::Below) {
         return std::nullopt;
     }
     return token;
@@ -465,7 +468,7 @@ std::optional<QString> resolveWindowLayer(const PhosphorRules::ResolvedActions& 
 std::optional<bool> resolveOpenFullscreen(const PhosphorRules::ResolvedActions& resolved)
 {
     // Constant slot id — same static-hoist rationale as resolveWindowOpacity.
-    static const QString kOpenFullscreenSlot = QString(PhosphorRules::ActionSlot::OpenFullscreen);
+    static const QString kOpenFullscreenSlot = QString(PhosphorEngineRules::ActionSlot::OpenFullscreen);
     const auto action = resolved.slot(kOpenFullscreenSlot);
     if (!action) {
         return std::nullopt;
@@ -473,7 +476,7 @@ std::optional<bool> resolveOpenFullscreen(const PhosphorRules::ResolvedActions& 
     // Strict-bool re-validation, mirroring resolveWindowLayer: a hand-edited
     // non-bool payload must resolve to "no verdict", never to an implicit
     // false (which would veto an app's own fullscreen with no rule saying so).
-    const QJsonValue v = action->params.value(PhosphorRules::ActionParam::Value);
+    const QJsonValue v = action->params.value(PhosphorEngineRules::ActionParam::Value);
     if (!v.isBool()) {
         return std::nullopt;
     }
@@ -483,7 +486,7 @@ std::optional<bool> resolveOpenFullscreen(const PhosphorRules::ResolvedActions& 
 std::optional<qreal> resolveScrollFactor(const PhosphorRules::ResolvedActions& resolved)
 {
     // Constant slot id — same static-hoist rationale as resolveWindowOpacity.
-    static const QString kScrollFactorSlot = QString(PhosphorRules::ActionSlot::ScrollFactor);
+    static const QString kScrollFactorSlot = QString(PhosphorEngineRules::ActionSlot::ScrollFactor);
     const auto action = resolved.slot(kScrollFactorSlot);
     if (!action) {
         return std::nullopt;
@@ -491,7 +494,7 @@ std::optional<qreal> resolveScrollFactor(const PhosphorRules::ResolvedActions& r
     // Reject-not-clamp against the shared bounds, mirroring the descriptor
     // validator: an out-of-range hand-edit must fall back to unscaled
     // delivery, not saturate to a 10x or 1/20th scroll.
-    const QJsonValue v = action->params.value(PhosphorRules::ActionParam::Value);
+    const QJsonValue v = action->params.value(PhosphorEngineRules::ActionParam::Value);
     if (!v.isDouble()) {
         return std::nullopt;
     }
@@ -504,7 +507,7 @@ std::optional<qreal> resolveScrollFactor(const PhosphorRules::ResolvedActions& r
     if (!std::isfinite(factor)) {
         return std::nullopt;
     }
-    if (factor < PhosphorRules::MinScrollFactor || factor > PhosphorRules::MaxScrollFactor) {
+    if (factor < PhosphorEngineRules::MinScrollFactor || factor > PhosphorEngineRules::MaxScrollFactor) {
         return std::nullopt;
     }
     return factor;
@@ -512,16 +515,16 @@ std::optional<qreal> resolveScrollFactor(const PhosphorRules::ResolvedActions& r
 
 bool resolveKeepPlacement(const PhosphorRules::ResolvedActions& resolved)
 {
-    static const QString kKeepPlacementSlot = QString(PhosphorRules::ActionSlot::KeepPlacement);
+    static const QString kKeepPlacementSlot = QString(PhosphorEngineRules::ActionSlot::KeepPlacement);
     const auto action = resolved.slot(kKeepPlacementSlot);
-    return action && action->params.value(PhosphorRules::ActionParam::Value).toBool(false);
+    return action && action->params.value(PhosphorEngineRules::ActionParam::Value).toBool(false);
 }
 
 bool ruleCarriesLiveEffectAction(const PhosphorRules::Rule& rule)
 {
     // The action walk is rule semantics and lives in phosphor-rules; this
     // supplies the half only the compositor's taxonomy can answer.
-    return PhosphorRules::ruleHasLiveEffectAction(rule.actions, [](const QString& event) {
+    return PhosphorEngineRules::ruleHasLiveEffectAction(rule.actions, [](const QString& event) {
         // An EMPTY event is unset rather than windowless, so it stays live. An
         // event this build does not know names no leg any resolver asks for, so
         // it is inert exactly like a windowless one.

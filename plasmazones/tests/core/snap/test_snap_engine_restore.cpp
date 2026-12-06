@@ -3,7 +3,7 @@
 
 #include "helpers/SnapEngineTestFixture.h"
 
-#include <PhosphorRules/ExclusionRules.h>
+#include <PhosphorEngineRules/ExclusionRules.h>
 
 /**
  * @brief SnapEngine restore-path coverage: the snap-to-empty auto-assign gate,

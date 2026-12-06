@@ -20,8 +20,8 @@
 
 #include <PhosphorIdentity/VirtualScreenId.h>
 #include <PhosphorLayoutApi/LayoutId.h>
-#include <PhosphorRules/ActionParams.h>
-#include <PhosphorRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ContextRuleBridge.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
@@ -29,6 +29,7 @@
 #include <PhosphorRules/RuleSet.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/WindowQuery.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorZones/AssignmentEntry.h>
 #include <PhosphorZones/LayoutRegistry.h>
 
@@ -47,7 +48,7 @@ namespace PlasmaZones {
 
 namespace {
 
-namespace ActionType = PhosphorRules::ActionType;
+namespace ActionType = PhosphorEngineRules::ActionType;
 using PhosphorRules::Field;
 using PhosphorRules::MatchExpression;
 using PhosphorRules::Rule;
@@ -400,7 +401,7 @@ QVariantList RuleController::monitorOverview(const QVariantList& screens, const 
                 // The winner's value decides: a higher-priority value:false
                 // rule reports unlocked even when a lower one says lock, as
                 // resolveContextLocked does.
-                const QJsonValue value = a.params.value(PhosphorRules::ActionParam::Value);
+                const QJsonValue value = a.params.value(PhosphorEngineRules::ActionParam::Value);
                 if (a.type == ActionType::LockContext && value.isBool()) {
                     locked = value.toBool();
                     break;
@@ -459,9 +460,9 @@ QVariantList RuleController::monitorOverview(const QVariantList& screens, const 
                 continue;
             }
             ++ruleCount;
-            const auto disableMode = PhosphorRules::ContextRuleBridge::disableRuleMode(rule);
+            const auto disableMode = PhosphorEngineRules::ContextRuleBridge::disableRuleMode(rule);
             if (holdsForScreen && disableMode.has_value()
-                && PhosphorRules::ContextRuleBridge::matchIsExactContextBase(rule.match)) {
+                && PhosphorEngineRules::ContextRuleBridge::matchIsExactContextBase(rule.match)) {
                 disabledEngineModes.insert(*disableMode);
             }
         }

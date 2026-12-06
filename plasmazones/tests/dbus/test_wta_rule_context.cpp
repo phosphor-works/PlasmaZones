@@ -39,6 +39,8 @@
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/RuleSet.h>
 #include <PhosphorRules/RuleStore.h>
+#include <PhosphorEngineRules/ActionParams.h>
+#include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include "helpers/IsolatedConfigGuard.h"
 #include "helpers/LayoutRegistryTestHelpers.h"
@@ -184,8 +186,8 @@ private:
     static PhosphorRules::RuleAction snapTo(int ordinal)
     {
         PhosphorRules::RuleAction action;
-        action.type = QString(PhosphorRules::ActionType::SnapToZone);
-        action.params.insert(QString(PhosphorRules::ActionParam::Zones), QJsonArray{ordinal});
+        action.type = QString(PhosphorEngineRules::ActionType::SnapToZone);
+        action.params.insert(QString(PhosphorEngineRules::ActionParam::Zones), QJsonArray{ordinal});
         return action;
     }
 
@@ -213,6 +215,7 @@ private Q_SLOTS:
         m_layoutManager->assignLayout(m_screenId, perOutputDesktop, QString(), m_testLayout);
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{1});
@@ -234,6 +237,7 @@ private Q_SLOTS:
     void testPlacementZonesByRule_zoneNames_carriedIntoDirective()
     {
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{});
@@ -263,6 +267,7 @@ private Q_SLOTS:
         m_layoutManager->assignLayout(m_screenId, perOutputDesktop, QString(), other);
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{1});
@@ -290,6 +295,7 @@ private Q_SLOTS:
                  QStringLiteral("autotile:bsp"));
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{1});
@@ -322,6 +328,7 @@ private Q_SLOTS:
         m_layoutManager->assignLayout(m_screenId, perOutputDesktop, QString(), m_testLayout);
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction floatAction;
         floatAction.type = QString(ActionType::Float);
         QVERIFY(
@@ -352,6 +359,7 @@ private Q_SLOTS:
     void testShouldFloatByRule_unresolvableScreen_negatedLeafHeldOut()
     {
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction floatAction;
         floatAction.type = QString(ActionType::Float);
         // The "is not" shape a user authors: a None (NOT-any) node over an
@@ -390,6 +398,7 @@ private Q_SLOTS:
         });
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{2});
@@ -412,6 +421,7 @@ private Q_SLOTS:
         });
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{2});
@@ -436,6 +446,7 @@ private Q_SLOTS:
         setPixelSize(QSize(5120, 1440));
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         QVERIFY(installRule(
             QStringLiteral("inst20"), QStringLiteral("wideapp"),
             MatchExpression::makeLeaf(Field::ScreenAspectRatio, Operator::Equals, QStringLiteral("32:9")), snapTo(3)));
@@ -452,6 +463,7 @@ private Q_SLOTS:
         setPixelSize(QSize(2560, 1440));
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         QVERIFY(installRule(
             QStringLiteral("inst21"), QStringLiteral("wideapp"),
             MatchExpression::makeLeaf(Field::ScreenAspectRatio, Operator::Equals, QStringLiteral("32:9")), snapTo(3)));
@@ -466,6 +478,7 @@ private Q_SLOTS:
         setPixelSize(QSize(5120, 1440));
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         QVERIFY(installRule(QStringLiteral("inst22"), QStringLiteral("wideapp"),
                             MatchExpression::makeLeaf(Field::ScreenWidth, Operator::GreaterThan, 3000), snapTo(2)));
 
@@ -480,6 +493,7 @@ private Q_SLOTS:
         setPixelSize(QSize(2560, 1440));
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         QVERIFY(installRule(QStringLiteral("inst23"), QStringLiteral("wideapp"),
                             MatchExpression::makeLeaf(Field::ScreenWidth, Operator::GreaterThan, 3000), snapTo(2)));
 
@@ -497,6 +511,7 @@ private Q_SLOTS:
     void testShouldFloatByRule_unknownShape_negatedSizeLeafHeldOut()
     {
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction floatAction;
         floatAction.type = QString(ActionType::Float);
         QVERIFY(installRule(
@@ -520,6 +535,7 @@ private Q_SLOTS:
     void testShouldFloatByRule_unknownShape_negatedAspectLeafHeldOut()
     {
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleAction floatAction;
         floatAction.type = QString(ActionType::Float);
         QVERIFY(installRule(QStringLiteral("inst25"), QStringLiteral("aspectapp"),
@@ -542,6 +558,7 @@ private Q_SLOTS:
         setPixelSize(QSize(1440, 2560));
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         QVERIFY(installRule(
             QStringLiteral("inst26"), QStringLiteral("rotateapp"),
             MatchExpression::makeLeaf(Field::ScreenOrientation, Operator::Equals, QStringLiteral("portrait")),
@@ -580,6 +597,7 @@ private Q_SLOTS:
                                  QString(), 0, 0, QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleSet excludeSet;
         Rule rule;
         rule.id = QUuid::createUuid();
@@ -626,6 +644,7 @@ private Q_SLOTS:
                                  0, 0, QString(), 0, QVariantMap());
 
         using namespace PhosphorRules;
+        using namespace PhosphorEngineRules;
         RuleSet excludeSet;
         Rule rule;
         rule.id = QUuid::createUuid();
