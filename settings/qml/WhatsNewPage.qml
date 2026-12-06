@@ -20,6 +20,12 @@ import org.kde.kirigami as Kirigami
  * history, not about whichever release happened to be selected when it was
  * typed.
  *
+ * A release can also carry release notes: paragraphs of prose. Each view
+ * shows the notes above the highlights, and an announcement in a frame of
+ * its own, so that it is the first thing the user reads. The digest shows the
+ * notes of every release that the user has not seen. A search finds the notes
+ * too, and a kind filter hides them, because a note has no kind of change.
+ *
  * Both panes are ListViews over flat row arrays, so the delegate count stays
  * proportional to what is on screen even when a bare "Fixed" filter matches
  * 305 highlights.
@@ -43,8 +49,9 @@ Kirigami.Dialog {
     readonly property int unseenCount: root.whatsNew.unseenReleaseCount
     readonly property string baselineVersion: root.whatsNew.baselineVersion
 
-    // Live filter state. `query` matches highlight text and version strings,
-    // `kindFilter` is "" (all) or one of the three highlight kinds.
+    // Live filter state. `query` matches highlight text, note text and
+    // version strings, `kindFilter` is "" (all) or one of the three highlight
+    // kinds.
     property string query: ""
     property string kindFilter: ""
 
@@ -72,6 +79,7 @@ Kirigami.Dialog {
         const q = root.query.toLowerCase();
         const kind = root.kindFilter;
         let perRelease = [];
+        let notesPerRelease = [];
         let total = 0;
         for (let i = 0; i < root.entries.length; ++i) {
             const release = root.entries[i];
@@ -87,11 +95,23 @@ Kirigami.Dialog {
                     continue;
                 hits.push(h);
             }
+            // A note has no kind of change, so a kind filter hides every
+            // note. A query keeps the notes whose title or text holds it.
+            let noteHits = [];
+            const notes = release.notes;
+            for (let n = 0; n < notes.length && kind === ""; ++n) {
+                const note = notes[n];
+                if (q !== "" && !versionMatches && !root.noteMatches(note, q))
+                    continue;
+                noteHits.push(note);
+            }
             perRelease.push(hits);
-            total += hits.length;
+            notesPerRelease.push(noteHits);
+            total += hits.length + noteHits.length;
         }
         return {
             "perRelease": perRelease,
+            "notesPerRelease": notesPerRelease,
             "total": total
         };
     }
@@ -138,6 +158,35 @@ Kirigami.Dialog {
         return root.filterResult.perRelease[index];
     }
 
+    /// The release notes of the release at `index` that pass the current
+    /// filter. The loader puts the announcements first.
+    function filteredNotes(index) {
+        return root.filterResult.notesPerRelease[index];
+    }
+
+    /// Whether the title or a paragraph of `note` holds `q`, which is in
+    /// lower case.
+    function noteMatches(note, q) {
+        if (note.title.toLowerCase().indexOf(q) !== -1)
+            return true;
+        for (let p = 0; p < note.paragraphs.length; ++p)
+            if (note.paragraphs[p].toLowerCase().indexOf(q) !== -1)
+                return true;
+        return false;
+    }
+
+    /// The pane row of one release note. `version` names the release in the
+    /// digest, which mixes the notes of several releases, and is "" elsewhere.
+    function noteRow(note, version) {
+        return {
+            "type": "note",
+            "kind": note.kind,
+            "title": note.title,
+            "paragraphs": note.paragraphs,
+            "version": version
+        };
+    }
+
     /// Rail rows, as a flat array so one ListView renders headers and
     /// releases together. The series structure survives filtering: a series
     /// with matches force-expands and one without drops out entirely, so the
@@ -163,7 +212,7 @@ Kirigami.Dialog {
         let bySeries = {};
         for (let i = 0; i < root.entries.length; ++i) {
             const release = root.entries[i];
-            const hits = root.filteredHighlights(i).length;
+            const hits = root.filteredHighlights(i).length + root.filteredNotes(i).length;
             if (filtering && hits === 0)
                 continue;
             if (bySeries[release.series] === undefined) {
@@ -252,8 +301,26 @@ Kirigami.Dialog {
         return groups;
     }
 
+    /// The release notes of the releases the user has not seen yet, newest
+    /// release first: the announcements of every such release, then the other
+    /// notes. An announcement is the most important text of the digest, so it
+    /// never waits below the notes of a newer release.
+    function digestNotes() {
+        let announcements = [];
+        let others = [];
+        for (let i = 0; i < root.entries.length; ++i) {
+            const release = root.entries[i];
+            if (!release.unseen)
+                continue;
+            const notes = root.filteredNotes(i);
+            for (let n = 0; n < notes.length; ++n)
+                (notes[n].kind === "announcement" ? announcements : others).push(root.noteRow(notes[n], release.version));
+        }
+        return announcements.concat(others);
+    }
+
     /// The reading pane's rows, flattened for the ListView. All three views
-    /// share one row vocabulary: title, kind, release, item, empty.
+    /// share one row vocabulary: title, note, kind, release, item, empty.
     function paneRows() {
         if (root.selectedIndex === root.resultsIndex)
             return root.resultRows();
@@ -270,7 +337,8 @@ Kirigami.Dialog {
         for (let i = 0; i < root.entries.length; ++i) {
             const release = root.entries[i];
             const hs = root.filteredHighlights(i);
-            if (hs.length === 0)
+            const notes = root.filteredNotes(i);
+            if (hs.length === 0 && notes.length === 0)
                 continue;
             body.push({
                 "type": "release",
@@ -278,6 +346,8 @@ Kirigami.Dialog {
                 "version": release.version,
                 "date": release.date
             });
+            for (let n = 0; n < notes.length; ++n)
+                body.push(root.noteRow(notes[n], ""));
             for (let j = 0; j < hs.length; ++j)
                 body.push({
                     "type": "item",
@@ -289,7 +359,7 @@ Kirigami.Dialog {
             {
                 "type": "title",
                 "text": i18nc("@title the reading pane is showing search results", "All matches"),
-                "sub": i18np("%n highlight", "%n highlights", root.filterResult.total)
+                "sub": i18np("%n match", "%n matches", root.filterResult.total)
             }
         ];
         if (body.length === 0)
@@ -310,7 +380,9 @@ Kirigami.Dialog {
             }
         ];
         const groups = root.digestGroups();
-        if (groups.length === 0)
+        const notes = root.digestNotes();
+        rows = rows.concat(notes);
+        if (groups.length === 0 && notes.length === 0)
             rows.push({
                 "type": "empty",
                 "text": i18nc("@info empty state of the digest view", "Nothing new since version %1.", root.baselineVersion)
@@ -349,6 +421,9 @@ Kirigami.Dialog {
                 "sub": release.date
             }
         ];
+        const notes = root.filteredNotes(index);
+        for (let n = 0; n < notes.length; ++n)
+            rows.push(root.noteRow(notes[n], ""));
         const hs = root.filteredHighlights(index);
         for (let i = 0; i < hs.length; ++i)
             rows.push({
@@ -463,6 +538,88 @@ Kirigami.Dialog {
             text: highlight.text
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
+        }
+    }
+
+    // One release note: an optional title and its paragraphs. An
+    // announcement gets a tinted frame and an icon, so that it stands out
+    // from the highlights below it.
+    component NoteBlock: Rectangle {
+        id: note
+
+        required property string kind
+        required property string title
+        required property list<string> paragraphs
+        required property string version
+
+        readonly property bool announcement: note.kind === "announcement"
+        readonly property real inset: note.announcement ? Kirigami.Units.largeSpacing : 0
+
+        implicitHeight: noteColumn.implicitHeight + note.inset * 2
+        radius: Kirigami.Units.smallSpacing * 1.5
+        color: note.announcement ? Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.12) : "transparent"
+        border.width: note.announcement ? root.thinBorder : 0
+        border.color: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.45)
+        Accessible.role: Accessible.Section
+        Accessible.name: note.title !== "" ? note.title : (note.announcement ? i18nc("@info:whatsthis accessible name of a release announcement with no title", "Announcement") : i18nc("@info:whatsthis accessible name of a release note with no title", "Release note"))
+
+        ColumnLayout {
+            id: noteColumn
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: note.inset
+            spacing: Kirigami.Units.smallSpacing
+
+            RowLayout {
+                visible: note.title !== "" || note.version !== ""
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+
+                Kirigami.Icon {
+                    visible: note.announcement
+                    source: "emblem-important-symbolic"
+                    implicitWidth: Kirigami.Units.iconSizes.small
+                    implicitHeight: Kirigami.Units.iconSizes.small
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Kirigami.Heading {
+                    visible: note.title !== ""
+                    Layout.fillWidth: true
+                    level: note.announcement ? 3 : 4
+                    text: note.title
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WordWrap
+                }
+
+                Label {
+                    visible: note.version !== ""
+                    Layout.alignment: Qt.AlignBaseline
+                    opacity: root.countOpacity
+                    font: Kirigami.Theme.smallFont
+                    text: note.version
+                }
+
+                Item {
+                    visible: note.title === ""
+                    Layout.fillWidth: true
+                }
+            }
+
+            Repeater {
+                model: note.paragraphs
+
+                Label {
+                    required property string modelData
+
+                    Layout.fillWidth: true
+                    text: modelData
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WordWrap
+                }
+            }
         }
     }
 
@@ -838,6 +995,23 @@ Kirigami.Dialog {
                                 Layout.fillWidth: true
                             }
                         }
+                    }
+
+                    NoteBlock {
+                        visible: paneRow.modelData.type === "note"
+                        width: paneRow.rowWidth
+                        kind: paneRow.modelData.type === "note" ? paneRow.modelData.kind : ""
+                        title: paneRow.modelData.type === "note" ? paneRow.modelData.title : ""
+                        paragraphs: paneRow.modelData.type === "note" ? paneRow.modelData.paragraphs : []
+                        version: paneRow.modelData.type === "note" ? paneRow.modelData.version : ""
+                    }
+
+                    // Room between a note and the row below it, which is
+                    // often a highlight that would read as part of the note.
+                    Item {
+                        visible: paneRow.modelData.type === "note"
+                        width: 1
+                        height: Kirigami.Units.largeSpacing
                     }
 
                     HighlightRow {

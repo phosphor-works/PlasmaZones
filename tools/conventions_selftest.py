@@ -206,7 +206,13 @@ SELFTEST_PROSE_OK = [
 
 SELFTEST_JSON = json.dumps(
     {
-        "releases": [{"version": "1.0", "highlights": ["Fixed: the pane blurs — and the border follows."]}],
+        "releases": [
+            {
+                "version": "1.0",
+                "highlights": ["Fixed: the pane blurs — and the border follows."],
+                "notes": [{"kind": "announcement", "title": "Soon", "paragraphs": ["A note — with a dash."]}],
+            }
+        ],
         "description": "A description field.",
         "presets": {"Plasma": {}},
         "parameters": [{"id": "speed", "group": "Pass 0 - Flow Field"}],
@@ -1002,6 +1008,9 @@ def run_selftest(prose_problems, iter_json_prose, partition_readable) -> int:
         # list's trail down to a string element rather than appending its index.
         if "/releases/0/highlights" not in seen:
             failures.append("iter_json_prose skips a prose string held as an array element (the whatsnew shape)")
+        # The paragraphs of a release note, an array of strings in an array of objects.
+        if "/releases/0/notes/0/paragraphs" not in seen:
+            failures.append("iter_json_prose skips the paragraphs of a release note")
         if "/description" not in seen:
             failures.append("iter_json_prose skips a plain prose field")
         # A preset's key is its label.

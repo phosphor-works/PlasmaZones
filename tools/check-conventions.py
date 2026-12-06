@@ -457,6 +457,8 @@ PROSE_STRING_KEYS = {
     "text",
     "highlight",
     "highlights",
+    # The paragraphs of a release note in whatsnew.json.
+    "paragraphs",
     "label",
     # A shader parameter's group is the section heading ParameterEditor.qml
     # shows above that group's controls.

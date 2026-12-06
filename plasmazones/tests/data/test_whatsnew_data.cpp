@@ -55,6 +55,8 @@ private Q_SLOTS:
     void releasesAreNewestFirst();
     void versionsAreUnique();
     void everyHighlightCarriesAKind();
+    void schemaAcceptsReleaseNotes_data();
+    void schemaAcceptsReleaseNotes();
 };
 
 void TestWhatsNewData::parsesAsJson()
@@ -118,7 +120,10 @@ void TestWhatsNewData::everyHighlightCarriesAKind()
     for (const auto& entry : releases) {
         const auto obj = entry.toObject();
         const auto highlights = obj.value(QLatin1String("highlights")).toArray();
-        QVERIFY(!highlights.isEmpty());
+        // A release says something: highlights, release notes or both.
+        QVERIFY2(!highlights.isEmpty() || !obj.value(QLatin1String("notes")).toArray().isEmpty(),
+                 qPrintable(QStringLiteral("release %1 has no highlight and no note")
+                                .arg(obj.value(QLatin1String("version")).toString())));
         for (const auto& h : highlights) {
             const QString text = h.toString();
             const bool prefixed = text.startsWith(QLatin1String("New: ")) || text.startsWith(QLatin1String("Changed: "))
@@ -128,6 +133,49 @@ void TestWhatsNewData::everyHighlightCarriesAKind()
                                     .arg(obj.value(QLatin1String("version")).toString(), text)));
         }
     }
+}
+
+// The release notes are optional, so a file in the old shape stays valid. A
+// release needs highlights, notes or both, and each note needs a known kind and
+// at least one paragraph that is not empty.
+void TestWhatsNewData::schemaAcceptsReleaseNotes_data()
+{
+    QTest::addColumn<QByteArray>("release");
+    QTest::addColumn<bool>("valid");
+
+    const QByteArray head = R"("version": "4.0.0", "date": "2026-12-06")";
+    const QByteArray highlights = R"("highlights": ["New: a"])";
+    QTest::newRow("highlights only, the old shape") << head + ", " + highlights << true;
+    QTest::newRow("notes and highlights") << head + ", " + highlights
+            + R"(, "notes": [{"kind": "announcement", "title": "T", "paragraphs": ["p1", "p2"]}, {"kind": "note", "paragraphs": ["p3"]}])"
+                                          << true;
+    QTest::newRow("notes only") << head + R"(, "notes": [{"kind": "note", "paragraphs": ["p"]}])" << true;
+    QTest::newRow("no highlights and no notes") << head << false;
+    QTest::newRow("empty notes and no highlights") << head + R"(, "notes": [])" << false;
+    QTest::newRow("unknown kind") << head + R"(, "notes": [{"kind": "later", "paragraphs": ["p"]}])" << false;
+    QTest::newRow("no kind") << head + R"(, "notes": [{"paragraphs": ["p"]}])" << false;
+    QTest::newRow("no paragraphs") << head + R"(, "notes": [{"kind": "note", "paragraphs": []}])" << false;
+    QTest::newRow("empty paragraph") << head + R"(, "notes": [{"kind": "note", "paragraphs": [""]}])" << false;
+    QTest::newRow("empty title") << head + R"(, "notes": [{"kind": "note", "title": "", "paragraphs": ["p"]}])"
+                                 << false;
+    QTest::newRow("unknown field") << head + R"(, "notes": [{"kind": "note", "paragraphs": ["p"], "body": "x"}])"
+                                   << false;
+}
+
+void TestWhatsNewData::schemaAcceptsReleaseNotes()
+{
+    QFETCH(QByteArray, release);
+    QFETCH(bool, valid);
+    QJsonParseError error;
+    const auto doc = QJsonDocument::fromJson(R"({"releases": [{)" + release + "}]}", &error);
+    QCOMPARE(error.error, QJsonParseError::NoError);
+    const auto validator = PhosphorFsLoader::SchemaValidator::fromResource(
+        QStringLiteral(P_SOURCE_DIR "/plasmazones/data/schemas/whatsnew.schema.json"), lcWhatsNewTest());
+    const auto errors = validator.validate(doc.object());
+    if (errors && valid) {
+        PhosphorFsLoader::logSchemaErrors(lcWhatsNewTest(), *errors);
+    }
+    QCOMPARE(!errors, valid);
 }
 
 QTEST_MAIN(TestWhatsNewData)

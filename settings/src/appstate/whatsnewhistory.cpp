@@ -91,6 +91,32 @@ WhatsNewHistory whatsNewHistory(const QJsonArray& releases, const QString& basel
             highlights.append(highlight);
         }
         release[QStringLiteral("highlights")] = highlights;
+        // Release notes: paragraphs of prose that the page shows above the
+        // highlights. The announcements go first, so that the page shows them
+        // at the top of the release with no sort in QML. A kind that the page
+        // does not know is a plain note. The schema keeps such a kind out of
+        // the bundled file. The two kinds are also in the `enum` of
+        // data/schemas/whatsnew.schema.json and in NoteBlock of
+        // qml/WhatsNewPage.qml, which must change with them.
+        QVariantList announcements;
+        QVariantList notes;
+        const auto noteArray = obj.value(QLatin1String("notes")).toArray();
+        for (const auto& n : noteArray) {
+            const QJsonObject noteObject = n.toObject();
+            const bool announcement =
+                noteObject.value(QLatin1String("kind")).toString() == QLatin1String("announcement");
+            QStringList paragraphs;
+            const auto paragraphArray = noteObject.value(QLatin1String("paragraphs")).toArray();
+            for (const auto& paragraph : paragraphArray) {
+                paragraphs.append(paragraph.toString());
+            }
+            QVariantMap note;
+            note[QStringLiteral("kind")] = announcement ? QStringLiteral("announcement") : QStringLiteral("note");
+            note[QStringLiteral("title")] = noteObject.value(QLatin1String("title")).toString();
+            note[QStringLiteral("paragraphs")] = paragraphs;
+            (announcement ? announcements : notes).append(note);
+        }
+        release[QStringLiteral("notes")] = announcements + notes;
         // "New to you" mark, against the session-start baseline. A first
         // launch has no baseline. Marking every release unseen there would
         // put the entire history behind the "since your last version" digest,
