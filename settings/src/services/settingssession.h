@@ -207,12 +207,6 @@ public Q_SLOTS:
     /// no page manifest can see (the per-screen overrides): latches the
     /// value-based dirty reconcile off until the next clean transition.
     void onValueBlindSettingsChanged();
-    /// The catalog read the desktops again after a daemon signal: prune the
-    /// disabled-desktop entries of removed desktops, but only when the count
-    /// came from the daemon (@p fromDaemon).
-    void pruneDisabledDesktops(bool fromDaemon);
-    /// The same for the disabled-activity entries of removed activities.
-    void pruneDisabledActivities();
     /// Reload deferred by onExternalSettingsChanged() while edits were
     /// pending — fire it once the app is fully clean again. Connected to
     /// dirtyPagesChanged: that is the one signal every clean-transition path
