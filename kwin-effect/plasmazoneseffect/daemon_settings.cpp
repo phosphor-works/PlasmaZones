@@ -15,7 +15,6 @@
 #include <PhosphorCompositor/DecorationDefaults.h>
 #include <PhosphorProtocol/ClientHelpers.h>
 #include <PhosphorProtocol/ServiceConstants.h>
-#include <PhosphorSurface/DecorationSupportedPaths.h>
 
 #include <effect/effecthandler.h>
 

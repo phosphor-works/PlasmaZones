@@ -169,7 +169,7 @@ target_link_libraries(plasmazonesd
         # edge to PRIVATE would break them. The other chain hosts (kwin-effect
         # and the settings app's decoration preview) both name it explicitly
         # already.
-        PhosphorSurface::PhosphorSurface  # SurfaceChainCompose / registry / DecorationSupportedPaths
+        PhosphorSurface::PhosphorSurface  # SurfaceChainCompose / registry / DecorationSurfaceRegistry
         # Named directly for the same reason: daemon/main.cpp includes
         # <PhosphorConfig/HostDirectory.h> and calls HostDirectory::writeRecord.
         PhosphorConfig::PhosphorConfig  # HostDirectory (the placement host record)

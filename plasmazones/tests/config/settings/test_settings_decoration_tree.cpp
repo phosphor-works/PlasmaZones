@@ -32,7 +32,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSignalSpy>
-#include <PhosphorSurface/DecorationSupportedPaths.h>
+#include <PhosphorSurface/DecorationSurfaceRegistry.h>
 
 #include <QTest>
 

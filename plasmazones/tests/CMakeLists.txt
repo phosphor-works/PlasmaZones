@@ -549,6 +549,13 @@ add_executable(test_settings_decoration_tree config/settings/test_settings_decor
 target_link_libraries(test_settings_decoration_tree PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core)
 add_test(NAME test_settings_decoration_tree COMMAND test_settings_decoration_tree)
 
+# The decoration resolution of the daemon and the settings app against the old
+# fixed surface table of phosphor-surface: each path of it resolves the same
+# with the surfaces that this host registers.
+add_executable(test_decoration_resolution_golden config/settings/test_decoration_resolution_golden.cpp)
+target_link_libraries(test_decoration_resolution_golden PRIVATE Qt6::Test Qt6::Core plasmazones_core)
+add_test(NAME test_decoration_resolution_golden COMMAND test_decoration_resolution_golden)
+
 # Companion test executable: the Decorations.Performance/SuppressWhileFullscreen
 # persistence chain — absent-key default (the key is default-true, so a reader
 # that skips the fallback inverts it rather than disabling it), change-gated
@@ -1672,6 +1679,15 @@ add_executable(test_placement_statement ui/effect/test_placement_statement.cpp)
 target_link_libraries(test_placement_statement PRIVATE Qt6::Test Qt6::Core)
 target_include_directories(test_placement_statement PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
 add_test(NAME test_placement_statement COMMAND test_placement_statement)
+
+# The decoration surfaces that the effect registers (decoration_surfaces.h),
+# and their resolution against the old fixed table of phosphor-surface.
+add_executable(test_effect_decoration_surfaces ui/effect/test_effect_decoration_surfaces.cpp)
+target_link_libraries(test_effect_decoration_surfaces PRIVATE Qt6::Test Qt6::Core PhosphorSurface::PhosphorSurface
+                                                              PhosphorEngine::PhosphorEngine)
+target_include_directories(test_effect_decoration_surfaces PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect
+                                                                   ${CMAKE_CURRENT_SOURCE_DIR}/config/settings)
+add_test(NAME test_effect_decoration_surfaces COMMAND test_effect_decoration_surfaces)
 
 # The effect's untile-diff jurisdiction (untiledecisions.h).
 add_executable(test_untile_decisions ui/effect/test_untile_decisions.cpp)

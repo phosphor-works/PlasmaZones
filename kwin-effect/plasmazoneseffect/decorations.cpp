@@ -3,6 +3,7 @@
 
 #include "plasmazoneseffect.h"
 #include "compositor/effectlogging.h"
+#include "decoration_surfaces.h"
 #include "desktopvisibility.h"
 #include "handlers/snaphandler.h"
 #include "shader_internal.h"
@@ -14,7 +15,7 @@
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorSurface/DecorationProfile.h>
 #include <PhosphorSurface/DecorationProfileTree.h>
-#include <PhosphorSurface/DecorationSupportedPaths.h>
+#include <PhosphorSurface/DecorationSurfaceRegistry.h>
 #include <PhosphorSurface/SurfaceChainCompose.h>
 #include <PhosphorSurface/SurfaceThemeResolve.h>
 #include <PhosphorSurface/SurfaceWindowStateResolve.h>
@@ -1118,9 +1119,9 @@ QString PlasmaZonesEffect::resolveSurfacePathFor(const QString& windowId, KWin::
     // floating app windows with.
     switch (shellSurfaceKindFor(w)) {
     case ShellSurfaceKind::Panel:
-        return PhosphorSurfaceShaders::decorationShellPanelPath();
+        return decorationShellPanelPath();
     case ShellSurfaceKind::AppletPopup:
-        return PhosphorSurfaceShaders::decorationShellAppletPopupPath();
+        return decorationShellAppletPopupPath();
     case ShellSurfaceKind::None:
         break;
     }
@@ -1131,10 +1132,10 @@ QString PlasmaZonesEffect::resolveSurfacePathFor(const QString& windowId, KWin::
     // there is no separate show-border gate. A window that no mode holds takes
     // window.floating.
     if (const std::optional<PlacementMode> mode = m_placement.modeOf(windowId)) {
-        return *mode == PlacementMode::Tiled ? PhosphorSurfaceShaders::decorationWindowTiledPath()
-                                             : PhosphorSurfaceShaders::decorationWindowSnappedPath();
+        return *mode == PlacementMode::Tiled ? PhosphorEngine::decorationWindowTiledPath()
+                                             : PhosphorEngine::decorationWindowSnappedPath();
     }
-    return PhosphorSurfaceShaders::decorationWindowFloatingPath();
+    return PhosphorEngine::decorationWindowFloatingPath();
 }
 
 void PlasmaZonesEffect::seedDecorationTreeBaseline()

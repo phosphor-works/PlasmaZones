@@ -4,6 +4,7 @@
 #include "plasmazoneseffect.h"
 #include "version.h"
 #include "compositor/effectlogging.h"
+#include "decoration_surfaces.h"
 
 #include <PhosphorAnimation/AnimationShaderEffect.h> // shaderEffectAppliesToEventPath (peek suppression gate)
 #include <PhosphorAnimation/ProfilePaths.h>
@@ -93,6 +94,9 @@ PlasmaZonesEffect::PlasmaZonesEffect()
     // Where the library's own surface pack lookups (the `builtin:` buffer
     // fallback) search, the subdir phosphor-shader-packs installs to.
     PhosphorSurfaceShaders::setSurfacePackDataSubdir(QStringLiteral(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR));
+    // The decoration surfaces the effect resolves, before the first parse of
+    // the daemon's decoration tree drops an override at a path it does not know.
+    PhosphorSurfaceShaders::registerDecorationSurfaces(effectDecorationSurfaces());
 
     // The pointer pass reads KWin's cursor-hide counter to notice a software
     // KVM taking the pointer away (see PointerDecorationPass::cursorSpriteGone).

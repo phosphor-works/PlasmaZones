@@ -4,7 +4,7 @@ import QtQuick
 
 // Decoration → Pointer. One card for the "pointer" surface, whose chain is
 // stored in the same DecorationProfileTree as every other surface. The path is
-// baseline-isolated (DecorationSupportedPaths.h), so it inherits nothing and
+// baseline-isolated (DecorationSurfaceRegistry.h), so it inherits nothing and
 // the pointer stays undecorated until a pointer pack is added here.
 DecorationSurfaceCardList {
     Accessible.name: i18n("Pointer decoration surface")

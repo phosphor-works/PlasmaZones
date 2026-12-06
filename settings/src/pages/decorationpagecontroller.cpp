@@ -15,7 +15,7 @@
 #include <PhosphorPointer/PointerShaderRegistry.h>
 #include <PhosphorSurface/DecorationProfile.h>
 #include <PhosphorSurface/DecorationProfileTree.h>
-#include <PhosphorSurface/DecorationSupportedPaths.h>
+#include <PhosphorSurface/DecorationSurfaceRegistry.h>
 #include <PhosphorSurface/SurfaceShaderEffect.h>
 #include <PhosphorSurface/SurfaceShaderRegistry.h>
 
@@ -504,7 +504,7 @@ void DecorationPageController::setChain(const QString& path, const QStringList& 
     // promise above holds in the default configuration too.
     // Never for the baseline-isolated shell subtree: those surfaces take no
     // plain border / opacity-tint layer at all (chain-only by contract, see
-    // DecorationSupportedPaths.h), so there is no plain look to carry over and
+    // DecorationSurfaceRegistry.h), so there is no plain look to carry over and
     // a pack added there starts from its own defaults.
     if (m_registry && !PhosphorSurfaceShaders::decorationPathIsBaselineIsolated(path)
         && (m_settings->showWindowBorder() || m_settings->showWindowOpacityTint())) {

@@ -28,7 +28,7 @@ import org.kde.kirigami as Kirigami
  * — the warning below offers to clear those — and so do the popup leaves
  * that ship seed chrome, each of which has its own toggle. The
  * `shell` subtree and the `pointer` surface are the exceptions: both are
- * baseline-isolated (DecorationSupportedPaths.h), inherit nothing, and stay
+ * baseline-isolated (DecorationSurfaceRegistry.h), inherit nothing, and stay
  * undecorated until a chain is engaged inside them. A category root additionally shows
  * the "applies to all children" cascade banner while editing. The
  * alwaysEnabled escape hatch (no toggle, always editing) remains for any
@@ -63,7 +63,7 @@ Item {
     required property QtObject pointerPresets
 
     // Routed through the C++ SSOT (decorationPathIsBaselineIsolated in
-    // DecorationSupportedPaths.h) so a future isolated subtree cannot leave
+    // DecorationSurfaceRegistry.h) so a future isolated subtree cannot leave
     // this card claiming "Using global defaults": the shell subtree never
     // inherits the tree baseline.
     readonly property bool _baselineIsolated: root.bridge ? root.bridge.isBaselineIsolated(root.surfacePath) : false

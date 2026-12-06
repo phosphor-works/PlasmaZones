@@ -899,7 +899,7 @@ bool PlasmaZonesEffect::shouldDecorateWindow(KWin::EffectWindow* w,
     //
     // Each recognised kind answers YES here: the actual opt-in lives in the
     // decoration tree, whose `shell` subtree is baseline-isolated (see
-    // DecorationSupportedPaths), so an unconfigured shell surface resolves an
+    // decorationPathIsBaselineIsolated), so an unconfigured shell surface resolves an
     // EMPTY chain and updateWindowDecoration's decorate gate undecorates it.
     // Engaging a chain on the Decoration → Shell page is what turns a shell
     // surface on — there is no separate enable toggle. Everything below
