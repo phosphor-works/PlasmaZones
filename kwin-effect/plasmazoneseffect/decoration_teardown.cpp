@@ -213,9 +213,9 @@ void PlasmaZonesEffect::releaseDecorationGl(KWin::EffectWindow* w, int outerPadd
     // so without this the stale decorated frame lingers until something unrelated
     // repaints it.
     w->addRepaintFull();
-    // A padded chain painted a margin band OUTSIDE the window rect; per-window
-    // repaints clip to the window item, so damage the band at screen level or the
-    // stale glow lingers after removal.
+    // The composite can reach past the window rect (a padded chain's margin band, the
+    // device pixel of the outward-snapped canvas), and per-window repaints clip to the
+    // window item. Damage it at screen level, or its edge lingers after removal.
     damagePaddedBand(w, outerPadding);
 }
 

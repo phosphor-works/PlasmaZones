@@ -170,6 +170,7 @@ set(plasmazones_effect_SRCS
     plasmazoneseffect/effect_state.h
     plasmazoneseffect/types.h
     plasmazoneseffect/surface_fold.h
+    plasmazoneseffect/surfacecanvas.h
     transitions/shadertransitionmanager.h
     transitions/shadertransitionmanager.cpp
     transitions/desktoptransitionmanager.cpp

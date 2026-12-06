@@ -792,13 +792,15 @@ void PlasmaZonesEffect::updateWindowDecoration(const QString& windowId, KWin::Ef
             });
     }
 
-    // Padded chains paint a margin band OUTSIDE the window rect; KWin's own
-    // move/resize damage covers only the window's old/new rects, so track the
-    // padded rect and damage old ∪ new at screen level on geometry changes or
-    // the glow trails behind a dragged window. Disconnected by
-    // removeWindowDecoration (updateWindowDecoration always removes first).
-    if (wb.outerPadding > 0) {
-        wb.lastPaddedGeo = paddedBandRect(w, wb.outerPadding);
+    // KWin damages a moved or resized window only where it paints the window itself: its
+    // rect at the rounded position. The composite can reach past that rect. A padded chain
+    // paints a margin band outside it, and the canvas is snapped outward to the device grid
+    // (surfaceCanvasFor). So track the screen damage of the composite (surfaceScreenDamage)
+    // and damage the old and the new rect on each geometry change, or the edge of the
+    // composite trails behind a dragged window. Disconnected by removeWindowDecoration
+    // (updateWindowDecoration always removes first).
+    {
+        wb.lastPaddedGeo = surfaceScreenDamageOf(w, wb.outerPadding);
         const QString wid = windowId; // capture by value
         wb.paddedGeoConnection = connect(w, &KWin::EffectWindow::windowFrameGeometryChanged, this,
                                          [this, wid](KWin::EffectWindow* ew, const QRectF& /*oldGeo*/) {
@@ -806,18 +808,17 @@ void PlasmaZonesEffect::updateWindowDecoration(const QString& windowId, KWin::Ef
                                              if (it == m_windowDecorations.end() || !ew || !KWin::effects) {
                                                  return;
                                              }
-                                             // The SAME helper the recorder above uses. This
-                                             // was a sixth hand-rolled copy, and it used an
-                                             // int pad where the helper uses qreal — a band
-                                             // computed one way and damaged another is
-                                             // exactly the stale-glow trail the helper exists
-                                             // to prevent.
-                                             const QRectF padded = paddedBandRect(ew, it->outerPadding);
-                                             if (it->lastPaddedGeo.isValid()) {
-                                                 damageBandRect(ew, it->lastPaddedGeo);
+                                             // The SAME helper the recorder above and
+                                             // damagePaddedBand use: a rect computed one way
+                                             // and damaged another leaves a trail.
+                                             const QRectF damage = surfaceScreenDamageOf(ew, it->outerPadding);
+                                             if (!it->lastPaddedGeo.isEmpty()) {
+                                                 KWin::effects->addRepaint(KWin::RectF(it->lastPaddedGeo));
                                              }
-                                             damageBandRect(ew, padded);
-                                             it->lastPaddedGeo = padded;
+                                             if (!damage.isEmpty()) {
+                                                 KWin::effects->addRepaint(KWin::RectF(damage));
+                                             }
+                                             it->lastPaddedGeo = damage;
                                          });
     }
 

@@ -2348,6 +2348,7 @@ set_tests_properties(bench_dbus_adaptors PROPERTIES LABELS "bench" TIMEOUT 900)
 #   test_scroll_tab_layout: tab-indicator layout geometry (declared further
 #     down the file, not with the declarations that follow this block)
 #   test_transition_pass_pure: transition-pass pure helpers
+#   test_surface_screen_damage: the screen damage of a decorated window covers its canvas
 #   test_modifier_utils: modifier parsing (source lives in core/, declared here)
 # ═══════════════════════════════════════════════════════════════════════════════
 add_executable(test_wire_types compositor-common/test_wire_types.cpp)
@@ -2406,6 +2407,11 @@ add_executable(test_window_context_edge compositor-common/test_window_context_ed
 target_include_directories(test_window_context_edge PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
 target_link_libraries(test_window_context_edge PRIVATE Qt6::Test)
 add_test(NAME test_window_context_edge COMMAND test_window_context_edge)
+
+add_executable(test_surface_screen_damage compositor-common/test_surface_screen_damage.cpp)
+target_include_directories(test_surface_screen_damage PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
+target_link_libraries(test_surface_screen_damage PRIVATE Qt6::Test)
+add_test(NAME test_surface_screen_damage COMMAND test_surface_screen_damage)
 
 add_executable(test_window_context_hold compositor-common/test_window_context_hold.cpp)
 target_include_directories(test_window_context_hold PRIVATE ${PROJECT_SOURCE_DIR}/kwin-effect)
