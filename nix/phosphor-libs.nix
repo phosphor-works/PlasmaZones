@@ -64,6 +64,9 @@ stdenv.mkDerivation {
   cmakeFlags = [
     "-DCMAKE_BUILD_TYPE=Release"
     "-DBUILD_TESTING=OFF"
+    # Off, as when the tree is a subproject of this repository's build: the
+    # package installer is for an app that installs packages, and needs libarchive.
+    "-DPHOSPHOR_LIBS_PACKAGES=OFF"
     "-DPHOSPHOR_DEPS_ARCHIVES=${archives}"
     "-DKDE_INSTALL_QTPLUGINDIR=${placeholder "out"}/${qt6.qtbase.qtPluginPrefix}"
     "-DKDE_INSTALL_QMLDIR=${placeholder "out"}/${qt6.qtbase.qtQmlPrefix}"
