@@ -197,6 +197,38 @@ private Q_SLOTS:
         QCOMPARE(matchLeaves(konsoleRule).size(), 1);
         QVERIFY(matchLeafValueByOp(konsoleRule, QStringLiteral("screenId"), QStringLiteral("equals")).isEmpty());
         QCOMPARE(routeScreen(konsoleRule), QStringLiteral("DP-1"));
+
+        // The layout file no longer carries the converted appRules: rules.json
+        // holds them now, and nothing reads the key from a layout file.
+        QVERIFY(!readJson(layoutsDir + QStringLiteral("/layout1.json")).contains(QStringLiteral("appRules")));
+    }
+
+    // A start that finds rules.json already converted (a crash after the commit,
+    // before the layout files were cleaned) removes the appRules that are still
+    // in a layout file, and keeps every other key of the file.
+    void testLayoutAppRules_leftoverRemovedAfterConversion()
+    {
+        IsolatedConfigGuard guard;
+        writeJson(ConfigDefaults::configFilePath(), makeV3Config());
+        writeJson(assignmentsPath(), makeAssignments());
+        const QString layoutsDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+            + QLatin1Char('/') + ConfigDefaults::layoutsSubdir();
+        const QString layoutPath = layoutsDir + QStringLiteral("/layout1.json");
+        QVERIFY(ConfigMigration::ensureJsonConfig());
+
+        const QJsonObject layout{{QStringLiteral("id"), QStringLiteral("{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}")},
+                                 {QStringLiteral("name"), QStringLiteral("Leftover")},
+                                 {QStringLiteral("appRules"),
+                                  QJsonArray{QJsonObject{{QStringLiteral("pattern"), QStringLiteral("firefox")},
+                                                         {QStringLiteral("zoneNumber"), 2}}}}};
+        writeJson(layoutPath, layout);
+
+        ConfigMigration::resetMigrationGuardForTesting();
+        QVERIFY(ConfigMigration::ensureJsonConfig());
+
+        QJsonObject expected = layout;
+        expected.remove(QStringLiteral("appRules"));
+        QCOMPARE(readJson(layoutPath), expected);
     }
 
     // The reporter's exact shape (discussion #686): a v3 appRule whose pattern is

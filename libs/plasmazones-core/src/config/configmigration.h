@@ -55,8 +55,9 @@ namespace PlasmaZones {
 ///     as an `AppId AppIdMatches <pattern> → SnapToZone [zoneNumber]` rule,
 ///     deduped by normalized pattern across layouts. A legacy `targetScreen` is
 ///     carried over as a companion `RouteToScreen` action so the app reopens on
-///     its pinned monitor. See appendLayoutAppRulesAsSnapToZone in
-///     configmigration.cpp.
+///     its pinned monitor. After rules.json is written, the `appRules` key
+///     is removed from each layout file. See appendLayoutAppRulesAsSnapToZone
+///     and stripLayoutAppRules in configmigration_v4rules.cpp.
 ///     Additionally renames the drag-time zone-overlay groups
 ///     Snapping.Appearance.{Colors,Opacity,Border,Labels} → Snapping.Zones.*,
 ///     freeing the Snapping.Appearance.* namespace for the new per-window

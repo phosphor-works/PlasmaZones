@@ -536,6 +536,10 @@ bool ConfigMigration::finalizeV4Conversion(const QString& jsonPath)
         // nothing reads it), so a delete-failure can never loop forever.
         retireLegacyAssignmentsFile(assignmentsPath);
 
+        // Re-attempt the removal of the converted per-layout appRules, for a
+        // run that stopped after the rules.json commit and before the removal.
+        ok = stripLayoutAppRules(ConfigDefaults::layoutsDirPath()) && ok;
+
         if (!timingCurvesSplit) {
             return false;
         }
@@ -1002,6 +1006,13 @@ bool ConfigMigration::finalizeV4Conversion(const QString& jsonPath)
     // schema, takes the cleanup-only branch, and retries the retire — it does
     // NOT rebuild-and-overwrite the (possibly user-edited) rule store.
     retireLegacyAssignmentsFile(assignmentsPath);
+
+    // ── Remove the converted per-layout appRules ───────────────────────────
+    // rules.json now holds them as SnapToZone rules, and nothing reads the key
+    // from a layout file. Only after the commit above: the conversion reads
+    // the key, and a run that fails before the commit converts it again.
+    // Non-fatal like the retire above: the cleanup branch retries it.
+    stripLayoutAppRules(ConfigDefaults::layoutsDirPath());
 
     return true;
 }

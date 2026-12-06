@@ -8,6 +8,7 @@
 #include <PhosphorEngineRuntime/ConfigKeys.h>
 #include "config/configmigration_v4detail.h"
 
+#include <PhosphorConfig/JsonBackend.h>
 #include <PhosphorIdentity/WindowId.h>
 #include <PhosphorRules/IdentityKey.h>
 #include <PhosphorRules/MatchExpression.h>
@@ -789,6 +790,36 @@ void appendLayoutAppRulesAsSnapToZone(QList<PhosphorRules::Rule>& rules, const Q
             rules.append(rule);
         }
     }
+}
+
+bool stripLayoutAppRules(const QString& layoutsDir)
+{
+    QDir dir(layoutsDir);
+    if (!dir.exists()) {
+        return true;
+    }
+    bool ok = true;
+    const QStringList files = dir.entryList({QStringLiteral("*.json")}, QDir::Files, QDir::Name);
+    for (const QString& fileName : files) {
+        const QString path = dir.filePath(fileName);
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly)) {
+            continue;
+        }
+        QJsonParseError err;
+        const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &err);
+        f.close();
+        if (err.error != QJsonParseError::NoError || !doc.isObject() || !doc.object().contains(kLayoutAppRulesKey)) {
+            continue;
+        }
+        QJsonObject layout = doc.object();
+        layout.remove(kLayoutAppRulesKey);
+        if (!PhosphorConfig::JsonBackend::writeJsonAtomically(path, layout)) {
+            qWarning("ConfigMigration: failed to remove the converted appRules from %s", qPrintable(path));
+            ok = false;
+        }
+    }
+    return ok;
 }
 
 } // namespace PlasmaZones
