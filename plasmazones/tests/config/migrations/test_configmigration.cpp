@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <QTest>
+#include <QRegularExpression>
 #include "common/engineruntimenamespace.h"
 #include <QDir>
 #include <QFile>
@@ -1342,6 +1343,10 @@ private Q_SLOTS:
             ConfigDefaults::configFilePath(),
             QJsonObject{{QStringLiteral("_version"), PlasmaZones::ConfigSchemaVersion}}));
 
+        // No load of the store reads a timing action that still carries its
+        // curve: the split runs before the "already converted" probe, so no
+        // log says that a curve is dropped while the split keeps it.
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("unexpected key.*curve")));
         QVERIFY(ConfigMigration::ensureJsonConfig());
 
         QHash<QString, QJsonArray> actionsById;

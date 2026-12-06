@@ -297,7 +297,8 @@ public:
     /// survives a config schema bump without a rebuild). It is NOT a strict no-op — it
     /// retries the still-pending tail steps (strip surviving `_v4*Stash`
     /// keys, retire a still-present assignments.json, and the rules.json
-    /// fix-ups `splitTimingActionCurves` (always first, see its comment),
+    /// fix-ups `splitTimingActionCurves` (first, before even the "already
+    /// converted" probe, see its comment),
     /// `pruneRetiredProviderDefaultRule`, `repairSeededSteamRule`,
     /// `renameRetiredAnimationEventPaths` and
     /// `stripManagedAppearanceBaselineRules`, which DO write the sidecar) so a
@@ -544,10 +545,11 @@ public:
     ///
     /// Reads and writes the RAW rules.json with frozen key spellings (the
     /// live Rule/RuleAction types cannot represent the old shape), so it runs
-    /// FIRST in finalizeV4Conversion's cleanup path: every other fix-up there
-    /// round-trips the store through RuleSet, which would drop the
-    /// un-migrated action. Idempotent: once split, no timing action carries a
-    /// curve and nothing is written.
+    /// FIRST in finalizeV4Conversion, before the "already converted" probe:
+    /// the probe and every fix-up of the cleanup path load the store through
+    /// RuleSet, which drops the un-migrated action. The probe saves nothing,
+    /// but it would log a drop that does not happen. Idempotent: once split,
+    /// no timing action carries a curve and nothing is written.
     ///
     /// @param jsonPath Path to config.json (rules.json is derived as a sibling
     ///                 via ConfigDefaults).

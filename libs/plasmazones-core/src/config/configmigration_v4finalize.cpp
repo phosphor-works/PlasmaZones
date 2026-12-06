@@ -466,6 +466,17 @@ bool ConfigMigration::finalizeV4Conversion(const QString& jsonPath)
     // RuleSet (named SchemaVersion check, not a bare `_version >= 4` on
     // an unrelated version namespace) — a file that parses as a v4 rule set is
     // by definition the completed conversion output.
+    //
+    // Move the curve off every timing action onto its own curve action BEFORE
+    // that probe. The split reads and writes the raw JSON. The probe and the
+    // RuleSet fix-ups below load the store through RuleSet, which refuses a
+    // timing action that still carries a `curve`: the probe would log that it
+    // drops the action although nothing is saved and the split keeps the
+    // curve, and a fix-up that saves would really lose it (duration and all,
+    // and the whole rule when that was its only action). The split touches
+    // only a store at the current rules schema, so a missing or unreadable
+    // rules.json is left to the paths below.
+    const bool timingCurvesSplit = splitTimingActionCurves(jsonPath);
     const bool rulesAlreadyConverted =
         QFile::exists(rulesPath) && PhosphorRules::RuleSet::loadFromFile(rulesPath).has_value();
 
@@ -474,18 +485,11 @@ bool ConfigMigration::finalizeV4Conversion(const QString& jsonPath)
         // — doing so would silently destroy every user-authored rule and every
         // disable-list edit made since the first conversion. Only retry the
         // still-pending, idempotent cleanup steps.
-        bool ok = true;
-
-        // Move the curve off every timing action onto its own curve action.
-        // FIRST among the rules.json fix-ups, and it must stay first: it reads
-        // the raw JSON, while the four below load and save the store through
-        // RuleSet, which refuses a timing action that still carries a `curve`
-        // and would drop it (duration and all, and the whole rule when that
-        // was its only action) on the round-trip. If it could not write, the
-        // RuleSet fix-ups are skipped for this start rather than allowed to
-        // save that loss; they are all idempotent and run again next time.
-        const bool timingCurvesSplit = splitTimingActionCurves(jsonPath);
-        ok = timingCurvesSplit && ok;
+        // The timing curve split ran before the probe above. If it could not
+        // write, the RuleSet fix-ups are skipped for this start rather than
+        // allowed to save the loss of the curves. They are all idempotent and
+        // run again next time.
+        bool ok = timingCurvesSplit;
 
         // Strip the four v4 scratch keys (`_v4DisableStash`, `_v4AnimationRulesStash`,
         // `_v4ExclusionStash`, `_v4AnimationExclusionStash`) from config.json if any
