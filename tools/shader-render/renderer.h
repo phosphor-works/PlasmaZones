@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "animationdriver.h"
 #include "audiomock.h"
 #include "encoder.h"
 #include "layoutloader.h"
@@ -51,6 +52,13 @@ struct RenderOptions
     /// zone extension and the labels texture are all inert in this mode: the
     /// pack is the only thing on the canvas, over the window's clear colour.
     PointerDriveOptions pointer;
+
+    /// Animation-pack mode. When `animation.enabled`, the renderer plays one
+    /// leg of an animation pack over a synthetic window instead of drawing a
+    /// zone overlay: iTime runs over the leg from the first frame to the last,
+    /// and `animation.legSeed` is the leg's iLegSeed. The zones, the layout,
+    /// the audio and the frame rate do not reach the pack in this mode.
+    AnimationDriveOptions animation;
 };
 
 /**

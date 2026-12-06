@@ -47,6 +47,8 @@ set(shader_render_SRCS
     colorutil.h
     pointerdriver.h
     pointerdriver.cpp
+    animationdriver.h
+    animationdriver.cpp
 )
 
 add_executable(plasmazones-shader-render ${shader_render_SRCS})
@@ -67,6 +69,10 @@ target_link_libraries(plasmazones-shader-render PRIVATE
     # the same sampler and the same uniform tail the compositor and the settings
     # preview use, rather than by a second synthetic implementation here.
     PhosphorPointer::PhosphorPointer
+    # AnimationShaderRegistry, applyEffectStaticConfig and the
+    # AnimationUniformExtension tail, so an animation pack is set up by the
+    # code that every SurfaceAnimator leg runs.
+    PhosphorAnimation::PhosphorAnimation
     # The daemon's zone entry scaffold (zoneEntryPrologue / zoneEntryCandidates)
     # lives here. The tool installs the same scaffold so its shader assembly
     # matches the runtime byte-for-byte (see renderer.cpp).
@@ -83,6 +89,7 @@ target_link_libraries(plasmazones-shader-render PRIVATE
 target_compile_definitions(plasmazones-shader-render PRIVATE
     PZ_SHADER_RENDER_OVERLAY_PACKS_DIR="${PHOSPHOR_OVERLAY_PACKS_DIR}"
     PZ_SHADER_RENDER_POINTER_PACKS_DIR="${PHOSPHOR_POINTER_PACKS_DIR}"
+    PZ_SHADER_RENDER_ANIMATION_PACKS_DIR="${PHOSPHOR_ANIMATION_PACKS_DIR}"
     PZ_SHADER_RENDER_ENGINE_DATA_DIR="${PHOSPHOR_ENGINE_LIBS_DATA_DIR}"
 )
 

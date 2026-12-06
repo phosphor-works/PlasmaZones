@@ -469,7 +469,7 @@ std::optional<OffscreenTarget> buildOffscreenTarget(QRhi* rhi, const QSize& size
 /// transition Loading → Ready before frame 0 is written. loadFragmentShader
 /// runs inside the first updatePaintNode (during sync()), so capturing frame
 /// 0 against a still-compiling shader yields the clear-colour.
-void runWarmup(QQuickRenderControl* control, RenderEffect* effect)
+void runWarmup(QQuickRenderControl* control, PhosphorRendering::ShaderEffect* effect)
 {
     using PhosphorRendering::ShaderEffect;
     constexpr int kWarmupFrames = 3;
@@ -556,6 +556,69 @@ QImage captureFrame(QQuickRenderControl* control, QRhi* rhi, QRhiTexture* colorT
     return flipVertical(frame);
 }
 
+/// Sync, render and read back frame @p i of the scene. The event queue is
+/// drained first, so the property changes made for this frame reach the
+/// scene graph before sync() reads the items. Without that, setX() calls
+/// queue events that fire AFTER control->sync() reads the item state, and
+/// the first frame always renders the prior value. Returns a null image on
+/// failure, as captureFrame() does.
+QImage renderFrame(QQuickRenderControl* control, QRhi* rhi, QRhiTexture* colorTex, const QSize& physicalSize, int i)
+{
+    QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+    control->polishItems();
+    control->beginFrame();
+    control->sync();
+    control->render();
+    return captureFrame(control, rhi, colorTex, physicalSize, i);
+}
+
+/// Report a shader that fails to compile, so a silent loop of empty frames
+/// is not the first sign that something went wrong.
+void warnOnShaderError(PhosphorRendering::ShaderEffect* effect)
+{
+    QObject::connect(effect, &PhosphorRendering::ShaderEffect::statusChanged, [effect]() {
+        if (effect->status() == PhosphorRendering::ShaderEffect::Status::Error) {
+            qCWarning(lcRenderer) << "shader error:" << effect->errorLog();
+        }
+    });
+}
+
+/// The animation mode of Renderer::render: one leg of an animation pack over
+/// a synthetic window, written to the sink frame by frame.
+int renderAnimationLeg(const RenderOptions& opts, QQuickRenderControl* control, QQuickWindow* window, QRhi* rhi,
+                       QRhiTexture* colorTex, const QSize& physicalSize)
+{
+    AnimationScene scene;
+    if (!scene.build(window->contentItem(), opts.resolution, opts.metadataPath, opts.animation)) {
+        return 1;
+    }
+    warnOnShaderError(scene.effect());
+    runWarmup(control, scene.effect());
+
+    for (int i = 0; i < opts.frameCount; ++i) {
+        scene.applyFrame(i, opts.frameCount);
+        const QImage frame = renderFrame(control, rhi, colorTex, physicalSize, i);
+        if (frame.isNull()) {
+            return 1;
+        }
+        // One more flip, as for a pointer render: the shader item samples its
+        // source and writes its output with y opposite to the zone path, so the
+        // window comes out upside down without it. The last frame of a show leg
+        // is the plain window, which shows the title bar at the top with it.
+        if (!opts.sink->writeFrame(flipVertical(frame))) {
+            qCWarning(lcRenderer) << "sink rejected frame" << i;
+            return 1;
+        }
+    }
+    if (!opts.sink->finalize()) {
+        qCWarning(lcRenderer) << "sink failed to finalize";
+        return 1;
+    }
+    qCInfo(lcRenderer) << "rendered" << opts.frameCount << "frames of animation pack" << opts.metadata.id
+                       << "with leg seed" << opts.animation.legSeed;
+    return 0;
+}
+
 } // namespace
 
 Renderer::Renderer() = default;
@@ -640,6 +703,10 @@ int Renderer::render(const RenderOptions& opts)
     // our offscreen setup — otherwise children anchored to it get 0x0 and
     // the scene graph culls them.
     window->contentItem()->setSize(QSizeF(size));
+
+    if (opts.animation.enabled) {
+        return renderAnimationLeg(opts, control.get(), window.get(), rhi, colorTex, physicalSize);
+    }
 
     const QStringList includePaths = shaderIncludePaths();
     // A pointer pack does not use zone.vert: it either declares its own vertex
@@ -808,13 +875,7 @@ int Renderer::render(const RenderOptions& opts)
         seedShaderEffect(*effect, opts.metadata);
     }
 
-    // Surface compile failures so a silent empty-frame loop isn't the first
-    // sign something went wrong.
-    QObject::connect(effect, &ShaderEffect::statusChanged, [effect]() {
-        if (effect->status() == ShaderEffect::Status::Error) {
-            qCWarning(lcRenderer) << "shader error:" << effect->errorLog();
-        }
-    });
+    warnOnShaderError(effect);
 
     runWarmup(control.get(), effect);
 
@@ -850,19 +911,7 @@ int Renderer::render(const RenderOptions& opts)
             effect->setAudioSpectrum(spectrum);
         }
 
-        // Drain the event queue so property-change signals, shader-compile
-        // completion notifications, and scene-graph-dirty flags all
-        // propagate before this frame's sync. Without this, setX() calls
-        // above queue events that fire AFTER control->sync() reads the
-        // item state, and the first frame always renders the prior value.
-        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
-
-        control->polishItems();
-        control->beginFrame();
-        control->sync();
-        control->render();
-
-        QImage flipped = captureFrame(control.get(), rhi, colorTex, physicalSize, i);
+        QImage flipped = renderFrame(control.get(), rhi, colorTex, physicalSize, i);
         if (flipped.isNull()) {
             return 1;
         }
