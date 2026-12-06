@@ -17,7 +17,7 @@
 #include <QTest>
 #include <PhosphorSurface/DecorationProfile.h>
 #include <PhosphorSurface/DecorationProfileTree.h>
-#include <PhosphorSurface/DecorationSupportedPaths.h>
+#include <PhosphorSurface/DecorationSurfaceRegistry.h>
 
 #include "pages/decorationpagescope.h"
 

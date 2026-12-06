@@ -8,7 +8,7 @@
 
 #include "plasmazoneseffect.h"
 
-#include <PhosphorSurface/DecorationSupportedPaths.h>
+#include <PhosphorSurface/DecorationSurfaceRegistry.h>
 #include <PhosphorShaders/ShaderPresetStore.h>
 
 #include "compositor/effectlogging.h"

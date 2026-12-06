@@ -16,8 +16,8 @@ namespace PlasmaZones {
 /// (no children, and baseline-isolated) — so the
 /// per-page Reset/Discard/dirty handling must be scoped to that root, or one
 /// surface's revert clobbers the others (the bug this mapping fixes). The roots mirror the surfacePath prefixes the QML
-/// pages bind (DecorationWindowsPage etc.) and the DecorationSupportedPaths
-/// taxonomy.
+/// pages bind (DecorationWindowsPage etc.) and the roots of the decoration
+/// surface table that this process registers.
 /// Returns an empty string for the non-surface decoration leaves — the sets
 /// library and the read-only shaders browser — whose Reset/Discard/dirty act
 /// on the whole editable tree (every root at once).

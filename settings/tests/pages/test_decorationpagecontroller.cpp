@@ -58,7 +58,7 @@
 #include <QTemporaryDir>
 
 #include <PhosphorPointer/PointerShaderRegistry.h>
-#include <PhosphorSurface/DecorationSupportedPaths.h>
+#include <PhosphorSurface/DecorationSurfaceRegistry.h>
 #include <PhosphorSurface/SurfaceShaderRegistry.h>
 
 #include <PhosphorSurface/DecorationProfile.h>

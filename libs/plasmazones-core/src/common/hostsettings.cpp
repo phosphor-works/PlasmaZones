@@ -7,6 +7,7 @@
 #include "phosphor_i18n.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
+#include <PhosphorEngineRuntime/DecorationSurfaces.h>
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
 #include <PhosphorEngineRuntime/SettingsSchemaChoices.h>
@@ -126,6 +127,11 @@ void initPlasmaZonesHost()
     // The zone-overlay packs, where phosphor-shader-packs installs them: the roots
     // ZoneShaderItem and the warm bake trust for includes and vertex stages.
     PhosphorZoneRendering::setOverlayPackDataSubdir(ConfigDefaults::overlaysSubdir());
+    // The decoration surfaces of the engine, before a Settings parses the
+    // decoration tree and drops an override at a path it does not know. The
+    // store keeps the plasmashell leaves of the KWin effect, and the leaves of
+    // any other shell, through the open `shell` family of that table.
+    PhosphorEngineRuntime::registerDecorationSurfaces();
     setHostSettingsExtension({&appendHostSchema, &isHostMachineScopedKey, &hostEnumLabels});
     // The rule vocabulary, before the config migration or a RuleStore loads
     // rules.json. Every process registers every domain: each one writes the

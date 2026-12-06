@@ -6,7 +6,6 @@
 
 #include <PhosphorAnimation/ProfilePaths.h>
 #include <PhosphorAnimation/ShaderProfileTree.h>
-#include <PhosphorSurface/DecorationSupportedPaths.h>
 // standardUserPresetRoot() and ShaderPresetStore::load() are called below. Reached
 // today through plasmazoneseffect.h → shadertransitionmanager.h, which is the kind
 // of transitive reach that breaks the moment a header sheds an include — and these
