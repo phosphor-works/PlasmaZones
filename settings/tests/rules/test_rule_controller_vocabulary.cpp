@@ -48,6 +48,7 @@ private Q_SLOTS:
     void templatesProduceSeededRules_placement();
     void zoneNameListParsesAndFormatsRoundTrip();
     void actionTypesCarryDomain();
+    void everyRegisteredActionIsListedWithItsLabel();
     void defaultPayloadForSeedsParams();
     void modeScopedInertHintNamesActionsDecidedBeforeTheMode();
     void modeScopedInertHintJoinsInTheTranslationLanguage();
@@ -367,6 +368,40 @@ void TestRuleControllerVocabulary::actionTypesCarryDomain()
     // actionTypes() at all.
     QCOMPARE(domainOf.value(QStringLiteral("excludePlacement")), QStringLiteral("window"));
     QCOMPARE(domainOf.value(QStringLiteral("excludeDecorations")), QStringLiteral("window"));
+}
+
+/// The rule editor's action picker lists every action that the process
+/// registered and the user can author, each with a label and a description of
+/// its own, not the wire string. Whoever registers the vocabulary, a new
+/// action without a label shows up here.
+void TestRuleControllerVocabulary::everyRegisteredActionIsListedWithItsLabel()
+{
+    RuleController controller;
+    const QVariantList actions = controller.actionTypes();
+    QSet<QString> listed;
+    for (const QVariant& v : actions) {
+        const QVariantMap m = v.toMap();
+        const QString type = m.value(QStringLiteral("value")).toString();
+        listed.insert(type);
+        const QString label = m.value(QStringLiteral("label")).toString();
+        QVERIFY2(!label.isEmpty() && label != type, qPrintable(QStringLiteral("action %1 has no label").arg(type)));
+        QVERIFY2(!m.value(QStringLiteral("description")).toString().isEmpty(),
+                 qPrintable(QStringLiteral("action %1 has no description").arg(type)));
+    }
+    const PhosphorRules::ActionRegistry& registry = PhosphorRules::ActionRegistry::instance();
+    const QStringList types = registry.registeredTypes();
+    QVERIFY(!types.isEmpty());
+    for (const QString& type : types) {
+        if (!registry.descriptor(type)->userAuthorable) {
+            continue;
+        }
+#ifndef PLASMAZONES_USE_KDE_FRAMEWORKS
+        if (type == QLatin1String("routeToWorkspace")) {
+            continue; // compiled out without dynamic workspaces
+        }
+#endif
+        QVERIFY2(listed.contains(type), qPrintable(QStringLiteral("action %1 is not listed").arg(type)));
+    }
 }
 
 void TestRuleControllerVocabulary::defaultPayloadForSeedsParams()
