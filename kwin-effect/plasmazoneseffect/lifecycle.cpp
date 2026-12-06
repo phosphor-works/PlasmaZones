@@ -11,6 +11,7 @@
 #include <PhosphorAnimation/ShaderProfileTree.h>
 #include <PhosphorAudio/IAudioSpectrumProvider.h>
 #include <PhosphorIdentity/VirtualScreenId.h>
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorEngineRules/Registration.h>
 #include <PhosphorProtocol/ClientHelpers.h>
 #include <PhosphorProtocol/ServiceConstants.h>
@@ -89,8 +90,10 @@ PlasmaZonesEffect::PlasmaZonesEffect()
     PhosphorProtocol::registerWireTypes();
     // The rule vocabulary, before the first rule push from the daemon. The
     // effect resolves the appearance actions and binds the placement
-    // exclusion, so it registers every domain, as the daemon does.
+    // exclusion, so it registers every domain, as the daemon does, and the
+    // placement match fields that its window queries stamp.
     PhosphorEngineRules::registerAllActions(PhosphorRules::ActionRegistry::instance());
+    PhosphorEngineRules::registerPlacementFields(PhosphorRules::FieldRegistry::instance());
     // Where the library's own surface pack lookups (the `builtin:` buffer
     // fallback) search, the subdir phosphor-shader-packs installs to.
     PhosphorSurfaceShaders::setSurfacePackDataSubdir(QStringLiteral(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR));

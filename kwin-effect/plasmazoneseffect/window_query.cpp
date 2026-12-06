@@ -3,6 +3,7 @@
 
 #include "window_query.h"
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorIdentity/WindowId.h>
 #include <PhosphorProtocol/WindowTypeEnum.h>
 
@@ -137,18 +138,19 @@ PhosphorRules::WindowQuery ruleQueryFor(KWin::EffectWindow* w, const QString& sc
     // caches (see header). Bools are always engaged when the window exists; the
     // zone UUID is gated on non-empty so a non-snapped window stays a non-match
     // (the engaged-empty foot-gun the string fields below also avoid).
-    query.isFloating = isFloating;
-    query.isSnapped = isSnapped;
-    query.isTiled = isTiled;
+    query.registeredValues.insert(PhosphorEngineRules::MatchField::IsFloating, isFloating);
+    query.registeredValues.insert(PhosphorEngineRules::MatchField::IsSnapped, isSnapped);
+    query.registeredValues.insert(PhosphorEngineRules::MatchField::IsTiled, isTiled);
     if (!zoneId.isEmpty()) {
-        query.zone = zoneId;
+        query.registeredValues.insert(PhosphorEngineRules::MatchField::Zone, zoneId);
     }
     // Engine mode (context field) — derived from the snapped / tiled state above
     // so a per-mode rule (`Mode Equals "tiling"`) resolves this window's border /
     // title / colour the same way the daemon resolves its per-mode gaps. A
-    // floating (unmanaged) window has no mode, so query.mode is left empty —
-    // which is NOT inert in both polarities: `mode` is a plain QString, so
-    // valueForField hands the evaluator an ENGAGED empty value. A positive leaf
+    // floating (unmanaged) window has no mode, so the mode is left unstamped —
+    // which is NOT inert in both polarities: the registered Mode field has an
+    // empty default, so valueForField hands the evaluator an ENGAGED empty
+    // value. A positive leaf
     // (`Mode Equals "tiling"`) correctly never matches, but a negated one
     // (`None{Mode Equals "tiling"}`) matches every floating window precisely
     // because the inner leaf failed. That is the intended reading of "not
@@ -159,9 +161,11 @@ PhosphorRules::WindowQuery ruleQueryFor(KWin::EffectWindow* w, const QString& sc
     // ruleQuery() funnel re-stamps "scrolling" from the per-screen engine
     // discriminator, which this free helper cannot reach.
     if (isTiled) {
-        query.mode = QString(PhosphorRules::ModeToken::Tiling);
+        query.registeredValues.insert(PhosphorEngineRules::MatchField::Mode,
+                                      QString(PhosphorEngineRules::ModeToken::Tiling));
     } else if (isSnapped) {
-        query.mode = QString(PhosphorRules::ModeToken::Snapping);
+        query.registeredValues.insert(PhosphorEngineRules::MatchField::Mode,
+                                      QString(PhosphorEngineRules::ModeToken::Snapping));
     }
     // Context fields — let a window-domain rule pin screen / desktop / activity
     // (e.g. "red border on monitor 2"). screenId is resolved by the caller (the

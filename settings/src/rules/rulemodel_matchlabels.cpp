@@ -12,6 +12,7 @@
 
 #include "phosphor_i18n.h"
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorLayoutApi/LayoutId.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorZones/AssignmentEntry.h>
@@ -60,7 +61,7 @@ QString leafLabel(const MatchExpression::Predicate& predicate, const RuleModel::
         lookup = &screenLookup;
     } else if (predicate.field == Field::Activity) {
         lookup = &activityLookup;
-    } else if (predicate.field == Field::Zone) {
+    } else if (predicate.field == PhosphorEngineRules::MatchField::Zone) {
         lookup = &zoneLookup;
     } else if (predicate.field == Field::VirtualDesktop && predicate.op == Operator::Equals) {
         // Resolves the desktop number to its name ("2" → "Work"); an unnamed or
@@ -96,7 +97,7 @@ QString leafLabel(const MatchExpression::Predicate& predicate, const RuleModel::
     // Mode is a closed wire-token vocabulary — render the friendly label
     // ("Mode: Snapping") via the same single-source table the editor dropdown uses,
     // rather than a second hardcoded copy. An unknown token round-trips verbatim.
-    if (predicate.field == Field::Mode) {
+    if (predicate.field == PhosphorEngineRules::MatchField::Mode) {
         return compose(RuleModel::fieldLabel(predicate.field), RuleAuthoring::modeLabel(predicate.value.toString()));
     }
 
@@ -148,7 +149,7 @@ QString leafLabel(const MatchExpression::Predicate& predicate, const RuleModel::
     // prefix; the settings controller builds ids with the same helpers), so
     // the collapsed summary matches the expanded tree — which resolves both id
     // shapes through appSettings.layouts. Unknown ids round-trip verbatim.
-    if (predicate.field == Field::ActiveLayout) {
+    if (predicate.field == PhosphorEngineRules::MatchField::ActiveLayout) {
         const QString value = predicate.value.toString();
         QString label = value;
         if (PhosphorLayout::LayoutId::isScrolling(value)) {

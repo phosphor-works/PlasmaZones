@@ -13,6 +13,8 @@
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorEngineRules/ActionTypes.h>
+#include <PhosphorEngineRules/MatchFields.h>
+#include <PhosphorRules/FieldRegistry.h>
 
 #include <QLatin1StringView>
 #include <QList>
@@ -26,6 +28,7 @@ namespace PlasmaZones::RuleAuthoring {
 namespace {
 
 namespace ActionType = PhosphorEngineRules::ActionType;
+namespace MatchField = PhosphorEngineRules::MatchField;
 using PhosphorRules::Field;
 using PhosphorRules::Operator;
 
@@ -41,6 +44,16 @@ using PhosphorRules::Operator;
 /// (Context, Identity, Placement, Size, State, Taskbar & switcher, Type).
 PickerCategory fieldCategory(Field f)
 {
+    // The placement fields are registered ids, not enumerators, so they
+    // cannot be switch labels. PlasmaZones-owned placement state. Named for all three modes, not one:
+    // Snapped and Zone are snapping-mode fields, so a "Tiling" heading hid them.
+    if (f == MatchField::IsFloating || f == MatchField::IsSnapped || f == MatchField::IsTiled
+        || f == MatchField::Zone) {
+        return {PhosphorI18n::tr("Placement"), 2};
+    }
+    if (f == MatchField::Mode || f == MatchField::TiledWindowCount || f == MatchField::ActiveLayout) {
+        return {PhosphorI18n::tr("Context"), 0};
+    }
     switch (f) {
     // Who the window is — identifiers a rule matches against.
     case Field::AppId:
@@ -76,13 +89,6 @@ PickerCategory fieldCategory(Field f)
     case Field::SkipPager:
     case Field::SkipSwitcher:
         return {PhosphorI18n::tr("Taskbar & switcher"), 5};
-    // PlasmaZones-owned placement state. Named for all three modes, not one:
-    // Snapped and Zone are snapping-mode fields, so a "Tiling" heading hid them.
-    case Field::IsFloating:
-    case Field::IsSnapped:
-    case Field::IsTiled:
-    case Field::Zone:
-        return {PhosphorI18n::tr("Placement"), 2};
     case Field::Width:
     case Field::Height:
     case Field::PositionX:
@@ -91,13 +97,10 @@ PickerCategory fieldCategory(Field f)
     case Field::ScreenId:
     case Field::VirtualDesktop:
     case Field::Activity:
-    case Field::Mode:
-    case Field::TiledWindowCount:
     case Field::ScreenOrientation:
     case Field::ScreenWidth:
     case Field::ScreenHeight:
     case Field::ScreenAspectRatio:
-    case Field::ActiveLayout:
     case Field::ColorScheme:
         return {PhosphorI18n::tr("Context"), 0};
     }
@@ -110,6 +113,39 @@ PickerCategory fieldCategory(Field f)
 /// description.
 QString fieldDescription(Field f)
 {
+    // The placement fields are registered ids, not enumerators, so they
+    // cannot be switch labels.
+    if (f == MatchField::IsFloating) {
+        return PhosphorI18n::tr("Whether the window has been floated out of tiling (snapping or tiling mode).");
+    }
+    if (f == MatchField::IsSnapped) {
+        return PhosphorI18n::tr(
+            "Whether the window is snapped into a zone (manual-zone mode, where tiled windows are not snapped).");
+    }
+    if (f == MatchField::IsTiled) {
+        return PhosphorI18n::tr("Whether the window is managed by the tiling engine.");
+    }
+    if (f == MatchField::Zone) {
+        return PhosphorI18n::tr(
+            "The zone the window is snapped into, in snapping mode. A window spanning several zones counts as being "
+            "in the first of them. It suits rules about how a window looks or stacks while it sits in a zone, not "
+            "rules about where a window opens.");
+    }
+    if (f == MatchField::Mode) {
+        return PhosphorI18n::tr("The engine mode the window is placed by (snapping, tiling or scrolling).");
+    }
+    if (f == MatchField::TiledWindowCount) {
+        return PhosphorI18n::tr(
+            "How many windows are tiled on this monitor and desktop. Lets a rule switch the tiling algorithm as "
+            "windows open and close, for example a centered single-window layout that gives way once a second window "
+            "opens.");
+    }
+    if (f == MatchField::ActiveLayout) {
+        return PhosphorI18n::tr(
+            "The layout currently active on the monitor, or the scrolling template in use there. Lets a rule change "
+            "gaps, the overlay or the lock state for the screen showing a given layout or template. It cannot change "
+            "which layout is assigned (that would be circular).");
+    }
     switch (f) {
     case Field::AppId:
         return PhosphorI18n::tr("The application's ID (Wayland app_id / desktop entry), e.g. org.kde.konsole.");
@@ -178,31 +214,12 @@ QString fieldDescription(Field f)
         return PhosphorI18n::tr("The window's top-edge Y position in pixels.");
     case Field::CaptionNormal:
         return PhosphorI18n::tr("The window's title without the application-name suffix the window manager adds.");
-    case Field::IsFloating:
-        return PhosphorI18n::tr("Whether the window has been floated out of tiling (snapping or tiling mode).");
-    case Field::IsSnapped:
-        return PhosphorI18n::tr(
-            "Whether the window is snapped into a zone (manual-zone mode, where tiled windows are not snapped).");
-    case Field::IsTiled:
-        return PhosphorI18n::tr("Whether the window is managed by the tiling engine.");
-    case Field::Zone:
-        return PhosphorI18n::tr(
-            "The zone the window is snapped into, in snapping mode. A window spanning several zones counts as being "
-            "in the first of them. It suits rules about how a window looks or stacks while it sits in a zone, not "
-            "rules about where a window opens.");
     case Field::ScreenId:
         return PhosphorI18n::tr("The monitor the window is on.");
     case Field::VirtualDesktop:
         return PhosphorI18n::tr("The virtual desktop the window is on.");
     case Field::Activity:
         return PhosphorI18n::tr("The KDE Activity the window is on.");
-    case Field::Mode:
-        return PhosphorI18n::tr("The engine mode the window is placed by (snapping, tiling or scrolling).");
-    case Field::TiledWindowCount:
-        return PhosphorI18n::tr(
-            "How many windows are tiled on this monitor and desktop. Lets a rule switch the tiling algorithm as "
-            "windows open and close, for example a centered single-window layout that gives way once a second window "
-            "opens.");
     case Field::ScreenOrientation:
         return PhosphorI18n::tr(
             "Whether the monitor is in portrait or landscape orientation. Lets a rule pick a different layout or "
@@ -222,11 +239,6 @@ QString fieldDescription(Field f)
             "The monitor's shape, rounded to the nearest common ratio such as 16:9 or 32:9. Lets a rule pick a "
             "different layout or algorithm when a monitor changes shape, for example when its split mode halves "
             "its width.");
-    case Field::ActiveLayout:
-        return PhosphorI18n::tr(
-            "The layout currently active on the monitor, or the scrolling template in use there. Lets a rule change "
-            "gaps, the overlay or the lock state for the screen showing a given layout or template. It cannot change "
-            "which layout is assigned (that would be circular).");
     case Field::ColorScheme:
         return PhosphorI18n::tr(
             "Whether the system color scheme is light or dark. Lets a rule pick different gaps, overlay colors or "
@@ -580,16 +592,16 @@ QVariantList matchFields()
     // The Field enum keeps both values for back-compat with already-saved
     // rules; only the authoring UI hides them.
     //
-    // Iterate the Field enum directly with a deny-set rather than a
-    // hand-maintained allow-list: a new Field value (e.g. a hypothetical
-    // future `MimeType`) auto-surfaces in the picker unless it's
-    // explicitly hidden here. Mirrors the `userAuthorable` filter shape
+    // Iterate every known field (the built-in ones and the registered
+    // placement fields, PhosphorRules::allFields) with a deny-set rather than
+    // a hand-maintained allow-list: a new field auto-surfaces in the picker
+    // unless it's explicitly hidden here. Mirrors the `userAuthorable` filter shape
     // that replaced `kTypes` in `actionTypes()`
     // (ruleauthoring_actions.cpp).
     static const QSet<Field> kHiddenFields = {Field::Pid, Field::WindowRole};
     QVariantList out;
-    for (int i = 0; i < PhosphorRules::FieldCount; ++i) {
-        const auto f = static_cast<Field>(i);
+    const QList<Field> fields = PhosphorRules::allFields();
+    for (const Field f : fields) {
         if (kHiddenFields.contains(f)) {
             continue;
         }
@@ -641,7 +653,7 @@ QVariantList matchFields()
             // the activities of the `catalog` part, so the user sees the activity
             // name not its UUID.
             kind = QStringLiteral("activity");
-        } else if (f == Field::Mode) {
+        } else if (f == MatchField::Mode) {
             // Mode is string-valued on the wire (the placement-mode token), but
             // the vocabulary is closed — surface a dropdown of the friendly
             // tokens instead of a free-text box. The `options` carry
@@ -704,7 +716,7 @@ QVariantList matchFields()
                 options.append(option);
             }
             entry[QStringLiteral("options")] = options;
-        } else if (f == Field::ActiveLayout) {
+        } else if (f == MatchField::ActiveLayout) {
             // The value is a layout id (snap UUID, "autotile:<algo>", the
             // bare "scrolling:" sentinel of a template-less Scrolling
             // context, or the prefixed "scrolling:<uuid>" template stamp).
@@ -713,7 +725,7 @@ QVariantList matchFields()
             // screen / activity pickers), so the user picks a friendly name
             // while the wire value stays the id.
             kind = QStringLiteral("layout");
-        } else if (f == Field::Zone) {
+        } else if (f == MatchField::Zone) {
             // The value is a braced zone UUID. The QML editor swaps this for a
             // zone picker with one submenu per layout, driven by
             // `RuleController::zoneMatchOptions`, so nobody has to copy a UUID
@@ -737,15 +749,15 @@ QString operatorLabel(Operator op)
 
 QVariantList operatorsForField(int fieldValue)
 {
-    // Bounded cast: QML hands us a raw int, and an out-of-range value must
-    // not reach the Field classifiers (matchFields() bounds the same way).
-    if (fieldValue < 0 || fieldValue >= PhosphorRules::FieldCount) {
+    // QML hands us a raw int: a value that is no known field (built-in or
+    // registered) must not reach the Field classifiers.
+    const Field field = static_cast<Field>(fieldValue);
+    if (!PhosphorRules::fieldIsKnown(field)) {
         return {};
     }
-    const Field field = static_cast<Field>(fieldValue);
     QList<Operator> ops;
-    if (field == Field::Mode || field == Field::ScreenOrientation || field == Field::ScreenAspectRatio
-        || field == Field::ActiveLayout || field == Field::Zone || field == Field::ColorScheme) {
+    if (field == MatchField::Mode || field == Field::ScreenOrientation || field == Field::ScreenAspectRatio
+        || field == MatchField::ActiveLayout || field == MatchField::Zone || field == Field::ColorScheme) {
         // These are string-valued but their vocabulary is closed or opaque
         // (placement mode, portrait/landscape, an aspect ratio, light/dark, a concrete layout
         // id, a zone UUID) — only an exact-token Equals is meaningful. A substring or

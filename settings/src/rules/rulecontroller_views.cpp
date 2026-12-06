@@ -22,6 +22,7 @@
 #include <PhosphorLayoutApi/LayoutId.h>
 #include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorEngineRules/ContextRuleBridge.h>
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
@@ -135,11 +136,11 @@ QString ruleModeToken(PhosphorZones::AssignmentEntry::Mode mode)
 {
     switch (mode) {
     case PhosphorZones::AssignmentEntry::Snapping:
-        return QString(PhosphorRules::ModeToken::Snapping);
+        return QString(PhosphorEngineRules::ModeToken::Snapping);
     case PhosphorZones::AssignmentEntry::Autotile:
-        return QString(PhosphorRules::ModeToken::Tiling);
+        return QString(PhosphorEngineRules::ModeToken::Tiling);
     case PhosphorZones::AssignmentEntry::Scrolling:
-        return QString(PhosphorRules::ModeToken::Scrolling);
+        return QString(PhosphorEngineRules::ModeToken::Scrolling);
     }
     return QString();
 }
@@ -339,7 +340,7 @@ QVariantList RuleController::monitorOverview(const QVariantList& screens, const 
             // unset on a snapping screen in both places.
             const QVariant count = stateIt->value(QStringLiteral("tiledWindowCount"));
             if (count.isValid()) {
-                query.tiledWindowCount = count.toInt();
+                query.registeredValues.insert(PhosphorEngineRules::MatchField::TiledWindowCount, count.toInt());
             }
         }
         query.colorScheme = colorScheme;
@@ -394,7 +395,7 @@ QVariantList RuleController::monitorOverview(const QVariantList& screens, const 
         // and a scrolling entry naming no template takes the configured
         // default template (see rulesVisibleActiveLayout). An Active layout
         // condition on a lock rule can read differently here in those cases.
-        query.activeLayout = rulesVisibleActiveLayout(entry);
+        query.registeredValues.insert(PhosphorEngineRules::MatchField::ActiveLayout, rulesVisibleActiveLayout(entry));
         bool locked = false;
         if (const Rule* lockRule = PhosphorZones::LayoutRegistry::resolveLockRule(evaluator, query)) {
             for (const RuleAction& a : lockRule->actions) {
@@ -446,7 +447,7 @@ QVariantList RuleController::monitorOverview(const QVariantList& screens, const 
         // Only a rule holding for this screen's own id feeds it: the daemon's
         // monitor gate (Settings::isMonitorDisabled) matches the screen's id
         // and its connector form, never a virtual screen's monitor.
-        query.mode = ruleModeToken(entry.mode);
+        query.registeredValues.insert(PhosphorEngineRules::MatchField::Mode, ruleModeToken(entry.mode));
         PhosphorRules::WindowQuery retriedQuery = query;
         retriedQuery.screenId = retriedPhysicalId;
         int ruleCount = 0;
@@ -746,7 +747,7 @@ QString RuleController::modeScopedInertHint(const QVariantMap& ruleJson) const
         return {};
     }
     const auto match = MatchExpression::fromJson(matchValue.toObject());
-    if (!match || !match->referencesAnyField({Field::Mode})) {
+    if (!match || !match->referencesAnyField({PhosphorEngineRules::MatchField::Mode})) {
         return {};
     }
     // The action types whose daemon readers resolve under admitScreenStamped

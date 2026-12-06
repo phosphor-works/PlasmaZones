@@ -13,6 +13,7 @@
 #include "rulemodel.h"
 #include "phosphor_i18n.h"
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorRules/MatchTypes.h>
 
 namespace PlasmaZones {
@@ -21,6 +22,7 @@ namespace PlasmaZones {
 // does not supply it (the declaration spells the parameter PhosphorRules::Field),
 // so the using-declaration is load-bearing, not tidiness.
 using PhosphorRules::Field;
+namespace MatchField = PhosphorEngineRules::MatchField;
 
 QString RuleModel::sectionLabel(Section section)
 {
@@ -43,6 +45,29 @@ QString RuleModel::sectionLabel(Section section)
 
 QString RuleModel::fieldLabel(PhosphorRules::Field field)
 {
+    // The placement fields are registered ids, not enumerators, so they
+    // cannot be switch labels.
+    if (field == MatchField::IsFloating) {
+        return PhosphorI18n::tr("Floating");
+    }
+    if (field == MatchField::IsSnapped) {
+        return PhosphorI18n::tr("Snapped");
+    }
+    if (field == MatchField::IsTiled) {
+        return PhosphorI18n::tr("Tiled");
+    }
+    if (field == MatchField::Zone) {
+        return PhosphorI18n::tr("Zone");
+    }
+    if (field == MatchField::Mode) {
+        return PhosphorI18n::tr("Mode");
+    }
+    if (field == MatchField::TiledWindowCount) {
+        return PhosphorI18n::tr("Tiled window count");
+    }
+    if (field == MatchField::ActiveLayout) {
+        return PhosphorI18n::tr("Active layout");
+    }
     switch (field) {
     case Field::AppId:
         return PhosphorI18n::tr("Application");
@@ -108,18 +133,6 @@ QString RuleModel::fieldLabel(PhosphorRules::Field field)
         return PhosphorI18n::tr("Position Y");
     case Field::CaptionNormal:
         return PhosphorI18n::tr("Title (no suffix)");
-    case Field::IsFloating:
-        return PhosphorI18n::tr("Floating");
-    case Field::IsSnapped:
-        return PhosphorI18n::tr("Snapped");
-    case Field::IsTiled:
-        return PhosphorI18n::tr("Tiled");
-    case Field::Zone:
-        return PhosphorI18n::tr("Zone");
-    case Field::Mode:
-        return PhosphorI18n::tr("Mode");
-    case Field::TiledWindowCount:
-        return PhosphorI18n::tr("Tiled window count");
     case Field::ScreenOrientation:
         return PhosphorI18n::tr("Screen orientation");
     case Field::ScreenWidth:
@@ -128,8 +141,6 @@ QString RuleModel::fieldLabel(PhosphorRules::Field field)
         return PhosphorI18n::tr("Screen height");
     case Field::ScreenAspectRatio:
         return PhosphorI18n::tr("Screen aspect ratio");
-    case Field::ActiveLayout:
-        return PhosphorI18n::tr("Active layout");
     case Field::ColorScheme:
         return PhosphorI18n::tr("Color scheme");
     }
