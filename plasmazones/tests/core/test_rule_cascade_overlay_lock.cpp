@@ -27,6 +27,7 @@
  */
 
 #include <QColor>
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorEngineRules/ActionTypes.h>
 #include <QJsonObject>
@@ -620,8 +621,8 @@ private Q_SLOTS:
         tilingGap.name = QStringLiteral("Tiling inner gap");
         tilingGap.enabled = true;
         tilingGap.priority = 500;
-        tilingGap.match =
-            PWR::MatchExpression::makeLeaf(PWR::Field::Mode, PWR::Operator::Equals, QStringLiteral("tiling"));
+        tilingGap.match = PWR::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode, PWR::Operator::Equals,
+                                                         QStringLiteral("tiling"));
         tilingGap.actions = {gapAction};
         QVERIFY(tilingGap.match.isContextOnly());
         QVERIFY(f.store->setAllRules({tilingGap}));
@@ -646,7 +647,7 @@ private Q_SLOTS:
         // an unstamped mode reads back as an ENGAGED empty string, so
         // `None{Mode Equals "tiling"}` evaluates TRUE and the rule would fire
         // on every context — silently overriding gaps for a caller that asked
-        // about no mode at all. The resolver excludes Field::Mode structurally
+        // about no mode at all. The resolver excludes PhosphorEngineRules::MatchField::Mode structurally
         // for a mode-agnostic call, so the rule stays inert here while still
         // firing for a caller that names a different mode.
         PWR::RuleAction negatedGapAction;
@@ -657,8 +658,8 @@ private Q_SLOTS:
         negatedGap.name = QStringLiteral("Not-tiling inner gap");
         negatedGap.enabled = true;
         negatedGap.priority = 500;
-        negatedGap.match = PWR::MatchExpression::makeNone(
-            {PWR::MatchExpression::makeLeaf(PWR::Field::Mode, PWR::Operator::Equals, QStringLiteral("tiling"))});
+        negatedGap.match = PWR::MatchExpression::makeNone({PWR::MatchExpression::makeLeaf(
+            PhosphorEngineRules::MatchField::Mode, PWR::Operator::Equals, QStringLiteral("tiling"))});
         negatedGap.actions = {negatedGapAction};
         QVERIFY(f.store->setAllRules({negatedGap}));
 
@@ -685,8 +686,8 @@ private Q_SLOTS:
         scrollGap.name = QStringLiteral("Scrolling inner gap");
         scrollGap.enabled = true;
         scrollGap.priority = 500;
-        scrollGap.match =
-            PWR::MatchExpression::makeLeaf(PWR::Field::Mode, PWR::Operator::Equals, QStringLiteral("scrolling"));
+        scrollGap.match = PWR::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode, PWR::Operator::Equals,
+                                                         QStringLiteral("scrolling"));
         scrollGap.actions = {scrollGapAction};
         QVERIFY(scrollGap.match.isContextOnly());
         QVERIFY(f.store->setAllRules({scrollGap}));
@@ -710,8 +711,8 @@ private Q_SLOTS:
         tilingGap2.name = QStringLiteral("Tiling inner gap");
         tilingGap2.enabled = true;
         tilingGap2.priority = 400;
-        tilingGap2.match =
-            PWR::MatchExpression::makeLeaf(PWR::Field::Mode, PWR::Operator::Equals, QStringLiteral("tiling"));
+        tilingGap2.match = PWR::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode, PWR::Operator::Equals,
+                                                          QStringLiteral("tiling"));
         tilingGap2.actions = {tilingGapAction2};
         QVERIFY(f.store->setAllRules({scrollGap, tilingGap2}));
 
@@ -849,8 +850,8 @@ private Q_SLOTS:
         perMode.name = QStringLiteral("Tiling gaps");
         perMode.enabled = true;
         perMode.priority = 500; // the per-mode rule's priority — deliberately higher
-        perMode.match =
-            PWR::MatchExpression::makeLeaf(PWR::Field::Mode, PWR::Operator::Equals, QStringLiteral("tiling"));
+        perMode.match = PWR::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode, PWR::Operator::Equals,
+                                                       QStringLiteral("tiling"));
         perMode.actions = {intGapAction(PhosphorEngineRules::ActionType::SetInnerGap, 14),
                            intGapAction(PhosphorEngineRules::ActionType::SetOuterGap, 30)};
 
@@ -1018,13 +1019,14 @@ private:
         // None{Mode == "tiling"}: mode is unstamped on this resolver's query and reads
         // back as an ENGAGED empty string, so the inner leaf is false and the
         // None matches EVERY context. Excluded structurally, so no verdict.
-        QVERIFY(f.store->setAllRules(
-            {negatedRule(QStringLiteral("not tiling"), PWR::Field::Mode, QStringLiteral("tiling"))}));
+        QVERIFY(f.store->setAllRules({negatedRule(QStringLiteral("not tiling"), PhosphorEngineRules::MatchField::Mode,
+                                                  QStringLiteral("tiling"))}));
         QCOMPARE(resolve(f, QStringLiteral("DP-1")), std::nullopt);
 
         // None{TiledWindowCount == 0}: the count is stamped only on the
         // assignment query, so the same inversion applies here.
-        QVERIFY(f.store->setAllRules({negatedRule(QStringLiteral("not zero tiled"), PWR::Field::TiledWindowCount, 0)}));
+        QVERIFY(f.store->setAllRules(
+            {negatedRule(QStringLiteral("not zero tiled"), PhosphorEngineRules::MatchField::TiledWindowCount, 0)}));
         QCOMPARE(resolve(f, QStringLiteral("DP-1")), std::nullopt);
 
         // None{AppId == firefox}: the window-sourced negation guard.

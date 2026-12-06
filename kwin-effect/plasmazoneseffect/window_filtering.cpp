@@ -5,6 +5,7 @@
 #include "compositor/effectlogging.h"
 #include "desktopvisibility.h"
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorIdentity/WindowId.h>
 #include <PhosphorProtocol/ClientHelpers.h>
 #include <PhosphorProtocol/ServiceConstants.h>
@@ -253,8 +254,11 @@ PhosphorRules::WindowQuery PlasmaZonesEffect::ruleQuery(KWin::EffectWindow* w, c
     // is setScrollingScreens' invalidateAllRuleCaches plus its border sweep,
     // which drop and rebuild every verdict memoised against the empty set once
     // the reply lands.
-    if (query.mode == PhosphorRules::ModeToken::Tiling && m_tilingHandler->isScrollingScreen(screenId)) {
-        query.mode = QString(PhosphorRules::ModeToken::Scrolling);
+    if (query.registeredValues.value(PhosphorEngineRules::MatchField::Mode).toString()
+            == PhosphorEngineRules::ModeToken::Tiling
+        && m_tilingHandler->isScrollingScreen(screenId)) {
+        query.registeredValues.insert(PhosphorEngineRules::MatchField::Mode,
+                                      QString(PhosphorEngineRules::ModeToken::Scrolling));
     }
     // Stamp the rules-visible active layout the daemon pushed for this
     // window's screen (snapping UUID / "autotile:<algo>" /
@@ -266,7 +270,8 @@ PhosphorRules::WindowQuery PlasmaZonesEffect::ruleQuery(KWin::EffectWindow* w, c
     // seeded is covered one layer up, by holding ActiveLayout-referencing
     // rules out of the evaluator entirely (TilingHandler::activeLayoutsSeeded).
     // A gate here could not help — the field resolves engaged either way.
-    query.activeLayout = m_tilingHandler->activeLayoutForScreen(screenId);
+    query.registeredValues.insert(PhosphorEngineRules::MatchField::ActiveLayout,
+                                  m_tilingHandler->activeLayoutForScreen(screenId));
     // Stamp the screen shape (orientation, size, aspect ratio) from the resolved
     // screen id. ruleQueryFor leaves the fields to us whenever it is handed an
     // id: its own derivation is centre-based, which answers for the wrong

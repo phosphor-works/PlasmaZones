@@ -16,6 +16,7 @@
 // Each path must keep every rule and every action, write the file back
 // unchanged, and resolve the same slots.
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/Rule.h>
 #include <PhosphorRules/RuleAction.h>
@@ -112,14 +113,14 @@ QList<QPair<QString, WindowQuery>> goldenQueries()
         WindowQuery context;
         context.screenId = screens.at(s);
         context.virtualDesktop = s + 1;
-        context.mode = modes.at(s);
+        context.registeredValues.insert(PhosphorEngineRules::MatchField::Mode, modes.at(s));
         out.append({QStringLiteral("context:") + screens.at(s), context});
         for (const QString& app : apps) {
             WindowQuery window = context;
             window.appId = app;
             window.windowClass = app;
             window.title = QStringLiteral("Window");
-            window.isFloating = false;
+            window.registeredValues.insert(PhosphorEngineRules::MatchField::IsFloating, false);
             out.append({QStringLiteral("window:") + app + QLatin1Char('@') + screens.at(s), window});
         }
     }

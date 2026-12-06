@@ -26,6 +26,7 @@
  */
 
 #include <QColor>
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorEngineRules/ActionTypes.h>
 #include "common/engineruntimenamespace.h"
@@ -511,8 +512,8 @@ private Q_SLOTS:
         const QString countLayout = QStringLiteral("{99999999-9999-9999-9999-999999999999}");
         const PWR::MatchExpression pinnedToPhysical =
             PWR::MatchExpression::makeLeaf(PWR::Field::ScreenId, PWR::Operator::Equals, physical);
-        const PWR::MatchExpression moreThanOne =
-            PWR::MatchExpression::makeLeaf(PWR::Field::TiledWindowCount, PWR::Operator::GreaterThan, 1);
+        const PWR::MatchExpression moreThanOne = PWR::MatchExpression::makeLeaf(
+            PhosphorEngineRules::MatchField::TiledWindowCount, PWR::Operator::GreaterThan, 1);
         const PWR::MatchExpression atMostOne = PWR::MatchExpression::makeNone({moreThanOne});
 
         // A positive count rule pinned to the physical id: the half has three
@@ -666,7 +667,7 @@ private Q_SLOTS:
     // ─── ActiveLayout is stamped onto the non-assignment resolvers, gates rules,
     //     and does NOT recurse ──────────────────────────────────────────────────
     // The gap/lock/overlay resolvers stamp the screen's resolved active-layout id
-    // (via assignmentIdForScreen). A rule matching Field::ActiveLayout must fire
+    // (via assignmentIdForScreen). A rule matching PhosphorEngineRules::MatchField::ActiveLayout must fire
     // only when that id matches — and the resolver must NOT recurse (reaching
     // assignmentIdForScreen must never re-enter the gap resolver). Unbounded
     // recursion here would hang or blow the stack, so the test completing is
@@ -692,7 +693,8 @@ private Q_SLOTS:
             r.name = QStringLiteral("active-layout gap");
             r.enabled = true;
             r.priority = 400;
-            r.match = PWR::MatchExpression::makeLeaf(PWR::Field::ActiveLayout, PWR::Operator::Equals, id);
+            r.match = PWR::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout,
+                                                     PWR::Operator::Equals, id);
             r.actions = {gapAction};
             return r;
         };
@@ -736,7 +738,8 @@ private Q_SLOTS:
             r.name = QStringLiteral("template gap");
             r.enabled = true;
             r.priority = 400;
-            r.match = PWR::MatchExpression::makeLeaf(PWR::Field::ActiveLayout, PWR::Operator::Equals, id);
+            r.match = PWR::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout,
+                                                     PWR::Operator::Equals, id);
             r.actions = {gapAction};
             return r;
         };
@@ -783,7 +786,7 @@ private Q_SLOTS:
     }
 
     // ─── An ActiveLayout-referencing rule must NOT drive the assignment ───────
-    // The assignment resolver leaves Field::ActiveLayout unstamped (it IS the
+    // The assignment resolver leaves PhosphorEngineRules::MatchField::ActiveLayout unstamped (it IS the
     // resolver's output — stamping would recurse). An assignment rule whose match
     // references ActiveLayout is therefore structurally excluded from the
     // assignment path. This matters most for a NEGATED predicate: a positive
@@ -833,16 +836,17 @@ private Q_SLOTS:
         };
 
         // Positive ActiveLayout leaf — excluded (also never matched the placeholder).
-        QVERIFY(f.store->setAllRules({activeLayoutAssignmentRule(
-            PWR::MatchExpression::makeLeaf(PWR::Field::ActiveLayout, PWR::Operator::Equals, someLayout))}));
+        QVERIFY(f.store->setAllRules({activeLayoutAssignmentRule(PWR::MatchExpression::makeLeaf(
+            PhosphorEngineRules::MatchField::ActiveLayout, PWR::Operator::Equals, someLayout))}));
         QCOMPARE(f.registry->assignmentEntryForScreen(QStringLiteral("DP-1"), 0, QString()).mode,
                  PhosphorZones::AssignmentEntry::Snapping);
 
         // Negated ActiveLayout predicate — the regression case. Without the
         // referencesAnyField guard this None{} matches the empty placeholder and
         // forces Autotile; with it, the rule is excluded and Snapping stands.
-        QVERIFY(f.store->setAllRules({activeLayoutAssignmentRule(PWR::MatchExpression::makeNone(
-            {PWR::MatchExpression::makeLeaf(PWR::Field::ActiveLayout, PWR::Operator::Equals, someLayout)}))}));
+        QVERIFY(f.store->setAllRules(
+            {activeLayoutAssignmentRule(PWR::MatchExpression::makeNone({PWR::MatchExpression::makeLeaf(
+                PhosphorEngineRules::MatchField::ActiveLayout, PWR::Operator::Equals, someLayout)}))}));
         const PhosphorZones::AssignmentEntry negatedEntry =
             f.registry->assignmentEntryForScreen(QStringLiteral("DP-1"), 0, QString());
         QCOMPARE(negatedEntry.mode, PhosphorZones::AssignmentEntry::Snapping);
@@ -891,15 +895,17 @@ private Q_SLOTS:
         // None{} matches the empty placeholder and forces the default through
         // (isSuppressed → false); with it, the rule is excluded and the global
         // suppress stands (isSuppressed → true).
-        QVERIFY(f.store->setAllRules(
-            {defaultAssignmentRule(PWR::MatchExpression::makeNone({PWR::MatchExpression::makeLeaf(
-                                       PWR::Field::ActiveLayout, PWR::Operator::Equals, someLayout)}),
-                                   true)}));
+        QVERIFY(f.store->setAllRules({defaultAssignmentRule(
+            PWR::MatchExpression::makeNone({PWR::MatchExpression::makeLeaf(
+                PhosphorEngineRules::MatchField::ActiveLayout, PWR::Operator::Equals, someLayout)}),
+            true)}));
         QVERIFY(f.registry->isDefaultAssignmentSuppressedForContext(QStringLiteral("DP-1"), 0, QString()));
 
         // Positive ActiveLayout leaf — also excluded (and never matched the placeholder).
-        QVERIFY(f.store->setAllRules({defaultAssignmentRule(
-            PWR::MatchExpression::makeLeaf(PWR::Field::ActiveLayout, PWR::Operator::Equals, someLayout), true)}));
+        QVERIFY(f.store->setAllRules(
+            {defaultAssignmentRule(PWR::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout,
+                                                                  PWR::Operator::Equals, someLayout),
+                                   true)}));
         QVERIFY(f.registry->isDefaultAssignmentSuppressedForContext(QStringLiteral("DP-1"), 0, QString()));
     }
 

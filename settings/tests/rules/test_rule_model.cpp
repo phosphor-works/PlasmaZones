@@ -20,6 +20,7 @@
 #include <QSignalSpy>
 #include <QTest>
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorRules/Rule.h>
@@ -151,8 +152,9 @@ void TestRuleModel::matchLabelsIgnoreCaseLikeTheEngine()
     };
     const QString unknownId = QUuid::createUuid().toString().toUpper();
     RuleModel model;
-    model.setRules({leafRule(Field::ActiveLayout, layoutId.toUpper()),
-                    leafRule(Field::ColorScheme, QStringLiteral("DARK")), leafRule(Field::ActiveLayout, unknownId)});
+    model.setRules({leafRule(PhosphorEngineRules::MatchField::ActiveLayout, layoutId.toUpper()),
+                    leafRule(Field::ColorScheme, QStringLiteral("DARK")),
+                    leafRule(PhosphorEngineRules::MatchField::ActiveLayout, unknownId)});
     model.setSnappingLayoutLabelLookup([layoutId](const QString& id) {
         return id == layoutId ? QStringLiteral("Columns") : id;
     });
@@ -256,20 +258,21 @@ void TestRuleModel::sectionDerivation()
     floatAction.type = QString(ActionType::Float);
     Rule zoneOnly;
     zoneOnly.id = QUuid::createUuid();
-    zoneOnly.match = MatchExpression::makeLeaf(Field::Zone, Operator::Equals, QUuid::createUuid().toString());
+    zoneOnly.match = MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Zone, Operator::Equals,
+                                               QUuid::createUuid().toString());
     zoneOnly.actions = {floatAction};
     QCOMPARE(RuleModel::sectionFor(zoneOnly), RuleModel::Section::Application);
 
     Rule floatingOnly;
     floatingOnly.id = QUuid::createUuid();
-    floatingOnly.match = MatchExpression::makeLeaf(Field::IsFloating, Operator::Equals, true);
+    floatingOnly.match = MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::IsFloating, Operator::Equals, true);
     floatingOnly.actions = {floatAction};
     QCOMPARE(RuleModel::sectionFor(floatingOnly), RuleModel::Section::Application);
 
     Rule snappedOnScreen;
     snappedOnScreen.id = QUuid::createUuid();
     snappedOnScreen.match = MatchExpression::makeAll(
-        {MatchExpression::makeLeaf(Field::IsSnapped, Operator::Equals, true),
+        {MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::IsSnapped, Operator::Equals, true),
          MatchExpression::makeLeaf(Field::ScreenId, Operator::Equals, QStringLiteral("DP-1"))});
     snappedOnScreen.actions = {floatAction};
     QCOMPARE(RuleModel::sectionFor(snappedOnScreen), RuleModel::Section::Application);

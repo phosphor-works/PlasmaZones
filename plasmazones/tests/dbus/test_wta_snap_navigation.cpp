@@ -9,6 +9,7 @@
 
 #include "wta_snap_nav_fixture.h"
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorRules/MatchExpression.h>
 #include <PhosphorRules/MatchTypes.h>
 #include <PhosphorRules/RuleAction.h>
@@ -105,7 +106,8 @@ private Q_SLOTS:
             PhosphorRules::MatchExpression::makeAll(
                 {PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId,
                                                           PhosphorRules::Operator::AppIdMatches, QStringLiteral("app")),
-                 PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::Mode, PhosphorRules::Operator::Equals,
+                 PhosphorRules::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode,
+                                                          PhosphorRules::Operator::Equals,
                                                           QStringLiteral("snapping"))})));
         QSignalSpy feedback(f.snap.get(), &PhosphorEngine::PlacementEngineBase::navigationFeedback);
         f.snap->moveFocusedInDirection(QStringLiteral("right"), NavigationContext{w, kLeft});
@@ -125,7 +127,7 @@ private Q_SLOTS:
         f.snapOn(w, {f.zone(0)}, kLeft);
         QVERIFY(excludeWhen(f,
                             PhosphorRules::MatchExpression::makeNone({PhosphorRules::MatchExpression::makeLeaf(
-                                PhosphorRules::Field::IsSnapped, PhosphorRules::Operator::Equals, true)})));
+                                PhosphorEngineRules::MatchField::IsSnapped, PhosphorRules::Operator::Equals, true)})));
         f.snap->moveFocusedInDirection(QStringLiteral("right"), NavigationContext{w, kLeft});
         QCOMPARE(f.snap->zoneForWindow(w), f.zone(1));
         f.snap->setExcludeRuleSet(nullptr);

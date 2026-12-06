@@ -23,6 +23,7 @@
 #include "rules/ruleauthoring.h"
 #include "rules/rulecontroller.h"
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorEngineRules/ActionParams.h>
 #include <PhosphorEngineRules/ActionTypes.h>
 #include <PhosphorRules/MatchExpression.h>
@@ -607,7 +608,7 @@ void TestRuleControllerVocabulary::modeScopedInertHintNamesActionsDecidedBeforeT
             .toVariantMap();
     };
     const MatchExpression modeMatch =
-        MatchExpression::makeLeaf(Field::Mode, Operator::Equals, QStringLiteral("snapping"));
+        MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode, Operator::Equals, QStringLiteral("snapping"));
     const MatchExpression screenMatch =
         MatchExpression::makeLeaf(Field::ScreenId, Operator::Equals, QStringLiteral("DP-1"));
 
@@ -648,7 +649,8 @@ void TestRuleControllerVocabulary::modeScopedInertHintJoinsInTheTranslationLangu
     actions.append(QJsonObject{{QStringLiteral("type"), QString(ActionType::RouteToDesktop)}});
     const QVariantMap rule = QJsonObject{
         {QStringLiteral("match"),
-         MatchExpression::makeLeaf(Field::Mode, Operator::Equals, QStringLiteral("snapping")).toJson()},
+         MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode, Operator::Equals, QStringLiteral("snapping"))
+             .toJson()},
         {QStringLiteral("actions"),
          actions}}.toVariantMap();
 

@@ -11,6 +11,7 @@
 #include "compositor/effectlogging.h"
 
 #include <PhosphorAnimation/AnimationLimits.h>
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorAnimation/CurveRegistry.h>
 #include <PhosphorAnimation/Profile.h>
 #include <PhosphorAnimation/ProfilePaths.h>
@@ -171,13 +172,13 @@ const QSet<PhosphorRules::Field>& effectNeverStampedFields(bool activeLayoutsSee
     // referencing it must be held out here for the same negated-leaf reason
     // as the other two — the daemon-side resolvers still honour it.
     static const QSet<PhosphorRules::Field> seeded = {
-        PhosphorRules::Field::TiledWindowCount,
+        PhosphorEngineRules::MatchField::TiledWindowCount,
         PhosphorRules::Field::ColorScheme,
     };
     static const QSet<PhosphorRules::Field> unseeded = {
-        PhosphorRules::Field::TiledWindowCount,
+        PhosphorEngineRules::MatchField::TiledWindowCount,
         PhosphorRules::Field::ColorScheme,
-        PhosphorRules::Field::ActiveLayout,
+        PhosphorEngineRules::MatchField::ActiveLayout,
     };
     return activeLayoutsSeeded ? seeded : unseeded;
 }
@@ -189,7 +190,7 @@ const QSet<PhosphorRules::Field>& effectNeverStampedFields(bool activeLayoutsSee
 const QSet<PhosphorRules::Field>& activeLayoutField()
 {
     static const QSet<PhosphorRules::Field> field = {
-        PhosphorRules::Field::ActiveLayout,
+        PhosphorEngineRules::MatchField::ActiveLayout,
     };
     return field;
 }

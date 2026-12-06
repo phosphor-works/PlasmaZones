@@ -18,6 +18,7 @@
 #include <PhosphorEngineRuntime/Constants.h>
 
 #include <PhosphorConfig/Schema.h>
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorEngineRules/Registration.h>
 #include <PhosphorRules/RuleAction.h>
 #include <PhosphorSurface/SurfacePackLocation.h>
@@ -141,8 +142,10 @@ void initPlasmaZonesHost()
     // The rule vocabulary, before the config migration or a RuleStore loads
     // rules.json. Every process registers every domain: each one writes the
     // file or lists every action to the user. PlasmaZones adds no action of
-    // its own, so the engine's vocabulary is the whole of it.
+    // its own, so the engine's vocabulary is the whole of it. The same holds
+    // for the match fields: the placement fields of the engines.
     PhosphorEngineRules::registerAllActions(PhosphorRules::ActionRegistry::instance());
+    PhosphorEngineRules::registerPlacementFields(PhosphorRules::FieldRegistry::instance());
 }
 
 HostSettings::HostSettings(Settings* settings, QObject* parent)

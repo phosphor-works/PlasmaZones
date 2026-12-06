@@ -26,6 +26,7 @@
 #include <QTest>
 #include <memory>
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorEngineRuntime/Interfaces.h>
 #include <PhosphorZones/Layout.h>
 #include <PhosphorZones/LayoutRegistry.h>
@@ -393,8 +394,8 @@ private Q_SLOTS:
         rule.match = PhosphorRules::MatchExpression::makeAll(
             {PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId, PhosphorRules::Operator::Equals,
                                                       QStringLiteral("org.kde.dolphin")),
-             PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::Mode, PhosphorRules::Operator::Equals,
-                                                      QStringLiteral("scrolling"))});
+             PhosphorRules::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode,
+                                                      PhosphorRules::Operator::Equals, QStringLiteral("scrolling"))});
         PhosphorRules::RuleAction action;
         action.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(action);
@@ -439,8 +440,8 @@ private Q_SLOTS:
         snappingRule.match = PhosphorRules::MatchExpression::makeAll(
             {PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId, PhosphorRules::Operator::Equals,
                                                       QStringLiteral("org.kde.dolphin")),
-             PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::Mode, PhosphorRules::Operator::Equals,
-                                                      QStringLiteral("snapping"))});
+             PhosphorRules::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode,
+                                                      PhosphorRules::Operator::Equals, QStringLiteral("snapping"))});
         snappingRule.actions.append(action);
         QVERIFY(store.removeRule(rule.id));
         QVERIFY(store.addRule(snappingRule));
@@ -469,8 +470,8 @@ private Q_SLOTS:
         rule.match = PhosphorRules::MatchExpression::makeAll(
             {PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::AppId, PhosphorRules::Operator::Equals,
                                                       QStringLiteral("org.kde.dolphin")),
-             PhosphorRules::MatchExpression::makeLeaf(PhosphorRules::Field::Mode, PhosphorRules::Operator::Equals,
-                                                      QStringLiteral("scrolling"))});
+             PhosphorRules::MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::Mode,
+                                                      PhosphorRules::Operator::Equals, QStringLiteral("scrolling"))});
         PhosphorRules::RuleAction action;
         action.type = QString(PhosphorEngineRules::ActionType::Float);
         rule.actions.append(action);

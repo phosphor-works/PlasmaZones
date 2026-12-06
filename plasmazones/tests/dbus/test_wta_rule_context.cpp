@@ -25,6 +25,7 @@
 #include <QUuid>
 #include <memory>
 
+#include <PhosphorEngineRules/MatchFields.h>
 #include <PhosphorPlacement/WindowTrackingService.h>
 #include <PhosphorZones/AssignmentEntry.h>
 #include <PhosphorZones/Layout.h>
@@ -219,9 +220,10 @@ private Q_SLOTS:
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{1});
-        QVERIFY(installRule(
-            QStringLiteral("inst9"), QStringLiteral("codeapp"),
-            MatchExpression::makeLeaf(Field::ActiveLayout, Operator::Equals, m_testLayout->id().toString()), snapTo));
+        QVERIFY(installRule(QStringLiteral("inst9"), QStringLiteral("codeapp"),
+                            MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout, Operator::Equals,
+                                                      m_testLayout->id().toString()),
+                            snapTo));
 
         const PhosphorSnapEngine::PlacementDirective directive =
             m_wta->placementZonesByRule(QStringLiteral("codeapp|inst9"), m_screenId);
@@ -271,9 +273,10 @@ private Q_SLOTS:
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{1});
-        QVERIFY(installRule(
-            QStringLiteral("inst10"), QStringLiteral("codeapp"),
-            MatchExpression::makeLeaf(Field::ActiveLayout, Operator::Equals, m_testLayout->id().toString()), snapTo));
+        QVERIFY(installRule(QStringLiteral("inst10"), QStringLiteral("codeapp"),
+                            MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout, Operator::Equals,
+                                                      m_testLayout->id().toString()),
+                            snapTo));
 
         const PhosphorSnapEngine::PlacementDirective directive =
             m_wta->placementZonesByRule(QStringLiteral("codeapp|inst10"), m_screenId);
@@ -299,9 +302,10 @@ private Q_SLOTS:
         RuleAction snapTo;
         snapTo.type = QString(ActionType::SnapToZone);
         snapTo.params.insert(QString(ActionParam::Zones), QJsonArray{1});
-        QVERIFY(installRule(
-            QStringLiteral("inst12"), QStringLiteral("tiledapp"),
-            MatchExpression::makeLeaf(Field::ActiveLayout, Operator::Equals, QStringLiteral("autotile:bsp")), snapTo));
+        QVERIFY(installRule(QStringLiteral("inst12"), QStringLiteral("tiledapp"),
+                            MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout, Operator::Equals,
+                                                      QStringLiteral("autotile:bsp")),
+                            snapTo));
 
         const PhosphorSnapEngine::PlacementDirective directive =
             m_wta->placementZonesByRule(QStringLiteral("tiledapp|inst12"), m_screenId);
@@ -331,10 +335,10 @@ private Q_SLOTS:
         using namespace PhosphorEngineRules;
         RuleAction floatAction;
         floatAction.type = QString(ActionType::Float);
-        QVERIFY(
-            installRule(QStringLiteral("inst11"), QStringLiteral("floatapp"),
-                        MatchExpression::makeLeaf(Field::ActiveLayout, Operator::Equals, m_testLayout->id().toString()),
-                        floatAction));
+        QVERIFY(installRule(QStringLiteral("inst11"), QStringLiteral("floatapp"),
+                            MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout, Operator::Equals,
+                                                      m_testLayout->id().toString()),
+                            floatAction));
 
         // Give the service a snap record so the unhinted screen lookup resolves.
         const QString windowId = QStringLiteral("floatapp|inst11");
@@ -364,10 +368,11 @@ private Q_SLOTS:
         floatAction.type = QString(ActionType::Float);
         // The "is not" shape a user authors: a None (NOT-any) node over an
         // Equals leaf. There is no NotEquals operator.
-        QVERIFY(installRule(QStringLiteral("inst13"), QStringLiteral("nowhereapp"),
-                            MatchExpression::makeNone({MatchExpression::makeLeaf(Field::ActiveLayout, Operator::Equals,
-                                                                                 m_testLayout->id().toString())}),
-                            floatAction));
+        QVERIFY(installRule(
+            QStringLiteral("inst13"), QStringLiteral("nowhereapp"),
+            MatchExpression::makeNone({MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout,
+                                                                 Operator::Equals, m_testLayout->id().toString())}),
+            floatAction));
 
         // No assignWindowToZone, no engine tracking, no hint — nothing stamps a
         // screen, so the admission filter refuses the ActiveLayout-referencing
@@ -602,7 +607,8 @@ private Q_SLOTS:
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
-        rule.match = MatchExpression::makeLeaf(Field::ActiveLayout, Operator::Equals, m_testLayout->id().toString());
+        rule.match = MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout, Operator::Equals,
+                                               m_testLayout->id().toString());
         RuleAction exclude;
         exclude.type = QString(ActionType::Exclude);
         rule.actions = {exclude};
@@ -649,7 +655,8 @@ private Q_SLOTS:
         Rule rule;
         rule.id = QUuid::createUuid();
         rule.enabled = true;
-        rule.match = MatchExpression::makeLeaf(Field::ActiveLayout, Operator::Equals, m_testLayout->id().toString());
+        rule.match = MatchExpression::makeLeaf(PhosphorEngineRules::MatchField::ActiveLayout, Operator::Equals,
+                                               m_testLayout->id().toString());
         RuleAction exclude;
         exclude.type = QString(ActionType::Exclude);
         rule.actions = {exclude};
