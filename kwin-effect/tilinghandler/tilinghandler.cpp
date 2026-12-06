@@ -761,11 +761,8 @@ void TilingHandler::cleanupAutotileTracking(const QString& windowId, ScrollDecis
     TilingStateHelpers::TilingWindowState windowState{
         m_notifiedWindows,      m_notifiedWindowScreens,   m_minimizeFloatedWindows, m_tileTargetZones,
         m_centeredWaylandZones, m_monocleMaximizedWindows, m_preTileGeometries};
-    // The helper also sweeps a BorderState, which this handler no longer
-    // keeps: membership is the placement record's, forgotten here with no
-    // re-resolve, as the helper's sweep did.
-    PhosphorCompositor::BorderState noMembership;
-    TilingStateHelpers::cleanupClosedWindowState(windowId, noMembership, windowState);
+    TilingStateHelpers::cleanupClosedWindowState(windowId, windowState);
+    // Membership is the placement record's, forgotten with no re-resolve.
     m_effect->m_placement.forget(windowId, PlacementMode::Tiled);
     claims().settleMonocleAfterScrub(windowId, monocleRetained);
     m_minimizeFloatMarks.remove(windowId);

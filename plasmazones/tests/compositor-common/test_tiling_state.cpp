@@ -6,7 +6,7 @@
  * @brief Unit tests for WindowId utilities and TilingStateHelpers
  *
  * Tests WindowId::extractAppId, WindowId::deriveShortName, and
- * TilingStateHelpers::cleanupClosedWindowState and removeFromOtherScreens.
+ * TilingStateHelpers::cleanupClosedWindowState.
  */
 
 #include <QTest>
@@ -58,16 +58,6 @@ private Q_SLOTS:
         const QString screenId = QStringLiteral("screen-0");
         const QString staleScreen = QStringLiteral("screen-stale");
 
-        // Set up BorderState with the window in TWO screen buckets — the
-        // cross-screen-stale scenario cleanup defends against (window
-        // crossed screens before closing). The stale bucket also holds a
-        // sibling so we can verify the bucket survives while the closed
-        // window is scrubbed from it.
-        PhosphorCompositor::BorderState border;
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, screenId, windowId);
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, staleScreen, windowId);
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, staleScreen, sibling);
-
         // Set up TilingWindowState maps
         QSet<QString> notifiedWindows;
         notifiedWindows.insert(windowId);
@@ -89,9 +79,9 @@ private Q_SLOTS:
 
         QHash<QString, QHash<QString, QRectF>> preTileGeometries;
         preTileGeometries[screenId].insert(windowId, QRectF(0.1, 0.1, 0.5, 0.5));
-        // Same cross-screen-stale shape for the geometry store: the closed
-        // window's entry in the old screen's bucket plus a sibling entry
-        // that must survive the sweep.
+        // The window crossed screens before closing: its entry in the old
+        // screen's bucket goes, and a sibling entry there must survive the
+        // sweep.
         preTileGeometries[staleScreen].insert(windowId, QRectF(0.2, 0.2, 0.4, 0.4));
         preTileGeometries[staleScreen].insert(sibling, QRectF(0.3, 0.3, 0.3, 0.3));
 
@@ -100,10 +90,9 @@ private Q_SLOTS:
             centeredWaylandZones, monocleMaximizedWindows, preTileGeometries};
 
         // Perform cleanup
-        PhosphorCompositor::TilingStateHelpers::cleanupClosedWindowState(windowId, border, state);
+        PhosphorCompositor::TilingStateHelpers::cleanupClosedWindowState(windowId, state);
 
         // Verify all maps no longer contain the window
-        QVERIFY(!PhosphorCompositor::TilingStateHelpers::isTiledWindow(border, windowId));
         QVERIFY(!notifiedWindows.contains(windowId));
         QVERIFY(!notifiedWindowScreens.contains(windowId));
         QVERIFY(!minimizeFloatedWindows.contains(windowId));
@@ -114,41 +103,9 @@ private Q_SLOTS:
         // Cross-screen sweep: the window is scrubbed from EVERY bucket, the
         // now-empty owning bucket is erased, the stale bucket survives with
         // only the sibling, and the sibling's entries are untouched.
-        QVERIFY(!border.tiledWindowsByScreen.contains(screenId));
-        QVERIFY(!border.tiledWindowsByScreen.value(staleScreen).contains(windowId));
-        QVERIFY(border.tiledWindowsByScreen.value(staleScreen).contains(sibling));
         QVERIFY(!preTileGeometries.contains(screenId));
         QVERIFY(!preTileGeometries.value(staleScreen).contains(windowId));
         QVERIFY(preTileGeometries.value(staleScreen).contains(sibling));
-    }
-
-    // =================================================================
-    // TilingStateHelpers: removeFromOtherScreens
-    // =================================================================
-
-    void testRemoveFromOtherScreens()
-    {
-        const QString windowId = QStringLiteral("app|1");
-        const QString other = QStringLiteral("other|1");
-        const QString keep = QStringLiteral("screen-keep");
-        const QString shared = QStringLiteral("screen-shared");
-        const QString solo = QStringLiteral("screen-solo");
-
-        PhosphorCompositor::BorderState border;
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, keep, windowId);
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, shared, windowId);
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, shared, other);
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, solo, windowId);
-
-        PhosphorCompositor::TilingStateHelpers::removeFromOtherScreens(border, windowId, keep);
-
-        // Window survives only on the keep screen; the sibling that still
-        // holds another window survives; the window-only sibling bucket is
-        // erased entirely.
-        QVERIFY(border.tiledWindowsByScreen.value(keep).contains(windowId));
-        QVERIFY(!border.tiledWindowsByScreen.value(shared).contains(windowId));
-        QVERIFY(border.tiledWindowsByScreen.value(shared).contains(other));
-        QVERIFY(!border.tiledWindowsByScreen.contains(solo));
     }
 
     // Boundary: cleaning up a window absent from every map must be a pure
@@ -158,10 +115,6 @@ private Q_SLOTS:
     {
         const QString a = QStringLiteral("app|a");
         const QString b = QStringLiteral("app|b");
-        PhosphorCompositor::BorderState border;
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, QStringLiteral("s1"), a);
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, QStringLiteral("s2"), b);
-
         QSet<QString> notifiedWindows{a, b};
         QHash<QString, QString> notifiedWindowScreens{{a, QStringLiteral("s1")}, {b, QStringLiteral("s2")}};
         // Every map seeded, so an erase-whole-bucket-on-miss regression is
@@ -176,10 +129,8 @@ private Q_SLOTS:
             notifiedWindows,      notifiedWindowScreens,   minimizeFloatedWindows, tileTargetZones,
             centeredWaylandZones, monocleMaximizedWindows, preTileGeometries};
 
-        PhosphorCompositor::TilingStateHelpers::cleanupClosedWindowState(QStringLiteral("app|unknown"), border, state);
+        PhosphorCompositor::TilingStateHelpers::cleanupClosedWindowState(QStringLiteral("app|unknown"), state);
 
-        QVERIFY(border.tiledWindowsByScreen.value(QStringLiteral("s1")).contains(a));
-        QVERIFY(border.tiledWindowsByScreen.value(QStringLiteral("s2")).contains(b));
         QCOMPARE(notifiedWindows.size(), 2);
         QCOMPARE(notifiedWindowScreens.size(), 2);
         QVERIFY(minimizeFloatedWindows.contains(a));
@@ -187,26 +138,6 @@ private Q_SLOTS:
         QVERIFY(centeredWaylandZones.contains(b));
         QVERIFY(monocleMaximizedWindows.contains(b));
         QVERIFY(preTileGeometries.value(QStringLiteral("s1")).contains(a));
-    }
-
-    // Boundary: an EMPTY keepScreen (no screen id resolved at the call
-    // site) strips the window from every bucket — pinned so the "invalid
-    // input at a system boundary" shape has a declared outcome instead of
-    // an accidental one.
-    void testRemoveFromOtherScreens_emptyKeepStripsEverywhere()
-    {
-        const QString windowId = QStringLiteral("app|1");
-        const QString other = QStringLiteral("other|1");
-        PhosphorCompositor::BorderState border;
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, QStringLiteral("s1"), windowId);
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, QStringLiteral("s2"), windowId);
-        PhosphorCompositor::TilingStateHelpers::addTiledOnScreen(border, QStringLiteral("s2"), other);
-
-        PhosphorCompositor::TilingStateHelpers::removeFromOtherScreens(border, windowId, QString());
-
-        QVERIFY(!PhosphorCompositor::TilingStateHelpers::isTiledWindow(border, windowId));
-        QVERIFY(border.tiledWindowsByScreen.value(QStringLiteral("s2")).contains(other));
-        QVERIFY(!border.tiledWindowsByScreen.contains(QStringLiteral("s1")));
     }
 
     // =================================================================
