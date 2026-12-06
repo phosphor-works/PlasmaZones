@@ -4,7 +4,8 @@
 # The Fedora packages CI installs to configure, build and test PlasmaZones
 # against Fedora's Qt, KDE Frameworks and KWin. One package per line. A comment
 # after `#` is ignored. The build dependencies are the ones of
-# packaging/rpm/plasmazones.spec.
+# plasmazones/rpm/plasmazones.spec in the packaging repository
+# (https://github.com/phosphor-works/packaging).
 gcc-c++
 git
 ccache
