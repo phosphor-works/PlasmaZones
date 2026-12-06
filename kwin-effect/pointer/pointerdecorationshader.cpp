@@ -340,7 +340,7 @@ PointerDecorationPass::CompiledPointerPack* PointerDecorationPass::compiledPack(
     // for the pack's declared parameters, spliced after #version.
     expanded = PhosphorShaders::spliceAfterVersion(expanded, PPS::PointerShaderRegistry::paramPreamble(eff));
     // HDR colour management for the MAIN pass only. The pack authors sRGB and
-    // the generated main() writes through PZ_FINALIZE_COLOR, which the shared
+    // the generated main() writes through PHOSPHOR_FINALIZE_COLOR, which the shared
     // header defaults to identity; this override converts into the render
     // target's colour description, with paintOutput pushing the colorspace
     // uniforms it reads. The buffer stages below keep the identity default:

@@ -14,11 +14,11 @@
 /// test_reveal_mask_glsl compile the same text that the effect splices.
 namespace PlasmaZones::RevealMask {
 
-/// The pzCover* uniforms and a PZ_FINALIZE_COLOR redefinition. The effect
+/// The pzCover* uniforms and a PHOSPHOR_FINALIZE_COLOR redefinition. The effect
 /// splices it right after its finalize block (ShaderInternal::
 /// kwinFinalizeColorBlock), on the window-animation path only, because the
 /// macro body names vTexCoord and surfaceColor(), which the pointer shaders do
-/// not have. A pack's main() that writes fragColor through PZ_FINALIZE_COLOR
+/// not have. A pack's main() that writes fragColor through PHOSPHOR_FINALIZE_COLOR
 /// must have both in scope where the macro expands. The generated mains and
 /// bmw_compat.glsl's setOutputColor do.
 ///
@@ -68,8 +68,8 @@ inline const QString& glsl()
             "    if (sd >= 0.0) return mix(o, c, smoothstep(0.0, f, sd));\n"
             "    return mix(s, o, 1.0 - smoothstep(0.0, f, -sd));\n"
             "}\n"
-            "#undef PZ_FINALIZE_COLOR\n"
-            "#define PZ_FINALIZE_COLOR(c) pzFinalizeColor(pzCoverComposite((c), "
+            "#undef PHOSPHOR_FINALIZE_COLOR\n"
+            "#define PHOSPHOR_FINALIZE_COLOR(c) phosphorFinalizeColor(pzCoverComposite((c), "
             "pzCoverCount > 0 ? surfaceColor(vTexCoord) : vec4(0.0), vTexCoord))\n")
             .arg(RaiseDecisions::MaxRevealCovers);
     return block;

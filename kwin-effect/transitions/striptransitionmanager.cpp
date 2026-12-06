@@ -731,7 +731,7 @@ bool StripTransitionManager::paintOutput(const KWin::RenderTarget& renderTarget,
     glViewport(0, 0, targetSize.width(), targetSize.height());
     // The quad REPLACES the output: the strip entry point re-composites the
     // pack's output over the below-strip snapshot itself (strip_transition
-    // .glsl's PZ_FINALIZE_COLOR override), so what it writes is the full
+    // .glsl's PHOSPHOR_FINALIZE_COLOR override), so what it writes is the full
     // opaque frame. Blending is off for the same reason it always was, and
     // deliberately NOT left to ambient state: KWin's item renderer turns it
     // off after every window it draws, so the state here is whatever the

@@ -110,9 +110,9 @@ private:
 QByteArray injectKwinDefineAfterVersion(const QString& source, PhosphorShaders::ShaderStage stage,
                                         const QString& extraDefines = {});
 
-/// The `pzFinalizeColor` splice that converts a shader's sRGB output into the
+/// The `phosphorFinalizeColor` splice that converts a shader's sRGB output into the
 /// render target's colour description on the compositor: KWin's
-/// colormanagement.glsl plus the `PZ_FINALIZE_COLOR` override the shared
+/// colormanagement.glsl plus the `PHOSPHOR_FINALIZE_COLOR` override the shared
 /// uniform headers default to identity. Spliced after `#version` by every
 /// pass that authors NEW sRGB content (window animations, pointer packs), and
 /// deliberately not by the passes whose inputs are captures already in the

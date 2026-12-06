@@ -79,14 +79,14 @@ const QString& ShaderInternal::kwinFinalizeColorBlock()
     // compression on HDR, precisely the case this exists for.
     static const QString block = QStringLiteral(
         "#include \"colormanagement.glsl\"\n"
-        "vec4 pzFinalizeColor(vec4 c) {\n"
+        "vec4 phosphorFinalizeColor(vec4 c) {\n"
         "    c = encodingToNits(c, sourceNamedTransferFunction,\n"
         "                       sourceTransferFunctionParams.x, sourceTransferFunctionParams.y);\n"
         "    c.rgb = (colorimetryTransform * vec4(c.rgb, 1.0)).rgb;\n"
         "    c.rgb = doTonemapping(c.rgb);\n"
         "    return nitsToDestinationEncoding(c);\n"
         "}\n"
-        "#define PZ_FINALIZE_COLOR(c) pzFinalizeColor(c)\n");
+        "#define PHOSPHOR_FINALIZE_COLOR(c) phosphorFinalizeColor(c)\n");
     return block;
 }
 

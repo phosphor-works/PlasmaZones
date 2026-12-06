@@ -15,7 +15,7 @@
  * The shader around the mask has the shape of KWin's stage: KWin's version
  * and precision lines, a stand-in for the color-management finalize block,
  * the mask, then a pack's main() that writes fragColor through
- * PZ_FINALIZE_COLOR with vTexCoord and surfaceColor() in scope.
+ * PHOSPHOR_FINALIZE_COLOR with vTexCoord and surfaceColor() in scope.
  */
 
 #include "plasmazoneseffect/revealmask.h"
@@ -32,8 +32,8 @@ QString shaderFor(const QString& versionLines)
 {
     return versionLines
         + QStringLiteral(
-               "vec4 pzFinalizeColor(vec4 c) { return c; }\n"
-               "#define PZ_FINALIZE_COLOR(c) pzFinalizeColor(c)\n")
+               "vec4 phosphorFinalizeColor(vec4 c) { return c; }\n"
+               "#define PHOSPHOR_FINALIZE_COLOR(c) phosphorFinalizeColor(c)\n")
         + PlasmaZones::RevealMask::glsl()
         + QStringLiteral(
                "uniform sampler2D uTexture0;\n"
@@ -42,7 +42,7 @@ QString shaderFor(const QString& versionLines)
                "vec4 surfaceColor(vec2 uv) { return texture(uTexture0, uv); }\n"
                "void main() {\n"
                "    vec4 c = surfaceColor(vTexCoord) * 0.5;\n"
-               "    fragColor = PZ_FINALIZE_COLOR(c);\n"
+               "    fragColor = PHOSPHOR_FINALIZE_COLOR(c);\n"
                "}\n");
 }
 
