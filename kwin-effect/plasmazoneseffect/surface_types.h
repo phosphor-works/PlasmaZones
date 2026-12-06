@@ -846,12 +846,15 @@ struct WindowDecoration
     /// because that cull carries no decoration term.
     bool chainInteriorOpaque = false;
 
-    /// Damage bookkeeping for padded chains across window moves/resizes:
-    /// KWin damages the window's own old/new rects on a geometry change, but
-    /// not the margin band OUTSIDE them, so the glow would trail during a
-    /// drag. updateWindowDecoration connects windowFrameGeometryChanged for
-    /// padded windows and damages lastPaddedGeo ∪ the new padded rect at
-    /// screen level; removeWindowDecoration disconnects.
+    /// Damage bookkeeping across window moves and resizes. KWin damages the
+    /// window's own old and new rects at the rounded position on a geometry
+    /// change, but the composite can reach past them: a padded chain's margin
+    /// band, and the device pixel that the outward-snapped canvas adds at a
+    /// fractional origin. Without more damage the composite's edge trails
+    /// behind a dragged window (PlasmaZones#1453). updateWindowDecoration
+    /// connects windowFrameGeometryChanged for every decorated window and
+    /// damages lastPaddedGeo and the new surfaceScreenDamage rect at screen
+    /// level. removeWindowDecoration disconnects.
     QRectF lastPaddedGeo;
     QMetaObject::Connection paddedGeoConnection;
     /// Where drawWindow last painted the padded band under a FOREIGN paint

@@ -12,6 +12,7 @@
 // collide (see drawFullscreenQuad's note in surfacelayers.cpp).
 
 #include "types.h"
+#include "surfacecanvas.h"
 
 #include <core/output.h>
 #include <effect/effecthandler.h>
@@ -114,12 +115,9 @@ inline qreal windowSurfaceScale(const KWin::EffectWindow* w)
 /// The rect a padded decoration actually covers: the window's expanded geometry (its
 /// frame, if it reports none) grown by the chain's outer padding.
 ///
-/// One definition, because every site that damages this band or records it (the
-/// damagePaddedBand callers, plus the geometry-change handler that damages and re-records
-/// lastPaddedGeo) must agree to the pixel. They were once copies of the same few lines, and
-/// a band computed one way but damaged another leaves a stale glow behind — which is exactly
-/// the bug that put the copy in the hover driver in the first place. No exact caller count
-/// here on purpose: it drifted every time a caller was added.
+/// The foreign-transform branch of drawWindow translates this band. The damage of a window
+/// at rest and of a moved window comes from surfaceScreenDamageOf below, which grows the
+/// same rect the same way.
 inline QRectF paddedBandRect(const KWin::EffectWindow* w, int outerPadding)
 {
     if (!w) {
@@ -162,17 +160,34 @@ inline void damageBandRect(const KWin::EffectWindow* w, const QRectF& band)
     KWin::effects->addRepaint(KWin::RectF(band.adjusted(-devicePx, -devicePx, devicePx, devicePx)));
 }
 
-/// Damage the whole padded band. A no-op for an unpadded chain, whose composite never
-/// draws outside the window rect and is covered by addRepaintFull alone.
+/// The screen damage that clears what the composite of @p w presented, as
+/// surfaceScreenDamage gives it, for the window as it is now. Empty when there is none.
+///
+/// The rect is taken from the expanded geometry (the frame, if it reports none), the rect
+/// that paddedBandRect grows, and at windowSurfaceScale, the scale the canvas is pinned to.
+inline QRectF surfaceScreenDamageOf(const KWin::EffectWindow* w, int outerPadding)
+{
+    if (!w) {
+        return {};
+    }
+    QRectF rect = w->expandedGeometry();
+    if (rect.isEmpty()) {
+        rect = w->frameGeometry();
+    }
+    return surfaceScreenDamage(rect, outerPadding, windowSurfaceScale(w));
+}
+
+/// Damage the screen where the composite of @p w presented. See surfaceScreenDamage.
 ///
 /// Guards the window too, matching windowSurfaceScale above: this is reached from teardown
 /// paths, where a null window is the natural way for a future edit to arrive here.
 inline void damagePaddedBand(const KWin::EffectWindow* w, int outerPadding)
 {
-    if (!w || outerPadding <= 0) {
+    const QRectF damage = surfaceScreenDamageOf(w, outerPadding);
+    if (damage.isEmpty() || !KWin::effects) {
         return;
     }
-    damageBandRect(w, paddedBandRect(w, outerPadding));
+    KWin::effects->addRepaint(KWin::RectF(damage));
 }
 
 /// Allocate a full-canvas RGBA8 target and the framebuffer that wraps it. False on
@@ -194,64 +209,6 @@ inline bool allocSurfaceTarget(std::unique_ptr<KWin::GLTexture>& tex, std::uniqu
         return false;
     }
     return true;
-}
-
-/// The padded canvas a decorated window's composite (and its backdrop) is built on.
-///
-/// ONE definition, because the backdrop MUST be texel-aligned with the composite it is
-/// sampled beside — surface_backdrop.cpp said so in a comment and then re-derived the same
-/// arithmetic from scratch to achieve it. The failure mode of a drift between the two is a
-/// silently misaligned frost, which nothing would catch.
-///
-/// The scale is capped so a very large window on a very high-DPI output cannot ask for a
-/// texture past the driver's limit; past the cap the canvas is pinned on its long axis and
-/// captureScale drops, which is why captureScale is a cache key in its own right.
-struct SurfaceCanvas
-{
-    QRectF logicalGeometry; ///< the window's expanded rect, inflated by the chain's padding
-    qreal captureScale = 1.0; ///< the output scale, reduced if the cap bites
-    QSize textureSize; ///< the canvas in device px — empty means "nothing to draw"
-};
-
-inline SurfaceCanvas surfaceCanvasFor(const QRectF& expandedOrFrame, qreal outerPadding, qreal outputScale)
-{
-    constexpr qreal kMaxSurfaceDim = 8192.0;
-    SurfaceCanvas canvas;
-    canvas.logicalGeometry = expandedOrFrame;
-    canvas.logicalGeometry.adjust(-outerPadding, -outerPadding, outerPadding, outerPadding);
-    canvas.captureScale = outputScale;
-    // Cap against kMaxSurfaceDim - 1 so the outward device alignment below,
-    // which can add at most one pixel per axis, still lands inside the cap.
-    // Capping against the bare limit would let a window sized exactly at it
-    // round up to kMaxSurfaceDim + 1 and blow the guard this exists to be.
-    constexpr qreal kMaxAlignedDim = kMaxSurfaceDim - 1.0;
-    const qreal longestPx = qMax(canvas.logicalGeometry.width(), canvas.logicalGeometry.height()) * canvas.captureScale;
-    if (longestPx > kMaxAlignedDim) {
-        canvas.captureScale *= kMaxAlignedDim / longestPx;
-    }
-    // DEVICE-ALIGN the canvas: snap the padded rect outward to the device
-    // pixel grid at captureScale, and size the texture from that aligned
-    // device rect. The old `(logicalSize * scale).toSize()` truncated, and the
-    // origin was never aligned at all — on a fractional scale (1.5x: any odd
-    // logical coordinate) the composite's texel grid sat a sub-pixel off the
-    // device grid AND at a slightly wrong density, so every decorated window
-    // was bilinearly resampled at present time, permanently (discussion
-    // #868). Alignment makes the capture viewport's texels 1:1 with device
-    // pixels; apply() presents the composite on this same canvasGeo, and with
-    // vertex snapping Round at rest the quad corners land exactly on the
-    // aligned device coordinates. Same lesson desktoptransitioncapture.cpp
-    // learned with deviceSize(): round the way KWin rounds, once, and carry
-    // the rounded rect everywhere — canvasGeo is the SSOT that carries it.
-    const QRect alignedDevice =
-        QRectF(canvas.logicalGeometry.x() * canvas.captureScale, canvas.logicalGeometry.y() * canvas.captureScale,
-               canvas.logicalGeometry.width() * canvas.captureScale,
-               canvas.logicalGeometry.height() * canvas.captureScale)
-            .toAlignedRect();
-    canvas.logicalGeometry =
-        QRectF(alignedDevice.x() / canvas.captureScale, alignedDevice.y() / canvas.captureScale,
-               alignedDevice.width() / canvas.captureScale, alignedDevice.height() / canvas.captureScale);
-    canvas.textureSize = alignedDevice.size();
-    return canvas;
 }
 
 /// Can this pack's fold be reused across frames?
