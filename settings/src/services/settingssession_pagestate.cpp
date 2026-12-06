@@ -30,7 +30,7 @@
 #include "services/pageregistry.h"
 #include "services/stagingservice.h"
 
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 
 #include <PhosphorEngineRuntime/Logging.h>
 

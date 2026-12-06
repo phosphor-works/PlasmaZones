@@ -46,7 +46,7 @@
 
 #include "common/hostsettings.h"
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include "phosphor_i18n.h"
 #include "stores/profilestore.h"
 

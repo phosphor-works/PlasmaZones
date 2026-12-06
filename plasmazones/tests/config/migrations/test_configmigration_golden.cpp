@@ -34,7 +34,7 @@
 #include <QSet>
 #include <QStringList>
 
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorPaths/SuiteDirectories.h>
 
 #include "helpers/IsolatedConfigGuard.h"

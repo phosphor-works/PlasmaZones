@@ -4,9 +4,11 @@
 #include "hostsettings.h"
 #include "common/engineruntimenamespace.h"
 
+#include "config/configmigration.h"
 #include "phosphor_i18n.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
+#include <PhosphorEngineRuntime/ConfigMigrationHost.h>
 #include <PhosphorEngineRuntime/DecorationSurfaces.h>
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
@@ -133,6 +135,9 @@ void initPlasmaZonesHost()
     // any other shell, through the open `shell` family of that table.
     PhosphorEngineRuntime::registerDecorationSurfaces();
     setHostSettingsExtension({&appendHostSchema, &isHostMachineScopedKey, &hostEnumLabels});
+    // PlasmaZones' settings format history: the schema version that the
+    // engine runtime stamps, and the chain that brings an older config to it.
+    setConfigMigrationHost({ConfigSchemaVersion, &ConfigMigration::ensureJsonConfig});
     // The rule vocabulary, before the config migration or a RuleStore loads
     // rules.json. Every process registers every domain: each one writes the
     // file or lists every action to the user. PlasmaZones adds no action of

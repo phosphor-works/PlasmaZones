@@ -10,7 +10,7 @@
 #include <QStandardPaths>
 #include <QUuid>
 
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 
 namespace PlasmaZones {
 namespace TestHelpers {

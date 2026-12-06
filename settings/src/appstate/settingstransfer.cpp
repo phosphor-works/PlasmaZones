@@ -13,8 +13,8 @@
 #include "utils/dbusutils.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
-#include <PhosphorEngineRuntime/ConfigMigrationUtil.h>
+#include "config/configmigration.h"
+#include "config/configmigrationutil.h"
 #include <PhosphorEngineRuntime/Logging.h>
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/Utils.h>

@@ -5,7 +5,7 @@
 #include "common/engineruntimenamespace.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include "common/hostsettings.h"
 #include <PhosphorEngineRuntime/Constants.h>
 #include <PhosphorEngineRuntime/RuntimeI18n.h>

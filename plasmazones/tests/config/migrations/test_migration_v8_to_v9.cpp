@@ -30,7 +30,7 @@
 #include <QTextStream>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/Settings.h>
 #include "helpers/IsolatedConfigGuard.h"
 
@@ -246,7 +246,7 @@ private Q_SLOTS:
     void testChainFromV1IniEndsNativeAndReadable()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Activation]\n"
                                     "DragActivationTriggers=[{\"modifier\":4,\"mouseButton\":0}]\n"
                                     "\n"

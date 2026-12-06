@@ -35,7 +35,7 @@
 #include <memory>
 
 #include <PhosphorEngineRuntime/ConfigKeys.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 
 using namespace PlasmaZones;
 

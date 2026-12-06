@@ -9,7 +9,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include "helpers/IsolatedConfigGuard.h"
 

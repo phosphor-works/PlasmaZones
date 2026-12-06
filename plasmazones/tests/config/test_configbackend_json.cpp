@@ -13,7 +13,7 @@
 
 #include <PhosphorEngineRuntime/ConfigBackends.h>
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/PerScreenResolver.h>
 #include "helpers/IsolatedConfigGuard.h"
 

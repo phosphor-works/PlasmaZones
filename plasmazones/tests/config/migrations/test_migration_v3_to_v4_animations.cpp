@@ -28,7 +28,7 @@
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/ConfigKeys.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include "helpers/IsolatedConfigGuard.h"
 
 #include <PhosphorRules/RuleSet.h>
@@ -60,8 +60,8 @@ private:
     /// literals — the test's role is to be an INDEPENDENT WITNESS of the
     /// frozen v4 on-disk wire format. If a future maintainer violates the
     /// freeze policy (forbidden by the `Legacy` struct's freeze-policy
-    /// comment block in configkeys.h) and renames
-    /// `Legacy::v4AnimationAppRulesKey` from "AnimationAppRules", the
+    /// comment block in legacyconfigkeys.h) and renames
+    /// `LegacyConfigKeys::v4AnimationAppRulesKey` from "AnimationAppRules", the
     /// accessor-based form would silently update in lockstep with
     /// production; inline-literal pins catch the drift. Mirrors the
     /// sibling `makeV3Config` fixture's pattern for Display.* v3 keys.
@@ -459,7 +459,7 @@ private Q_SLOTS:
         // `makeV3ConfigWithAnimationRules` fixture pattern. The sibling
         // `makeV3ConfigWithAnimationRules` fixture's docstring documents
         // the rationale: a future freeze-policy violation that renames
-        // `Legacy::v4AnimationAppRulesKey` away from "AnimationAppRules"
+        // `LegacyConfigKeys::v4AnimationAppRulesKey` away from "AnimationAppRules"
         // must surface as test breakage, not silently update through
         // the same accessor production uses.
         QJsonObject animations;
