@@ -271,6 +271,20 @@ int main(int argc, char* argv[])
                        "that a pack still has an axis with no motion to take one from."));
     parser.addOption(pointerStillOpt);
 
+    QCommandLineOption pointerStopAtOpt(
+        QStringLiteral("pointer-stop-at"),
+        QStringLiteral("Seconds at which the sweep comes to rest, or negative to sweep for the whole render. "
+                       "Defaults to -1."),
+        QStringLiteral("SECONDS"), QStringLiteral("-1"));
+    parser.addOption(pointerStopAtOpt);
+
+    QCommandLineOption pointerSlowdownOpt(
+        QStringLiteral("pointer-slowdown"),
+        QStringLiteral("Seconds before --pointer-stop-at over which the speed falls in a straight line to 0, "
+                       "as a hand slows down at the end of a stroke. Defaults to 0."),
+        QStringLiteral("SECONDS"), QStringLiteral("0"));
+    parser.addOption(pointerSlowdownOpt);
+
     QCommandLineOption pressAtOpt(
         QStringLiteral("press-at"),
         QStringLiteral("Seconds at which the button goes down, or negative for no click at all. The "
@@ -363,6 +377,8 @@ int main(int argc, char* argv[])
         bool releaseOk = false;
         bool buttonOk = false;
         bool cursorOk = false;
+        bool stopOk = false;
+        bool slowdownOk = false;
         pointerOptions.headingDegrees = parser.value(pointerHeadingOpt).toDouble(&headingOk);
         pointerOptions.speedPxPerSec = parser.value(pointerSpeedOpt).toDouble(&speedOk);
         pointerOptions.pressAt = parser.value(pressAtOpt).toDouble(&pressOk);
@@ -370,10 +386,17 @@ int main(int argc, char* argv[])
         pointerOptions.button = parser.value(pointerButtonOpt).toInt(&buttonOk);
         pointerOptions.cursorSize = parser.value(cursorSizeOpt).toDouble(&cursorOk);
         pointerOptions.still = parser.isSet(pointerStillOpt);
+        pointerOptions.stopAt = parser.value(pointerStopAtOpt).toDouble(&stopOk);
+        pointerOptions.slowdownSeconds = parser.value(pointerSlowdownOpt).toDouble(&slowdownOk);
         pointerOptions.cursorSprite = !parser.isSet(noCursorSpriteOpt);
-        if (!headingOk || !speedOk || !pressOk || !releaseOk || !cursorOk) {
-            std::cerr << "error: --pointer-heading, --pointer-speed, --press-at, --release-at and "
-                         "--cursor-size must be numbers\n";
+        if (!headingOk || !speedOk || !pressOk || !releaseOk || !cursorOk || !stopOk || !slowdownOk) {
+            std::cerr << "error: --pointer-heading, --pointer-speed, --pointer-stop-at, --pointer-slowdown, "
+                         "--press-at, --release-at and --cursor-size must be numbers\n";
+            return 2;
+        }
+        if (pointerOptions.slowdownSeconds < 0.0
+            || (pointerOptions.stopAt >= 0.0 && pointerOptions.slowdownSeconds > pointerOptions.stopAt)) {
+            std::cerr << "error: --pointer-slowdown must not be negative or longer than --pointer-stop-at\n";
             return 2;
         }
         if (pointerOptions.speedPxPerSec < 0.0 || pointerOptions.cursorSize <= 0.0) {

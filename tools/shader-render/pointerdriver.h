@@ -67,6 +67,15 @@ struct PointerDriveOptions
     /// hold-driven pack can be exercised without the pointer drifting.
     bool still = false;
 
+    /// Seconds at which the sweep comes to rest, or negative to sweep for the
+    /// whole render. Over the `slowdownSeconds` before it, the speed falls in a
+    /// straight line from `speedPxPerSec` to 0, as a hand slows down at the
+    /// end of a stroke. A trail pack is checked here for how its trail ends:
+    /// the filtered speed falls below the activation speed during the
+    /// slowdown, before the pointer is at rest.
+    double stopAt = -1.0;
+    double slowdownSeconds = 0.0;
+
     /// Seconds at which the button goes down, and comes back up. A negative
     /// `releaseAt` leaves the button DOWN for the rest of the render, which is
     /// how a hold-reading pack's window behaviour is exercised. A negative
@@ -85,6 +94,17 @@ struct PointerDriveOptions
     /// Drawn size of that arrow, logical px.
     double cursorSize = 24.0;
 };
+
+/**
+ * @brief The seconds of full-speed travel that the sweep of @p options has
+ *        made by @p seconds.
+ *
+ * It is @p seconds itself while the sweep runs at full speed. During the
+ * slowdown before `stopAt` it grows more slowly, and from `stopAt` on it stays
+ * at its value there. The driver multiplies it by the speed to get the
+ * distance along the line.
+ */
+[[nodiscard]] double sweepTravelSeconds(const PointerDriveOptions& options, double seconds);
 
 /**
  * @brief Drives `PointerHistory` + `PointerUniformExtension` for a headless

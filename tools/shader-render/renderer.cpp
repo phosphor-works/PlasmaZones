@@ -561,6 +561,17 @@ QImage captureFrame(QQuickRenderControl* control, QRhi* rhi, QRhiTexture* colorT
 Renderer::Renderer() = default;
 Renderer::~Renderer() = default;
 
+bool Renderer::graphicsAvailable()
+{
+    if (!QGuiApplication::instance()) {
+        return false;
+    }
+    QQuickWindow::setGraphicsApi(pickGraphicsApi());
+    auto control = std::make_unique<QQuickRenderControl>();
+    auto window = std::make_unique<QQuickWindow>(control.get());
+    return control->initialize() && window->rhi() != nullptr;
+}
+
 int Renderer::render(const RenderOptions& opts)
 {
     using PhosphorRendering::ShaderEffect;

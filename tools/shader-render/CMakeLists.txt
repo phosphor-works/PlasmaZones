@@ -146,17 +146,40 @@ if(BUILD_TESTING)
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     )
 
-    # These two targets live outside plasmazones/tests, whose directory-scoped
+    # Renders the pinned windtrail pointer pack through the whole tool (every
+    # source but main.cpp) and checks how its trail ends. It needs a graphics
+    # API for QQuickRenderControl, and exits with 77 (skipped) without one.
+    set(_pz_sr_lib_srcs ${shader_render_SRCS})
+    list(REMOVE_ITEM _pz_sr_lib_srcs main.cpp)
+    add_executable(test_shader_render_pointer_trail
+        tests/test_pointer_trail_render.cpp
+        ${_pz_sr_lib_srcs})
+    set_target_properties(test_shader_render_pointer_trail PROPERTIES AUTOMOC ON)
+    target_link_libraries(test_shader_render_pointer_trail PRIVATE
+        Qt6::Test
+        $<TARGET_PROPERTY:plasmazones-shader-render,LINK_LIBRARIES>)
+    target_compile_definitions(test_shader_render_pointer_trail PRIVATE
+        $<TARGET_PROPERTY:plasmazones-shader-render,COMPILE_DEFINITIONS>)
+    target_compile_features(test_shader_render_pointer_trail PRIVATE cxx_std_20)
+    add_test(
+        NAME test_shader_render_pointer_trail
+        COMMAND test_shader_render_pointer_trail
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    )
+    set_tests_properties(test_shader_render_pointer_trail PROPERTIES SKIP_RETURN_CODE 77)
+
+    # These targets live outside plasmazones/tests, whose directory-scoped
     # sweep does not reach them, so they get the isolation here. The helper
     # gives each target its private bus and its own XDG home. Add to its
     # environment with phosphor_append_test_environment, never with a SET.
     include(${PHOSPHOR_LIBS_CMAKE_DIR}/PhosphorTestIsolation.cmake)
-    foreach(_pz_sr_test test_shader_render_layoutloader test_shader_render_metadataloader)
+    foreach(_pz_sr_test test_shader_render_layoutloader test_shader_render_metadataloader
+            test_shader_render_pointer_trail)
         phosphor_apply_test_isolation(${_pz_sr_test})
         # APPEND, never a bare SET — a SET here would drop the XDG sandbox the
         # call above just installed.
         phosphor_append_test_environment(${_pz_sr_test} "QT_QPA_PLATFORM=offscreen")
-        # Give them a label so `ctest -L shaderrender` selects the pair, like
+        # Give them a label so `ctest -L shaderrender` selects them, like
         # the other library test groups.
         set_tests_properties(${_pz_sr_test} PROPERTIES LABELS "shaderrender")
     endforeach()

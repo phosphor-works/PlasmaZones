@@ -182,8 +182,28 @@ QPointF PointerDriver::positionAt(double seconds) const
     // click lands in the middle of the canvas whatever the heading is and the
     // shape it throws is never half off the edge.
     const double anchor = m_opts.pressAt >= 0.0 ? m_opts.pressAt : 0.0;
-    const double travel = (seconds - anchor) * m_opts.speedPxPerSec * m_scale;
+    const double travel =
+        (sweepTravelSeconds(m_opts, seconds) - sweepTravelSeconds(m_opts, anchor)) * m_opts.speedPxPerSec * m_scale;
     return centre + dir * travel;
+}
+
+double sweepTravelSeconds(const PointerDriveOptions& options, double seconds)
+{
+    if (options.stopAt < 0.0) {
+        return seconds;
+    }
+    const double slowdown = std::max(options.slowdownSeconds, 0.0);
+    const double slowFrom = options.stopAt - slowdown;
+    if (seconds <= slowFrom) {
+        return seconds;
+    }
+    if (slowdown <= 0.0) {
+        return slowFrom;
+    }
+    // The speed falls in a straight line to 0 over the slowdown, so the travel
+    // in it is the integral of 1 - u / slowdown, which is u - u^2 / (2 * slowdown).
+    const double u = std::min(seconds, options.stopAt) - slowFrom;
+    return slowFrom + u - u * u / (2.0 * slowdown);
 }
 
 void PointerDriver::applyFrame(int frame, double fps, PhosphorPointerShaders::PointerUniformExtension& ext,

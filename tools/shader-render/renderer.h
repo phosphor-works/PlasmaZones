@@ -75,6 +75,13 @@ public:
      *         stderr; the sink already writes whatever it produced.
      */
     int render(const RenderOptions& opts);
+
+    /**
+     * @return true when QQuickRenderControl can start the graphics API that
+     *         render() picks. A test calls it to skip, rather than fail, on a
+     *         machine with no graphics API. Needs a QGuiApplication.
+     */
+    static bool graphicsAvailable();
 };
 
 } // namespace PlasmaZones::ShaderRender
