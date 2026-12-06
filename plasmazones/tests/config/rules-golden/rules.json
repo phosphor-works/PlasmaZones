@@ -1,0 +1,5779 @@
+{
+    "_version": 4,
+    "rules": [
+        {
+            "actions": [
+                {
+                    "type": "defaultLayoutAssignment",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{91752a4c-5712-5272-8e3c-a803f0e6d23b}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden defaultLayoutAssignment 0",
+            "priority": 0
+        },
+        {
+            "actions": [
+                {
+                    "mode": "snapping",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{eca0aa84-53ac-59bc-9385-3b98ca525dea}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden disableEngine 0",
+            "priority": 7
+        },
+        {
+            "actions": [
+                {
+                    "type": "dropIndicatorBorderColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{de070967-9fd7-5904-a0f7-e0a2f3cb77a6}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden dropIndicatorBorderColor 0",
+            "priority": 14
+        },
+        {
+            "actions": [
+                {
+                    "type": "dropIndicatorColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{7062bec9-de78-598a-8717-ae8d8d67872a}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden dropIndicatorColor 0",
+            "priority": 21
+        },
+        {
+            "actions": [
+                {
+                    "type": "float"
+                }
+            ],
+            "enabled": true,
+            "id": "{545579d3-cceb-5f16-9fd5-73dd46e3b6cc}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden float 0",
+            "priority": 28
+        },
+        {
+            "actions": [
+                {
+                    "type": "keepPlacement",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{ab6a7b9f-29eb-56b0-b274-b5676ea110e1}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden keepPlacement 0",
+            "priority": 35
+        },
+        {
+            "actions": [
+                {
+                    "type": "lockContext",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{6d50abb1-6e54-5680-b337-ac3c7f623457}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden lockContext 0",
+            "priority": 42
+        },
+        {
+            "actions": [
+                {
+                    "type": "openColumnPlacement",
+                    "value": "newColumn"
+                }
+            ],
+            "enabled": true,
+            "id": "{7caddc88-9b3e-5f1f-b96b-c295c1dc5f69}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden openColumnPlacement 0",
+            "priority": 49
+        },
+        {
+            "actions": [
+                {
+                    "type": "openColumnWidth",
+                    "value": 0.5
+                }
+            ],
+            "enabled": true,
+            "id": "{578fc875-ae13-5765-85b1-a8c68edd9d86}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden openColumnWidth 0",
+            "priority": 6
+        },
+        {
+            "actions": [
+                {
+                    "type": "openFocused",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{febe47f4-8c04-53b3-8464-32285a583a6d}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden openFocused 0",
+            "priority": 13
+        },
+        {
+            "actions": [
+                {
+                    "type": "openFullscreen",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{8b285382-f5b6-5936-b2a8-40cb62f25d4f}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden openFullscreen 0",
+            "priority": 20
+        },
+        {
+            "actions": [
+                {
+                    "type": "openMaximized",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{33483cc2-64cb-5397-8b85-b552ee6bd421}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden openMaximized 0",
+            "priority": 27
+        },
+        {
+            "actions": [
+                {
+                    "type": "openTabGroup",
+                    "value": "sample"
+                }
+            ],
+            "enabled": true,
+            "id": "{77788764-dbc2-56c9-9bce-37ff3f28e6ac}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden openTabGroup 0",
+            "priority": 34
+        },
+        {
+            "actions": [
+                {
+                    "type": "openTabbed",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{ffb996c8-10e1-50fd-9e2d-3f9b2506660e}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden openTabbed 0",
+            "priority": 41
+        },
+        {
+            "actions": [
+                {
+                    "type": "openWindowHeight",
+                    "value": 0.5
+                }
+            ],
+            "enabled": true,
+            "id": "{f03c9b7d-5409-5c64-a2dc-4e97122d4d23}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden openWindowHeight 0",
+            "priority": 48
+        },
+        {
+            "actions": [
+                {
+                    "curve": "0.25,0.1,0.25,1",
+                    "event": "window.open",
+                    "type": "overrideAnimationCurve"
+                }
+            ],
+            "enabled": true,
+            "id": "{e184287a-8f38-5cdf-80fc-30843295400b}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden overrideAnimationCurve 0",
+            "priority": 5
+        },
+        {
+            "actions": [
+                {
+                    "effectId": "example-effect",
+                    "event": "window.open",
+                    "type": "overrideAnimationShader"
+                }
+            ],
+            "enabled": true,
+            "id": "{769474a0-9d75-54d4-9499-8f34be5632cd}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden overrideAnimationShader 0",
+            "priority": 12
+        },
+        {
+            "actions": [
+                {
+                    "durationMs": 0,
+                    "event": "window.open",
+                    "type": "overrideAnimationTiming"
+                }
+            ],
+            "enabled": true,
+            "id": "{0f6af026-7459-544a-99d8-07500457f7fa}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden overrideAnimationTiming 0",
+            "priority": 19
+        },
+        {
+            "actions": [
+                {
+                    "chain": [
+                        "example-decoration"
+                    ],
+                    "type": "overrideDecorationChain"
+                }
+            ],
+            "enabled": true,
+            "id": "{95b58deb-6e56-5239-85c0-342ae8a6a5d3}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden overrideDecorationChain 0",
+            "priority": 26
+        },
+        {
+            "actions": [
+                {
+                    "effectId": "example-effect",
+                    "layoutId": "sample",
+                    "type": "overrideOverlayShader"
+                }
+            ],
+            "enabled": true,
+            "id": "{97865721-6666-5254-898b-c2e324645189}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden overrideOverlayShader 0",
+            "priority": 33
+        },
+        {
+            "actions": [
+                {
+                    "type": "overrideOverlayStyle",
+                    "value": "rectangles"
+                }
+            ],
+            "enabled": true,
+            "id": "{8f413d22-6b0b-588b-8879-491ec4642245}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden overrideOverlayStyle 0",
+            "priority": 40
+        },
+        {
+            "actions": [
+                {
+                    "type": "restorePosition",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{9504fcbc-9bd1-5e94-bec9-b5140b4cf736}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden restorePosition 0",
+            "priority": 47
+        },
+        {
+            "actions": [
+                {
+                    "targetDesktop": 2,
+                    "type": "routeToDesktop"
+                }
+            ],
+            "enabled": true,
+            "id": "{59c5bc0b-d352-5705-a668-6daf791fb963}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden routeToDesktop 0",
+            "priority": 4
+        },
+        {
+            "actions": [
+                {
+                    "targetScreenId": "DP-2",
+                    "type": "routeToScreen"
+                }
+            ],
+            "enabled": true,
+            "id": "{d13933c6-5097-5cca-87a0-839d831073e5}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden routeToScreen 0",
+            "priority": 11
+        },
+        {
+            "actions": [
+                {
+                    "targetWorkspaceName": "web",
+                    "type": "routeToWorkspace"
+                }
+            ],
+            "enabled": true,
+            "id": "{e79b9252-24dd-531d-97a3-a22c58a1048c}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden routeToWorkspace 0",
+            "priority": 18
+        },
+        {
+            "actions": [
+                {
+                    "type": "scrollFactor",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{f6fe1e7a-cd3f-5ed5-aa43-c7b6fcfea80a}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden scrollFactor 0",
+            "priority": 25
+        },
+        {
+            "actions": [
+                {
+                    "algorithm": "master-stack",
+                    "type": "setAlgorithmParam"
+                }
+            ],
+            "enabled": true,
+            "id": "{bd99414f-78c7-53d4-8545-d95022898899}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setAlgorithmParam 0",
+            "priority": 32
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderColorActive",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{af96d85b-3b56-5596-afb0-122fd2d90b2a}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden setBorderColorActive 0",
+            "priority": 39
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderColorInactive",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{193c9a91-063c-5367-a1ee-8cb4ef2dbd8e}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setBorderColorInactive 0",
+            "priority": 46
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderRadius",
+                    "value": 8
+                }
+            ],
+            "enabled": true,
+            "id": "{3a3a6b4b-b46c-51cc-ae86-a181c1286c14}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden setBorderRadius 0",
+            "priority": 3
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderVisible",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{ef6ccc4d-e713-5930-ac51-0821faa2b52e}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden setBorderVisible 0",
+            "priority": 10
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderWidth",
+                    "value": 2
+                }
+            ],
+            "enabled": true,
+            "id": "{db96268d-44a6-556f-bb12-6f947089010e}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setBorderWidth 0",
+            "priority": 17
+        },
+        {
+            "actions": [
+                {
+                    "type": "setCenterFocusedColumn",
+                    "value": "never"
+                }
+            ],
+            "enabled": true,
+            "id": "{04a409a5-9e21-59cf-bce7-e2b31a0e7412}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setCenterFocusedColumn 0",
+            "priority": 24
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDragBehavior",
+                    "value": "float"
+                }
+            ],
+            "enabled": true,
+            "id": "{c0c9a7a8-9670-5c2d-9fbc-d6aa8e215a46}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setDragBehavior 0",
+            "priority": 31
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDragSelectorEnabled",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{0cb30d5e-0abe-5894-85c9-9b3d32df7698}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setDragSelectorEnabled 0",
+            "priority": 38
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorBorderColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{1e794ad9-18e6-5cc1-897f-d1560d0c04ef}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setDropIndicatorBorderColor 0",
+            "priority": 45
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorBorderRadius",
+                    "value": 8
+                }
+            ],
+            "enabled": true,
+            "id": "{82533fe3-8f3f-599d-aecc-f8de51a98451}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setDropIndicatorBorderRadius 0",
+            "priority": 2
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorBorderWidth",
+                    "value": 2
+                }
+            ],
+            "enabled": true,
+            "id": "{7a5a1869-913a-5953-a945-a602aaab6559}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setDropIndicatorBorderWidth 0",
+            "priority": 9
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{4f5c3d07-deb8-5346-81de-72962d093ecb}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setDropIndicatorColor 0",
+            "priority": 16
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorEnabled",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{fbcdc690-b4fd-533c-9532-3c69e5e8ce69}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setDropIndicatorEnabled 0",
+            "priority": 23
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorOpacity",
+                    "value": 0.25
+                }
+            ],
+            "enabled": true,
+            "id": "{084cfc1c-6445-51b7-9d27-4d36f034fa76}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setDropIndicatorOpacity 0",
+            "priority": 30
+        },
+        {
+            "actions": [
+                {
+                    "mode": "snapping",
+                    "type": "setEngineMode"
+                }
+            ],
+            "enabled": true,
+            "id": "{1ad4b89b-2457-5dbb-b2e2-d8c4c1b2a0eb}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setEngineMode 0",
+            "priority": 37
+        },
+        {
+            "actions": [
+                {
+                    "type": "setHideTitleBar",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{ac0d65a5-3b63-50d3-8eb9-20449c9c2349}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden setHideTitleBar 0",
+            "priority": 44
+        },
+        {
+            "actions": [
+                {
+                    "type": "setInnerGap",
+                    "value": 8
+                }
+            ],
+            "enabled": true,
+            "id": "{5c2744a9-beaa-5d03-a9ab-efd32ed10336}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setInnerGap 0",
+            "priority": 1
+        },
+        {
+            "actions": [
+                {
+                    "type": "setInsertPosition",
+                    "value": "end"
+                }
+            ],
+            "enabled": true,
+            "id": "{ca6fbcb2-420a-5616-8b2f-fed753d32568}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setInsertPosition 0",
+            "priority": 8
+        },
+        {
+            "actions": [
+                {
+                    "type": "setMasterCount",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{441fa732-562a-5c56-88a2-485b13c9d031}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setMasterCount 0",
+            "priority": 15
+        },
+        {
+            "actions": [
+                {
+                    "type": "setMaxWindows",
+                    "value": 5
+                }
+            ],
+            "enabled": true,
+            "id": "{c28abd09-2f97-51d6-8381-7be2184f9152}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setMaxWindows 0",
+            "priority": 22
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOpacity",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{f6f041e5-c4f7-58a0-b3d4-c6ed2cd50dce}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden setOpacity 0",
+            "priority": 29
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOpacityTintVisible",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{ff5a80e6-1b94-5fe7-b561-87eaf49f31b5}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden setOpacityTintVisible 0",
+            "priority": 36
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOsdEnabled",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{2605c663-198c-509b-8f69-86291bb52550}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOsdEnabled 0",
+            "priority": 43
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGap",
+                    "value": 8
+                }
+            ],
+            "enabled": true,
+            "id": "{cbe640fc-dd6b-54b7-afd6-2a538b9b4456}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOuterGap 0",
+            "priority": 0
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGapBottom",
+                    "value": 8
+                }
+            ],
+            "enabled": true,
+            "id": "{d6baddce-169e-54a9-be2f-4b5f35359aab}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOuterGapBottom 0",
+            "priority": 7
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGapLeft",
+                    "value": 8
+                }
+            ],
+            "enabled": true,
+            "id": "{ff5abc5c-815b-5856-8e1c-6e4ca69d1ed7}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOuterGapLeft 0",
+            "priority": 14
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGapRight",
+                    "value": 8
+                }
+            ],
+            "enabled": true,
+            "id": "{f03b28d8-4f0b-5bac-b56a-23ab4fa659d6}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOuterGapRight 0",
+            "priority": 21
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGapTop",
+                    "value": 8
+                }
+            ],
+            "enabled": true,
+            "id": "{8dd3d8ee-4b69-5181-885b-7fbb1dce5a5f}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOuterGapTop 0",
+            "priority": 28
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverflowBehavior",
+                    "value": "float"
+                }
+            ],
+            "enabled": true,
+            "id": "{d6e4133c-ae56-554f-b966-93e31a5c54b5}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOverflowBehavior 0",
+            "priority": 35
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayActiveOpacity",
+                    "value": 0.5
+                }
+            ],
+            "enabled": true,
+            "id": "{5102e93e-8e7d-5257-a553-7ec7af6c4cf9}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOverlayActiveOpacity 0",
+            "priority": 42
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayBorderColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{6253a64b-9f09-513e-a73e-42b5aa0f3d47}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOverlayBorderColor 0",
+            "priority": 49
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayBorderRadius",
+                    "value": 8
+                }
+            ],
+            "enabled": true,
+            "id": "{751cf1e4-785b-5ec3-a0ff-a493dde3f911}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOverlayBorderRadius 0",
+            "priority": 6
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayBorderWidth",
+                    "value": 2
+                }
+            ],
+            "enabled": true,
+            "id": "{eda32b68-3d14-563b-9a90-32b2a126d757}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOverlayBorderWidth 0",
+            "priority": 13
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayHighlightColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{7e9c9043-66c0-5f64-9842-df077f17f835}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOverlayHighlightColor 0",
+            "priority": 20
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayInactiveColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{25d0fdb6-f711-5844-9530-e09b56147798}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOverlayInactiveColor 0",
+            "priority": 27
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayInactiveOpacity",
+                    "value": 0.3
+                }
+            ],
+            "enabled": true,
+            "id": "{97a7f363-3e77-5446-88d6-29762c3e75d3}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOverlayInactiveOpacity 0",
+            "priority": 34
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayShowZoneNumbers",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{63f18c69-87b2-526f-ac7b-2db9c378b27d}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOverlayShowZoneNumbers 0",
+            "priority": 41
+        },
+        {
+            "actions": [
+                {
+                    "type": "setRestoreSizeOnUnsnap",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{9ce35e81-8b35-53b5-98e9-05806b208d43}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setRestoreSizeOnUnsnap 0",
+            "priority": 48
+        },
+        {
+            "actions": [
+                {
+                    "type": "setRestoreToZoneOnLogin",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{dae4ff41-7c68-57b3-a8ed-6cd1e28e6154}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden setRestoreToZoneOnLogin 0",
+            "priority": 5
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollAlwaysCenterSingleColumn",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{1272d6a6-1c6b-5891-8158-c539e04ae2bc}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollAlwaysCenterSingleColumn 0",
+            "priority": 12
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollCenterShortColumns",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{15360263-d95e-57ab-a2a2-9e1ba87d2de9}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollCenterShortColumns 0",
+            "priority": 19
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollCropStraddlers",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{5f1bf789-2b48-5374-9b10-17da7dcde450}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollCropStraddlers 0",
+            "priority": 26
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollDefaultColumnDisplay",
+                    "value": "normal"
+                }
+            ],
+            "enabled": true,
+            "id": "{e6a86497-9254-52de-9ac9-0df28f91e687}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollDefaultColumnDisplay 0",
+            "priority": 33
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollDefaultColumnWidth",
+                    "value": 0.5
+                }
+            ],
+            "enabled": true,
+            "id": "{b03f3149-9029-59df-b99e-2550759b5670}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollDefaultColumnWidth 0",
+            "priority": 40
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollDefaultWindowHeight",
+                    "value": 0.5
+                }
+            ],
+            "enabled": true,
+            "id": "{21370550-dd7b-5b88-950b-c5019436a421}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollDefaultWindowHeight 0",
+            "priority": 47
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollFocusFollowsMouse",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{c3247142-d31e-568d-b298-8c11e22168c2}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollFocusFollowsMouse 0",
+            "priority": 4
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollFocusFollowsMouseMaxScroll",
+                    "value": 0.5
+                }
+            ],
+            "enabled": true,
+            "id": "{abd2cfce-37d8-56b3-9c4a-d1770c1f171b}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollFocusFollowsMouseMaxScroll 0",
+            "priority": 11
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollFocusNewWindows",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{effe56d6-4493-55ac-8f62-14ee45840f73}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollFocusNewWindows 0",
+            "priority": 18
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollInsertPosition",
+                    "value": "rightOfActive"
+                }
+            ],
+            "enabled": true,
+            "id": "{46f4a2f7-1e1e-5885-bb36-ec11586b3ea8}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollInsertPosition 0",
+            "priority": 25
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollRespectMinimumSize",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{68afcf5a-b5f9-5c71-8ea0-84fbec63f4b2}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollRespectMinimumSize 0",
+            "priority": 32
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollSmartGaps",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{7c0973c9-fd7b-5a50-b882-0bd0caf306cc}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollSmartGaps 0",
+            "priority": 39
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollStickyWindowHandling",
+                    "value": "treatAsNormal"
+                }
+            ],
+            "enabled": true,
+            "id": "{669905be-49ee-5d3b-8ca8-0bbcd7285b35}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollStickyWindowHandling 0",
+            "priority": 46
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollStripAxis",
+                    "value": "vertical"
+                }
+            ],
+            "enabled": true,
+            "id": "{dcd64ac6-25ae-5a4f-a3b1-4335c0ac1bbd}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollStripAxis 0",
+            "priority": 3
+        },
+        {
+            "actions": [
+                {
+                    "layoutId": "default",
+                    "type": "setScrollingTemplate"
+                }
+            ],
+            "enabled": true,
+            "id": "{33ac9645-793b-5858-913e-81ccc35754ae}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollingTemplate 0",
+            "priority": 10
+        },
+        {
+            "actions": [
+                {
+                    "layoutId": "{3f2a1b4c-0000-4000-8000-000000000001}",
+                    "type": "setSnappingLayout"
+                }
+            ],
+            "enabled": true,
+            "id": "{638e079b-b393-5d36-aa91-9a48584597f3}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setSnappingLayout 0",
+            "priority": 17
+        },
+        {
+            "actions": [
+                {
+                    "type": "setSplitRatio",
+                    "value": 0.5
+                }
+            ],
+            "enabled": true,
+            "id": "{2ef60071-6833-58a7-8531-355c3daf804d}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setSplitRatio 0",
+            "priority": 24
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorActiveColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{139d54bd-f6eb-57f8-ab3e-ed7d97d469ee}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorActiveColor 0",
+            "priority": 31
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorCornerRadius",
+                    "value": 0
+                }
+            ],
+            "enabled": true,
+            "id": "{1786df07-e80a-55d4-aa89-c4297f1e1a7b}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorCornerRadius 0",
+            "priority": 38
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorEnabled",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{c59a8dad-2462-5708-b014-dda5369ef721}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorEnabled 0",
+            "priority": 45
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontFamily",
+                    "value": "sample"
+                }
+            ],
+            "enabled": true,
+            "id": "{6648e913-4044-5d0b-a247-f23aac961bb2}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorFontFamily 0",
+            "priority": 2
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontItalic",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{2336a177-bcfc-5f3f-936b-0b8ef5514694}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorFontItalic 0",
+            "priority": 9
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontStrikeout",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{6d3a6ab7-f253-5f2b-908f-2aff95140cfc}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorFontStrikeout 0",
+            "priority": 16
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontUnderline",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{d019a221-c15a-5be9-be37-72d9e5be12f6}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorFontUnderline 0",
+            "priority": 23
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontWeight",
+                    "value": 700
+                }
+            ],
+            "enabled": true,
+            "id": "{8a844c93-9322-5a5b-a1a6-85a82dffc39d}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorFontWeight 0",
+            "priority": 30
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorGap",
+                    "value": 5
+                }
+            ],
+            "enabled": true,
+            "id": "{94348e10-37ee-564a-a2da-20a9c5031a9e}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorGap 0",
+            "priority": 37
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorGapsBetweenTabs",
+                    "value": 0
+                }
+            ],
+            "enabled": true,
+            "id": "{63bb0f7e-5d04-581c-a9bd-b33efba306d3}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorGapsBetweenTabs 0",
+            "priority": 44
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorHideWhenSingleTab",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{b9bb5f70-8d0e-5a8b-a484-41f1928bef5d}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorHideWhenSingleTab 0",
+            "priority": 1
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorInactiveColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{2dc5beda-9f58-54de-9a33-735bb5f6ec62}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorInactiveColor 0",
+            "priority": 8
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorLength",
+                    "value": 0.5
+                }
+            ],
+            "enabled": true,
+            "id": "{e795c403-90aa-50a2-b9c5-304c8e756972}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorLength 0",
+            "priority": 15
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorPlaceWithinColumn",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{794f8245-a102-553f-8f01-f6970f8f923a}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorPlaceWithinColumn 0",
+            "priority": 22
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorPosition",
+                    "value": "left"
+                }
+            ],
+            "enabled": true,
+            "id": "{8258a38c-3221-5eef-8847-cbf4ebb5d1d5}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorPosition 0",
+            "priority": 29
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorStyle",
+                    "value": "chips"
+                }
+            ],
+            "enabled": true,
+            "id": "{f99dd427-ac83-5bee-a8b1-065c3947bf3a}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorStyle 0",
+            "priority": 36
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorUrgentColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{7db65ef8-55d8-5e30-881d-36140ca495cc}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorUrgentColor 0",
+            "priority": 43
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorWidth",
+                    "value": 4
+                }
+            ],
+            "enabled": true,
+            "id": "{7d40d5d2-3491-58ae-8085-3d4b9cd5e0d6}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorWidth 0",
+            "priority": 0
+        },
+        {
+            "actions": [
+                {
+                    "algorithm": "master-stack",
+                    "type": "setTilingAlgorithm"
+                }
+            ],
+            "enabled": true,
+            "id": "{fe27b73b-d254-5bc2-8f66-c004a5c6328e}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTilingAlgorithm 0",
+            "priority": 7
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTintColor",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{fcacd763-829c-54b1-9eb1-8013a6631afc}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden setTintColor 0",
+            "priority": 14
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTintStrength",
+                    "value": 0.3
+                }
+            ],
+            "enabled": true,
+            "id": "{31c49012-f156-5450-ad12-4668d1eac2c7}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setTintStrength 0",
+            "priority": 21
+        },
+        {
+            "actions": [
+                {
+                    "type": "setUnfloatFallbackToZone",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{579f1825-2c3c-53be-88d4-c9cc3df16385}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden setUnfloatFallbackToZone 0",
+            "priority": 28
+        },
+        {
+            "actions": [
+                {
+                    "type": "setUsePerSideOuterGap",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{659c76fa-d70d-54ac-a813-6724aee7d613}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setUsePerSideOuterGap 0",
+            "priority": 35
+        },
+        {
+            "actions": [
+                {
+                    "type": "setWindowLayer",
+                    "value": "above"
+                }
+            ],
+            "enabled": true,
+            "id": "{90f6ca40-6ab3-5f5a-9d6b-2f71b2576852}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setWindowLayer 0",
+            "priority": 42
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        1
+                    ]
+                }
+            ],
+            "enabled": true,
+            "id": "{9e889f95-b938-57a7-9eb2-cbe9e485f9f5}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden snapToZone 0",
+            "priority": 49
+        },
+        {
+            "actions": [
+                {
+                    "type": "tabColorActive",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{23f1b94f-a59b-57c9-b599-e66add44a761}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden tabColorActive 0",
+            "priority": 6
+        },
+        {
+            "actions": [
+                {
+                    "type": "tabColorInactive",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{732273f8-0fa5-5456-8acf-ca49e45b1400}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden tabColorInactive 0",
+            "priority": 13
+        },
+        {
+            "actions": [
+                {
+                    "type": "tabColorUrgent",
+                    "value": "#ff336699"
+                }
+            ],
+            "enabled": true,
+            "id": "{ffbae42b-8cca-50a9-8715-ca4d2806719e}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden tabColorUrgent 0",
+            "priority": 20
+        },
+        {
+            "actions": [
+                {
+                    "type": "defaultLayoutAssignment",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{0c893e47-c0e7-54b8-a7ed-833cac32e296}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden defaultLayoutAssignment 1",
+            "priority": 27
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{149d8c94-cc5f-516d-b019-17de40c52a3a}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden disableEngine 1",
+            "priority": 34
+        },
+        {
+            "actions": [
+                {
+                    "type": "dropIndicatorBorderColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{87c9b219-87b4-5e2b-ad4b-e19793904035}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden dropIndicatorBorderColor 1",
+            "priority": 41
+        },
+        {
+            "actions": [
+                {
+                    "type": "dropIndicatorColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{69004c98-855c-5e9a-9c03-f5c5226b9051}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden dropIndicatorColor 1",
+            "priority": 48
+        },
+        {
+            "actions": [
+                {
+                    "type": "float"
+                }
+            ],
+            "enabled": true,
+            "id": "{3fdad79f-d6e5-55b2-8848-936fc20b2cca}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden float 1",
+            "priority": 5
+        },
+        {
+            "actions": [
+                {
+                    "type": "keepPlacement",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{1b0fc738-1a09-5d95-bce0-2623132c0ac1}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden keepPlacement 1",
+            "priority": 12
+        },
+        {
+            "actions": [
+                {
+                    "type": "lockContext",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{d65f069a-9643-543d-b862-71233444b424}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden lockContext 1",
+            "priority": 19
+        },
+        {
+            "actions": [
+                {
+                    "type": "openColumnPlacement",
+                    "value": "consume"
+                }
+            ],
+            "enabled": true,
+            "id": "{48086248-c90c-5ad6-a0e4-ed76f4739de0}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden openColumnPlacement 1",
+            "priority": 26
+        },
+        {
+            "actions": [
+                {
+                    "type": "openColumnWidth",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{7f9d904e-9af7-5b04-9845-91221d1ed306}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden openColumnWidth 1",
+            "priority": 33
+        },
+        {
+            "actions": [
+                {
+                    "type": "openFocused",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{3a9730ce-7096-54d7-8e02-e97ee284ed32}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden openFocused 1",
+            "priority": 40
+        },
+        {
+            "actions": [
+                {
+                    "type": "openFullscreen",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{0fcc1fba-738c-5769-aef3-6500b152f6a4}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden openFullscreen 1",
+            "priority": 47
+        },
+        {
+            "actions": [
+                {
+                    "type": "openMaximized",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{0a290d61-3dfb-5600-b580-9d5c638e9b46}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden openMaximized 1",
+            "priority": 4
+        },
+        {
+            "actions": [
+                {
+                    "type": "openTabGroup",
+                    "value": "sample"
+                }
+            ],
+            "enabled": true,
+            "id": "{b145808e-de35-52f9-9e83-e6b98f76dfde}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden openTabGroup 1",
+            "priority": 11
+        },
+        {
+            "actions": [
+                {
+                    "type": "openTabbed",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{8f994ce4-0d44-56a9-9f1d-ebd8d71297ac}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden openTabbed 1",
+            "priority": 18
+        },
+        {
+            "actions": [
+                {
+                    "type": "openWindowHeight",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{9e8db48b-4d12-5748-96a5-bf228cce352d}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden openWindowHeight 1",
+            "priority": 25
+        },
+        {
+            "actions": [
+                {
+                    "curve": "0.25,0.1,0.25,1",
+                    "event": "window.close",
+                    "type": "overrideAnimationCurve"
+                }
+            ],
+            "enabled": true,
+            "id": "{38337a72-17a8-5e9d-baea-df44da996bc1}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden overrideAnimationCurve 1",
+            "priority": 32
+        },
+        {
+            "actions": [
+                {
+                    "effectId": "example-effect",
+                    "event": "window.close",
+                    "type": "overrideAnimationShader"
+                }
+            ],
+            "enabled": true,
+            "id": "{aaf09195-77e4-5321-b303-7c72658c76cc}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden overrideAnimationShader 1",
+            "priority": 39
+        },
+        {
+            "actions": [
+                {
+                    "durationMs": 2000,
+                    "event": "window.close",
+                    "type": "overrideAnimationTiming"
+                }
+            ],
+            "enabled": true,
+            "id": "{72f83208-4fb3-52d8-affc-ecf2d69f94d6}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden overrideAnimationTiming 1",
+            "priority": 46
+        },
+        {
+            "actions": [
+                {
+                    "chain": [
+                        "example-decoration"
+                    ],
+                    "type": "overrideDecorationChain"
+                }
+            ],
+            "enabled": true,
+            "id": "{ca19fad8-808c-5e50-aed4-09d891dd4c1d}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden overrideDecorationChain 1",
+            "priority": 3
+        },
+        {
+            "actions": [
+                {
+                    "effectId": "example-effect",
+                    "layoutId": "sample",
+                    "type": "overrideOverlayShader"
+                }
+            ],
+            "enabled": true,
+            "id": "{9892fb55-9773-535d-86fa-670b86f9fda8}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden overrideOverlayShader 1",
+            "priority": 10
+        },
+        {
+            "actions": [
+                {
+                    "type": "overrideOverlayStyle",
+                    "value": "preview"
+                }
+            ],
+            "enabled": true,
+            "id": "{7d502992-84ba-52b4-b3b8-6844179f1ace}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden overrideOverlayStyle 1",
+            "priority": 17
+        },
+        {
+            "actions": [
+                {
+                    "type": "restorePosition",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{cc7245cb-996b-5158-9482-c5e04fea9e94}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden restorePosition 1",
+            "priority": 24
+        },
+        {
+            "actions": [
+                {
+                    "targetDesktop": 3,
+                    "type": "routeToDesktop"
+                }
+            ],
+            "enabled": true,
+            "id": "{c96e6585-89e6-5561-9bf1-8468e092d455}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden routeToDesktop 1",
+            "priority": 31
+        },
+        {
+            "actions": [
+                {
+                    "targetScreenId": "DP-2",
+                    "type": "routeToScreen"
+                }
+            ],
+            "enabled": true,
+            "id": "{492a64f6-682b-59da-9a07-161de3b92c47}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden routeToScreen 1",
+            "priority": 38
+        },
+        {
+            "actions": [
+                {
+                    "targetWorkspaceName": "web",
+                    "type": "routeToWorkspace"
+                }
+            ],
+            "enabled": true,
+            "id": "{42347cc0-2e2c-5807-a43a-8122d478718e}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden routeToWorkspace 1",
+            "priority": 45
+        },
+        {
+            "actions": [
+                {
+                    "type": "scrollFactor",
+                    "value": 10
+                }
+            ],
+            "enabled": true,
+            "id": "{39d8686f-7e51-5bb8-8ba5-12d2ef600a6b}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden scrollFactor 1",
+            "priority": 2
+        },
+        {
+            "actions": [
+                {
+                    "algorithm": "bsp",
+                    "type": "setAlgorithmParam"
+                }
+            ],
+            "enabled": true,
+            "id": "{661db098-f88a-59bf-844f-9c16ec154307}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setAlgorithmParam 1",
+            "priority": 9
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderColorActive",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{996ffdcf-748d-549e-8ea3-fe9d6d602db9}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setBorderColorActive 1",
+            "priority": 16
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderColorInactive",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{20007bca-65fb-5b65-9df9-ef5f8672abc9}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden setBorderColorInactive 1",
+            "priority": 23
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderRadius",
+                    "value": 50
+                }
+            ],
+            "enabled": true,
+            "id": "{412ad32f-f7a0-5d78-9c4d-bfecc99a7f39}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden setBorderRadius 1",
+            "priority": 30
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderVisible",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{f154c8e5-7f54-5a7d-8560-2351bdf27722}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setBorderVisible 1",
+            "priority": 37
+        },
+        {
+            "actions": [
+                {
+                    "type": "setBorderWidth",
+                    "value": 20
+                }
+            ],
+            "enabled": true,
+            "id": "{7a99cad3-4bdf-51a1-b24c-f740ae1fb8cd}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden setBorderWidth 1",
+            "priority": 44
+        },
+        {
+            "actions": [
+                {
+                    "type": "setCenterFocusedColumn",
+                    "value": "always"
+                }
+            ],
+            "enabled": true,
+            "id": "{edad657c-0616-5400-86ee-83e5c1342bf4}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setCenterFocusedColumn 1",
+            "priority": 1
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDragBehavior",
+                    "value": "reorder"
+                }
+            ],
+            "enabled": true,
+            "id": "{cd6a64c2-fffe-50f5-82f6-cf92a6e6e044}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setDragBehavior 1",
+            "priority": 8
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDragSelectorEnabled",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{cb7e7c7e-906c-5c3c-80cf-2d1c4c4fbf8f}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setDragSelectorEnabled 1",
+            "priority": 15
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorBorderColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{7acc527d-62a2-5423-8a52-86d087e22537}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setDropIndicatorBorderColor 1",
+            "priority": 22
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorBorderRadius",
+                    "value": 50
+                }
+            ],
+            "enabled": true,
+            "id": "{b066f83f-ca1c-511a-9347-7c636880cba7}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setDropIndicatorBorderRadius 1",
+            "priority": 29
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorBorderWidth",
+                    "value": 10
+                }
+            ],
+            "enabled": true,
+            "id": "{8706ba44-3383-5b20-a66c-308767cbc40e}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setDropIndicatorBorderWidth 1",
+            "priority": 36
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{27b792c0-d6e9-5a92-b156-f6013352a59e}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setDropIndicatorColor 1",
+            "priority": 43
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorEnabled",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{125862cc-67b5-5aa6-be79-b41c5c2a9798}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setDropIndicatorEnabled 1",
+            "priority": 0
+        },
+        {
+            "actions": [
+                {
+                    "type": "setDropIndicatorOpacity",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{b32b2296-eae1-534d-87ce-5e4ffa74fc05}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setDropIndicatorOpacity 1",
+            "priority": 7
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "setEngineMode"
+                }
+            ],
+            "enabled": true,
+            "id": "{58df4ae2-3d45-57ed-9095-b88d837d1181}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setEngineMode 1",
+            "priority": 14
+        },
+        {
+            "actions": [
+                {
+                    "type": "setHideTitleBar",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{ed870e3e-a279-5073-865b-3961d35f4178}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setHideTitleBar 1",
+            "priority": 21
+        },
+        {
+            "actions": [
+                {
+                    "type": "setInnerGap",
+                    "value": 200
+                }
+            ],
+            "enabled": true,
+            "id": "{c3dc86b0-41af-5f35-bb61-607a6c567b89}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setInnerGap 1",
+            "priority": 28
+        },
+        {
+            "actions": [
+                {
+                    "type": "setInsertPosition",
+                    "value": "afterFocused"
+                }
+            ],
+            "enabled": true,
+            "id": "{1f92255c-cc93-53b3-9357-58359afa644d}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setInsertPosition 1",
+            "priority": 35
+        },
+        {
+            "actions": [
+                {
+                    "type": "setMasterCount",
+                    "value": 5
+                }
+            ],
+            "enabled": true,
+            "id": "{7250df3f-5b9e-5dbb-868e-b89fff513cc5}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setMasterCount 1",
+            "priority": 42
+        },
+        {
+            "actions": [
+                {
+                    "type": "setMaxWindows",
+                    "value": 12
+                }
+            ],
+            "enabled": true,
+            "id": "{78864aa5-398f-598e-a6ce-3c237ec90978}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setMaxWindows 1",
+            "priority": 49
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOpacity",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{3e5b0755-bf04-56c9-85b8-559c087cc24f}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden setOpacity 1",
+            "priority": 6
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOpacityTintVisible",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{08973dd3-442a-5703-bdce-d31f9e150978}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setOpacityTintVisible 1",
+            "priority": 13
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOsdEnabled",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{13756167-d539-53b2-8d36-cf0f0d1626b0}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOsdEnabled 1",
+            "priority": 20
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGap",
+                    "value": 200
+                }
+            ],
+            "enabled": true,
+            "id": "{937284e2-dd92-5853-85b9-f4ddb44ae526}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOuterGap 1",
+            "priority": 27
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGapBottom",
+                    "value": 200
+                }
+            ],
+            "enabled": true,
+            "id": "{e4396873-bcaf-5d37-b870-36ee526712ac}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOuterGapBottom 1",
+            "priority": 34
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGapLeft",
+                    "value": 200
+                }
+            ],
+            "enabled": true,
+            "id": "{4666e0de-aaef-5b2d-8f16-bed269aaa042}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOuterGapLeft 1",
+            "priority": 41
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGapRight",
+                    "value": 200
+                }
+            ],
+            "enabled": true,
+            "id": "{57b77454-7857-514c-aef4-c5ac7a66a518}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOuterGapRight 1",
+            "priority": 48
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOuterGapTop",
+                    "value": 200
+                }
+            ],
+            "enabled": true,
+            "id": "{7165cf90-4e04-5211-9679-06f553fd83ef}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOuterGapTop 1",
+            "priority": 5
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverflowBehavior",
+                    "value": "unlimited"
+                }
+            ],
+            "enabled": true,
+            "id": "{2fa9bc06-7886-5a08-8499-74db3fe12232}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOverflowBehavior 1",
+            "priority": 12
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayActiveOpacity",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{e2480318-33cf-5f8d-88c5-16fd95a9574a}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOverlayActiveOpacity 1",
+            "priority": 19
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayBorderColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{45174b55-cea1-5635-88d2-32af0bef33fb}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOverlayBorderColor 1",
+            "priority": 26
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayBorderRadius",
+                    "value": 50
+                }
+            ],
+            "enabled": true,
+            "id": "{7723a912-139c-5d34-a815-89c12d983681}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOverlayBorderRadius 1",
+            "priority": 33
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayBorderWidth",
+                    "value": 10
+                }
+            ],
+            "enabled": true,
+            "id": "{5e929b1b-05a1-515e-b3fd-133555de5852}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOverlayBorderWidth 1",
+            "priority": 40
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayHighlightColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{ef562eea-dc25-5d29-89a8-2cadc8a5b869}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOverlayHighlightColor 1",
+            "priority": 47
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayInactiveColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{624ae21a-74d1-54d6-85dc-3ca458547509}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setOverlayInactiveColor 1",
+            "priority": 4
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayInactiveOpacity",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{6432a5a9-ff4a-5e1c-a899-fed964498b9b}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setOverlayInactiveOpacity 1",
+            "priority": 11
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOverlayShowZoneNumbers",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{71360a06-f881-5ca7-87c7-1b2cc025e5c1}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setOverlayShowZoneNumbers 1",
+            "priority": 18
+        },
+        {
+            "actions": [
+                {
+                    "type": "setRestoreSizeOnUnsnap",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{474380d9-81dd-5023-af4e-c2eec797a2e2}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden setRestoreSizeOnUnsnap 1",
+            "priority": 25
+        },
+        {
+            "actions": [
+                {
+                    "type": "setRestoreToZoneOnLogin",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{a2c24eb1-3a2a-5a99-8913-8f2b5c8e3386}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden setRestoreToZoneOnLogin 1",
+            "priority": 32
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollAlwaysCenterSingleColumn",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{b152cb56-d126-51ae-9a62-82a1ecba65be}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollAlwaysCenterSingleColumn 1",
+            "priority": 39
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollCenterShortColumns",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{1aa000b2-7848-55b0-87a5-6a6d44dc785a}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollCenterShortColumns 1",
+            "priority": 46
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollCropStraddlers",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{bef5be32-32b7-543d-8745-25b29fabedee}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollCropStraddlers 1",
+            "priority": 3
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollDefaultColumnDisplay",
+                    "value": "tabbed"
+                }
+            ],
+            "enabled": true,
+            "id": "{02597b07-ac58-56ee-98c9-21bec8ff4668}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollDefaultColumnDisplay 1",
+            "priority": 10
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollDefaultColumnWidth",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{1e123b4e-054d-50ee-8db3-b1c42cf3d84c}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollDefaultColumnWidth 1",
+            "priority": 17
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollDefaultWindowHeight",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{2eeb1d92-cad6-5e5a-9533-c10d64c65d18}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollDefaultWindowHeight 1",
+            "priority": 24
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollFocusFollowsMouse",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{f430be7a-cb2f-5804-9235-989d9a49c527}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollFocusFollowsMouse 1",
+            "priority": 31
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollFocusFollowsMouseMaxScroll",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{d3c0c960-2cda-5fa0-9014-8893268db493}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollFocusFollowsMouseMaxScroll 1",
+            "priority": 38
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollFocusNewWindows",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{5ee67a68-c66b-5e47-bd85-310a02c9c347}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollFocusNewWindows 1",
+            "priority": 45
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollInsertPosition",
+                    "value": "leftOfActive"
+                }
+            ],
+            "enabled": true,
+            "id": "{ee025ee7-4c06-570d-93bc-9e962d7c20a2}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollInsertPosition 1",
+            "priority": 2
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollRespectMinimumSize",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{df165c3c-ebf9-5c35-94a9-a074a86e4b10}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollRespectMinimumSize 1",
+            "priority": 9
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollSmartGaps",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{0655af5f-fc1e-5685-9b9e-9e4678391415}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollSmartGaps 1",
+            "priority": 16
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollStickyWindowHandling",
+                    "value": "restoreOnly"
+                }
+            ],
+            "enabled": true,
+            "id": "{04cdf51a-95e4-5dab-8729-a50f3a50e9d0}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setScrollStickyWindowHandling 1",
+            "priority": 23
+        },
+        {
+            "actions": [
+                {
+                    "type": "setScrollStripAxis",
+                    "value": "horizontal"
+                }
+            ],
+            "enabled": true,
+            "id": "{e42af1d0-22e5-54f3-93aa-28d6f2ac41be}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setScrollStripAxis 1",
+            "priority": 30
+        },
+        {
+            "actions": [
+                {
+                    "layoutId": "default",
+                    "type": "setScrollingTemplate"
+                }
+            ],
+            "enabled": true,
+            "id": "{46f61d01-ba1b-524e-97dd-493a72cc1b1d}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setScrollingTemplate 1",
+            "priority": 37
+        },
+        {
+            "actions": [
+                {
+                    "layoutId": "{3f2a1b4c-0000-4000-8000-000000000002}",
+                    "type": "setSnappingLayout"
+                }
+            ],
+            "enabled": true,
+            "id": "{62bbf0e6-8113-5e1e-a22c-bbdce533b38d}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setSnappingLayout 1",
+            "priority": 44
+        },
+        {
+            "actions": [
+                {
+                    "type": "setSplitRatio",
+                    "value": 0.9
+                }
+            ],
+            "enabled": true,
+            "id": "{a7c88c11-7459-5c6f-ab38-a628e1578986}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setSplitRatio 1",
+            "priority": 1
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorActiveColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{7b73e7ab-08b8-59ea-b131-ae8f3b0d0891}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorActiveColor 1",
+            "priority": 8
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorCornerRadius",
+                    "value": 64
+                }
+            ],
+            "enabled": true,
+            "id": "{c50ce36f-8b87-50a2-a520-bab391361733}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorCornerRadius 1",
+            "priority": 15
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorEnabled",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{bca29f65-9c7d-52f5-b47f-c1fc95e69429}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorEnabled 1",
+            "priority": 22
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontFamily",
+                    "value": "sample"
+                }
+            ],
+            "enabled": true,
+            "id": "{d416ee1a-5b84-5b64-8e4c-3376c2748d74}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorFontFamily 1",
+            "priority": 29
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontItalic",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{a0e632f5-3973-5e4e-8525-ff5c25ad5d11}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorFontItalic 1",
+            "priority": 36
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontStrikeout",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{c872b0b1-8ea6-538c-89fc-5130f603bc0b}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorFontStrikeout 1",
+            "priority": 43
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontUnderline",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{8551a657-387c-5d7f-8fcf-1502c4d501e2}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorFontUnderline 1",
+            "priority": 0
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorFontWeight",
+                    "value": 900
+                }
+            ],
+            "enabled": true,
+            "id": "{478b727e-78be-5d2f-8c6f-6a21eac47e9b}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorFontWeight 1",
+            "priority": 7
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorGap",
+                    "value": 64
+                }
+            ],
+            "enabled": true,
+            "id": "{9a0e0557-5f41-5dba-892d-b5eb49ce57de}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorGap 1",
+            "priority": 14
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorGapsBetweenTabs",
+                    "value": 64
+                }
+            ],
+            "enabled": true,
+            "id": "{4efd2746-c85e-5880-a1d0-c8c2991b60ad}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorGapsBetweenTabs 1",
+            "priority": 21
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorHideWhenSingleTab",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{ce8ee638-e99a-52de-81ef-2349b87c6eac}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorHideWhenSingleTab 1",
+            "priority": 28
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorInactiveColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{465d03f5-1289-529d-a9c2-82e04b58ed21}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorInactiveColor 1",
+            "priority": 35
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorLength",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{b773c2f8-1b3c-523c-9de4-059a2d2eb230}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorLength 1",
+            "priority": 42
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorPlaceWithinColumn",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{2df79816-a5ae-51a0-8f90-1f13da2e7c68}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorPlaceWithinColumn 1",
+            "priority": 49
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorPosition",
+                    "value": "right"
+                }
+            ],
+            "enabled": true,
+            "id": "{36a48b4c-55a1-5857-a24c-88e748f3eecc}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorPosition 1",
+            "priority": 6
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorStyle",
+                    "value": "bar"
+                }
+            ],
+            "enabled": true,
+            "id": "{3d3aeff7-e97e-5e82-9c39-0b53988f9292}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTabIndicatorStyle 1",
+            "priority": 13
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorUrgentColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{7225ec78-dc6f-55dc-8f9b-672721485548}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setTabIndicatorUrgentColor 1",
+            "priority": 20
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTabIndicatorWidth",
+                    "value": 64
+                }
+            ],
+            "enabled": true,
+            "id": "{c1eea9bb-0409-5ca8-8916-448a8e48704f}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "HDMI-1"
+            },
+            "name": "golden setTabIndicatorWidth 1",
+            "priority": 27
+        },
+        {
+            "actions": [
+                {
+                    "algorithm": "bsp",
+                    "type": "setTilingAlgorithm"
+                }
+            ],
+            "enabled": true,
+            "id": "{7662f57b-cd52-5719-8e6d-07becc265228}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-1"
+            },
+            "name": "golden setTilingAlgorithm 1",
+            "priority": 34
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTintColor",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{280892e3-ab87-53da-9388-b0f60d3b2632}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden setTintColor 1",
+            "priority": 41
+        },
+        {
+            "actions": [
+                {
+                    "type": "setTintStrength",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{82050091-c441-57ea-bcc6-cc75c7cdd9ec}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden setTintStrength 1",
+            "priority": 48
+        },
+        {
+            "actions": [
+                {
+                    "type": "setUnfloatFallbackToZone",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{0696e086-b8f2-589e-879b-fe62610c7287}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden setUnfloatFallbackToZone 1",
+            "priority": 5
+        },
+        {
+            "actions": [
+                {
+                    "type": "setUsePerSideOuterGap",
+                    "value": false
+                }
+            ],
+            "enabled": true,
+            "id": "{310b2a15-2d2d-5a87-8d43-289b46728ff8}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DP-2"
+            },
+            "name": "golden setUsePerSideOuterGap 1",
+            "priority": 12
+        },
+        {
+            "actions": [
+                {
+                    "type": "setWindowLayer",
+                    "value": "normal"
+                }
+            ],
+            "enabled": true,
+            "id": "{913edd80-3506-5477-ab40-2c78a8b2deec}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden setWindowLayer 1",
+            "priority": 19
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        2
+                    ]
+                }
+            ],
+            "enabled": true,
+            "id": "{67ac2d4a-b14a-5450-8f71-c63df767a9d7}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden snapToZone 1",
+            "priority": 26
+        },
+        {
+            "actions": [
+                {
+                    "type": "tabColorActive",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{7f79780a-6eb1-5918-b6e5-978e713f4eee}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "golden tabColorActive 1",
+            "priority": 33
+        },
+        {
+            "actions": [
+                {
+                    "type": "tabColorInactive",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{05280e19-c0bd-5446-98d3-793fbd24403f}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.gamma"
+            },
+            "name": "golden tabColorInactive 1",
+            "priority": 40
+        },
+        {
+            "actions": [
+                {
+                    "type": "tabColorUrgent",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{55553798-76e1-545a-9591-3682cf2af8fd}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "golden tabColorUrgent 1",
+            "priority": 47
+        },
+        {
+            "actions": [
+                {
+                    "type": "exclude"
+                }
+            ],
+            "enabled": true,
+            "id": "{4a6d0f6b-2118-5a20-925f-e74680b7bbdb}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.excluded-exclude"
+            },
+            "name": "golden exclude",
+            "priority": 60
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludeAnimations"
+                }
+            ],
+            "enabled": true,
+            "id": "{0f45f051-e176-5ebc-b569-3b1470f1f104}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.excluded-excludeAnimations"
+            },
+            "name": "golden excludeAnimations",
+            "priority": 60
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludeDecorations"
+                }
+            ],
+            "enabled": true,
+            "id": "{05c0f215-8e07-547f-8d82-19f3f94bd7e4}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.excluded-excludeDecorations"
+            },
+            "name": "golden excludeDecorations",
+            "priority": 60
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludePlacement"
+                }
+            ],
+            "enabled": true,
+            "id": "{0841755d-949a-558a-8ebd-b2a21688c448}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.excluded-excludePlacement"
+            },
+            "name": "golden excludePlacement",
+            "priority": 60
+        },
+        {
+            "actions": [
+                {
+                    "type": "exclude"
+                },
+                {
+                    "type": "defaultLayoutAssignment",
+                    "value": false
+                },
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                },
+                {
+                    "type": "dropIndicatorBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "dropIndicatorColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "float"
+                },
+                {
+                    "type": "keepPlacement",
+                    "value": false
+                },
+                {
+                    "type": "lockContext",
+                    "value": false
+                },
+                {
+                    "type": "openColumnPlacement",
+                    "value": "consume"
+                },
+                {
+                    "type": "openColumnWidth",
+                    "value": 1
+                },
+                {
+                    "type": "openFocused",
+                    "value": false
+                },
+                {
+                    "type": "openFullscreen",
+                    "value": false
+                },
+                {
+                    "type": "openMaximized",
+                    "value": false
+                },
+                {
+                    "type": "openTabGroup",
+                    "value": "sample"
+                },
+                {
+                    "type": "openTabbed",
+                    "value": false
+                },
+                {
+                    "type": "openWindowHeight",
+                    "value": 1
+                },
+                {
+                    "curve": "0.25,0.1,0.25,1",
+                    "event": "window.close",
+                    "type": "overrideAnimationCurve"
+                },
+                {
+                    "effectId": "example-effect",
+                    "event": "window.close",
+                    "type": "overrideAnimationShader"
+                },
+                {
+                    "durationMs": 2000,
+                    "event": "window.close",
+                    "type": "overrideAnimationTiming"
+                },
+                {
+                    "chain": [
+                        "example-decoration"
+                    ],
+                    "type": "overrideDecorationChain"
+                },
+                {
+                    "effectId": "example-effect",
+                    "layoutId": "sample",
+                    "type": "overrideOverlayShader"
+                },
+                {
+                    "type": "overrideOverlayStyle",
+                    "value": "preview"
+                },
+                {
+                    "type": "restorePosition",
+                    "value": false
+                },
+                {
+                    "targetDesktop": 3,
+                    "type": "routeToDesktop"
+                },
+                {
+                    "targetScreenId": "DP-2",
+                    "type": "routeToScreen"
+                },
+                {
+                    "targetWorkspaceName": "web",
+                    "type": "routeToWorkspace"
+                },
+                {
+                    "type": "scrollFactor",
+                    "value": 10
+                },
+                {
+                    "algorithm": "bsp",
+                    "type": "setAlgorithmParam"
+                },
+                {
+                    "type": "setBorderColorActive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setBorderColorInactive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setBorderVisible",
+                    "value": false
+                },
+                {
+                    "type": "setBorderWidth",
+                    "value": 20
+                },
+                {
+                    "type": "setCenterFocusedColumn",
+                    "value": "always"
+                },
+                {
+                    "type": "setDragBehavior",
+                    "value": "reorder"
+                },
+                {
+                    "type": "setDragSelectorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setDropIndicatorBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setDropIndicatorBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setDropIndicatorBorderWidth",
+                    "value": 10
+                },
+                {
+                    "type": "setDropIndicatorColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setDropIndicatorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setDropIndicatorOpacity",
+                    "value": 1
+                },
+                {
+                    "mode": "autotile",
+                    "type": "setEngineMode"
+                },
+                {
+                    "type": "setHideTitleBar",
+                    "value": false
+                },
+                {
+                    "type": "setInnerGap",
+                    "value": 200
+                },
+                {
+                    "type": "setInsertPosition",
+                    "value": "afterFocused"
+                },
+                {
+                    "type": "setMasterCount",
+                    "value": 5
+                },
+                {
+                    "type": "setMaxWindows",
+                    "value": 12
+                },
+                {
+                    "type": "setOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOpacityTintVisible",
+                    "value": false
+                },
+                {
+                    "type": "setOsdEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setOuterGap",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapBottom",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapLeft",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapRight",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapTop",
+                    "value": 200
+                },
+                {
+                    "type": "setOverflowBehavior",
+                    "value": "unlimited"
+                },
+                {
+                    "type": "setOverlayActiveOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOverlayBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setOverlayBorderWidth",
+                    "value": 10
+                },
+                {
+                    "type": "setOverlayHighlightColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayInactiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayInactiveOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOverlayShowZoneNumbers",
+                    "value": false
+                },
+                {
+                    "type": "setRestoreSizeOnUnsnap",
+                    "value": false
+                },
+                {
+                    "type": "setRestoreToZoneOnLogin",
+                    "value": false
+                },
+                {
+                    "type": "setScrollAlwaysCenterSingleColumn",
+                    "value": false
+                },
+                {
+                    "type": "setScrollCenterShortColumns",
+                    "value": false
+                },
+                {
+                    "type": "setScrollCropStraddlers",
+                    "value": false
+                },
+                {
+                    "type": "setScrollDefaultColumnDisplay",
+                    "value": "tabbed"
+                },
+                {
+                    "type": "setScrollDefaultColumnWidth",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollDefaultWindowHeight",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollFocusFollowsMouse",
+                    "value": false
+                },
+                {
+                    "type": "setScrollFocusFollowsMouseMaxScroll",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollFocusNewWindows",
+                    "value": false
+                },
+                {
+                    "type": "setScrollInsertPosition",
+                    "value": "leftOfActive"
+                },
+                {
+                    "type": "setScrollRespectMinimumSize",
+                    "value": false
+                },
+                {
+                    "type": "setScrollSmartGaps",
+                    "value": false
+                },
+                {
+                    "type": "setScrollStickyWindowHandling",
+                    "value": "restoreOnly"
+                },
+                {
+                    "type": "setScrollStripAxis",
+                    "value": "horizontal"
+                },
+                {
+                    "layoutId": "default",
+                    "type": "setScrollingTemplate"
+                },
+                {
+                    "layoutId": "{3f2a1b4c-0000-4000-8000-000000000002}",
+                    "type": "setSnappingLayout"
+                },
+                {
+                    "type": "setSplitRatio",
+                    "value": 0.9
+                },
+                {
+                    "type": "setTabIndicatorActiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorCornerRadius",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontFamily",
+                    "value": "sample"
+                },
+                {
+                    "type": "setTabIndicatorFontItalic",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontStrikeout",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontUnderline",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontWeight",
+                    "value": 900
+                },
+                {
+                    "type": "setTabIndicatorGap",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorGapsBetweenTabs",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorHideWhenSingleTab",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorInactiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorLength",
+                    "value": 1
+                },
+                {
+                    "type": "setTabIndicatorPlaceWithinColumn",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorPosition",
+                    "value": "right"
+                },
+                {
+                    "type": "setTabIndicatorStyle",
+                    "value": "bar"
+                },
+                {
+                    "type": "setTabIndicatorUrgentColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorWidth",
+                    "value": 64
+                },
+                {
+                    "algorithm": "bsp",
+                    "type": "setTilingAlgorithm"
+                },
+                {
+                    "type": "setTintColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTintStrength",
+                    "value": 1
+                },
+                {
+                    "type": "setUnfloatFallbackToZone",
+                    "value": false
+                },
+                {
+                    "type": "setUsePerSideOuterGap",
+                    "value": false
+                },
+                {
+                    "type": "setWindowLayer",
+                    "value": "normal"
+                },
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        2
+                    ]
+                },
+                {
+                    "type": "tabColorActive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "tabColorInactive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "tabColorUrgent",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{c45c834c-72d5-51f5-9f41-9afee9116b93}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.mixed-exclude"
+            },
+            "name": "mixed exclude",
+            "priority": 5
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludeAnimations"
+                },
+                {
+                    "type": "defaultLayoutAssignment",
+                    "value": false
+                },
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                },
+                {
+                    "type": "dropIndicatorBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "dropIndicatorColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "float"
+                },
+                {
+                    "type": "keepPlacement",
+                    "value": false
+                },
+                {
+                    "type": "lockContext",
+                    "value": false
+                },
+                {
+                    "type": "openColumnPlacement",
+                    "value": "consume"
+                },
+                {
+                    "type": "openColumnWidth",
+                    "value": 1
+                },
+                {
+                    "type": "openFocused",
+                    "value": false
+                },
+                {
+                    "type": "openFullscreen",
+                    "value": false
+                },
+                {
+                    "type": "openMaximized",
+                    "value": false
+                },
+                {
+                    "type": "openTabGroup",
+                    "value": "sample"
+                },
+                {
+                    "type": "openTabbed",
+                    "value": false
+                },
+                {
+                    "type": "openWindowHeight",
+                    "value": 1
+                },
+                {
+                    "curve": "0.25,0.1,0.25,1",
+                    "event": "window.close",
+                    "type": "overrideAnimationCurve"
+                },
+                {
+                    "effectId": "example-effect",
+                    "event": "window.close",
+                    "type": "overrideAnimationShader"
+                },
+                {
+                    "durationMs": 2000,
+                    "event": "window.close",
+                    "type": "overrideAnimationTiming"
+                },
+                {
+                    "chain": [
+                        "example-decoration"
+                    ],
+                    "type": "overrideDecorationChain"
+                },
+                {
+                    "effectId": "example-effect",
+                    "layoutId": "sample",
+                    "type": "overrideOverlayShader"
+                },
+                {
+                    "type": "overrideOverlayStyle",
+                    "value": "preview"
+                },
+                {
+                    "type": "restorePosition",
+                    "value": false
+                },
+                {
+                    "targetDesktop": 3,
+                    "type": "routeToDesktop"
+                },
+                {
+                    "targetScreenId": "DP-2",
+                    "type": "routeToScreen"
+                },
+                {
+                    "targetWorkspaceName": "web",
+                    "type": "routeToWorkspace"
+                },
+                {
+                    "type": "scrollFactor",
+                    "value": 10
+                },
+                {
+                    "algorithm": "bsp",
+                    "type": "setAlgorithmParam"
+                },
+                {
+                    "type": "setBorderColorActive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setBorderColorInactive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setBorderVisible",
+                    "value": false
+                },
+                {
+                    "type": "setBorderWidth",
+                    "value": 20
+                },
+                {
+                    "type": "setCenterFocusedColumn",
+                    "value": "always"
+                },
+                {
+                    "type": "setDragBehavior",
+                    "value": "reorder"
+                },
+                {
+                    "type": "setDragSelectorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setDropIndicatorBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setDropIndicatorBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setDropIndicatorBorderWidth",
+                    "value": 10
+                },
+                {
+                    "type": "setDropIndicatorColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setDropIndicatorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setDropIndicatorOpacity",
+                    "value": 1
+                },
+                {
+                    "mode": "autotile",
+                    "type": "setEngineMode"
+                },
+                {
+                    "type": "setHideTitleBar",
+                    "value": false
+                },
+                {
+                    "type": "setInnerGap",
+                    "value": 200
+                },
+                {
+                    "type": "setInsertPosition",
+                    "value": "afterFocused"
+                },
+                {
+                    "type": "setMasterCount",
+                    "value": 5
+                },
+                {
+                    "type": "setMaxWindows",
+                    "value": 12
+                },
+                {
+                    "type": "setOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOpacityTintVisible",
+                    "value": false
+                },
+                {
+                    "type": "setOsdEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setOuterGap",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapBottom",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapLeft",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapRight",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapTop",
+                    "value": 200
+                },
+                {
+                    "type": "setOverflowBehavior",
+                    "value": "unlimited"
+                },
+                {
+                    "type": "setOverlayActiveOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOverlayBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setOverlayBorderWidth",
+                    "value": 10
+                },
+                {
+                    "type": "setOverlayHighlightColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayInactiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayInactiveOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOverlayShowZoneNumbers",
+                    "value": false
+                },
+                {
+                    "type": "setRestoreSizeOnUnsnap",
+                    "value": false
+                },
+                {
+                    "type": "setRestoreToZoneOnLogin",
+                    "value": false
+                },
+                {
+                    "type": "setScrollAlwaysCenterSingleColumn",
+                    "value": false
+                },
+                {
+                    "type": "setScrollCenterShortColumns",
+                    "value": false
+                },
+                {
+                    "type": "setScrollCropStraddlers",
+                    "value": false
+                },
+                {
+                    "type": "setScrollDefaultColumnDisplay",
+                    "value": "tabbed"
+                },
+                {
+                    "type": "setScrollDefaultColumnWidth",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollDefaultWindowHeight",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollFocusFollowsMouse",
+                    "value": false
+                },
+                {
+                    "type": "setScrollFocusFollowsMouseMaxScroll",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollFocusNewWindows",
+                    "value": false
+                },
+                {
+                    "type": "setScrollInsertPosition",
+                    "value": "leftOfActive"
+                },
+                {
+                    "type": "setScrollRespectMinimumSize",
+                    "value": false
+                },
+                {
+                    "type": "setScrollSmartGaps",
+                    "value": false
+                },
+                {
+                    "type": "setScrollStickyWindowHandling",
+                    "value": "restoreOnly"
+                },
+                {
+                    "type": "setScrollStripAxis",
+                    "value": "horizontal"
+                },
+                {
+                    "layoutId": "default",
+                    "type": "setScrollingTemplate"
+                },
+                {
+                    "layoutId": "{3f2a1b4c-0000-4000-8000-000000000002}",
+                    "type": "setSnappingLayout"
+                },
+                {
+                    "type": "setSplitRatio",
+                    "value": 0.9
+                },
+                {
+                    "type": "setTabIndicatorActiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorCornerRadius",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontFamily",
+                    "value": "sample"
+                },
+                {
+                    "type": "setTabIndicatorFontItalic",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontStrikeout",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontUnderline",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontWeight",
+                    "value": 900
+                },
+                {
+                    "type": "setTabIndicatorGap",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorGapsBetweenTabs",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorHideWhenSingleTab",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorInactiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorLength",
+                    "value": 1
+                },
+                {
+                    "type": "setTabIndicatorPlaceWithinColumn",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorPosition",
+                    "value": "right"
+                },
+                {
+                    "type": "setTabIndicatorStyle",
+                    "value": "bar"
+                },
+                {
+                    "type": "setTabIndicatorUrgentColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorWidth",
+                    "value": 64
+                },
+                {
+                    "algorithm": "bsp",
+                    "type": "setTilingAlgorithm"
+                },
+                {
+                    "type": "setTintColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTintStrength",
+                    "value": 1
+                },
+                {
+                    "type": "setUnfloatFallbackToZone",
+                    "value": false
+                },
+                {
+                    "type": "setUsePerSideOuterGap",
+                    "value": false
+                },
+                {
+                    "type": "setWindowLayer",
+                    "value": "normal"
+                },
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        2
+                    ]
+                },
+                {
+                    "type": "tabColorActive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "tabColorInactive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "tabColorUrgent",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{79b8d051-3238-5865-a348-fca2f7a678fa}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.mixed-excludeAnimations"
+            },
+            "name": "mixed excludeAnimations",
+            "priority": 5
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludeDecorations"
+                },
+                {
+                    "type": "defaultLayoutAssignment",
+                    "value": false
+                },
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                },
+                {
+                    "type": "dropIndicatorBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "dropIndicatorColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "float"
+                },
+                {
+                    "type": "keepPlacement",
+                    "value": false
+                },
+                {
+                    "type": "lockContext",
+                    "value": false
+                },
+                {
+                    "type": "openColumnPlacement",
+                    "value": "consume"
+                },
+                {
+                    "type": "openColumnWidth",
+                    "value": 1
+                },
+                {
+                    "type": "openFocused",
+                    "value": false
+                },
+                {
+                    "type": "openFullscreen",
+                    "value": false
+                },
+                {
+                    "type": "openMaximized",
+                    "value": false
+                },
+                {
+                    "type": "openTabGroup",
+                    "value": "sample"
+                },
+                {
+                    "type": "openTabbed",
+                    "value": false
+                },
+                {
+                    "type": "openWindowHeight",
+                    "value": 1
+                },
+                {
+                    "curve": "0.25,0.1,0.25,1",
+                    "event": "window.close",
+                    "type": "overrideAnimationCurve"
+                },
+                {
+                    "effectId": "example-effect",
+                    "event": "window.close",
+                    "type": "overrideAnimationShader"
+                },
+                {
+                    "durationMs": 2000,
+                    "event": "window.close",
+                    "type": "overrideAnimationTiming"
+                },
+                {
+                    "chain": [
+                        "example-decoration"
+                    ],
+                    "type": "overrideDecorationChain"
+                },
+                {
+                    "effectId": "example-effect",
+                    "layoutId": "sample",
+                    "type": "overrideOverlayShader"
+                },
+                {
+                    "type": "overrideOverlayStyle",
+                    "value": "preview"
+                },
+                {
+                    "type": "restorePosition",
+                    "value": false
+                },
+                {
+                    "targetDesktop": 3,
+                    "type": "routeToDesktop"
+                },
+                {
+                    "targetScreenId": "DP-2",
+                    "type": "routeToScreen"
+                },
+                {
+                    "targetWorkspaceName": "web",
+                    "type": "routeToWorkspace"
+                },
+                {
+                    "type": "scrollFactor",
+                    "value": 10
+                },
+                {
+                    "algorithm": "bsp",
+                    "type": "setAlgorithmParam"
+                },
+                {
+                    "type": "setBorderColorActive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setBorderColorInactive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setBorderVisible",
+                    "value": false
+                },
+                {
+                    "type": "setBorderWidth",
+                    "value": 20
+                },
+                {
+                    "type": "setCenterFocusedColumn",
+                    "value": "always"
+                },
+                {
+                    "type": "setDragBehavior",
+                    "value": "reorder"
+                },
+                {
+                    "type": "setDragSelectorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setDropIndicatorBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setDropIndicatorBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setDropIndicatorBorderWidth",
+                    "value": 10
+                },
+                {
+                    "type": "setDropIndicatorColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setDropIndicatorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setDropIndicatorOpacity",
+                    "value": 1
+                },
+                {
+                    "mode": "autotile",
+                    "type": "setEngineMode"
+                },
+                {
+                    "type": "setHideTitleBar",
+                    "value": false
+                },
+                {
+                    "type": "setInnerGap",
+                    "value": 200
+                },
+                {
+                    "type": "setInsertPosition",
+                    "value": "afterFocused"
+                },
+                {
+                    "type": "setMasterCount",
+                    "value": 5
+                },
+                {
+                    "type": "setMaxWindows",
+                    "value": 12
+                },
+                {
+                    "type": "setOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOpacityTintVisible",
+                    "value": false
+                },
+                {
+                    "type": "setOsdEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setOuterGap",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapBottom",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapLeft",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapRight",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapTop",
+                    "value": 200
+                },
+                {
+                    "type": "setOverflowBehavior",
+                    "value": "unlimited"
+                },
+                {
+                    "type": "setOverlayActiveOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOverlayBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setOverlayBorderWidth",
+                    "value": 10
+                },
+                {
+                    "type": "setOverlayHighlightColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayInactiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayInactiveOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOverlayShowZoneNumbers",
+                    "value": false
+                },
+                {
+                    "type": "setRestoreSizeOnUnsnap",
+                    "value": false
+                },
+                {
+                    "type": "setRestoreToZoneOnLogin",
+                    "value": false
+                },
+                {
+                    "type": "setScrollAlwaysCenterSingleColumn",
+                    "value": false
+                },
+                {
+                    "type": "setScrollCenterShortColumns",
+                    "value": false
+                },
+                {
+                    "type": "setScrollCropStraddlers",
+                    "value": false
+                },
+                {
+                    "type": "setScrollDefaultColumnDisplay",
+                    "value": "tabbed"
+                },
+                {
+                    "type": "setScrollDefaultColumnWidth",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollDefaultWindowHeight",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollFocusFollowsMouse",
+                    "value": false
+                },
+                {
+                    "type": "setScrollFocusFollowsMouseMaxScroll",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollFocusNewWindows",
+                    "value": false
+                },
+                {
+                    "type": "setScrollInsertPosition",
+                    "value": "leftOfActive"
+                },
+                {
+                    "type": "setScrollRespectMinimumSize",
+                    "value": false
+                },
+                {
+                    "type": "setScrollSmartGaps",
+                    "value": false
+                },
+                {
+                    "type": "setScrollStickyWindowHandling",
+                    "value": "restoreOnly"
+                },
+                {
+                    "type": "setScrollStripAxis",
+                    "value": "horizontal"
+                },
+                {
+                    "layoutId": "default",
+                    "type": "setScrollingTemplate"
+                },
+                {
+                    "layoutId": "{3f2a1b4c-0000-4000-8000-000000000002}",
+                    "type": "setSnappingLayout"
+                },
+                {
+                    "type": "setSplitRatio",
+                    "value": 0.9
+                },
+                {
+                    "type": "setTabIndicatorActiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorCornerRadius",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontFamily",
+                    "value": "sample"
+                },
+                {
+                    "type": "setTabIndicatorFontItalic",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontStrikeout",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontUnderline",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontWeight",
+                    "value": 900
+                },
+                {
+                    "type": "setTabIndicatorGap",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorGapsBetweenTabs",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorHideWhenSingleTab",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorInactiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorLength",
+                    "value": 1
+                },
+                {
+                    "type": "setTabIndicatorPlaceWithinColumn",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorPosition",
+                    "value": "right"
+                },
+                {
+                    "type": "setTabIndicatorStyle",
+                    "value": "bar"
+                },
+                {
+                    "type": "setTabIndicatorUrgentColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorWidth",
+                    "value": 64
+                },
+                {
+                    "algorithm": "bsp",
+                    "type": "setTilingAlgorithm"
+                },
+                {
+                    "type": "setTintColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTintStrength",
+                    "value": 1
+                },
+                {
+                    "type": "setUnfloatFallbackToZone",
+                    "value": false
+                },
+                {
+                    "type": "setUsePerSideOuterGap",
+                    "value": false
+                },
+                {
+                    "type": "setWindowLayer",
+                    "value": "normal"
+                },
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        2
+                    ]
+                },
+                {
+                    "type": "tabColorActive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "tabColorInactive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "tabColorUrgent",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{e2a99286-96dc-5629-8ed4-48704671b2f8}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.mixed-excludeDecorations"
+            },
+            "name": "mixed excludeDecorations",
+            "priority": 5
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludePlacement"
+                },
+                {
+                    "type": "defaultLayoutAssignment",
+                    "value": false
+                },
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                },
+                {
+                    "type": "dropIndicatorBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "dropIndicatorColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "float"
+                },
+                {
+                    "type": "keepPlacement",
+                    "value": false
+                },
+                {
+                    "type": "lockContext",
+                    "value": false
+                },
+                {
+                    "type": "openColumnPlacement",
+                    "value": "consume"
+                },
+                {
+                    "type": "openColumnWidth",
+                    "value": 1
+                },
+                {
+                    "type": "openFocused",
+                    "value": false
+                },
+                {
+                    "type": "openFullscreen",
+                    "value": false
+                },
+                {
+                    "type": "openMaximized",
+                    "value": false
+                },
+                {
+                    "type": "openTabGroup",
+                    "value": "sample"
+                },
+                {
+                    "type": "openTabbed",
+                    "value": false
+                },
+                {
+                    "type": "openWindowHeight",
+                    "value": 1
+                },
+                {
+                    "curve": "0.25,0.1,0.25,1",
+                    "event": "window.close",
+                    "type": "overrideAnimationCurve"
+                },
+                {
+                    "effectId": "example-effect",
+                    "event": "window.close",
+                    "type": "overrideAnimationShader"
+                },
+                {
+                    "durationMs": 2000,
+                    "event": "window.close",
+                    "type": "overrideAnimationTiming"
+                },
+                {
+                    "chain": [
+                        "example-decoration"
+                    ],
+                    "type": "overrideDecorationChain"
+                },
+                {
+                    "effectId": "example-effect",
+                    "layoutId": "sample",
+                    "type": "overrideOverlayShader"
+                },
+                {
+                    "type": "overrideOverlayStyle",
+                    "value": "preview"
+                },
+                {
+                    "type": "restorePosition",
+                    "value": false
+                },
+                {
+                    "targetDesktop": 3,
+                    "type": "routeToDesktop"
+                },
+                {
+                    "targetScreenId": "DP-2",
+                    "type": "routeToScreen"
+                },
+                {
+                    "targetWorkspaceName": "web",
+                    "type": "routeToWorkspace"
+                },
+                {
+                    "type": "scrollFactor",
+                    "value": 10
+                },
+                {
+                    "algorithm": "bsp",
+                    "type": "setAlgorithmParam"
+                },
+                {
+                    "type": "setBorderColorActive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setBorderColorInactive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setBorderVisible",
+                    "value": false
+                },
+                {
+                    "type": "setBorderWidth",
+                    "value": 20
+                },
+                {
+                    "type": "setCenterFocusedColumn",
+                    "value": "always"
+                },
+                {
+                    "type": "setDragBehavior",
+                    "value": "reorder"
+                },
+                {
+                    "type": "setDragSelectorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setDropIndicatorBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setDropIndicatorBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setDropIndicatorBorderWidth",
+                    "value": 10
+                },
+                {
+                    "type": "setDropIndicatorColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setDropIndicatorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setDropIndicatorOpacity",
+                    "value": 1
+                },
+                {
+                    "mode": "autotile",
+                    "type": "setEngineMode"
+                },
+                {
+                    "type": "setHideTitleBar",
+                    "value": false
+                },
+                {
+                    "type": "setInnerGap",
+                    "value": 200
+                },
+                {
+                    "type": "setInsertPosition",
+                    "value": "afterFocused"
+                },
+                {
+                    "type": "setMasterCount",
+                    "value": 5
+                },
+                {
+                    "type": "setMaxWindows",
+                    "value": 12
+                },
+                {
+                    "type": "setOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOpacityTintVisible",
+                    "value": false
+                },
+                {
+                    "type": "setOsdEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setOuterGap",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapBottom",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapLeft",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapRight",
+                    "value": 200
+                },
+                {
+                    "type": "setOuterGapTop",
+                    "value": 200
+                },
+                {
+                    "type": "setOverflowBehavior",
+                    "value": "unlimited"
+                },
+                {
+                    "type": "setOverlayActiveOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOverlayBorderColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayBorderRadius",
+                    "value": 50
+                },
+                {
+                    "type": "setOverlayBorderWidth",
+                    "value": 10
+                },
+                {
+                    "type": "setOverlayHighlightColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayInactiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setOverlayInactiveOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOverlayShowZoneNumbers",
+                    "value": false
+                },
+                {
+                    "type": "setRestoreSizeOnUnsnap",
+                    "value": false
+                },
+                {
+                    "type": "setRestoreToZoneOnLogin",
+                    "value": false
+                },
+                {
+                    "type": "setScrollAlwaysCenterSingleColumn",
+                    "value": false
+                },
+                {
+                    "type": "setScrollCenterShortColumns",
+                    "value": false
+                },
+                {
+                    "type": "setScrollCropStraddlers",
+                    "value": false
+                },
+                {
+                    "type": "setScrollDefaultColumnDisplay",
+                    "value": "tabbed"
+                },
+                {
+                    "type": "setScrollDefaultColumnWidth",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollDefaultWindowHeight",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollFocusFollowsMouse",
+                    "value": false
+                },
+                {
+                    "type": "setScrollFocusFollowsMouseMaxScroll",
+                    "value": 1
+                },
+                {
+                    "type": "setScrollFocusNewWindows",
+                    "value": false
+                },
+                {
+                    "type": "setScrollInsertPosition",
+                    "value": "leftOfActive"
+                },
+                {
+                    "type": "setScrollRespectMinimumSize",
+                    "value": false
+                },
+                {
+                    "type": "setScrollSmartGaps",
+                    "value": false
+                },
+                {
+                    "type": "setScrollStickyWindowHandling",
+                    "value": "restoreOnly"
+                },
+                {
+                    "type": "setScrollStripAxis",
+                    "value": "horizontal"
+                },
+                {
+                    "layoutId": "default",
+                    "type": "setScrollingTemplate"
+                },
+                {
+                    "layoutId": "{3f2a1b4c-0000-4000-8000-000000000002}",
+                    "type": "setSnappingLayout"
+                },
+                {
+                    "type": "setSplitRatio",
+                    "value": 0.9
+                },
+                {
+                    "type": "setTabIndicatorActiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorCornerRadius",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorEnabled",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontFamily",
+                    "value": "sample"
+                },
+                {
+                    "type": "setTabIndicatorFontItalic",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontStrikeout",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontUnderline",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorFontWeight",
+                    "value": 900
+                },
+                {
+                    "type": "setTabIndicatorGap",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorGapsBetweenTabs",
+                    "value": 64
+                },
+                {
+                    "type": "setTabIndicatorHideWhenSingleTab",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorInactiveColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorLength",
+                    "value": 1
+                },
+                {
+                    "type": "setTabIndicatorPlaceWithinColumn",
+                    "value": false
+                },
+                {
+                    "type": "setTabIndicatorPosition",
+                    "value": "right"
+                },
+                {
+                    "type": "setTabIndicatorStyle",
+                    "value": "bar"
+                },
+                {
+                    "type": "setTabIndicatorUrgentColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTabIndicatorWidth",
+                    "value": 64
+                },
+                {
+                    "algorithm": "bsp",
+                    "type": "setTilingAlgorithm"
+                },
+                {
+                    "type": "setTintColor",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "setTintStrength",
+                    "value": 1
+                },
+                {
+                    "type": "setUnfloatFallbackToZone",
+                    "value": false
+                },
+                {
+                    "type": "setUsePerSideOuterGap",
+                    "value": false
+                },
+                {
+                    "type": "setWindowLayer",
+                    "value": "normal"
+                },
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        2
+                    ]
+                },
+                {
+                    "type": "tabColorActive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "tabColorInactive",
+                    "value": "#80112233"
+                },
+                {
+                    "type": "tabColorUrgent",
+                    "value": "#80112233"
+                }
+            ],
+            "enabled": true,
+            "id": "{439daf75-ee08-52e5-bcdb-9a0fde4c3a8e}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.mixed-excludePlacement"
+            },
+            "name": "mixed excludePlacement",
+            "priority": 5
+        },
+        {
+            "actions": [
+                {
+                    "type": "defaultLayoutAssignment",
+                    "value": true
+                }
+            ],
+            "enabled": true,
+            "id": "{71a0e9b5-9e3a-5448-9e89-cf1532dfa585}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.alpha"
+            },
+            "name": "context action with window match",
+            "priority": 3
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOpacity",
+                    "value": 1
+                },
+                {
+                    "type": "setOpacity",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{9c488c16-d60e-557e-b4d5-0629a4c8cb74}",
+            "match": {
+                "field": "appId",
+                "op": "equals",
+                "value": "org.example.beta"
+            },
+            "name": "duplicate slot",
+            "priority": 2
+        },
+        {
+            "actions": [
+                {
+                    "type": "setOpacity",
+                    "value": 1
+                }
+            ],
+            "enabled": true,
+            "id": "{ed0bab45-a224-54da-913f-52d70e7aa7d6}",
+            "match": {
+                "all": [
+                ]
+            },
+            "name": "catch-all",
+            "priority": -10
+        }
+    ]
+}

@@ -24,6 +24,7 @@ path = [
     "tools/nested-kwin/regression/clients/electron/package.json",
     "plasmazones/data/translations/*.ts",
     "plasmazones/tests/scripting/data/golden_zones.txt",
+    "plasmazones/tests/config/rules-golden/*.json",
     "docs/media/**",
 ]
 SPDX-FileCopyrightText = "2026 Phosphor Works Team"

@@ -731,6 +731,16 @@ target_link_libraries(test_rule_store
     PRIVATE Qt6::Test Qt6::Core plasmazones_core PhosphorRules::PhosphorRules)
 add_test(NAME test_rule_store COMMAND test_rule_store)
 
+# The golden test of the rule vocabulary: a rules file written before the
+# vocabulary moved out of phosphor-rules, and what that tree resolved from it,
+# through the store (daemon, editor) and the pushed rule set (effect, settings).
+add_executable(test_rules_golden config/test_rules_golden.cpp)
+target_link_libraries(test_rules_golden
+    PRIVATE Qt6::Test Qt6::Core plasmazones_core PhosphorRules::PhosphorRules)
+target_compile_definitions(test_rules_golden
+    PRIVATE "PZ_RULES_GOLDEN_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/config/rules-golden\"")
+add_test(NAME test_rules_golden COMMAND test_rules_golden)
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # daemon/ - Daemon-level Integration Tests (animation profile publication, etc.)
 # ═══════════════════════════════════════════════════════════════════════════════
