@@ -47,6 +47,7 @@
 
 #include <effect/effecthandler.h>
 #include <effect/offscreeneffect.h>
+#include <scene/itemrenderer.h>
 #include <scene/scene.h>
 
 #if !defined(PLASMAZONES_KWIN_PAINT_RETURNS_BOOL)
@@ -205,6 +206,20 @@ namespace PlasmaZones::KWinCompat {
     return device ? scene->renderer(device) : nullptr;
 #else
     return scene->renderer();
+#endif
+}
+
+/// ItemRenderer::renderItem, reporting whether the item was drawn. 6.8 returns
+/// bool, and 6.7 returns void, so the result is always true on 6.7.
+[[nodiscard]] inline bool renderItemChecked(KWin::ItemRenderer* renderer, const KWin::RenderTarget& renderTarget,
+                                            const KWin::RenderViewport& viewport, KWin::Item* item, int mask,
+                                            const KWin::Region& deviceRegion, const KWin::WindowPaintData& data)
+{
+#if PLASMAZONES_KWIN_PAINT_RETURNS_BOOL
+    return renderer->renderItem(renderTarget, viewport, item, mask, deviceRegion, data, {}, {});
+#else
+    renderer->renderItem(renderTarget, viewport, item, mask, deviceRegion, data, {}, {});
+    return true;
 #endif
 }
 
