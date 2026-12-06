@@ -31,7 +31,7 @@
 #include <PhosphorEngineRuntime/ConfigBackends.h>
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include "config/settingsvaluelabels.h"
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/LayoutPreviewSerialize.h>
 #include <PhosphorEngineRuntime/ScreenIdResolver.h>
 #include <PhosphorEngineRuntime/LayoutBundleBuilder.h>

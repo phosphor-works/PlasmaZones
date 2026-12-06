@@ -23,7 +23,7 @@
 #include "helpers/IsolatedConfigGuard.h"
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/Settings.h>
 
 using namespace PlasmaZones;

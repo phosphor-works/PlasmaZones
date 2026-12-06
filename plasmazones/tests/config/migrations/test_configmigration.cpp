@@ -13,7 +13,7 @@
 #include <QTextStream>
 
 #include "common/hostsettings.h"
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/ConfigBackends.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
@@ -110,7 +110,7 @@ private Q_SLOTS:
     void testMigrateBasicSettings()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Activation]\n"
                                     "SnappingEnabled=true\n"
                                     "ToggleActivation=false\n"
@@ -124,8 +124,8 @@ private Q_SLOTS:
         QVERIFY(QFile::exists(ConfigDefaults::configFilePath()));
 
         // Old file should be renamed to .bak
-        QVERIFY(!QFile::exists(ConfigDefaults::legacyConfigFilePath()));
-        QVERIFY(QFile::exists(ConfigDefaults::legacyConfigFilePath() + QStringLiteral(".bak")));
+        QVERIFY(!QFile::exists(ConfigMigration::legacyConfigFilePath()));
+        QVERIFY(QFile::exists(ConfigMigration::legacyConfigFilePath() + QStringLiteral(".bak")));
 
         // Verify content
         QJsonObject root = readJsonConfig(ConfigDefaults::configFilePath());
@@ -147,7 +147,7 @@ private Q_SLOTS:
         // UseSystemColors=false pins the colours as USER picks: the v5→v6
         // colour conversion keeps pinned colours but drops palette-following
         // ones, and an absent UseSystemColors defaulted to following.
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Appearance]\n"
                                     "UseSystemColors=false\n"
                                     "HighlightColor=82,148,226,255\n"
@@ -178,7 +178,7 @@ private Q_SLOTS:
     void testMigrateJsonTriggers()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Activation]\n"
                                     "DragActivationTriggers=[{\"modifier\":2,\"mouseButton\":0}]\n"));
 
@@ -201,7 +201,7 @@ private Q_SLOTS:
     void testMigratePerScreenGroups()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[ZoneSelector:eDP-1]\n"
                                     "Position=3\n"
                                     "MaxRows=5\n"
@@ -237,7 +237,7 @@ private Q_SLOTS:
     void testMigrateAssignmentGroups_notPerScreen()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Assignment:eDP-1:Desktop:1:Activity:abc-123]\n"
                                     "Mode=0\n"
                                     "SnappingLayout={uuid-here}\n"
@@ -291,7 +291,7 @@ private Q_SLOTS:
     void testMigrateAssignmentGroups_readableAsRule()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Assignment:eDP-1:Desktop:1]\n"
                                     "Mode=1\n"
                                     "TilingAlgorithm=dwindle\n"));
@@ -329,7 +329,7 @@ private Q_SLOTS:
     void testMigrateNumericValues()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Zones]\n"
                                     "Padding=8\n"
                                     "OuterGap=4\n"
@@ -356,7 +356,7 @@ private Q_SLOTS:
     void testMigrateRootLevelKeys()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("RenderingBackend=vulkan\n"
                                     "\n"
                                     "[Activation]\n"
@@ -375,7 +375,7 @@ private Q_SLOTS:
         IsolatedConfigGuard guard;
         // QSettings maps [General]/RenderingBackend identically to ungrouped
         // RenderingBackend. Both must end up under the "Rendering" group.
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[General]\n"
                                     "RenderingBackend=vulkan\n"
                                     "\n"
@@ -427,8 +427,8 @@ private Q_SLOTS:
     void testRenderingBootReadIgnoresLegacyIniBesideJson()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(), QStringLiteral("RenderingBackend=vulkan\n"));
-        QVERIFY(QFile::exists(ConfigDefaults::legacyConfigFilePath()));
+        writeIniFile(ConfigMigration::legacyConfigFilePath(), QStringLiteral("RenderingBackend=vulkan\n"));
+        QVERIFY(QFile::exists(ConfigMigration::legacyConfigFilePath()));
 
         // Before any config.json exists: still the default.
         QCOMPARE(HostSettings::readRenderingConfigFromDisk().backend, HostSettings::defaultRenderingBackend());
@@ -439,7 +439,7 @@ private Q_SLOTS:
         QVERIFY(f.open(QIODevice::WriteOnly));
         f.write(QStringLiteral("{\"_version\":%1,\"Rendering\":{}}").arg(PlasmaZones::ConfigSchemaVersion).toUtf8());
         f.close();
-        QVERIFY(QFile::exists(ConfigDefaults::legacyConfigFilePath()));
+        QVERIFY(QFile::exists(ConfigMigration::legacyConfigFilePath()));
 
         QCOMPARE(HostSettings::readRenderingConfigFromDisk().backend, HostSettings::defaultRenderingBackend());
         QVERIFY(HostSettings::defaultRenderingBackend() != QLatin1String("vulkan"));
@@ -454,7 +454,7 @@ private Q_SLOTS:
     void testMigrateZoneSpanModifier_withoutTriggers_becomesTriggerList()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Activation]\n"
                                     "ZoneSpanEnabled=true\n"
                                     "ZoneSpanModifier=4\n"));
@@ -484,7 +484,7 @@ private Q_SLOTS:
     void testMigrateZoneSpanModifier_withTriggers_keepsList()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Activation]\n"
                                     "ZoneSpanModifier=4\n"
                                     "ZoneSpanTriggers=[{\"modifier\":3,\"mouseButton\":1}]\n"));
@@ -513,7 +513,7 @@ private Q_SLOTS:
     void testMigrationDoesNotRunTwice()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Activation]\n"
                                     "SnappingEnabled=true\n"));
 
@@ -833,7 +833,7 @@ private Q_SLOTS:
         // trigger lists (which are JSON, not comma-separated), but this
         // test locks the behavior so a regression surfaces loudly.
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Appearance]\n"
                                     // OFF so the v5→v6 step keeps the pinned colour and the
                                     // heuristic's hex output stays observable in the final config
@@ -885,7 +885,7 @@ private Q_SLOTS:
         // Use an INI covering every v1 group the migration handles. The
         // exact values don't matter — we only care about which destination
         // keys get produced.
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Activation]\n"
                                     "SnappingEnabled=true\n"
                                     "DragActivationTriggers=[{\"modifier\":2,\"mouseButton\":0}]\n"
@@ -1129,7 +1129,7 @@ private Q_SLOTS:
     void testMigratedConfigReadableByBackend()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      // UseSystemColors=false pins the highlight as a USER pick:
                      // the v5→v6 colour conversion keeps pinned colours but
                      // drops palette-following ones, and an absent

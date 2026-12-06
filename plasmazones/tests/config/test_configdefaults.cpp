@@ -13,6 +13,7 @@
 #include "common/engineruntimenamespace.h"
 
 #include "common/hostsettings.h"
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorPaths/SuiteDirectories.h>
 #include <PhosphorEngineRuntime/Constants.h>
@@ -300,7 +301,7 @@ private Q_SLOTS:
                  qPrintable(ConfigDefaults::layoutsDirPath()));
         // 3.x's single-file INI, read once by the migration chain from where
         // 3.x left it.
-        QVERIFY(ConfigDefaults::legacyConfigFilePath().endsWith(QStringLiteral("/enginehostrc")));
+        QVERIFY(ConfigMigration::legacyConfigFilePath().endsWith(QStringLiteral("/enginehostrc")));
         const QStringList dataSubdirs{ConfigKeys::layoutsSubdir(),       ConfigKeys::animationsSubdir(),
                                       ConfigKeys::overlaysSubdir(),      ConfigKeys::profilesSubdir(),
                                       ConfigKeys::pointerSubdir(),       ConfigKeys::curvesSubdir(),

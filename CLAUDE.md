@@ -211,10 +211,17 @@ path is correct too, for example `Settings → Snapping`.
 
 A change of `ConfigSchemaVersion` is the one exception.
 
+- The migration chain is PlasmaZones' own, in `libs/plasmazones-core/src/config/`. The engine runtime only declares
+  the keys. `initPlasmaZonesHost()` gives it `ConfigSchemaVersion` and `ConfigMigration::ensureJsonConfig` through
+  `setConfigMigrationHost()`.
 - Each version gets one migration function in its own `configmigration_v<N>.cpp`, named for the version that it
   makes, and one `MigrationStep` entry. The registry and `ensureJsonConfig()` are in `configmigration.cpp`.
 - A migration function changes the whole JSON root in place and writes the new `_version`.
-- The `v1*` group and key accessors in `configkeys.h` are only for the migration code.
+- The frozen group and key names of the older versions are in `legacyconfigkeys.h`, only for the migration code.
+- A scratch key that a step leaves at the config root starts with an underscore, so that a save of the engine runtime
+  keeps it.
+- `test_configmigration_golden` migrates a real config of each version and compares the result with the recorded
+  output. A change to the chain does not change that output.
 - `ensureJsonConfig()` runs the migration chain at startup.
 - A fallback read of one key outside a migration function is ad-hoc migration. Do not add one.
 
@@ -250,7 +257,8 @@ A change of `ConfigSchemaVersion` is the one exception.
   settings model, the core, the tracker and drag resolver, the services, the overlays and controllers, and the
   `EngineRuntime` hub that plasmazonesd hosts.
 - `core/` and `config/` hold only PlasmaZones' own code: `supportreport`, `translationloader`,
-  `singleinstanceservice`, `modifierutils`, `dbusvariantutils`, `settingsvaluelabels` and `version.h`.
+  `singleinstanceservice`, `modifierutils`, `dbusvariantutils`, `settingsvaluelabels`, the config migration and
+  `version.h`.
 - PlasmaZones' code sees the runtime without a qualifier through `common/engineruntimenamespace.h`. Forward-declare
   a runtime type in `namespace PhosphorEngineRuntime`. In `PlasmaZones`, the same declaration makes a different,
   incomplete type.

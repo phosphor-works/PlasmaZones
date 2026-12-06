@@ -19,7 +19,7 @@
 #include <PhosphorRules/RuleSet.h>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/OverlayShaderTree.h>
 #include "helpers/IsolatedConfigGuard.h"
 

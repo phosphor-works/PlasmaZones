@@ -47,7 +47,7 @@
 #include <memory>
 
 #include <PhosphorEngineRuntime/Settings.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/SettingsSchema.h>
 #include <PhosphorEngineRuntime/SettingsInterfaces.h>
 #include <PhosphorEngineRuntime/Enums.h>

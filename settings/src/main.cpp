@@ -7,7 +7,7 @@
 #include "core/platform/singleinstanceservice.h"
 #include "core/utils/translationloader.h"
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include "app/compositionroot.h"
 #include "settingslaunchcontroller.h"
 #include "version.h"

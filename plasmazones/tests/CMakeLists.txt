@@ -621,6 +621,8 @@ p_add_test(test_configdefaults config/test_configdefaults.cpp)
 p_add_test(test_configbackend_json config/test_configbackend_json.cpp)
 
 p_add_test(test_configmigration config/migrations/test_configmigration.cpp)
+# The first start without a config.json moves the 3.x config and data trees once.
+p_add_test(test_adopt_previous_locations config/migrations/test_adopt_previous_locations.cpp)
 p_add_test(test_configmigration_v2tov3 config/migrations/test_configmigration_v2tov3.cpp)
 # Golden test: a real config of each old schema version (v1 to v8), migrated
 # whole and compared file by file with what the chain wrote when it was recorded.

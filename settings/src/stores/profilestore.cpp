@@ -7,8 +7,8 @@
 
 #include <PhosphorEngineRuntime/Utils.h>
 #include <PhosphorEngineRuntime/ConfigKeys.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
-#include <PhosphorEngineRuntime/ConfigMigrationUtil.h>
+#include "config/configmigration.h"
+#include "config/configmigrationutil.h"
 #include <PhosphorEngineRuntime/Settings.h>
 #include <PhosphorEngineRuntime/SettingsSchema.h>
 #include "config/settingsvaluelabels.h"

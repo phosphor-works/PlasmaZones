@@ -48,6 +48,22 @@ set(plasmazones_core_SRCS
     # shaderregistry.cpp + shaderincluderesolver moved to PhosphorShaders
     src/core/utils/modifierutils.cpp
     src/core/utils/modifierutils.h
+    src/config/configmigration.cpp
+    src/config/configmigration.h
+    src/config/configmigration_v2.cpp
+    src/config/configmigration_v3.cpp
+    src/config/configmigration_v4.cpp
+    src/config/configmigration_v4detail.h
+    src/config/configmigration_v4finalize.cpp
+    src/config/configmigration_v4rules.cpp
+    src/config/configmigration_v5.cpp
+    src/config/configmigration_v6.cpp
+    src/config/configmigration_v7.cpp
+    src/config/configmigration_v8.cpp
+    src/config/configmigration_v8overlay.cpp
+    src/config/configmigration_v9.cpp
+    src/config/configmigrationutil.h
+    src/config/legacyconfigkeys.h
     src/config/settingsvaluelabels.cpp
     src/config/settingsvaluelabels.h
     # snapnavigationtargets moved to phosphor-engine-libs/libs/phosphor-snap-engine/
@@ -101,7 +117,7 @@ target_link_libraries(plasmazones_core
         PhosphorScreens::PhosphorScreens
         PhosphorShaders::PhosphorShaders
         # The engine runtime's settings model (Settings, ISettings, ConfigDefaults,
-        # the schema and migrations), from phosphor-libs. PUBLIC: every consumer of
+        # the schema and the migration host), from phosphor-engine-libs. PUBLIC: every consumer of
         # plasmazones_core reads settings through it.
         PhosphorEngineRuntime::PhosphorEngineRuntime
         PhosphorWayland::PhosphorWayland

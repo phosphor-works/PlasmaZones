@@ -10,7 +10,7 @@
 #include <QJsonObject>
 #include <QTextStream>
 
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
 #include <PhosphorEngineRuntime/ConfigBackends.h>
 #include "helpers/IsolatedConfigGuard.h"
@@ -53,7 +53,7 @@ private Q_SLOTS:
     void testV1AnimationMigration_foldsIntoProfileBlob()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Animations]\n"
                                     "AnimationsEnabled=true\n"
                                     "AnimationDuration=200\n"
@@ -129,7 +129,7 @@ private Q_SLOTS:
     void testV1AnimationMigration_canonicalisesKnownCurve()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Animations]\n"
                                     "AnimationDuration=200\n"
                                     "AnimationEasingCurve=0.25,0.1,0.25,1.0\n"));
@@ -153,7 +153,7 @@ private Q_SLOTS:
     void testV1AnimationMigration_canonicalisesSpringCurve()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Animations]\n"
                                     "AnimationDuration=250\n"
                                     "AnimationEasingCurve=spring:14.0,0.6\n"));
@@ -178,7 +178,7 @@ private Q_SLOTS:
     void testV1AnimationMigration_missingKeysYieldNoProfileBlob()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Animations]\n"
                                     "AnimationsEnabled=true\n"));
 
@@ -210,7 +210,7 @@ private Q_SLOTS:
     void testV1AnimationMigration_partialCustomization()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Animations]\n"
                                     "AnimationDuration=200\n"));
 
@@ -246,7 +246,7 @@ private Q_SLOTS:
     void testV1AnimationMigration_clampsOutOfRange()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigDefaults::legacyConfigFilePath(),
+        writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[Animations]\n"
                                     "AnimationDuration=-50\n"
                                     "AnimationMinDistance=-10\n"

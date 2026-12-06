@@ -30,7 +30,7 @@
 #include <QUuid>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include "helpers/IsolatedConfigGuard.h"
 
 #include <PhosphorEngineRules/ContextRuleBridge.h>

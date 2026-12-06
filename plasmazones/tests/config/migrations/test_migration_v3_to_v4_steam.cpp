@@ -35,7 +35,7 @@
 #include <PhosphorEngineRules/ActionTypes.h>
 
 #include <PhosphorEngineRuntime/ConfigDefaults.h>
-#include <PhosphorEngineRuntime/ConfigMigration.h>
+#include "config/configmigration.h"
 #include "helpers/IsolatedConfigGuard.h"
 
 #include "MigrationV3V4Fixture.h"
