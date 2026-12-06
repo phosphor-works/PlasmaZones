@@ -107,8 +107,14 @@ QString xdgPhosphorWorksDir(const QString& subdir)
 // prevent.
 QString sourceTreePacksDir(const QString& family)
 {
-    const QString pinned = family == QLatin1String("overlay") ? QStringLiteral(PZ_SHADER_RENDER_OVERLAY_PACKS_DIR)
-                                                              : QStringLiteral(PZ_SHADER_RENDER_POINTER_PACKS_DIR);
+    QString pinned;
+    if (family == QLatin1String("overlay")) {
+        pinned = QStringLiteral(PZ_SHADER_RENDER_OVERLAY_PACKS_DIR);
+    } else if (family == QLatin1String("pointer")) {
+        pinned = QStringLiteral(PZ_SHADER_RENDER_POINTER_PACKS_DIR);
+    } else {
+        pinned = QStringLiteral(PZ_SHADER_RENDER_ANIMATION_PACKS_DIR);
+    }
     for (const QString& candidate : {QDir(QStringLiteral("packs/") + family).absolutePath(), pinned}) {
         if (QDir(candidate).exists())
             return candidate;
@@ -138,6 +144,16 @@ QString defaultPointerDir()
     if (!inTree.isEmpty())
         return inTree;
     return xdgPhosphorWorksDir(QStringLiteral("shaders/pointer"));
+}
+
+// The animation family's equivalent of defaultShaderDir(), used when
+// --animation is given and --shader-dir was not.
+QString defaultAnimationDir()
+{
+    const QString inTree = sourceTreePacksDir(QStringLiteral("animation"));
+    if (!inTree.isEmpty())
+        return inTree;
+    return xdgPhosphorWorksDir(QStringLiteral("shaders/animations"));
 }
 
 QString defaultLayoutDir()
@@ -223,7 +239,8 @@ int main(int argc, char* argv[])
     QCommandLineOption shaderDirOpt(QStringLiteral("shader-dir"),
                                     QStringLiteral("Directory containing <id>/metadata.json. "
                                                    "Defaults to the source-tree overlays, then the XDG data dirs. "
-                                                   "With --pointer the default becomes the pointer packs instead."),
+                                                   "With --pointer or --animation the default becomes the pointer "
+                                                   "or animation packs instead."),
                                     QStringLiteral("path"), defaultShaderDir());
     parser.addOption(shaderDirOpt);
 
@@ -325,6 +342,28 @@ int main(int argc, char* argv[])
                        "Give the option again for each parameter. A colour takes #AARRGGBB."),
         QStringLiteral("ID=VALUE"));
     parser.addOption(pointerParamOpt);
+
+    QCommandLineOption animationOpt(
+        QStringLiteral("animation"),
+        QStringLiteral("Render an ANIMATION pack (packs/animation): play one leg of the pack over a synthetic "
+                       "window, with iTime running from the start of the leg on the first frame to its end on "
+                       "the last."));
+    parser.addOption(animationOpt);
+
+    QCommandLineOption legSeedOpt(
+        QStringLiteral("leg-seed"),
+        QStringLiteral("iLegSeed of the animation leg, in [0, 1). The same seed gives the same frames, and a "
+                       "pack that reads the seed draws a different pattern for each seed. Defaults to 0."),
+        QStringLiteral("SEED"), QStringLiteral("0"));
+    parser.addOption(legSeedOpt);
+
+    // Not "--reverse": QGuiApplication takes that one for itself (right-to-left
+    // layout) and removes it before the parser sees it.
+    QCommandLineOption reverseOpt(
+        QStringLiteral("hide-leg"),
+        QStringLiteral("Play the hide leg of the animation pack (iTime 1 to 0, iIsReversed set) instead of "
+                       "the show leg."));
+    parser.addOption(reverseOpt);
 
     parser.process(app);
 
@@ -437,13 +476,35 @@ int main(int argc, char* argv[])
     }
 
     // ── Resolve inputs ───────────────────────────────────────────
+    PlasmaZones::ShaderRender::AnimationDriveOptions animationOptions;
+    animationOptions.enabled = parser.isSet(animationOpt);
+    if (animationOptions.enabled) {
+        if (pointerOptions.enabled) {
+            std::cerr << "error: --animation and --pointer select different pack families; give one of them\n";
+            return 2;
+        }
+        bool seedOk = false;
+        animationOptions.legSeed = parser.value(legSeedOpt).toDouble(&seedOk);
+        if (!seedOk || animationOptions.legSeed < 0.0 || animationOptions.legSeed >= 1.0) {
+            std::cerr << "error: --leg-seed must be a number in [0, 1)\n";
+            return 2;
+        }
+        animationOptions.reverse = parser.isSet(reverseOpt);
+    }
+
     const QString shaderArg = parser.value(shaderOpt);
     const QString layoutArg = parser.value(layoutOpt);
     // --pointer implies the pointer pack tree, unless the caller named a
     // directory themselves. The option's own default is computed before the
     // command line is parsed, so the substitution has to happen here.
-    const QString shaderDir =
-        (pointerOptions.enabled && !parser.isSet(shaderDirOpt)) ? defaultPointerDir() : parser.value(shaderDirOpt);
+    QString shaderDir = parser.value(shaderDirOpt);
+    if (!parser.isSet(shaderDirOpt)) {
+        if (pointerOptions.enabled) {
+            shaderDir = defaultPointerDir();
+        } else if (animationOptions.enabled) {
+            shaderDir = defaultAnimationDir();
+        }
+    }
     const QString layoutDir = parser.value(layoutDirOpt);
 
     const QString metadataPath = resolveShaderMetadata(shaderArg, shaderDir);
@@ -506,6 +567,7 @@ int main(int argc, char* argv[])
     opts.audio = audio.get();
     opts.stillHighlightZone = stillHighlightZone;
     opts.pointer = pointerOptions;
+    opts.animation = animationOptions;
 
     auto sink = PlasmaZones::ShaderRender::makeFrameSink(outPath, outputSize, fps);
     if (!sink) {

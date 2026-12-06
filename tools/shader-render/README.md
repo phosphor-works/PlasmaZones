@@ -15,7 +15,8 @@ The tool does these steps:
 1. It loads `packs/overlay/<id>/metadata.json` of [phosphor-shader-packs](https://github.com/phosphor-works/phosphor-shader-packs)
    and the GLSL files of the shader, the same as the daemon. With `--pointer`, it loads a `packs/pointer/<id>/` pack
    instead. Then a synthetic pointer moves
-   through the canvas, so the pointer uniform tail has values.
+   through the canvas, so the pointer uniform tail has values. With `--animation`, it loads a `packs/animation/<id>/`
+   pack and plays one leg of it over a synthetic window (see "Render an animation pack").
 2. It loads `<id>.json` from the layouts in the data of phosphor-engine-libs. Thus the shader draws real zones, not
    one mock rectangle.
 3. It starts a Qt Quick scene under `QQuickRenderControl` (offscreen, with no window manager). A `ShaderEffect` fills
@@ -64,6 +65,9 @@ plasmazones-shader-render \
 | `--pointer-button` | `1` | which button the synthetic click uses: 1 left, 2 right, 3 middle |
 | `--no-cursor-sprite` | off | leave the cursor sprite unbound so a `needsCursor` pack renders its fallback |
 | `--cursor-size` | `24` | drawn size of the synthetic cursor sprite in logical px |
+| `--animation` | off | render an animation pack: `--shader-dir` defaults to `packs/animation/` in the same order, and the frames play one leg of the pack over a synthetic window |
+| `--leg-seed` | `0` | the `iLegSeed` of the animation leg, in [0, 1) |
+| `--hide-leg` | off | play the hide leg of the animation pack (`iTime` 1 to 0, `iIsReversed` set) instead of the show leg |
 
 ## Build
 
@@ -136,6 +140,34 @@ done
 
 Run it on a developer machine once for each release, and commit the `.webm` files to the docs repository. As an
 alternative, run it as a CI step for pull requests that change `packs/overlay/` in phosphor-shader-packs.
+
+## Render an animation pack
+
+With `--animation`, the tool sets up the pack the way SurfaceAnimator does for a shader leg in the daemon. It loads
+the pack through `AnimationShaderRegistry`, configures the shader item with `applyEffectStaticConfig`, and attaches
+the `AnimationUniformExtension` tail. The source is a synthetic window at 60 percent of `--resolution`, in the middle
+of the canvas, sampled as `uTexture0`.
+
+| Item | Value |
+| --- | --- |
+| `iTime` | 0 on the first frame and 1 on the last frame (1 to 0 with `--hide-leg`) |
+| `iFrame` | the frame index |
+| `iLegSeed` | `--leg-seed`, the same on every frame |
+| Parameters | the defaults in `metadata.json` |
+| `--fps`, `--layout`, `--audio-mode` | have no effect on the pack |
+
+The host draws a new `iLegSeed` for each leg at random. Give the seed explicitly to compare two legs:
+
+```bash
+plasmazones-shader-render --animation --shader dissolve --leg-seed 0.25 --frames 9 --out /tmp/dissolve-a.png
+plasmazones-shader-render --animation --shader dissolve --leg-seed 0.75 --frames 9 --out /tmp/dissolve-b.png
+```
+
+The same seed gives the same frames. A pack that offsets its random pattern by `iLegSeed` gives different frames for
+two seeds.
+
+The tool renders the packs that run on the daemon path. A desktop, strip or tab transition reads textures that only
+the compositor binds (`uFromDesktop`, `uStrip`, the old window content), so the tool cannot render it.
 
 ## Shared code with the daemon
 
