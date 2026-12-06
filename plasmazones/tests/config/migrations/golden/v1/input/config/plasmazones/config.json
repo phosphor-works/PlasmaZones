@@ -1,0 +1,176 @@
+{
+    "_version": 1,
+    "Activation": {
+        "SnappingEnabled": true,
+        "DragActivationTriggers": [
+            {
+                "modifier": 2,
+                "mouseButton": 0
+            }
+        ],
+        "ToggleActivation": false,
+        "ZoneSpanEnabled": true,
+        "ZoneSpanModifier": 4,
+        "SnapAssistFeatureEnabled": true,
+        "SnapAssistEnabled": true
+    },
+    "Display": {
+        "ShowOnAllMonitors": false,
+        "DisabledMonitors": "SAM:Odyssey G7:HNMR500123",
+        "DisabledDesktops": "DEL:DELL U2723QE:5KQ7MK3/4",
+        "ShowNumbers": true,
+        "FlashOnSwitch": false,
+        "ShowOsdOnLayoutSwitch": true,
+        "ShowNavigationOsd": true,
+        "OsdStyle": 1,
+        "OverlayDisplayMode": 0,
+        "EnableBlur": true
+    },
+    "Appearance": {
+        "UseSystemColors": false,
+        "HighlightColor": "#aa3daee9",
+        "InactiveColor": "#40202020",
+        "BorderColor": "#ffeeeeee",
+        "ActiveOpacity": 0.6,
+        "InactiveOpacity": 0.25,
+        "BorderWidth": 3,
+        "BorderRadius": 10,
+        "LabelFontColor": "#ffffffff",
+        "LabelFontFamily": "Noto Sans",
+        "LabelFontSizeScale": 1.2,
+        "LabelFontWeight": 700
+    },
+    "Zones": {
+        "ZonePadding": 6,
+        "OuterGap": 10,
+        "AdjacentThreshold": 20,
+        "PollIntervalMs": 50,
+        "MinimumZoneSizePx": 120,
+        "MinimumZoneDisplaySizePx": 12
+    },
+    "Behavior": {
+        "KeepOnResolutionChange": true,
+        "MoveNewToLastZone": true,
+        "RestoreSizeOnUnsnap": true,
+        "StickyWindowHandling": 1,
+        "RestoreWindowsToZonesOnLogin": true,
+        "DefaultLayoutId": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",
+        "FilterLayoutsByAspectRatio": true
+    },
+    "Exclusions": {
+        "ExcludeTransientWindows": true,
+        "MinimumWindowWidth": 200,
+        "MinimumWindowHeight": 150,
+        "Applications": "org.kde.krunner,org.kde.plasmashell",
+        "WindowClasses": "yakuake"
+    },
+    "ZoneSelector": {
+        "Enabled": true,
+        "TriggerDistance": 60,
+        "Position": 1,
+        "LayoutMode": 0,
+        "MaxRows": 3
+    },
+    "Autotiling": {
+        "AutotileEnabled": true,
+        "DefaultAutotileAlgorithm": "master-stack",
+        "AutotileSplitRatio": 0.6,
+        "AutotileSplitRatioStep": 0.05,
+        "AutotileMasterCount": 1,
+        "AutotileMaxWindows": 6,
+        "AutotileInsertPosition": 1,
+        "AutotileFocusNewWindows": true,
+        "AutotileFocusFollowsMouse": false,
+        "AutotileRespectMinimumSize": true,
+        "AutotileInnerGap": 6,
+        "AutotileOuterGap": 10,
+        "AutotileSmartGaps": true,
+        "AutotileShowBorder": true,
+        "AutotileBorderWidth": 2,
+        "AutotileHideTitleBars": false,
+        "AutotilePerAlgorithmSettings": {
+            "dwindle": {
+                "splitRatio": 0.55
+            }
+        }
+    },
+    "AutotileShortcuts": {
+        "ToggleShortcut": "Meta+Shift+T",
+        "RetileShortcut": "Meta+Shift+R",
+        "FocusMasterShortcut": "Meta+M",
+        "IncMasterRatioShortcut": "Meta+Shift+L",
+        "DecMasterRatioShortcut": "Meta+Shift+H"
+    },
+    "Animations": {
+        "AnimationsEnabled": true,
+        "AnimationDuration": 220,
+        "AnimationEasingCurve": "easeOutCubic",
+        "AnimationMinDistance": 30,
+        "AnimationSequenceMode": 1,
+        "AnimationStaggerInterval": 40
+    },
+    "GlobalShortcuts": {
+        "OpenEditorShortcut": "Meta+Shift+E",
+        "PreviousLayoutShortcut": "Meta+Alt+[",
+        "NextLayoutShortcut": "Meta+Alt+]",
+        "QuickLayout1Shortcut": "Meta+Alt+1",
+        "QuickLayout2Shortcut": "Meta+Alt+2",
+        "MoveWindowLeft": "Meta+Shift+Left",
+        "MoveWindowRight": "Meta+Shift+Right",
+        "FocusZoneLeft": "Meta+Alt+Left",
+        "FocusZoneRight": "Meta+Alt+Right",
+        "SnapToZone1": "Meta+Ctrl+1",
+        "SnapToZone2": "Meta+Ctrl+2",
+        "ToggleWindowFloat": "Meta+F",
+        "LayoutPickerShortcut": "Meta+Alt+Space"
+    },
+    "Editor": {
+        "EditorDuplicateShortcut": "Ctrl+D",
+        "EditorSplitHorizontalShortcut": "Ctrl+Shift+H",
+        "GridSnappingEnabled": true,
+        "EdgeSnappingEnabled": true,
+        "SnapInterval": 0.05,
+        "SnapOverrideModifier": 33554432,
+        "FillOnDropEnabled": true,
+        "FillOnDropModifier": 67108864
+    },
+    "Rendering": {
+        "RenderingBackend": "vulkan"
+    },
+    "Shaders": {
+        "EnableShaderEffects": true,
+        "ShaderFrameRate": 60,
+        "EnableAudioVisualizer": false,
+        "AudioSpectrumBarCount": 64
+    },
+    "PerScreen": {
+        "ZoneSelector": {
+            "SAM:Odyssey G7:HNMR500123": {
+                "Position": 3,
+                "MaxRows": 2
+            }
+        }
+    },
+    "WindowTracking": {
+        "ActiveLayoutId": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",
+        "LastUsedZoneId": "{a1b2c3d4-0002-4a00-8000-00000000c0d1}",
+        "UserSnappedClasses": "firefox,org.kde.konsole"
+    },
+    "Assignment:DEL:DELL U2723QE:5KQ7MK3": {
+        "Mode": 0,
+        "SnappingLayout": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",
+        "TilingAlgorithm": ""
+    },
+    "Assignment:SAM:Odyssey G7:HNMR500123:Desktop:2": {
+        "Mode": 1,
+        "SnappingLayout": "",
+        "TilingAlgorithm": "dwindle"
+    },
+    "QuickLayouts": {
+        "1": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",
+        "2": "{7b9e2d40-1c3f-4a85-b6d7-e8f9a0b1c2d3}"
+    },
+    "ModeTracking": {
+        "LastMode": 0
+    }
+}

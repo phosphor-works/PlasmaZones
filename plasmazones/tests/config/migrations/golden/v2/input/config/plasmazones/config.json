@@ -1,0 +1,166 @@
+{
+    "_version": 2,
+    "Snapping": {
+        "Enabled": true,
+        "Behavior": {
+            "Triggers": [
+                {
+                    "modifier": 2,
+                    "mouseButton": 0
+                }
+            ],
+            "ToggleActivation": false,
+            "ZoneSpan": {
+                "Enabled": true,
+                "Triggers": [
+                    {
+                        "modifier": 4,
+                        "mouseButton": 0
+                    }
+                ]
+            },
+            "SnapAssist": {
+                "FeatureEnabled": true,
+                "Enabled": true,
+                "Triggers": [
+                    {
+                        "modifier": 0,
+                        "mouseButton": 4
+                    }
+                ]
+            },
+            "Display": {
+                "ShowOnAllMonitors": false,
+                "DisabledMonitors": "SAM:Odyssey G7:HNMR500123",
+                "DisabledDesktops": "DEL:DELL U2723QE:5KQ7MK3/4",
+                "DisabledActivities": "DEL:DELL U2723QE:5KQ7MK3/4f8c2a1e-6d3b-4b9a-8e7f-1a2b3c4d5e6f",
+                "FilterByAspectRatio": true
+            },
+            "WindowHandling": {
+                "KeepOnResolutionChange": true,
+                "MoveNewToLastZone": true,
+                "RestoreOnUnsnap": true,
+                "StickyWindowHandling": 1,
+                "RestoreOnLogin": true,
+                "DefaultLayoutId": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}"
+            }
+        },
+        "Appearance": {
+            "Colors": {
+                "UseSystem": false,
+                "Highlight": "#aa3daee9",
+                "Inactive": "#40202020",
+                "Border": "#ffeeeeee"
+            },
+            "Opacity": {
+                "Active": 0.6,
+                "Inactive": 0.25
+            },
+            "Border": {
+                "Width": 3,
+                "Radius": 10
+            },
+            "Labels": {
+                "FontColor": "#ffffffff",
+                "FontFamily": "Noto Sans",
+                "FontSizeScale": 1.2
+            }
+        },
+        "Effects": {
+            "ShowNumbers": true,
+            "FlashOnSwitch": false,
+            "OsdOnLayoutSwitch": true,
+            "NavigationOsd": true,
+            "OsdStyle": 1,
+            "OverlayDisplayMode": 0
+        },
+        "ZoneSelector": {
+            "Enabled": true,
+            "TriggerDistance": 60,
+            "Position": 1,
+            "MaxRows": 3
+        },
+        "Gaps": {
+            "AdjacentThreshold": 20
+        }
+    },
+    "Performance": {
+        "PollIntervalMs": 50,
+        "MinimumZoneSizePx": 120
+    },
+    "Tiling": {
+        "Enabled": true,
+        "Algorithm": {
+            "Default": "master-stack",
+            "SplitRatio": 0.6,
+            "MasterCount": 1,
+            "MaxWindows": 6,
+            "PerAlgorithmSettings": "{\"dwindle\":{\"splitRatio\":0.55}}"
+        },
+        "Behavior": {
+            "InsertPosition": 1,
+            "FocusNewWindows": true,
+            "FocusFollowsMouse": false,
+            "RespectMinimumSize": true
+        },
+        "Gaps": {
+            "SmartGaps": true
+        }
+    },
+    "Exclusions": {
+        "MinimumWindowWidth": 200,
+        "MinimumWindowHeight": 150,
+        "Applications": "org.kde.krunner,org.kde.plasmashell",
+        "WindowClasses": "yakuake"
+    },
+    "Rendering": {
+        "Backend": "vulkan"
+    },
+    "Shaders": {
+        "Enabled": true,
+        "FrameRate": 60,
+        "AudioVisualizer": false,
+        "AudioSpectrumBarCount": 64
+    },
+    "Animations": {
+        "Enabled": true,
+        "Profile": "{\"curve\":\"0.33,1.00,0.68,1.00\",\"duration\":220,\"minDistance\":30}"
+    },
+    "Shortcuts": {
+        "Global": {
+            "OpenEditor": "Meta+Shift+E",
+            "QuickLayout1": "Meta+Alt+1",
+            "QuickLayout2": "Meta+Alt+2",
+            "MoveWindowLeft": "Meta+Shift+Left",
+            "SnapToZone1": "Meta+Ctrl+1",
+            "ToggleWindowFloat": "Meta+F"
+        },
+        "Tiling": {
+            "Toggle": "Meta+Shift+T",
+            "Retile": "Meta+Shift+R"
+        }
+    },
+    "Editor": {
+        "Shortcuts": {
+            "Duplicate": "Ctrl+D"
+        },
+        "Snapping": {
+            "GridEnabled": true,
+            "EdgeEnabled": true,
+            "IntervalX": 0.05,
+            "IntervalY": 0.05
+        },
+        "FillOnDrop": {
+            "Enabled": true,
+            "Modifier": 67108864
+        }
+    },
+    "PerScreen": {
+        "ZoneSelector": {
+            "SAM:Odyssey G7:HNMR500123": {
+                "Position": 3,
+                "MaxRows": 2
+            }
+        }
+    }
+}

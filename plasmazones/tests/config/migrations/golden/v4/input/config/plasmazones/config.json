@@ -1,0 +1,232 @@
+{
+    "_version": 4,
+    "Snapping": {
+        "Enabled": true,
+        "Behavior": {
+            "Triggers": [
+                {
+                    "modifier": 2,
+                    "mouseButton": 0
+                }
+            ],
+            "ToggleActivation": false,
+            "ZoneSpan": {
+                "Enabled": true,
+                "Triggers": [
+                    {
+                        "modifier": 4,
+                        "mouseButton": 0
+                    }
+                ]
+            },
+            "SnapAssist": {
+                "FeatureEnabled": true,
+                "Enabled": true,
+                "Triggers": [
+                    {
+                        "modifier": 0,
+                        "mouseButton": 4
+                    }
+                ]
+            },
+            "Display": {
+                "ShowOnAllMonitors": false,
+                "FilterByAspectRatio": true
+            },
+            "WindowHandling": {
+                "KeepOnResolutionChange": true,
+                "MoveNewToLastZone": true,
+                "RestoreOnUnsnap": true,
+                "StickyWindowHandling": 1,
+                "RestoreOnLogin": true,
+                "DefaultLayoutId": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}"
+            }
+        },
+        "Zones": {
+            "Opacity": {
+                "Active": 0.6,
+                "Inactive": 0.25
+            },
+            "Border": {
+                "Width": 3,
+                "Radius": 10
+            },
+            "Labels": {
+                "FontFamily": "Noto Sans",
+                "FontSizeScale": 1.2,
+                "FontColor": "#ffffffff"
+            },
+            "Colors": {
+                "UseSystem": false,
+                "Highlight": "#aa3daee9",
+                "Inactive": "#40202020",
+                "Border": "#ffeeeeee"
+            }
+        },
+        "Effects": {
+            "ShowNumbers": true,
+            "FlashOnSwitch": false,
+            "OsdOnLayoutSwitch": true,
+            "NavigationOsd": true,
+            "OsdStyle": 1,
+            "OverlayDisplayMode": 0
+        },
+        "ZoneSelector": {
+            "Enabled": true,
+            "TriggerDistance": 60,
+            "Position": 1,
+            "MaxRows": 3
+        },
+        "Gaps": {
+            "AdjacentThreshold": 20,
+            "Inner": 6,
+            "Outer": 10
+        },
+        "Appearance": {
+            "Colors": {
+                "UseSystem": false,
+                "Active": "#ff3daee9",
+                "Inactive": "#ff31363b"
+            },
+            "Decorations": {
+                "HideTitleBars": true
+            },
+            "Borders": {
+                "ShowBorder": true,
+                "Width": 3,
+                "Radius": 8
+            }
+        }
+    },
+    "Performance": {
+        "PollIntervalMs": 50,
+        "MinimumZoneSizePx": 120
+    },
+    "Tiling": {
+        "Enabled": true,
+        "Algorithm": {
+            "Default": "master-stack",
+            "SplitRatio": 0.6,
+            "MasterCount": 1,
+            "MaxWindows": 6,
+            "PerAlgorithmSettings": {
+                "dwindle": {
+                    "splitRatio": 0.55
+                }
+            }
+        },
+        "Behavior": {
+            "InsertPosition": 1,
+            "FocusNewWindows": true,
+            "FocusFollowsMouse": false,
+            "RespectMinimumSize": true
+        },
+        "Gaps": {
+            "SmartGaps": true,
+            "Inner": 4,
+            "Outer": 8,
+            "UsePerSide": true,
+            "Top": 4,
+            "Bottom": 8,
+            "Left": 12,
+            "Right": 12
+        },
+        "Appearance": {
+            "Colors": {
+                "UseSystem": true
+            },
+            "Decorations": {
+                "HideTitleBars": true
+            },
+            "Borders": {
+                "ShowBorder": true,
+                "Width": 2,
+                "Radius": 12
+            }
+        }
+    },
+    "Exclusions": {
+        "MinimumWindowWidth": 200,
+        "MinimumWindowHeight": 150
+    },
+    "Rendering": {
+        "Backend": "vulkan"
+    },
+    "Animations": {
+        "Enabled": true,
+        "Profile": {
+            "curve": "0.33,1.00,0.68,1.00",
+            "duration": 220,
+            "minDistance": 30
+        },
+        "ShaderProfileTree": {
+            "baseline": {
+                "effectId": "fade"
+            },
+            "overrides": [
+                {
+                    "path": "window.movement.snapIn",
+                    "profile": {
+                        "effectId": "morph"
+                    }
+                }
+            ]
+        }
+    },
+    "Shortcuts": {
+        "Global": {
+            "OpenEditor": "Meta+Shift+E",
+            "QuickLayout1": "Meta+Alt+1",
+            "QuickLayout2": "Meta+Alt+2",
+            "MoveWindowLeft": "Meta+Shift+Left",
+            "SnapToZone1": "Meta+Ctrl+1",
+            "ToggleWindowFloat": "Meta+F"
+        },
+        "Tiling": {
+            "Toggle": "Meta+Shift+T",
+            "Retile": "Meta+Shift+R"
+        }
+    },
+    "Editor": {
+        "Shortcuts": {
+            "Duplicate": "Ctrl+D"
+        },
+        "Snapping": {
+            "GridEnabled": true,
+            "EdgeEnabled": true,
+            "IntervalX": 0.05,
+            "IntervalY": 0.05
+        },
+        "FillOnDrop": {
+            "Enabled": true,
+            "Modifier": 67108864
+        }
+    },
+    "PerScreen": {
+        "ZoneSelector": {
+            "SAM:Odyssey G7:HNMR500123": {
+                "Position": 3,
+                "MaxRows": 2
+            }
+        },
+        "Snapping": {
+            "SAM:Odyssey G7:HNMR500123": {
+                "ZonePadding": 12,
+                "OuterGap": 16
+            }
+        },
+        "Autotile": {
+            "SAM:Odyssey G7:HNMR500123": {
+                "Algorithm": "dwindle",
+                "AutotileInnerGap": 6,
+                "AutotileOuterGap": 8
+            }
+        }
+    },
+    "Shaders": {
+        "Enabled": true,
+        "FrameRate": 60,
+        "AudioVisualizer": true,
+        "AudioSpectrumBarCount": 48
+    }
+}

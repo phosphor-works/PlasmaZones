@@ -1,0 +1,240 @@
+{
+    "Animations": {
+        "Enabled": true,
+        "MotionProfileTree": {
+            "baseline": {
+            },
+            "overrides": [
+                {
+                    "path": "window.appearance.open",
+                    "profile": {
+                        "curve": "spring:12,0.7",
+                        "duration": 260
+                    }
+                }
+            ]
+        },
+        "Profile": {
+            "curve": "0.33,1.00,0.68,1.00",
+            "duration": 220,
+            "minDistance": 30
+        },
+        "ShaderProfileTree": {
+            "baseline": {
+                "effectId": "fade"
+            },
+            "overrides": [
+                {
+                    "path": "window.movement.placeIn",
+                    "profile": {
+                        "effectId": "morph"
+                    }
+                },
+                {
+                    "path": "window.movement.placeOut",
+                    "profile": {
+                        "effectId": "fade"
+                    }
+                },
+                {
+                    "path": "window.appearance.open",
+                    "profile": {
+                        "effectId": "glide"
+                    }
+                }
+            ]
+        }
+    },
+    "Editor": {
+        "FillOnDrop": {
+            "Enabled": true,
+            "Modifier": 67108864
+        },
+        "Shortcuts": {
+            "Duplicate": "Ctrl+D"
+        },
+        "Snapping": {
+            "EdgeEnabled": true,
+            "GridEnabled": true,
+            "IntervalX": 0.05,
+            "IntervalY": 0.05
+        }
+    },
+    "Exclusions": {
+        "MinimumWindowHeight": 150,
+        "MinimumWindowWidth": 200
+    },
+    "Gaps": {
+        "Inner": 6,
+        "Outer": 10
+    },
+    "Overlays": {
+        "OverlayShaderTree": {
+            "baseline": {
+                "shaderId": "aurora"
+            },
+            "overrides": {
+                "{7b9e2d40-1c3f-4a85-b6d7-e8f9a0b1c2d3}": {
+                    "shaderId": "glass"
+                }
+            }
+        }
+    },
+    "PerScreen": {
+        "ZoneSelector": {
+            "SAM:Odyssey G7:HNMR500123": {
+                "MaxRows": 2,
+                "Position": 3
+            }
+        }
+    },
+    "Performance": {
+        "MinimumZoneSizePx": 120,
+        "PollIntervalMs": 50
+    },
+    "Rendering": {
+        "Backend": "vulkan"
+    },
+    "Shaders": {
+        "Audio": {
+            "Bars": 48,
+            "Enabled": true
+        },
+        "Enabled": true,
+        "FrameRate": 60
+    },
+    "Shortcuts": {
+        "Global": {
+            "MoveWindowLeft": "Meta+Shift+Left",
+            "OpenEditor": "Meta+Shift+E",
+            "QuickLayout1": "Meta+Alt+1",
+            "QuickLayout2": "Meta+Alt+2",
+            "SnapToZone1": "Meta+Ctrl+1",
+            "ToggleWindowFloat": "Meta+F"
+        },
+        "Tiling": {
+            "Retile": "Meta+Shift+R",
+            "Toggle": "Meta+Shift+T"
+        }
+    },
+    "Snapping": {
+        "Behavior": {
+            "Display": {
+                "FilterByAspectRatio": true,
+                "ShowOnAllMonitors": false
+            },
+            "SnapAssist": {
+                "Enabled": true,
+                "FeatureEnabled": true,
+                "Triggers": [
+                    {
+                        "modifier": 0,
+                        "mouseButton": 4
+                    }
+                ]
+            },
+            "ToggleActivation": false,
+            "Triggers": [
+                {
+                    "modifier": 2,
+                    "mouseButton": 0
+                }
+            ],
+            "WindowHandling": {
+                "DefaultLayoutId": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",
+                "KeepOnResolutionChange": true,
+                "MoveNewToLastZone": true,
+                "RestoreOnLogin": true,
+                "RestoreOnUnsnap": true,
+                "StickyWindowHandling": 1
+            },
+            "ZoneSpan": {
+                "Enabled": true,
+                "Triggers": "{\"modifier\":4}"
+            }
+        },
+        "Effects": {
+            "FlashOnSwitch": false,
+            "NavigationOsd": true,
+            "OsdOnLayoutSwitch": true,
+            "OsdStyle": 1,
+            "OverlayDisplayMode": 0,
+            "ShowNumbers": true
+        },
+        "Enabled": true,
+        "Gaps": {
+            "AdjacentThreshold": 20
+        },
+        "ZoneSelector": {
+            "Enabled": true,
+            "MaxRows": 3,
+            "Position": 1,
+            "TriggerDistance": 60
+        },
+        "Zones": {
+            "Border": {
+                "Radius": 10,
+                "Width": 3
+            },
+            "Colors": {
+                "Highlight": "#aa3daee9"
+            },
+            "Labels": {
+                "FontFamily": "Noto Sans",
+                "FontSizeScale": 1.2
+            },
+            "Opacity": {
+                "Active": 0.6,
+                "Inactive": 0.25
+            }
+        }
+    },
+    "Tiling": {
+        "Algorithm": {
+            "Default": "master-stack",
+            "MasterCount": 1,
+            "MaxWindows": 6,
+            "PerAlgorithmSettings": {
+                "dwindle": {
+                    "splitRatio": 0.55
+                }
+            },
+            "SplitRatio": 0.6
+        },
+        "Behavior": {
+            "FocusFollowsMouse": false,
+            "FocusNewWindows": true,
+            "InsertPosition": 1,
+            "RespectMinimumSize": true
+        },
+        "Enabled": true,
+        "Gaps": {
+            "SmartGaps": true
+        }
+    },
+    "Windows": {
+        "BorderColorInactive": "#ff31363b",
+        "BorderRadius": 8,
+        "BorderWidth": 3,
+        "HideTitleBars": true,
+        "ShowBorder": true
+    },
+    "Workspaces": {
+        "Named": {
+            "Entries": [
+                {
+                    "id": "web",
+                    "name": "Web"
+                },
+                {
+                    "id": "code",
+                    "name": "Code"
+                }
+            ]
+        }
+    },
+    "_v8SidecarLifted": [
+        "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}"
+    ],
+    "_version": 9
+}

@@ -302,6 +302,8 @@ result-*
 *.tmp
 *.temp
 *.bak
+# The migration golden test records the backup that the INI import leaves.
+!plasmazones/tests/config/migrations/golden/**/*.bak
 *.backup
 *.old
 *.orig

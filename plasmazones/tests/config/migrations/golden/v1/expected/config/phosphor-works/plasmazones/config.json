@@ -1,0 +1,196 @@
+{
+    "Animations": {
+        "Enabled": true,
+        "Profile": {
+            "duration": 220,
+            "minDistance": 30,
+            "sequenceMode": 1,
+            "staggerInterval": 40
+        }
+    },
+    "Editor": {
+        "FillOnDrop": {
+            "Enabled": true,
+            "Modifier": 67108864
+        },
+        "Shortcuts": {
+            "Duplicate": "Ctrl+D",
+            "SplitHorizontal": "Ctrl+Shift+H"
+        },
+        "Snapping": {
+            "EdgeEnabled": true,
+            "GridEnabled": true,
+            "IntervalX": 0.05,
+            "IntervalY": 0.05,
+            "OverrideModifier": 33554432
+        }
+    },
+    "Exclusions": {
+        "MinimumWindowHeight": 150,
+        "MinimumWindowWidth": 200
+    },
+    "Overlays": {
+        "OverlayShaderTree": {
+            "overrides": {
+                "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}": {
+                    "parameters": {
+                        "intensity": 0.7,
+                        "speed": 1.5
+                    },
+                    "shaderId": "aurora"
+                }
+            }
+        }
+    },
+    "PerScreen": {
+        "ZoneSelector": {
+            "SAM:Odyssey G7:HNMR500123": {
+                "MaxRows": 2,
+                "Position": 3
+            }
+        }
+    },
+    "Performance": {
+        "MinimumZoneDisplaySizePx": 12,
+        "MinimumZoneSizePx": 120,
+        "PollIntervalMs": 50
+    },
+    "Rendering": {
+        "Backend": "vulkan"
+    },
+    "Shaders": {
+        "Audio": {
+            "Bars": 64,
+            "Enabled": false
+        },
+        "FrameRate": 60
+    },
+    "Shortcuts": {
+        "Global": {
+            "FocusZoneLeft": "Meta+Alt+Left",
+            "FocusZoneRight": "Meta+Alt+Right",
+            "LayoutPicker": "Meta+Alt+Space",
+            "MoveWindowLeft": "Meta+Shift+Left",
+            "MoveWindowRight": "Meta+Shift+Right",
+            "NextLayout": "Meta+Alt+]",
+            "OpenEditor": "Meta+Shift+E",
+            "PreviousLayout": "Meta+Alt+[",
+            "QuickLayout1": "Meta+Alt+1",
+            "QuickLayout2": "Meta+Alt+2",
+            "SnapToZone1": "Meta+Ctrl+1",
+            "SnapToZone2": "Meta+Ctrl+2",
+            "ToggleWindowFloat": "Meta+F"
+        },
+        "Tiling": {
+            "DecMasterRatio": "Meta+Shift+H",
+            "FocusMaster": "Meta+M",
+            "IncMasterRatio": "Meta+Shift+L",
+            "Retile": "Meta+Shift+R",
+            "Toggle": "Meta+Shift+T"
+        }
+    },
+    "Snapping": {
+        "Behavior": {
+            "Display": {
+                "FilterByAspectRatio": true,
+                "ShowOnAllMonitors": false
+            },
+            "SnapAssist": {
+                "Enabled": true,
+                "FeatureEnabled": true
+            },
+            "ToggleActivation": false,
+            "Triggers": [
+                {
+                    "modifier": 2,
+                    "mouseButton": 0
+                }
+            ],
+            "WindowHandling": {
+                "DefaultLayoutId": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",
+                "KeepOnResolutionChange": true,
+                "MoveNewToLastZone": true,
+                "RestoreOnLogin": true,
+                "RestoreOnUnsnap": true,
+                "StickyWindowHandling": 1
+            },
+            "ZoneSpan": {
+                "Enabled": true,
+                "Triggers": [
+                    {
+                        "modifier": 4,
+                        "mouseButton": 0
+                    }
+                ]
+            }
+        },
+        "Effects": {
+            "FlashOnSwitch": false,
+            "NavigationOsd": true,
+            "OsdOnLayoutSwitch": true,
+            "OsdStyle": 1,
+            "OverlayDisplayMode": 0,
+            "ShowNumbers": true
+        },
+        "Enabled": true,
+        "Gaps": {
+            "AdjacentThreshold": 20
+        },
+        "ZoneSelector": {
+            "Enabled": true,
+            "LayoutMode": 0,
+            "MaxRows": 3,
+            "Position": 1,
+            "TriggerDistance": 60
+        },
+        "Zones": {
+            "Border": {
+                "Radius": 10,
+                "Width": 3
+            },
+            "Colors": {
+                "Border": "#ffeeeeee",
+                "Highlight": "#aa3daee9",
+                "Inactive": "#40202020"
+            },
+            "Labels": {
+                "FontColor": "#ffffffff",
+                "FontFamily": "Noto Sans",
+                "FontSizeScale": 1.2,
+                "FontWeight": 700
+            },
+            "Opacity": {
+                "Active": 0.6,
+                "Inactive": 0.25
+            }
+        }
+    },
+    "Tiling": {
+        "Algorithm": {
+            "Default": "master-stack",
+            "MasterCount": 1,
+            "MaxWindows": 6,
+            "PerAlgorithmSettings": {
+                "dwindle": {
+                    "splitRatio": 0.55
+                }
+            },
+            "SplitRatio": 0.6,
+            "SplitRatioStep": 0.05
+        },
+        "Behavior": {
+            "FocusFollowsMouse": false,
+            "FocusNewWindows": true,
+            "InsertPosition": 1,
+            "RespectMinimumSize": true
+        },
+        "Enabled": true,
+        "Gaps": {
+            "SmartGaps": true
+        }
+    },
+    "_v8SidecarLifted": [
+        "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}"
+    ],
+    "_version": 9
+}

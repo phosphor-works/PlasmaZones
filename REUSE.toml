@@ -25,6 +25,7 @@ path = [
     "plasmazones/data/translations/*.ts",
     "plasmazones/tests/scripting/data/golden_zones.txt",
     "plasmazones/tests/config/rules-golden/*.json",
+    "plasmazones/tests/config/migrations/golden/**",
     "docs/media/**",
 ]
 SPDX-FileCopyrightText = "2026 Phosphor Works Team"

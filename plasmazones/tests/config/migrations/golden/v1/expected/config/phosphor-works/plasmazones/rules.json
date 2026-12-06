@@ -1,0 +1,309 @@
+{
+    "_version": 4,
+    "rules": [
+        {
+            "actions": [
+                {
+                    "mode": "snapping",
+                    "type": "setEngineMode"
+                },
+                {
+                    "layoutId": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",
+                    "type": "setSnappingLayout"
+                }
+            ],
+            "enabled": true,
+            "id": "{2a5fb464-62b5-5700-9e9a-34ff87d4ac4b}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DEL:DELL U2723QE:5KQ7MK3"
+            },
+            "name": "DEL:DELL U2723QE:5KQ7MK3",
+            "priority": 301
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "setEngineMode"
+                },
+                {
+                    "algorithm": "dwindle",
+                    "type": "setTilingAlgorithm"
+                }
+            ],
+            "enabled": true,
+            "id": "{2a77e641-d04c-5e4e-a603-525f2a5a22a6}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "SAM:Odyssey G7:HNMR500123"
+                    },
+                    {
+                        "field": "virtualDesktop",
+                        "op": "equals",
+                        "value": 2
+                    }
+                ]
+            },
+            "name": "SAM:Odyssey G7:HNMR500123 · Desktop 2",
+            "priority": 303
+        },
+        {
+            "actions": [
+                {
+                    "mode": "snapping",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{911abeea-0d10-5598-abb3-4e354f65e9f6}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "SAM:Odyssey G7:HNMR500123"
+            },
+            "name": "Snapping off · SAM:Odyssey G7:HNMR500123",
+            "priority": 300
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{dfc65007-7a2c-54af-97e3-25bce2f07836}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "SAM:Odyssey G7:HNMR500123"
+            },
+            "name": "Autotile off · SAM:Odyssey G7:HNMR500123",
+            "priority": 300
+        },
+        {
+            "actions": [
+                {
+                    "mode": "snapping",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{ab99ce71-44ad-5c61-99df-f06bf0c664a1}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "DEL:DELL U2723QE:5KQ7MK3"
+                    },
+                    {
+                        "field": "virtualDesktop",
+                        "op": "equals",
+                        "value": 4
+                    }
+                ]
+            },
+            "name": "Snapping off · DEL:DELL U2723QE:5KQ7MK3 · Desktop 4",
+            "priority": 300
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{cf2c101e-f293-5c83-8eed-c74c98d7c7bd}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "DEL:DELL U2723QE:5KQ7MK3"
+                    },
+                    {
+                        "field": "virtualDesktop",
+                        "op": "equals",
+                        "value": 4
+                    }
+                ]
+            },
+            "name": "Autotile off · DEL:DELL U2723QE:5KQ7MK3 · Desktop 4",
+            "priority": 300
+        },
+        {
+            "actions": [
+                {
+                    "type": "exclude"
+                }
+            ],
+            "enabled": true,
+            "id": "{5c436cc5-6897-55dc-a45c-0994797b8301}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.krunner"
+            },
+            "name": "",
+            "priority": 299
+        },
+        {
+            "actions": [
+                {
+                    "type": "exclude"
+                }
+            ],
+            "enabled": true,
+            "id": "{02c4d1f4-99d8-54e4-b503-8fc43486a547}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.plasmashell"
+            },
+            "name": "",
+            "priority": 298
+        },
+        {
+            "actions": [
+                {
+                    "type": "exclude"
+                }
+            ],
+            "enabled": true,
+            "id": "{af4399f1-ade4-5e9d-8fe0-00ce9bc5cd10}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "yakuake"
+            },
+            "name": "",
+            "priority": 297
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludePlacement"
+                }
+            ],
+            "enabled": true,
+            "id": "{526b77ac-d1b7-5049-83c9-0aba30cfa604}",
+            "match": {
+                "all": [
+                    {
+                        "field": "windowClass",
+                        "op": "endsWith",
+                        "value": "steam"
+                    },
+                    {
+                        "any": [
+                            {
+                                "field": "title",
+                                "op": "contains",
+                                "value": "notificationtoasts"
+                            },
+                            {
+                                "field": "windowClass",
+                                "op": "contains",
+                                "value": "notificationtoasts"
+                            },
+                            {
+                                "field": "isResizable",
+                                "op": "equals",
+                                "value": false
+                            }
+                        ]
+                    }
+                ]
+            },
+            "name": "Steam notifications and dialogs",
+            "priority": 599
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        1
+                    ]
+                }
+            ],
+            "enabled": true,
+            "id": "{1b614870-ca48-59d1-82e3-ee839ea5dac4}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.kate"
+            },
+            "name": "",
+            "priority": 296
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        2
+                    ]
+                },
+                {
+                    "targetScreenId": "DEL:DELL U2723QE:5KQ7MK3",
+                    "type": "routeToScreen"
+                }
+            ],
+            "enabled": true,
+            "id": "{73f9ee04-57dd-5781-bf9c-d2f6d204ced8}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "firefox"
+            },
+            "name": "",
+            "priority": 295
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        3
+                    ]
+                }
+            ],
+            "enabled": true,
+            "id": "{5a6ecf70-6f13-5fe2-8b80-82c6acc27973}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.konsole"
+            },
+            "name": "",
+            "priority": 294
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        1
+                    ]
+                }
+            ],
+            "enabled": true,
+            "id": "{bb00d83c-6048-518d-9926-36fccdee5c19}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.dolphin"
+            },
+            "name": "",
+            "priority": 293
+        }
+    ]
+}

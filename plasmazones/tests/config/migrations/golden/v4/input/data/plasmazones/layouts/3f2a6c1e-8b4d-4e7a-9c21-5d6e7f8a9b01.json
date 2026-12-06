@@ -1,0 +1,43 @@
+{
+    "id": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",
+    "name": "Coding",
+    "description": "Editor on the left, browser and terminal on the right",
+    "type": 0,
+    "isBuiltIn": false,
+    "aspectRatioClass": "standard",
+    "zones": [
+        {
+            "id": "{a1b2c3d4-0001-4a00-8000-00000000c0d1}",
+            "name": "Editor",
+            "zoneNumber": 1,
+            "relativeGeometry": {
+                "x": 0,
+                "y": 0,
+                "width": 0.6,
+                "height": 1
+            }
+        },
+        {
+            "id": "{a1b2c3d4-0002-4a00-8000-00000000c0d1}",
+            "name": "Browser",
+            "zoneNumber": 2,
+            "relativeGeometry": {
+                "x": 0.6,
+                "y": 0,
+                "width": 0.4,
+                "height": 0.6
+            }
+        },
+        {
+            "id": "{a1b2c3d4-0003-4a00-8000-00000000c0d1}",
+            "name": "Terminal",
+            "zoneNumber": 3,
+            "relativeGeometry": {
+                "x": 0.6,
+                "y": 0.6,
+                "width": 0.4,
+                "height": 0.4
+            }
+        }
+    ]
+}
