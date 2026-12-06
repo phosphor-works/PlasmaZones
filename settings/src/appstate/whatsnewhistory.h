@@ -14,7 +14,8 @@ namespace PlasmaZones {
 struct WhatsNewHistory
 {
     /// One map for each release, newest first: version, date, series,
-    /// highlights ({kind, text}) and unseen.
+    /// highlights ({kind, text}), notes ({kind, title, paragraphs}, the
+    /// announcements first) and unseen.
     QVariantList entries;
     /// The last seen version when the app started. The "new to you" marks
     /// compare against it, so they do not move while the user reads them.

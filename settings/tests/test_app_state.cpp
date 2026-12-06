@@ -320,6 +320,41 @@ private Q_SLOTS:
         QCOMPARE(single.value(QStringLiteral("series")).toString(), QStringLiteral("7"));
     }
 
+    /// The release notes of an entry: the announcements first, then the
+    /// other notes, each in the order of the file. A note of a kind that the
+    /// page does not know is a plain note, and a note with no title has an
+    /// empty one. A release with no notes has an empty list.
+    void whatsNewHistory_readsTheNotes()
+    {
+        QJsonObject obj = release(QStringLiteral("4.0.0"));
+        obj.insert(QStringLiteral("notes"),
+                   QJsonArray{QJsonObject{{QStringLiteral("kind"), QStringLiteral("note")},
+                                          {QStringLiteral("paragraphs"), QJsonArray{QStringLiteral("p1")}}},
+                              QJsonObject{{QStringLiteral("kind"), QStringLiteral("announcement")},
+                                          {QStringLiteral("title"), QStringLiteral("Big news")},
+                                          {QStringLiteral("paragraphs"),
+                                           QJsonArray{QStringLiteral("a1"), QStringLiteral("a2")}}},
+                              QJsonObject{{QStringLiteral("kind"), QStringLiteral("later")},
+                                          {QStringLiteral("title"), QStringLiteral("Odd")},
+                                          {QStringLiteral("paragraphs"), QJsonArray{QStringLiteral("o1")}}}});
+        const WhatsNewHistory history =
+            whatsNewHistory(QJsonArray{obj, release(QStringLiteral("3.9.0"))}, QString(), QStringLiteral("4.0.0"));
+        const QVariantList notes = history.entries.at(0).toMap().value(QStringLiteral("notes")).toList();
+        QCOMPARE(notes.size(), 3);
+        const auto describe = [&notes](int i) {
+            const QVariantMap note = notes.at(i).toMap();
+            return note.value(QStringLiteral("kind")).toString() + QLatin1Char('|')
+                + note.value(QStringLiteral("title")).toString() + QLatin1Char('|')
+                + note.value(QStringLiteral("paragraphs")).toStringList().join(QLatin1Char('/'));
+        };
+        QCOMPARE(describe(0), QStringLiteral("announcement|Big news|a1/a2"));
+        QCOMPARE(describe(1), QStringLiteral("note||p1"));
+        QCOMPARE(describe(2), QStringLiteral("note|Odd|o1"));
+        const QVariant none = history.entries.at(1).toMap().value(QStringLiteral("notes"));
+        QVERIFY(none.isValid());
+        QVERIFY(none.toList().isEmpty());
+    }
+
     /// The page opens when the newest release is newer than the last seen
     /// one, and on a first launch. A newest release above the app does not
     /// count.
