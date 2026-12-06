@@ -267,7 +267,11 @@ configure_file(
 
 # phosphor-pack-validate, the offline checker of the shader packs, comes from
 # the pinned phosphor-engine-libs tree (tools/phosphor-pack-validate). PlasmaZones
-# ships it for pack authors, so it installs here with the app.
+# ships it for pack authors, so it installs here with the app. The target is
+# made before the top-level CMakeLists.txt sets CMAKE_INSTALL_RPATH, so it gets
+# the run path to the private library directory here. Without it the installed
+# tool cannot find the phosphor libraries it links.
+set_target_properties(phosphor-pack-validate PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}")
 install(TARGETS phosphor-pack-validate DESTINATION ${KDE_INSTALL_BINDIR})
 phosphor_install_embedded(FOR phosphor-pack-validate)
 
