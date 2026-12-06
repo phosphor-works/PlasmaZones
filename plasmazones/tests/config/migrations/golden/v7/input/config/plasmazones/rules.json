@@ -1,0 +1,509 @@
+{
+    "_version": 4,
+    "rules": [
+        {
+            "actions": [
+                {
+                    "mode": "snapping",
+                    "type": "setEngineMode"
+                },
+                {
+                    "layoutId": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",
+                    "type": "setSnappingLayout"
+                }
+            ],
+            "enabled": true,
+            "id": "{2a5fb464-62b5-5700-9e9a-34ff87d4ac4b}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "DEL:DELL U2723QE:5KQ7MK3"
+            },
+            "name": "DEL:DELL U2723QE:5KQ7MK3",
+            "priority": 301
+        },
+        {
+            "actions": [
+                {
+                    "mode": "snapping",
+                    "type": "setEngineMode"
+                },
+                {
+                    "layoutId": "{7b9e2d40-1c3f-4a85-b6d7-e8f9a0b1c2d3}",
+                    "type": "setSnappingLayout"
+                }
+            ],
+            "enabled": true,
+            "id": "{43b16c40-0966-5ca0-8ffe-0620d464cdbf}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "DEL:DELL U2723QE:5KQ7MK3"
+                    },
+                    {
+                        "field": "virtualDesktop",
+                        "op": "equals",
+                        "value": 3
+                    }
+                ]
+            },
+            "name": "DEL:DELL U2723QE:5KQ7MK3 · Desktop 3",
+            "priority": 303
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "setEngineMode"
+                },
+                {
+                    "algorithm": "master-stack",
+                    "type": "setTilingAlgorithm"
+                }
+            ],
+            "enabled": true,
+            "id": "{4771097b-6cce-5288-ac46-57be83a3134c}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "SAM:Odyssey G7:HNMR500123"
+                    },
+                    {
+                        "field": "activity",
+                        "op": "equals",
+                        "value": "4f8c2a1e-6d3b-4b9a-8e7f-1a2b3c4d5e6f"
+                    }
+                ]
+            },
+            "name": "SAM:Odyssey G7:HNMR500123 · Activity",
+            "priority": 304
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "setEngineMode"
+                },
+                {
+                    "algorithm": "dwindle",
+                    "type": "setTilingAlgorithm"
+                }
+            ],
+            "enabled": true,
+            "id": "{2a77e641-d04c-5e4e-a603-525f2a5a22a6}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "SAM:Odyssey G7:HNMR500123"
+                    },
+                    {
+                        "field": "virtualDesktop",
+                        "op": "equals",
+                        "value": 2
+                    }
+                ]
+            },
+            "name": "SAM:Odyssey G7:HNMR500123 · Desktop 2",
+            "priority": 303
+        },
+        {
+            "actions": [
+                {
+                    "mode": "snapping",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{911abeea-0d10-5598-abb3-4e354f65e9f6}",
+            "match": {
+                "field": "screenId",
+                "op": "equals",
+                "value": "SAM:Odyssey G7:HNMR500123"
+            },
+            "name": "Snapping off · SAM:Odyssey G7:HNMR500123",
+            "priority": 300
+        },
+        {
+            "actions": [
+                {
+                    "mode": "snapping",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{ab99ce71-44ad-5c61-99df-f06bf0c664a1}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "DEL:DELL U2723QE:5KQ7MK3"
+                    },
+                    {
+                        "field": "virtualDesktop",
+                        "op": "equals",
+                        "value": 4
+                    }
+                ]
+            },
+            "name": "Snapping off · DEL:DELL U2723QE:5KQ7MK3 · Desktop 4",
+            "priority": 300
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{cf2c101e-f293-5c83-8eed-c74c98d7c7bd}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "DEL:DELL U2723QE:5KQ7MK3"
+                    },
+                    {
+                        "field": "virtualDesktop",
+                        "op": "equals",
+                        "value": 4
+                    }
+                ]
+            },
+            "name": "Autotile off · DEL:DELL U2723QE:5KQ7MK3 · Desktop 4",
+            "priority": 300
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{75b7e744-bd30-5ec2-a72d-e1851ee728f5}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "SAM:Odyssey G7:HNMR500123"
+                    },
+                    {
+                        "field": "virtualDesktop",
+                        "op": "equals",
+                        "value": 3
+                    }
+                ]
+            },
+            "name": "Autotile off · SAM:Odyssey G7:HNMR500123 · Desktop 3",
+            "priority": 300
+        },
+        {
+            "actions": [
+                {
+                    "mode": "autotile",
+                    "type": "disableEngine"
+                }
+            ],
+            "enabled": true,
+            "id": "{581c085f-5438-5745-a465-3e4347580931}",
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "DEL:DELL U2723QE:5KQ7MK3"
+                    },
+                    {
+                        "field": "activity",
+                        "op": "equals",
+                        "value": "4f8c2a1e-6d3b-4b9a-8e7f-1a2b3c4d5e6f"
+                    }
+                ]
+            },
+            "name": "Autotile off · DEL:DELL U2723QE:5KQ7MK3 · Activity",
+            "priority": 300
+        },
+        {
+            "actions": [
+                {
+                    "effectId": "glide",
+                    "event": "window.appearance.open",
+                    "params": {
+                        "distance": 0.3
+                    },
+                    "type": "overrideAnimationShader"
+                }
+            ],
+            "enabled": true,
+            "id": "{892f88fd-7017-5376-ba45-166a731e9b5a}",
+            "match": {
+                "field": "windowClass",
+                "op": "contains",
+                "value": "firefox"
+            },
+            "name": "",
+            "priority": 102
+        },
+        {
+            "actions": [
+                {
+                    "durationMs": 150,
+                    "event": "window.appearance.close",
+                    "type": "overrideAnimationTiming"
+                },
+                {
+                    "curve": "0.2,0.0,0.2,1.0",
+                    "event": "window.appearance.close",
+                    "type": "overrideAnimationCurve"
+                }
+            ],
+            "enabled": true,
+            "id": "{850ebe84-69c1-5ae3-8a60-2a7661e1fb4f}",
+            "match": {
+                "field": "windowClass",
+                "op": "contains",
+                "value": "org.kde.konsole"
+            },
+            "name": "",
+            "priority": 101
+        },
+        {
+            "actions": [
+                {
+                    "type": "exclude"
+                }
+            ],
+            "enabled": true,
+            "id": "{5c436cc5-6897-55dc-a45c-0994797b8301}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.krunner"
+            },
+            "name": "",
+            "priority": 299
+        },
+        {
+            "actions": [
+                {
+                    "type": "exclude"
+                }
+            ],
+            "enabled": true,
+            "id": "{02c4d1f4-99d8-54e4-b503-8fc43486a547}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.plasmashell"
+            },
+            "name": "",
+            "priority": 298
+        },
+        {
+            "actions": [
+                {
+                    "type": "exclude"
+                }
+            ],
+            "enabled": true,
+            "id": "{af4399f1-ade4-5e9d-8fe0-00ce9bc5cd10}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "yakuake"
+            },
+            "name": "",
+            "priority": 297
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludeAnimations"
+                }
+            ],
+            "enabled": true,
+            "id": "{7b9ae266-bfa5-54ec-bad0-791eadfa3b70}",
+            "match": {
+                "field": "desktopFile",
+                "op": "contains",
+                "value": "org.kde.spectacle"
+            },
+            "name": "",
+            "priority": 296
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludeAnimations"
+                }
+            ],
+            "enabled": true,
+            "id": "{7d5c9162-a71c-547c-a240-b6c43089502e}",
+            "match": {
+                "field": "windowClass",
+                "op": "contains",
+                "value": "plasmashell"
+            },
+            "name": "",
+            "priority": 295
+        },
+        {
+            "actions": [
+                {
+                    "type": "excludePlacement"
+                }
+            ],
+            "enabled": true,
+            "id": "{526b77ac-d1b7-5049-83c9-0aba30cfa604}",
+            "match": {
+                "all": [
+                    {
+                        "field": "windowClass",
+                        "op": "endsWith",
+                        "value": "steam"
+                    },
+                    {
+                        "any": [
+                            {
+                                "field": "title",
+                                "op": "contains",
+                                "value": "notificationtoasts"
+                            },
+                            {
+                                "field": "windowClass",
+                                "op": "contains",
+                                "value": "notificationtoasts"
+                            },
+                            {
+                                "field": "isResizable",
+                                "op": "equals",
+                                "value": false
+                            }
+                        ]
+                    }
+                ]
+            },
+            "name": "Steam notifications and dialogs",
+            "priority": 599
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        1
+                    ]
+                }
+            ],
+            "enabled": true,
+            "id": "{1b614870-ca48-59d1-82e3-ee839ea5dac4}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.kate"
+            },
+            "name": "",
+            "priority": 294
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        2
+                    ]
+                },
+                {
+                    "targetScreenId": "DEL:DELL U2723QE:5KQ7MK3",
+                    "type": "routeToScreen"
+                }
+            ],
+            "enabled": true,
+            "id": "{73f9ee04-57dd-5781-bf9c-d2f6d204ced8}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "firefox"
+            },
+            "name": "",
+            "priority": 293
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        3
+                    ]
+                }
+            ],
+            "enabled": true,
+            "id": "{5a6ecf70-6f13-5fe2-8b80-82c6acc27973}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.konsole"
+            },
+            "name": "",
+            "priority": 292
+        },
+        {
+            "actions": [
+                {
+                    "type": "snapToZone",
+                    "zones": [
+                        1
+                    ]
+                }
+            ],
+            "enabled": true,
+            "id": "{bb00d83c-6048-518d-9926-36fccdee5c19}",
+            "match": {
+                "field": "appId",
+                "op": "appIdMatches",
+                "value": "org.kde.dolphin"
+            },
+            "name": "",
+            "priority": 291
+        },
+        {
+            "id": "{6b1d8f32-5c7a-4e9b-8b21-3d4e5f6a7b81}",
+            "name": "Calm overlay at work",
+            "enabled": true,
+            "priority": 30,
+            "match": {
+                "all": [
+                    {
+                        "field": "screenId",
+                        "op": "equals",
+                        "value": "DEL:DELL U2723QE:5KQ7MK3"
+                    },
+                    {
+                        "field": "activity",
+                        "op": "equals",
+                        "value": "4f8c2a1e-6d3b-4b9a-8e7f-1a2b3c4d5e6f"
+                    }
+                ]
+            },
+            "actions": [
+                {
+                    "type": "overrideOverlayShader",
+                    "effectId": "glass",
+                    "params": {
+                        "blur": 0.4
+                    }
+                }
+            ]
+        }
+    ]
+}

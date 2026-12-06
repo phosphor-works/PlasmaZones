@@ -622,6 +622,13 @@ p_add_test(test_configbackend_json config/test_configbackend_json.cpp)
 
 p_add_test(test_configmigration config/migrations/test_configmigration.cpp)
 p_add_test(test_configmigration_v2tov3 config/migrations/test_configmigration_v2tov3.cpp)
+# Golden test: a real config of each old schema version (v1 to v8), migrated
+# whole and compared file by file with what the chain wrote when it was recorded.
+add_executable(test_configmigration_golden config/migrations/test_configmigration_golden.cpp)
+target_link_libraries(test_configmigration_golden PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core)
+target_compile_definitions(test_configmigration_golden
+    PRIVATE "PZ_CONFIG_MIGRATION_GOLDEN_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/config/migrations/golden\"")
+add_test(NAME test_configmigration_golden COMMAND test_configmigration_golden)
 p_add_test(test_migration_v1_animation config/migrations/test_migration_v1_animation.cpp)
 p_add_test(test_layoutsettings_relocation config/migrations/test_layoutsettings_relocation.cpp)
 # Explicit Qt6::Gui for the QTEST_MAIN QGuiApplication expansion, longhand like

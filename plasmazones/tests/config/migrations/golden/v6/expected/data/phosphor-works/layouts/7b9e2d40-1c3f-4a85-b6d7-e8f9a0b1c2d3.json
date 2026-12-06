@@ -1,0 +1,43 @@
+{
+    "aspectRatioClass": "ultrawide",
+    "description": "Three columns for an ultrawide screen",
+    "id": "{7b9e2d40-1c3f-4a85-b6d7-e8f9a0b1c2d3}",
+    "isBuiltIn": false,
+    "name": "Wide three",
+    "type": 0,
+    "zones": [
+        {
+            "id": "{b1b2c3d4-0001-4a00-8000-0000000071de}",
+            "name": "Left",
+            "relativeGeometry": {
+                "height": 1,
+                "width": 0.25,
+                "x": 0,
+                "y": 0
+            },
+            "zoneNumber": 1
+        },
+        {
+            "id": "{b1b2c3d4-0002-4a00-8000-0000000071de}",
+            "name": "Center",
+            "relativeGeometry": {
+                "height": 1,
+                "width": 0.5,
+                "x": 0.25,
+                "y": 0
+            },
+            "zoneNumber": 2
+        },
+        {
+            "id": "{b1b2c3d4-0003-4a00-8000-0000000071de}",
+            "name": "Right",
+            "relativeGeometry": {
+                "height": 1,
+                "width": 0.25,
+                "x": 0.75,
+                "y": 0
+            },
+            "zoneNumber": 3
+        }
+    ]
+}

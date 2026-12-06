@@ -1,0 +1,7 @@
+{
+    "name": "window.movement.placeIn",
+    "curve": "0.2,0.0,0.2,1.0",
+    "duration": 180,
+    "minDistance": 20,
+    "presetName": "Snappy"
+}

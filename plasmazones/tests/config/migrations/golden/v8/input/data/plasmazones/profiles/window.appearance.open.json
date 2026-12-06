@@ -1,0 +1,5 @@
+{
+    "name": "window.appearance.open",
+    "curve": "spring:12,0.7",
+    "duration": 260
+}

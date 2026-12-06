@@ -1,0 +1,60 @@
+{
+    "id": "{7b9e2d40-1c3f-4a85-b6d7-e8f9a0b1c2d3}",
+    "name": "Wide three",
+    "description": "Three columns for an ultrawide screen",
+    "type": 0,
+    "isBuiltIn": false,
+    "aspectRatioClass": "ultrawide",
+    "zonePadding": 4,
+    "usePerSideOuterGap": true,
+    "outerGapTop": 4,
+    "outerGapBottom": 4,
+    "outerGapLeft": 16,
+    "outerGapRight": 16,
+    "hiddenFromSelector": false,
+    "appRules": [
+        {
+            "pattern": "org.kde.dolphin",
+            "zoneNumber": 1
+        },
+        {
+            "pattern": "org.kde.kate",
+            "zoneNumber": 2
+        }
+    ],
+    "zones": [
+        {
+            "id": "{b1b2c3d4-0001-4a00-8000-0000000071de}",
+            "name": "Left",
+            "zoneNumber": 1,
+            "relativeGeometry": {
+                "x": 0,
+                "y": 0,
+                "width": 0.25,
+                "height": 1
+            }
+        },
+        {
+            "id": "{b1b2c3d4-0002-4a00-8000-0000000071de}",
+            "name": "Center",
+            "zoneNumber": 2,
+            "relativeGeometry": {
+                "x": 0.25,
+                "y": 0,
+                "width": 0.5,
+                "height": 1
+            }
+        },
+        {
+            "id": "{b1b2c3d4-0003-4a00-8000-0000000071de}",
+            "name": "Right",
+            "zoneNumber": 3,
+            "relativeGeometry": {
+                "x": 0.75,
+                "y": 0,
+                "width": 0.25,
+                "height": 1
+            }
+        }
+    ]
+}
