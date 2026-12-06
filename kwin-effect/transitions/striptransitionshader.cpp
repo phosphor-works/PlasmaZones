@@ -76,7 +76,7 @@ StripTransitionManager::CompiledStripShader* StripTransitionManager::compiledSha
     }
     // A pack that ships its own main() keeps it: assembleEntryPoint wraps
     // only entry-only sources. That bypasses the generated main's
-    // PZ_FINALIZE_COLOR call, which on this pass is strip_transition.glsl's
+    // PHOSPHOR_FINALIZE_COLOR call, which on this pass is strip_transition.glsl's
     // re-composite of the pack's output over the undisplaced below-strip
     // content. Without it the quad (drawn with blending off) writes the
     // strip layer alone and every gap between the columns turns black for

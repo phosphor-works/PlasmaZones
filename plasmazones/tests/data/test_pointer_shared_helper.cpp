@@ -53,7 +53,7 @@ void TestPointerSharedHelper::testEntryPrologueIncludesTheShippedHelper()
     QVERIFY(libSource.contains(QStringLiteral("#include <pointer_uniforms.glsl>")));
     QFile uniforms(sharedDir + QStringLiteral("/pointer_uniforms.glsl"));
     QVERIFY(uniforms.open(QIODevice::ReadOnly));
-    QVERIFY(QString::fromUtf8(uniforms.readAll()).contains(QStringLiteral("PZ_FINALIZE_COLOR")));
+    QVERIFY(QString::fromUtf8(uniforms.readAll()).contains(QStringLiteral("PHOSPHOR_FINALIZE_COLOR")));
 }
 
 void TestPointerSharedHelper::testCurveConstantsMatchTheShippedShader()

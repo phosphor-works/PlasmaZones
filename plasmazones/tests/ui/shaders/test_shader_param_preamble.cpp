@@ -166,11 +166,11 @@ private Q_SLOTS:
     {
         QCOMPARE(PhosphorShaders::lineDirective(7, 2),
                  QStringLiteral("#if !defined(GL_ES) && __VERSION__ < 330\n"
-                                "#define PZ_LINE_2_7 6\n"
+                                "#define PHOSPHOR_LINE_2_7 6\n"
                                 "#else\n"
-                                "#define PZ_LINE_2_7 7\n"
+                                "#define PHOSPHOR_LINE_2_7 7\n"
                                 "#endif\n"
-                                "#line PZ_LINE_2_7 2\n"));
+                                "#line PHOSPHOR_LINE_2_7 2\n"));
         QVERIFY(PhosphorShaders::lineDirective(1, 0, QStringLiteral("\r\n")).endsWith(QStringLiteral(" 0\r\n")));
         QCOMPARE(PhosphorShaders::lineDirective(1, 0, QStringLiteral("\r\n")).count(QStringLiteral("\r\n")), 6);
     }

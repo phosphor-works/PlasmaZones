@@ -606,7 +606,7 @@ void PointerDecorationPass::paintOutput(const KWin::RenderTarget& renderTarget, 
         pack->shader->setUniform(KWin::GLShader::Mat4Uniform::ModelViewProjectionMatrix, viewport.projectionMatrix());
         // The pack authors sRGB and this draws straight into KWin's blending
         // space, which on an HDR or wide-gamut output is not sRGB. The main
-        // program was compiled with the pzFinalizeColor conversion spliced in
+        // program was compiled with the phosphorFinalizeColor conversion spliced in
         // (pointerdecorationshader.cpp), and these are the uniforms it reads.
         // Identity on an SDR sRGB target. Same fix the tab pills and the
         // window-animation present path carry; the buffer stages above do NOT

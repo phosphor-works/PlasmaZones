@@ -197,10 +197,11 @@ private Q_SLOTS:
         src = PhosphorShaders::spliceAfterVersion(src, AnimationShaderRegistry::paramPreamble(eff));
         // The finalize stand-in and the reveal mask, in the order the effect
         // splices them (compileOrLoadAnimationShader).
-        src = PhosphorShaders::spliceAfterVersion(src,
-                                                  QStringLiteral("vec4 pzFinalizeColor(vec4 c) { return c; }\n"
-                                                                 "#define PZ_FINALIZE_COLOR(c) pzFinalizeColor(c)\n")
-                                                      + PlasmaZones::RevealMask::glsl());
+        src = PhosphorShaders::spliceAfterVersion(
+            src,
+            QStringLiteral("vec4 phosphorFinalizeColor(vec4 c) { return c; }\n"
+                           "#define PHOSPHOR_FINALIZE_COLOR(c) phosphorFinalizeColor(c)\n")
+                + PlasmaZones::RevealMask::glsl());
         src = PhosphorShaders::kwinCompositorSource(src, PhosphorShaders::ShaderStage::Fragment, extraDefines);
 
         QString log;

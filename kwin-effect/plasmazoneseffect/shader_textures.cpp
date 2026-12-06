@@ -342,7 +342,7 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
         // KWin's GLShader::preprocess resolves for every source it compiles
         // (custom ones included) — the phosphor include resolver would fail
         // the whole expansion on it. The `#define` lands before the expanded
-        // animation_uniforms.glsl text, whose `#ifndef PZ_FINALIZE_COLOR`
+        // animation_uniforms.glsl text, whose `#ifndef PHOSPHOR_FINALIZE_COLOR`
         // identity default then yields to this override; the generated entry
         // main()s and bmw_compat's setOutputColor route their fragColor
         // writes through the macro.
@@ -434,7 +434,7 @@ PlasmaZonesEffect::compileOrLoadAnimationShader(const QString& effectId,
         // fragment source generateCustomShader uses the traits for nothing
         // but listDefines, and colormanagement.glsl never reads
         // TRAIT_TRANSFORM_COLORSPACE. The conversion is the explicit
-        // pzFinalizeColor splice above and runs with or without this flag; it
+        // phosphorFinalizeColor splice above and runs with or without this flag; it
         // is declared so the shader's traits describe what it actually does.
         auto shader = KWin::ShaderManager::instance()->generateCustomShader(
             KWin::ShaderTrait::MapTexture | KWin::ShaderTrait::TransformColorspace, vertWithKwinDefine,
