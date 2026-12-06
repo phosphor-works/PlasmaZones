@@ -1,19 +1,4 @@
 {
-    "appRules": [
-        {
-            "pattern": "org.kde.kate",
-            "zoneNumber": 1
-        },
-        {
-            "pattern": "firefox firefox",
-            "targetScreen": "DEL:DELL U2723QE:5KQ7MK3",
-            "zoneNumber": 2
-        },
-        {
-            "pattern": "org.kde.konsole",
-            "zoneNumber": 3
-        }
-    ],
     "aspectRatioClass": "standard",
     "description": "Editor on the left, browser and terminal on the right",
     "id": "{3f2a6c1e-8b4d-4e7a-9c21-5d6e7f8a9b01}",

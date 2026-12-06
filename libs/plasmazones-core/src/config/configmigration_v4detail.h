@@ -112,5 +112,9 @@ void applySteamDefaultRuleShape(PhosphorRules::Rule& rule);
 bool isRetiredSteamRuleShape(const PhosphorRules::Rule& rule);
 void appendAnimationExclusionRulesFromStash(QList<PhosphorRules::Rule>& rules, const QJsonObject& stash);
 void appendLayoutAppRulesAsSnapToZone(QList<PhosphorRules::Rule>& rules, const QString& layoutsDir);
+/// Remove the retired `appRules` key from every layout file in @p layoutsDir.
+/// Call it only after rules.json holds the converted rules. Returns false when
+/// a file that holds the key cannot be written again.
+bool stripLayoutAppRules(const QString& layoutsDir);
 
 } // namespace PlasmaZones

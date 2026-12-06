@@ -1,14 +1,4 @@
 {
-    "appRules": [
-        {
-            "pattern": "org.kde.dolphin",
-            "zoneNumber": 1
-        },
-        {
-            "pattern": "org.kde.kate",
-            "zoneNumber": 2
-        }
-    ],
     "aspectRatioClass": "ultrawide",
     "description": "Three columns for an ultrawide screen",
     "id": "{7b9e2d40-1c3f-4a85-b6d7-e8f9a0b1c2d3}",
