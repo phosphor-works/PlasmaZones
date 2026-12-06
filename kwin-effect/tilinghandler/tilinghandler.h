@@ -14,7 +14,7 @@
 #include "untiledecisions.h"
 #include "plasmazoneseffect/placementstatement.h"
 
-#include <PhosphorCompositor/TilingState.h> // TilingStateHelpers::cleanupClosedWindowState
+#include <PhosphorCompositor/TilingState.h>
 #include <PhosphorCompositor/TriggerParser.h>
 #include <PhosphorProtocol/AutotileMarshalling.h>
 #include <PhosphorProtocol/ScrollAxisEnum.h>
