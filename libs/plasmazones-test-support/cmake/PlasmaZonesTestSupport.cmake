@@ -50,23 +50,6 @@ macro(plasmazones_test_directory)
     add_compile_definitions("P_ENGINE_DATA_DIR=\"${PHOSPHOR_ENGINE_LIBS_DATA_DIR}\"")
 endmacro()
 
-# Gives each test that it names a HOME of its own, in the build tree.
-# QStandardPaths::setTestModeEnabled(true) ignores XDG_*_HOME and writes to
-# $HOME/.qttest, so without this every test that uses the test mode shares the
-# user's real ~/.qttest. In a parallel ctest run, one test then deletes the files
-# of another: the init() of test_adopt_previous_locations removes
-# .qttest/share/phosphor-works while test_scrollingtemplate_store saves into it.
-# The directory exists before the test starts, because QDir::homePath() does
-# not create it. plasmazones_finish_test_directory() calls it for each test of
-# its folder. A folder that applies the isolation by hand calls it itself.
-function(plasmazones_give_tests_own_home)
-    foreach(_pz_test IN LISTS ARGN)
-        set(_pz_home "${CMAKE_BINARY_DIR}/test-home/${_pz_test}")
-        file(MAKE_DIRECTORY "${_pz_home}")
-        phosphor_append_test_environment(${_pz_test} "HOME=${_pz_home}")
-    endforeach()
-endfunction()
-
 # Call after phosphor_apply_directory_test_isolation(), as the last line of a
 # tests CMakeLists.txt.
 function(plasmazones_finish_test_directory)
@@ -85,9 +68,6 @@ function(plasmazones_finish_test_directory)
     foreach(_pz_test IN LISTS _pz_tests)
         phosphor_append_test_environment(${_pz_test} "PHOSPHOR_DISABLE_SHADER_DISK_CACHE=1")
     endforeach()
-    if(_pz_tests)
-        plasmazones_give_tests_own_home(${_pz_tests})
-    endif()
     # The app directory name, in every test executable of the folder, also in
     # a test that reaches plasmazones_core only through another library.
     get_property(_pz_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
@@ -100,61 +80,15 @@ function(plasmazones_finish_test_directory)
     set_property(GLOBAL APPEND PROPERTY PLASMAZONES_TEST_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}")
 endfunction()
 
-# Stops the configure when a test of this tree runs without the isolation:
-# every test target needs the private-bus launcher (when dbus-run-session and
-# CMake 3.29 are present), and every test the per-test XDG sandbox and a HOME
-# of its own (plasmazones_finish_test_directory). It walks
-# every directory of this tree, so a tests folder that forgets the isolation
-# fails here too. Call it last in the root CMakeLists.txt.
+# Stops the configure when a test of this tree runs without the isolation of
+# phosphor_apply_test_isolation(): the private-bus launcher, the per-test XDG
+# sandbox and a HOME of its own. phosphor_check_test_isolation() walks every
+# directory of this tree, so a tests folder that forgets the isolation fails
+# here too. Call it last in the root CMakeLists.txt.
 function(plasmazones_check_test_isolation)
-    # Tests that are not Qt Test targets: ECM's AppStream check, the
-    # shader_validate_* gates, which set their XDG sandbox by hand and never
-    # touch D-Bus, and test_ts_update, a Python test that writes only to its
-    # own temporary directory.
-    set(_pz_no_launcher appstreamtest shader_validate_bundled shader_validate_animations
-                        shader_validate_surface shader_validate_pointer test_ts_update)
-    set(_pz_dirs "${PROJECT_SOURCE_DIR}")
-    set(_pz_bad "")
-    while(_pz_dirs)
-        list(POP_FRONT _pz_dirs _pz_dir)
-        get_property(_pz_subdirs DIRECTORY "${_pz_dir}" PROPERTY SUBDIRECTORIES)
-        foreach(_pz_sub IN LISTS _pz_subdirs)
-            # Only this repository: not the CPM trees of the libraries.
-            string(FIND "${_pz_sub}" "${PROJECT_SOURCE_DIR}/.cache/" _pz_in_cache)
-            cmake_path(IS_PREFIX PROJECT_SOURCE_DIR "${_pz_sub}" _pz_ours)
-            if(_pz_ours AND _pz_in_cache EQUAL -1)
-                list(APPEND _pz_dirs "${_pz_sub}")
-            endif()
-        endforeach()
-        get_property(_pz_tests DIRECTORY "${_pz_dir}" PROPERTY TESTS)
-        foreach(_pz_test IN LISTS _pz_tests)
-            if(_pz_test IN_LIST _pz_no_launcher)
-                continue()
-            endif()
-            get_property(_pz_env TEST ${_pz_test} DIRECTORY "${_pz_dir}" PROPERTY ENVIRONMENT)
-            if(NOT _pz_env MATCHES "XDG_CONFIG_HOME=")
-                list(APPEND _pz_bad "${_pz_test} (no XDG sandbox)")
-                continue()
-            endif()
-            if(NOT _pz_env MATCHES "(^|;)HOME=")
-                list(APPEND _pz_bad "${_pz_test} (no HOME of its own)")
-                continue()
-            endif()
-            if(_phosphor_dbus_run_session AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
-                if(NOT TARGET ${_pz_test})
-                    list(APPEND _pz_bad "${_pz_test} (no target of that name)")
-                    continue()
-                endif()
-                get_target_property(_pz_launcher ${_pz_test} TEST_LAUNCHER)
-                if(NOT _pz_launcher)
-                    list(APPEND _pz_bad "${_pz_test} (no TEST_LAUNCHER)")
-                endif()
-            endif()
-        endforeach()
-    endwhile()
-    if(_pz_bad)
-        list(JOIN _pz_bad "\n  " _pz_list)
-        message(FATAL_ERROR "These tests run without the test isolation. Register each test above "
-                            "phosphor_apply_directory_test_isolation() in its tests CMakeLists.txt:\n  ${_pz_list}")
-    endif()
+    # Tests that are not Qt Test targets: the shader_validate_* gates, which
+    # set their XDG sandbox by hand and never touch D-Bus, and test_ts_update,
+    # a Python test that writes only to its own temporary directory.
+    phosphor_check_test_isolation(EXCLUDE shader_validate_bundled shader_validate_animations
+                                          shader_validate_surface shader_validate_pointer test_ts_update)
 endfunction()
