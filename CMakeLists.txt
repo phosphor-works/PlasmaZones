@@ -159,15 +159,6 @@ endif()
 if(NOT TARGET Qt6::ShaderToolsPrivate)
     find_package(Qt6ShaderToolsPrivate CONFIG REQUIRED)
 endif()
-# QuickPrivate is required by phosphor-animation's QML module - must be
-# discovered at top-level so the IMPORTED target is global and visible to
-# every consumer of `PhosphorAnimation::PhosphorAnimation`. Without this,
-# Qt's static-QML-plugin dependency walker emits "QuickPrivate target is
-# mentioned as a dependency ... but not declared" when collecting
-# transitive deps for the executables that link static QML plugins.
-if(NOT TARGET Qt6::QuickPrivate)
-    find_package(Qt6QuickPrivate CONFIG REQUIRED)
-endif()
 
 
 # Make the Qt6 string-literal rule real. Without this, `const char*` converts
