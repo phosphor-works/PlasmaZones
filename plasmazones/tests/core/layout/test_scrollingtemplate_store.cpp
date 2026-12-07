@@ -61,15 +61,17 @@ private Q_SLOTS:
         // ($HOME/.qttest/...), so the store's user-directory writes never
         // touch a real profile. This is Qt's sandbox, not the ctest harness's
         // XDG one: it moves the writable locations only, and it does so
-        // regardless of how XDG_* is set in the environment.
+        // regardless of how XDG_* is set in the environment. Under ctest, HOME
+        // is a directory of this test alone (plasmazones_finish_test_directory),
+        // so a parallel test that uses the test mode cannot delete these files.
         QStandardPaths::setTestModeEnabled(true);
     }
 
     void init()
     {
-        // Fresh user template directory per test: test mode pins the
-        // writable GenericDataLocation under $HOME/.qttest, so wiping the
-        // subdirectory is enough for isolation.
+        // Fresh user template directory for each test function: test mode
+        // pins the writable GenericDataLocation under $HOME/.qttest, so
+        // wiping the subdirectory isolates the functions of this process.
         QDir(userTemplateDir()).removeRecursively();
     }
 

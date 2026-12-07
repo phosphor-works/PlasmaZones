@@ -50,6 +50,23 @@ macro(plasmazones_test_directory)
     add_compile_definitions("P_ENGINE_DATA_DIR=\"${PHOSPHOR_ENGINE_LIBS_DATA_DIR}\"")
 endmacro()
 
+# Gives each test that it names a HOME of its own, in the build tree.
+# QStandardPaths::setTestModeEnabled(true) ignores XDG_*_HOME and writes to
+# $HOME/.qttest, so without this every test that uses the test mode shares the
+# user's real ~/.qttest. In a parallel ctest run, one test then deletes the files
+# of another: the init() of test_adopt_previous_locations removes
+# .qttest/share/phosphor-works while test_scrollingtemplate_store saves into it.
+# The directory exists before the test starts, because QDir::homePath() does
+# not create it. plasmazones_finish_test_directory() calls it for each test of
+# its folder. A folder that applies the isolation by hand calls it itself.
+function(plasmazones_give_tests_own_home)
+    foreach(_pz_test IN LISTS ARGN)
+        set(_pz_home "${CMAKE_BINARY_DIR}/test-home/${_pz_test}")
+        file(MAKE_DIRECTORY "${_pz_home}")
+        phosphor_append_test_environment(${_pz_test} "HOME=${_pz_home}")
+    endforeach()
+endfunction()
+
 # Call after phosphor_apply_directory_test_isolation(), as the last line of a
 # tests CMakeLists.txt.
 function(plasmazones_finish_test_directory)
@@ -68,6 +85,9 @@ function(plasmazones_finish_test_directory)
     foreach(_pz_test IN LISTS _pz_tests)
         phosphor_append_test_environment(${_pz_test} "PHOSPHOR_DISABLE_SHADER_DISK_CACHE=1")
     endforeach()
+    if(_pz_tests)
+        plasmazones_give_tests_own_home(${_pz_tests})
+    endif()
     # The app directory name, in every test executable of the folder, also in
     # a test that reaches plasmazones_core only through another library.
     get_property(_pz_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
@@ -82,7 +102,8 @@ endfunction()
 
 # Stops the configure when a test of this tree runs without the isolation:
 # every test target needs the private-bus launcher (when dbus-run-session and
-# CMake 3.29 are present) and every test the per-test XDG sandbox. It walks
+# CMake 3.29 are present), and every test the per-test XDG sandbox and a HOME
+# of its own (plasmazones_finish_test_directory). It walks
 # every directory of this tree, so a tests folder that forgets the isolation
 # fails here too. Call it last in the root CMakeLists.txt.
 function(plasmazones_check_test_isolation)
@@ -113,6 +134,10 @@ function(plasmazones_check_test_isolation)
             get_property(_pz_env TEST ${_pz_test} DIRECTORY "${_pz_dir}" PROPERTY ENVIRONMENT)
             if(NOT _pz_env MATCHES "XDG_CONFIG_HOME=")
                 list(APPEND _pz_bad "${_pz_test} (no XDG sandbox)")
+                continue()
+            endif()
+            if(NOT _pz_env MATCHES "(^|;)HOME=")
+                list(APPEND _pz_bad "${_pz_test} (no HOME of its own)")
                 continue()
             endif()
             if(_phosphor_dbus_run_session AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
