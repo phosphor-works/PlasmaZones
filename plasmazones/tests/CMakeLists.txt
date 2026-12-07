@@ -1376,6 +1376,15 @@ add_executable(test_shared_module_load ui/test_shared_module_load.cpp)
 target_link_libraries(test_shared_module_load PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick PhosphorComponentsQmlplugin PhosphorAnimation::PhosphorAnimation PhosphorAnimationQmlplugin PhosphorZoneRendering::PhosphorZoneRenderingQml PhosphorZoneRenderingQmlplugin PhosphorSurfaceQuick::PhosphorSurfaceQuickQml PhosphorSurfaceQuickQmlplugin)
 add_test(NAME test_shared_module_load COMMAND test_shared_module_load)
 
+# A zone highlight change animates in place: the daemon re-stamps each overlay
+# slot's zone list on every highlight change, and the zone delegates must
+# survive that write or their Behavior animations never run. Loads the overlay
+# QML from the resources of the linked PhosphorEngineRuntime (through
+# plasmazones_core), the copy that the daemon loads.
+add_executable(test_zone_overlay_highlight_motion ui/zones/test_zone_overlay_highlight_motion.cpp)
+target_link_libraries(test_zone_overlay_highlight_motion PRIVATE Qt6::Test Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick plasmazones_core PhosphorComponentsQmlplugin PhosphorAnimation::PhosphorAnimation PhosphorAnimationQmlplugin PhosphorZoneRendering::PhosphorZoneRenderingQml PhosphorZoneRenderingQmlplugin)
+add_test(NAME test_zone_overlay_highlight_motion COMMAND test_zone_overlay_highlight_motion)
+
 # Pins the C++/QML contract the zone selector's cursor hit test depends on:
 # zone delegates discoverable by objectName, exposing their model index, with
 # rendered geometry that tracks LayoutCard's aspect-ratio letterboxing. All of
