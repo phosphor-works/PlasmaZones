@@ -2190,11 +2190,10 @@
 <context>
     <name>ZoneOverlayContent</name>
     <message>
-        <location filename="../src/ui/ZoneOverlayContent.qml" line="87"/>
-        <source>PlasmaZones Overlay Active
-(No zones defined)</source>
-        <translation>PlasmaZones-overlay actief
-(Geen zones gedefinieerd)</translation>
+        <location filename="phosphor-engine-libs/libs/phosphor-engine-runtime/qml/overlay/ZoneOverlayContent.qml" line="87"/>
+        <source>Zone overlay active
+(no zones defined)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

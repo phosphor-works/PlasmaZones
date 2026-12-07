@@ -160,27 +160,15 @@
         <translation>მოწყობილობა</translation>
     </message>
     <message>
-        <location filename="../../../build/settings/plasmazones_settings_module_plasmazones_module/module_strings.cpp" line="56"/>
-        <source>Rendering backend</source>
-        <extracomment>control module metadata: title of search entry &quot;extension rendering#renderingBackend&quot;</extracomment>
-        <translation>რენდერინგის უკანაბოლო</translation>
-    </message>
-    <message>
-        <location filename="../../../build/settings/plasmazones_settings_module_plasmazones_module/module_strings.cpp" line="58"/>
-        <source>opengl</source>
-        <extracomment>control module metadata: a search keyword of search entry &quot;extension rendering#renderingBackend&quot;</extracomment>
-        <translation>opengl</translation>
-    </message>
-    <message>
         <location filename="../../../build/settings/plasmazones_settings_module_plasmazones_module/module_strings.cpp" line="60"/>
         <source>vulkan</source>
-        <extracomment>control module metadata: a search keyword of search entry &quot;extension rendering#renderingBackend&quot;</extracomment>
+        <extracomment>control module metadata: a search keyword of search entry &quot;extension rendering#gpuDevice&quot;</extracomment>
         <translation>vulkan</translation>
     </message>
     <message>
         <location filename="../../../build/settings/plasmazones_settings_module_plasmazones_module/module_strings.cpp" line="62"/>
         <source>graphics</source>
-        <extracomment>control module metadata: a search keyword of search entry &quot;extension rendering#renderingBackend&quot;</extracomment>
+        <extracomment>control module metadata: a search keyword of search entry &quot;extension rendering#gpuDevice&quot;</extracomment>
         <translation>გრაფიკა</translation>
     </message>
     <message>
@@ -302,12 +290,6 @@
         <translation>რენდერინგის მოწყობილობა</translation>
     </message>
     <message>
-        <location filename=".qml-stubs/settings/qml/RenderingCard.qml.cpp" line="70"/>
-        <location filename=".qml-stubs/settings/qml/RenderingCard.qml.cpp" line="76"/>
-        <source>Rendering backend</source>
-        <translation>რენდერინგის უკანაბოლო</translation>
-    </message>
-    <message>
         <location filename=".qml-stubs/settings/qml/pages/animations/AnimationsShellPage.qml.cpp" line="30"/>
         <source>Applet Popup Shown</source>
         <translation>აპლეტის ამომხტომი ნაჩვენებია</translation>
@@ -321,11 +303,6 @@
         <location filename=".qml-stubs/settings/qml/RenderingCard.qml.cpp" line="35"/>
         <source>GPU that draws the zone overlays and on-screen displays. Automatic lets the graphics driver decide. KWin composites window contents, so those are unaffected.</source>
         <translation>GPU, რომელიც ზონების გადადებებსა და ეკრანულ შეტყობინებებს ხატავს. ავტომატურის დროს გადაწყვეტილებას გრაფიკული დრაივერი იღებს. ფანჯრების შიგთავსს KWin ამუშავებს, ამიტომ მათზე ეს არ მოქმედებს.</translation>
-    </message>
-    <message>
-        <location filename=".qml-stubs/settings/qml/RenderingCard.qml.cpp" line="71"/>
-        <source>Graphics API used for overlay rendering</source>
-        <translation>გრაფიკული API, რომელიც გამოიყენება გადადების რენდერისთვის</translation>
     </message>
     <message>
         <location filename=".qml-stubs/settings/qml/RenderingCard.qml.cpp" line="103"/>
@@ -401,14 +378,6 @@
         <source>All matches</source>
         <comment>@title the reading pane is showing search results</comment>
         <translation>ყველა დამთხვევა</translation>
-    </message>
-    <message numerus="yes">
-        <location filename=".qml-stubs/settings/qml/WhatsNewPage.qml.cpp" line="292"/>
-        <source>%n highlight</source>
-        <translation>
-            <numerusform>%n ჩანაწერი</numerusform>
-            <numerusform>%n ჩანაწერი</numerusform>
-        </translation>
     </message>
     <message>
         <location filename=".qml-stubs/settings/qml/WhatsNewPage.qml.cpp" line="308"/>
@@ -595,6 +564,26 @@
     <message>
         <location filename=".qml-stubs/settings/qml/pages/workspaces/KWinPerOutputConsentMessage.qml.cpp" line="27"/>
         <source>Turn On KWin Setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename=".qml-stubs/settings/qml/WhatsNewPage.qml.cpp" line="362"/>
+        <source>%n match</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename=".qml-stubs/settings/qml/WhatsNewPage.qml.cpp" line="564"/>
+        <source>Announcement</source>
+        <comment>@info:whatsthis accessible name of a release announcement with no title</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename=".qml-stubs/settings/qml/WhatsNewPage.qml.cpp" line="564"/>
+        <source>Release note</source>
+        <comment>@info:whatsthis accessible name of a release note with no title</comment>
         <translation type="unfinished"></translation>
     </message>
 </context>

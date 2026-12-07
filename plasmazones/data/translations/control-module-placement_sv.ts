@@ -112,18 +112,6 @@
         <translation>rendering</translation>
     </message>
     <message>
-        <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="40"/>
-        <source>backend</source>
-        <extracomment>control module metadata: a search keyword of page &quot;general&quot;</extracomment>
-        <translation>bakände</translation>
-    </message>
-    <message>
-        <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="42"/>
-        <source>opengl</source>
-        <extracomment>control module metadata: a search keyword of page &quot;general&quot;</extracomment>
-        <translation>opengl</translation>
-    </message>
-    <message>
         <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="44"/>
         <source>vulkan</source>
         <extracomment>control module metadata: a search keyword of page &quot;general&quot;</extracomment>
@@ -18741,11 +18729,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename=".qml-stubs/settings/qml/GeneralPage.qml.cpp" line="480"/>
-        <source>Remember saves a layout that you select with a shortcut or the layout picker. This session only keeps it until you log out. A layout that you assign on these pages is always saved.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename=".qml-stubs/settings/qml/GeneralPage.qml.cpp" line="488"/>
         <source>Remember</source>
         <translation type="unfinished"></translation>
@@ -18753,6 +18736,11 @@
     <message>
         <location filename=".qml-stubs/settings/qml/GeneralPage.qml.cpp" line="492"/>
         <source>This session only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename=".qml-stubs/settings/qml/GeneralPage.qml.cpp" line="480"/>
+        <source>Remember saves a layout that you select with a shortcut, the layout picker or the zone selector. It also saves a mode change from the mode toggle. This session only keeps these changes until you log out. A layout that you assign on these pages is always saved.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
