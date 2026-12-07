@@ -47,6 +47,9 @@ ISurfacePresentationHost::RenderBackend KWinSurfacePresentation::renderBackend()
         backend.vulkanInstance = qApp->property(PVulkanInstanceProperty).value<QVulkanInstance*>();
     }
     backend.vulkanApiVersion = PVulkanApiVersion;
+    // One device for every overlay window. main() chose the basic render loop
+    // that this needs.
+    backend.shareGraphicsDevice = true;
     // Zero-copy dma-buf thumbnail import needs these device extensions enabled
     // on the overlay windows' QRhi Vulkan device; without them
     // vkGetMemoryFdPropertiesKHR is unavailable and the import fails. Skipped

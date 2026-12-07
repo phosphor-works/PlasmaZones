@@ -117,6 +117,7 @@ constexpr const char* kDaemonPrivateEnvVars[] = {
     "MANGOHUD",
     "DISABLE_MANGOHUD",
     "QSG_USE_SIMPLE_ANIMATION_DRIVER",
+    "QSG_RENDER_LOOP",
     "QT_WAYLAND_SHELL_INTEGRATION",
 };
 
@@ -505,6 +506,16 @@ int main(int argc, char* argv[])
     // way to address exactly this multi-window stutter pattern. Must be
     // set before QGuiApplication is constructed.
     qputenv("QSG_USE_SIMPLE_ANIMATION_DRIVER", "1");
+
+    // Render every overlay window on the GUI thread, through one graphics
+    // device. The threaded render loop gives each QQuickWindow a QRhi of its
+    // own, and each holds its own device memory pools: about 96 MiB of VRAM
+    // and 32 MiB of GTT for each screen, idle (PlasmaZones#1393). One QRhi
+    // must stay on one thread, so the overlay host shares one device
+    // (KWinSurfacePresentation::renderBackend) only with the basic loop. Set
+    // unconditionally: an inherited value meant for other apps must not cost
+    // the daemon a device per screen.
+    qputenv("QSG_RENDER_LOOP", "basic");
 
     // Register our layer-shell QPA plugin before QGuiApplication
     PhosphorWayland::registerLayerShellPlugin();
