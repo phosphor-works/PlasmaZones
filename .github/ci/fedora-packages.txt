@@ -48,5 +48,10 @@ dbus-daemon
 xorg-x11-server-Xvfb
 mesa-dri-drivers
 mesa-libEGL
+# Software Vulkan (lavapipe) and the Khronos validation layer, for
+# test_shader_render_vulkan_validation, which renders the packs on Vulkan, the
+# daemon's only backend, and fails on a validation message.
+mesa-vulkan-drivers
+vulkan-validation-layers
 cava
 ffmpeg-free

@@ -55,6 +55,11 @@ vulkan-icd-loader
 # cmake/PlasmaZonesDependencies.cmake pins and puts it on those tests' PATH.
 xorg-server-xvfb
 mesa
+# Software Vulkan (lavapipe) and the Khronos validation layer, for
+# test_shader_render_vulkan_validation, which renders the packs on Vulkan, the
+# daemon's only backend, and fails on a validation message.
+vulkan-swrast
+vulkan-validation-layers
 cava
 ffmpeg
 
