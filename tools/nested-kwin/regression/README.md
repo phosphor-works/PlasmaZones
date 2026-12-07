@@ -98,6 +98,7 @@ daemon died or was replaced.
 |---|---|---|
 | f71-strip-counter-own-move | 2, XS | an X11 strip tile moved by `move_window_right` is never countered as an external move |
 | f105-split-keeps-desktop-zones | 1 | splitting a monitor into virtual screens re-files memberships; a two-desktop window keeps its zone on both through split and un-split |
+| f138-session-layout-switch | 1 | with "Layout switches: This session only", a `next_layout` switch is gone after a daemon restart; in Remember mode it stays |
 | f160-rule-after-daemon-move | 2, N | a monitor-scoped hide-title-bar rule applies right after a daemon move onto that monitor and lets go on the move back |
 | f161-move-to-screen-redesk | 2, N | with per-output desktops, a daemon move onto another monitor re-desks the window onto the desktop that monitor shows |
 | f310-overflow-float-half | 1, S | an overflow window floated back into vs:1 is announced there, counted on vs:1 only, keeps its free frame, and Meta+F tiles it on vs:1 |

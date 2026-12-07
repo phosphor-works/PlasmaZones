@@ -471,6 +471,32 @@ SettingsFlickable {
                         }
                     }
                 }
+
+                SettingsSeparator {}
+
+                SettingsRow {
+                    title: i18n("Layout switches")
+                    searchAnchor: "sessionOnlyLayoutSwitches"
+                    description: i18n("Remember saves a layout that you select with a shortcut or the layout picker. This session only keeps it until you log out. A layout that you assign on these pages is always saved.")
+
+                    WideComboBox {
+                        Accessible.name: i18n("Layout switches")
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            {
+                                "text": i18n("Remember"),
+                                "value": false
+                            },
+                            {
+                                "text": i18n("This session only"),
+                                "value": true
+                            }
+                        ]
+                        storedValue: appSettings.sessionOnlyLayoutSwitches
+                        onActivated: appSettings.sessionOnlyLayoutSwitches = currentValue
+                    }
+                }
             }
         }
 

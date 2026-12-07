@@ -329,6 +329,8 @@ const QList<PhosphorControl::ConfigEntry>& generalPageEntries()
             {QStringLiteral("audioInputSource"), audio, CD::inputSourceKey(), analysis},
             {QStringLiteral("suppressDefaultLayoutAssignment"), CD::snappingBehaviorWindowHandlingGroup(),
              CD::suppressDefaultLayoutAssignmentKey(), assignment},
+            {QStringLiteral("sessionOnlyLayoutSwitches"), CD::snappingBehaviorWindowHandlingGroup(),
+             CD::sessionOnlyLayoutSwitchesKey(), assignment},
             {QStringLiteral("osdOnLayoutSwitch"), effects, CD::osdOnLayoutSwitchKey(), osd},
             {QStringLiteral("osdOnDesktopSwitch"), effects, CD::osdOnDesktopSwitchKey(), osd},
             {QStringLiteral("navigationOsd"), effects, CD::navigationOsdKey(), osd},

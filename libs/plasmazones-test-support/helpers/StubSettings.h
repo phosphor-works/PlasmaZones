@@ -95,6 +95,18 @@ public:
         Q_EMIT suppressDefaultLayoutAssignmentChanged();
         Q_EMIT settingsChanged();
     }
+    bool sessionOnlyLayoutSwitches() const override
+    {
+        return m_sessionOnlyLayoutSwitches;
+    }
+    void setSessionOnlyLayoutSwitches(bool sessionOnly) override
+    {
+        if (m_sessionOnlyLayoutSwitches == sessionOnly)
+            return;
+        m_sessionOnlyLayoutSwitches = sessionOnly;
+        Q_EMIT sessionOnlyLayoutSwitchesChanged();
+        Q_EMIT settingsChanged();
+    }
 
     // IZoneActivationSettings
     bool snappingEnabled() const override
@@ -3065,6 +3077,7 @@ private:
     }
     QString m_defaultLayoutId;
     bool m_suppressDefaultLayoutAssignment = ConfigDefaults::suppressDefaultLayoutAssignment();
+    bool m_sessionOnlyLayoutSwitches = ConfigDefaults::sessionOnlyLayoutSwitches();
     bool m_snapAssistFeatureEnabled = ConfigDefaults::snapAssistFeatureEnabled();
     bool m_snapAssistEnabled = ConfigDefaults::snapAssistEnabled();
     bool m_autoAssignAllLayouts = ConfigDefaults::autoAssignAllLayouts();

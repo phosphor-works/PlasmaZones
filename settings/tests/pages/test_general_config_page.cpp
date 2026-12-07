@@ -77,6 +77,7 @@ private Q_SLOTS:
             {CD::shadersAudioGroup(), CD::inputMethodKey()},
             {CD::shadersAudioGroup(), CD::inputSourceKey()},
             {CD::snappingBehaviorWindowHandlingGroup(), CD::suppressDefaultLayoutAssignmentKey()},
+            {CD::snappingBehaviorWindowHandlingGroup(), CD::sessionOnlyLayoutSwitchesKey()},
             {CD::snappingEffectsGroup(), CD::osdOnLayoutSwitchKey()},
             {CD::snappingEffectsGroup(), CD::osdOnDesktopSwitchKey()},
             {CD::snappingEffectsGroup(), CD::navigationOsdKey()},
