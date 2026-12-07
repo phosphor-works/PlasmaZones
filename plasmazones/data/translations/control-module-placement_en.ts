@@ -270,7 +270,7 @@
     <message>
         <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="92"/>
         <source>shortcut</source>
-        <extracomment>control module metadata: a search keyword of page &quot;workspaces-named&quot;; a search keyword of page &quot;workspaces-shortcuts&quot;; a search keyword of page &quot;editor&quot;; a search keyword of page &quot;snapping-shortcuts&quot;; a search keyword of page &quot;tiling-shortcuts&quot;; a search keyword of page &quot;scrolling-shortcuts&quot;; a search keyword of search entry &quot;general#navigationOsd&quot;; a search keyword of search entry &quot;scrolling-window#scrollingColumnWidthStep&quot;; a search keyword of search entry &quot;scrolling-window#scrollingWindowHeightStep&quot;; a search keyword of search entry &quot;scrolling-simple#scrollingColumnWidthStep&quot;; a search keyword of search entry &quot;scrolling-simple#scrollingWindowHeightStep&quot;; a search keyword of search entry &quot;editor#editorDuplicateShortcut&quot;; a search keyword of search entry &quot;editor#editorSplitHorizontalShortcut&quot;; a search keyword of search entry &quot;editor#editorSplitVerticalShortcut&quot;; a search keyword of search entry &quot;editor#editorFillShortcut&quot;; a search keyword of search entry &quot;editor#editorResetShortcuts&quot;</extracomment>
+        <extracomment>control module metadata: a search keyword of page &quot;workspaces-named&quot;; a search keyword of page &quot;workspaces-shortcuts&quot;; a search keyword of page &quot;editor&quot;; a search keyword of page &quot;snapping-shortcuts&quot;; a search keyword of page &quot;tiling-shortcuts&quot;; a search keyword of page &quot;scrolling-shortcuts&quot;; a search keyword of search entry &quot;general#navigationOsd&quot;; a search keyword of search entry &quot;general#sessionOnlyLayoutSwitches&quot;; a search keyword of search entry &quot;scrolling-window#scrollingColumnWidthStep&quot;; a search keyword of search entry &quot;scrolling-window#scrollingWindowHeightStep&quot;; a search keyword of search entry &quot;scrolling-simple#scrollingColumnWidthStep&quot;; a search keyword of search entry &quot;scrolling-simple#scrollingWindowHeightStep&quot;; a search keyword of search entry &quot;editor#editorDuplicateShortcut&quot;; a search keyword of search entry &quot;editor#editorSplitHorizontalShortcut&quot;; a search keyword of search entry &quot;editor#editorSplitVerticalShortcut&quot;; a search keyword of search entry &quot;editor#editorFillShortcut&quot;; a search keyword of search entry &quot;editor#editorResetShortcuts&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -552,7 +552,7 @@
     <message>
         <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="186"/>
         <source>picker</source>
-        <extracomment>control module metadata: a search keyword of page &quot;snapping-zoneselector&quot;; a search keyword of page &quot;scrolling-zoneselector&quot;; a search keyword of search entry &quot;snapping-window-behavior#alwaysShowAfterSnapping&quot;; a search keyword of search entry &quot;snapping-simple#simpleSnapAssist&quot;; a search keyword of search entry &quot;snapping-zoneselector#zoneSelectorEnabled&quot;; a search keyword of search entry &quot;scrolling-zoneselector#scrollingZoneSelectorEnabled&quot;</extracomment>
+        <extracomment>control module metadata: a search keyword of page &quot;snapping-zoneselector&quot;; a search keyword of page &quot;scrolling-zoneselector&quot;; a search keyword of search entry &quot;general#sessionOnlyLayoutSwitches&quot;; a search keyword of search entry &quot;snapping-window-behavior#alwaysShowAfterSnapping&quot;; a search keyword of search entry &quot;snapping-simple#simpleSnapAssist&quot;; a search keyword of search entry &quot;snapping-zoneselector#zoneSelectorEnabled&quot;; a search keyword of search entry &quot;scrolling-zoneselector#scrollingZoneSelectorEnabled&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2604,7 +2604,7 @@
     <message>
         <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="870"/>
         <source>login</source>
-        <extracomment>control module metadata: a search keyword of search entry &quot;snapping-window-behavior#restoreWindowsToPreviousZone&quot;; a search keyword of search entry &quot;scrolling-window#scrollingRestoreStripsOnLogin&quot;; a search keyword of search entry &quot;scrolling-simple#scrollingRestoreStripsOnLogin&quot;</extracomment>
+        <extracomment>control module metadata: a search keyword of search entry &quot;general#sessionOnlyLayoutSwitches&quot;; a search keyword of search entry &quot;snapping-window-behavior#restoreWindowsToPreviousZone&quot;; a search keyword of search entry &quot;scrolling-window#scrollingRestoreStripsOnLogin&quot;; a search keyword of search entry &quot;scrolling-simple#scrollingRestoreStripsOnLogin&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2910,7 +2910,7 @@
     <message>
         <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="972"/>
         <source>cycle</source>
-        <extracomment>control module metadata: a search keyword of search entry &quot;scrolling-columns#presetColumnWidths&quot;; a search keyword of search entry &quot;scrolling-columns#presetWindowHeights&quot;</extracomment>
+        <extracomment>control module metadata: a search keyword of search entry &quot;general#sessionOnlyLayoutSwitches&quot;; a search keyword of search entry &quot;scrolling-columns#presetColumnWidths&quot;; a search keyword of search entry &quot;scrolling-columns#presetWindowHeights&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3312,7 +3312,7 @@
     <message>
         <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="1106"/>
         <source>session</source>
-        <extracomment>control module metadata: a search keyword of search entry &quot;scrolling-window#scrollingRestoreStripsOnLogin&quot;</extracomment>
+        <extracomment>control module metadata: a search keyword of search entry &quot;general#sessionOnlyLayoutSwitches&quot;; a search keyword of search entry &quot;scrolling-window#scrollingRestoreStripsOnLogin&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4351,6 +4351,30 @@
         <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="1452"/>
         <source>canvas</source>
         <extracomment>control module metadata: a search keyword of search entry &quot;editor#editorBackgroundOpacity&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="590"/>
+        <source>Layout switches</source>
+        <extracomment>control module metadata: title of search entry &quot;general#sessionOnlyLayoutSwitches&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="592"/>
+        <source>remember</source>
+        <extracomment>control module metadata: a search keyword of search entry &quot;general#sessionOnlyLayoutSwitches&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="596"/>
+        <source>quick layout</source>
+        <extracomment>control module metadata: a search keyword of search entry &quot;general#sessionOnlyLayoutSwitches&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../build/settings/plasmazones_settings_module_placement_module/module_strings.cpp" line="602"/>
+        <source>temporary</source>
+        <extracomment>control module metadata: a search keyword of search entry &quot;general#sessionOnlyLayoutSwitches&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -18710,6 +18734,27 @@
     <message>
         <location filename=".qml-stubs/settings/qml/pages/workspaces/WorkspacesShortcutsPage.qml.cpp" line="411"/>
         <source>Shortcut that switches to the workspace at position %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename=".qml-stubs/settings/qml/GeneralPage.qml.cpp" line="478"/>
+        <location filename=".qml-stubs/settings/qml/GeneralPage.qml.cpp" line="483"/>
+        <source>Layout switches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename=".qml-stubs/settings/qml/GeneralPage.qml.cpp" line="480"/>
+        <source>Remember saves a layout that you select with a shortcut or the layout picker. This session only keeps it until you log out. A layout that you assign on these pages is always saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename=".qml-stubs/settings/qml/GeneralPage.qml.cpp" line="488"/>
+        <source>Remember</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename=".qml-stubs/settings/qml/GeneralPage.qml.cpp" line="492"/>
+        <source>This session only</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

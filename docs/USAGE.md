@@ -46,10 +46,10 @@ editor. See **[Keyboard shortcuts](https://phosphor-works.org/plasmazones/shortc
 On KDE, you can change all bindings in **System Settings → Shortcuts → PlasmaZones**. The PlasmaZones settings app
 changes only the shortcuts of the layout editor.
 
-A layout that you select with a shortcut or the layout picker is saved as the assignment of that screen. To keep it
-for the current session only, set **Settings → General → Layout switches** to **This session only**. At the next
-login, each screen then uses its saved assignment or the default layout. A layout that you assign in the settings app
-is always saved.
+A layout that you select with a shortcut, the layout picker or the zone selector is saved as the assignment of that
+screen. A mode change with the mode toggle is saved too. To keep these changes for the current session only, set
+**Settings → General → Layout switches** to **This session only**. At the next login, each screen then uses its saved
+assignment or the default layout. A layout that you assign in the settings app is always saved.
 
 ## Configuration
 
