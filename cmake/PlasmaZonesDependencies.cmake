@@ -82,10 +82,10 @@ set(PLASMAZONES_DEP_phosphor-engine-libs_SHA256 "179be805831e594e24dd2bdbc2a8906
 # badges and the shader parameter editor with, and its catalog. Added as a
 # subproject after phosphor-libs, so it builds on this tree's phosphor-libs. A
 # commit, so VERSION is the commit hash.
-set(PLASMAZONES_DEP_phosphor-components_VERSION "993d55d3da2c247be06fba098b4091f2c252d538")
-set(PLASMAZONES_DEP_phosphor-components_URL "https://github.com/phosphor-works/phosphor-components/archive/993d55d3da2c247be06fba098b4091f2c252d538.tar.gz")
-set(PLASMAZONES_DEP_phosphor-components_FILE "phosphor-components-993d55d3da2c247be06fba098b4091f2c252d538.tar.gz")
-set(PLASMAZONES_DEP_phosphor-components_SHA256 "add1ceccd634d9f0ca97381647d985107c56ff8d9e9c83003442335693309ba4")
+set(PLASMAZONES_DEP_phosphor-components_VERSION "8d7b31083b193406daecbbb450e4a78134c32345")
+set(PLASMAZONES_DEP_phosphor-components_URL "https://github.com/phosphor-works/phosphor-components/archive/8d7b31083b193406daecbbb450e4a78134c32345.tar.gz")
+set(PLASMAZONES_DEP_phosphor-components_FILE "phosphor-components-8d7b31083b193406daecbbb450e4a78134c32345.tar.gz")
+set(PLASMAZONES_DEP_phosphor-components_SHA256 "3a8c8839946b424764185f1d3ab4065cb8bb88c14586d0db09d2497dc15d4e95")
 
 # The suite's branding release (CC-BY-SA-4.0, phosphor-works/branding): the app
 # icons, installed from it with its cmake/PhosphorBranding.cmake. No app keeps
