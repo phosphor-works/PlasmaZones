@@ -101,6 +101,7 @@ daemon died or was replaced.
 | f138-session-layout-switch | 1 | with "Layout switches: This session only", a `next_layout` switch is gone after a daemon restart; in Remember mode it stays |
 | f138-session-mode-toggle | 1 | with "Layout switches: This session only", a `toggle_autotile` mode change is gone after a daemon restart; in Remember mode it stays |
 | f138-session-selector-drop | 1, F | with "Layout switches: This session only", a layout picked by a drop on the drag zone selector is gone after a daemon restart; in Remember mode it stays |
+| f138-desktop-getters-activity | 1 | `getModeForScreenDesktop` and `getLayoutForScreenDesktop` report a mode toggle on the current activity, saved and for the session only |
 | f160-rule-after-daemon-move | 2, N | a monitor-scoped hide-title-bar rule applies right after a daemon move onto that monitor and lets go on the move back |
 | f161-move-to-screen-redesk | 2, N | with per-output desktops, a daemon move onto another monitor re-desks the window onto the desktop that monitor shows |
 | f310-overflow-float-half | 1, S | an overflow window floated back into vs:1 is announced there, counted on vs:1 only, keeps its free frame, and Meta+F tiles it on vs:1 |

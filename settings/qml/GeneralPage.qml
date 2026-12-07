@@ -477,7 +477,7 @@ SettingsFlickable {
                 SettingsRow {
                     title: i18n("Layout switches")
                     searchAnchor: "sessionOnlyLayoutSwitches"
-                    description: i18n("Remember saves a layout that you select with a shortcut or the layout picker. This session only keeps it until you log out. A layout that you assign on these pages is always saved.")
+                    description: i18n("Remember saves a layout that you select with a shortcut, the layout picker or the zone selector. It also saves a mode change from the mode toggle. This session only keeps these changes until you log out. A layout that you assign on these pages is always saved.")
 
                     WideComboBox {
                         Accessible.name: i18n("Layout switches")

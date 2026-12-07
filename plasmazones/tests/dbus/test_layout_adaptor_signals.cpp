@@ -697,6 +697,49 @@ private Q_SLOTS:
         QCOMPARE(m_layoutManager->activeLayout(), first);
     }
 
+    // The per-desktop getters resolve under the current activity. An
+    // assignment saved on the current activity, and a session switch there,
+    // are what the screen shows on that desktop, so the getters report them.
+    // They used to resolve under the empty activity and missed both.
+    void testDesktopGetters_readTheCurrentActivity()
+    {
+        const QString screen = QStringLiteral("DP-1");
+        const QString activity = QStringLiteral("act-1");
+        m_layoutManager->setCurrentActivity(activity);
+        // A saved rule of the activity: the entry setAssignmentEntry stores.
+        // The bus verb itself also checks the algorithm against a registry,
+        // which this fixture does not have.
+        PhosphorZones::AssignmentEntry entry;
+        entry.mode = PhosphorZones::AssignmentEntry::Autotile;
+        entry.snappingLayout = m_layoutId;
+        entry.tilingAlgorithm = QStringLiteral("dwindle");
+        m_layoutManager->setAssignmentEntryDirect(screen, 1, activity, entry);
+
+        QCOMPARE(m_adaptor->getModeForScreenDesktop(screen, 1),
+                 static_cast<int>(PhosphorZones::AssignmentEntry::Autotile));
+        QCOMPARE(m_adaptor->getTilingAlgorithmForScreenDesktop(screen, 1), QStringLiteral("dwindle"));
+        QCOMPARE(m_adaptor->getSnappingLayoutForScreenDesktop(screen, 1), m_layoutId);
+        QCOMPARE(m_adaptor->getLayoutForScreenDesktop(screen, 1), QStringLiteral("autotile:dwindle"));
+    }
+
+    void testDesktopGetters_readASessionSwitchOnTheCurrentActivity()
+    {
+        const QString screen = QStringLiteral("DP-1");
+        const QString activity = QStringLiteral("act-1");
+        m_layoutManager->setCurrentActivity(activity);
+        m_layoutManager->setSessionOnlyLayoutSwitchProvider([]() {
+            return true;
+        });
+        {
+            const PhosphorZones::LayoutRegistry::LayoutSwitchScope layoutSwitch(m_layoutManager);
+            m_layoutManager->assignLayoutById(screen, 1, activity, QStringLiteral("autotile:dwindle"));
+        }
+        QVERIFY(!m_adaptor->hasExplicitAssignmentForScreenDesktop(screen, 1));
+        QCOMPARE(m_adaptor->getModeForScreenDesktop(screen, 1),
+                 static_cast<int>(PhosphorZones::AssignmentEntry::Autotile));
+        QCOMPARE(m_adaptor->getLayoutForScreenDesktop(screen, 1), QStringLiteral("autotile:dwindle"));
+    }
+
 private:
     std::unique_ptr<IsolatedConfigGuard> m_guard;
     QObject* m_parent = nullptr;
