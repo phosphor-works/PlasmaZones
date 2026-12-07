@@ -294,6 +294,43 @@ pid_t recordedIncumbentPid()
 // unit file.
 constexpr int kExitSessionNotServed = 69;
 
+// The exit status when this machine has no usable Vulkan. The daemon renders
+// through Vulkan only. It is EX_UNAVAILABLE, the value of
+// kExitSessionNotServed, so plasmazones.service does not restart the daemon
+// for it either: a restart cannot install a driver, and a driver upgrade that
+// needs a reboot stays broken until the reboot.
+constexpr int kExitVulkanUnavailable = kExitSessionNotServed;
+
+// Tell the user, through a desktop notification, that the daemon stopped
+// because Vulkan is not available, as Daemon::emitBridgeMissingWarning does
+// for a missing KWin effect. The call blocks for at most two seconds, because
+// the process exits right after it and an asynchronous call could be lost. A
+// missing notification server only makes the call fail.
+void notifyVulkanUnavailable(PlasmaZones::VulkanUnavailable reason)
+{
+    const QString body = reason == PlasmaZones::VulkanUnavailable::NoInstance
+        ? PhosphorI18n::tr(
+              "PlasmaZones needs Vulkan to draw its overlays. Install the Vulkan loader and the Vulkan "
+              "driver for your GPU, then log in again.")
+        : PhosphorI18n::tr(
+              "PlasmaZones needs Vulkan to draw its overlays, but the Vulkan driver found no usable "
+              "GPU. Install the Vulkan driver for your GPU. After a driver upgrade, restart the "
+              "computer.");
+    QDBusMessage notify = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"),
+        QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+    notify << QStringLiteral("PlasmaZones") // app_name
+           << 0u // replaces_id
+           << QStringLiteral("org.phosphor_works.PlasmaZones") // app_icon
+           << PhosphorI18n::tr("PlasmaZones cannot start") // summary
+           << body // body
+           << QStringList() // actions
+           << QVariantMap() // hints
+           << -1; // timeout (server default)
+    constexpr int NotifyTimeoutMs = 2000;
+    QDBusConnection::sessionBus().call(notify, QDBus::Block, NotifyTimeoutMs);
+}
+
 // What the session bus said about org.kde.KWin. Unknown is kept apart from
 // Absent because the two need opposite exits: Absent is a session this daemon
 // does not serve (kExitSessionNotServed, nothing for systemd to retry), Unknown is a bus that
@@ -479,30 +516,25 @@ int main(int argc, char* argv[])
 
     // vulkanInstance is declared BEFORE app so C++ destruction order guarantees
     // it outlives QGuiApplication (and all QQuickWindows that reference it).
-    // It is created further down, with the rendering backend, once
-    // config.json has been migrated (see the block after ensureJsonConfig()).
-#if QT_CONFIG(vulkan)
+    // It is created further down, once config.json has been migrated (see the
+    // block after ensureJsonConfig()).
     QVulkanInstance vulkanInstance;
-#endif
-    // The GPU pin, read from disk before the migration below has run. GL
-    // device choice happens when Mesa opens the DRI screen during platform
-    // init, so DRI_PRIME must be exported before the app object, which is
+    // The GPU pin, read from disk before the migration below has run. The
+    // driver loaders read their device variables when the platform plugin
+    // opens them, so they must be exported before the app object, which is
     // before the migration can run. Reading early is safe for this key:
     // Rendering.Gpu postdates the v1 schema, and no migration step renames or
     // moves it, so every config that has it already holds it at its current
-    // place. Applied on the Vulkan path too: it only steers the GL loader, and
-    // covers the case where Vulkan falls back to OpenGL. The backend is NOT
-    // read here: see the block after ensureJsonConfig().
+    // place.
     const QString gpuDevice = PlasmaZones::HostSettings::readRenderingConfigFromDisk().gpuDevice;
-    PlasmaZones::applyOpenGlGpuPreference(gpuDevice);
+    PlasmaZones::applyGpuPreferenceEnvironment(gpuDevice);
 
     QGuiApplication app(argc, argv);
 
     // Publish the daemon-private variables changed above, so the daemon's
     // spawn sites (PlasmaZonesApps) can undo them for a child through
     // childProcessEnvironment(). The GPU-preference variables are published
-    // with the rendering backend below, after the Vulkan instance has
-    // exported its own.
+    // below, after the Vulkan instance has exported its own.
     app.setProperty(PlasmaZones::PDaemonEnvIntroducedVarsProperty, privateEnvChanges.introduced);
     app.setProperty(PlasmaZones::PDaemonEnvInheritedVarsProperty, privateEnvChanges.inherited);
 
@@ -848,67 +880,28 @@ int main(int argc, char* argv[])
             << "which may mean defaults for settings the old config held";
     }
 
-    // Read the rendering backend and probe for the Vulkan loader library.
-    // Here, after ensureJsonConfig() and not before QGuiApplication with the
-    // GPU pin, because the key has moved: a v1 config.json holds it as
-    // Rendering.RenderingBackend, which migrateV1ToV2 renames to
-    // Rendering.Backend, so a read ahead of the migration missed it on the
-    // start that migrates and ran that session on the default backend. This
-    // is still early enough: probeAndSetGraphicsApi() calls
-    // QQuickWindow::setGraphicsApi(), which Qt requires before the first
-    // QQuickWindow is constructed, not before the app object, and the first
-    // one is built by the Daemon below. The instance is created right after,
-    // by createAndRegisterVulkanInstance(), which falls back to OpenGL the
-    // same way when it fails. Both now run with the bus name already held, so
-    // a Vulkan driver that hangs device enumeration (a driver upgraded without
-    // a reboot) leaves callers of org.phosphor_works.Placement waiting on
-    // their reply timeout rather than finding no owner.
-    {
-        const QString backend = PlasmaZones::HostSettings::readRenderingConfigFromDisk().backend;
-        const bool useVulkan = PlasmaZones::probeAndSetGraphicsApi(backend);
-        if (!useVulkan && backend == QLatin1String("vulkan")) {
-            // probeAndSetGraphicsApi answers false for a configured "vulkan"
-            // either because the loader library did not load or because this
-            // Qt was built without Vulkan. Only the first is something a
-            // package fixes, so each gets its own message.
-#if QT_CONFIG(vulkan)
-            qCCritical(PlasmaZones::lcDaemon) << "Vulkan library not found — falling back to OpenGL."
-                                              << "Install vulkan-icd-loader or equivalent for your distro.";
-#else
-            qCCritical(PlasmaZones::lcDaemon) << "This Qt build has no Vulkan support — falling back to OpenGL."
-                                              << "The Vulkan rendering backend needs a Qt built with Vulkan enabled.";
-#endif
-        }
-        // The parenthetical reports the probe OUTCOME, not the config string:
-        // a configured "vulkan" whose library failed to load is already on
-        // OpenGL at this point (probeAndSetGraphicsApi set it during the probe).
-        qCInfo(PlasmaZones::lcDaemon) << "Rendering backend:" << backend
-                                      << (useVulkan                                ? "(Vulkan)"
-                                              : backend == QLatin1String("vulkan") ? "(OpenGL fallback)"
-                                              : backend == QLatin1String("opengl") ? "(OpenGL)"
-                                                                                   : "(Qt default)");
-
-        // Store the instance pointer as a dynamic property (PVulkanInstanceProperty)
-        // so the OverlayService constructor can read it and hand it to its
-        // PhosphorSurfaces::SurfaceManager, which calls setVulkanInstance() on each
-        // QQuickWindow it creates.
-#if QT_CONFIG(vulkan)
-        qRegisterMetaType<QVulkanInstance*>();
-        if (useVulkan) {
-            // gpuDevice is the pin DRI_PRIME was exported from, so the Vulkan
-            // pick and the GL one name the same device.
-            if (PlasmaZones::createAndRegisterVulkanInstance(vulkanInstance, app, gpuDevice)) {
-                qCInfo(PlasmaZones::lcDaemon) << "Vulkan instance created successfully";
-            } else {
-                qCCritical(PlasmaZones::lcDaemon)
-                    << "Vulkan unavailable (instance creation failed or no enumerable GPU) — falling back to OpenGL."
-                    << "Check that Vulkan drivers are installed and match the running kernel module"
-                    << "(a GPU driver upgrade without a reboot leaves a userspace/kernel version skew that"
-                    << "breaks device enumeration).";
-            }
-        }
-#endif
+    // Create the Vulkan instance. The daemon renders through Vulkan only, and
+    // createAndRegisterVulkanInstance() selects the Vulkan RHI, which Qt
+    // requires before the first QQuickWindow. The Daemon below makes that
+    // window. This runs with the bus name already held, so a Vulkan driver
+    // that hangs device enumeration (a driver upgraded without a reboot)
+    // leaves callers of org.phosphor_works.Placement waiting on their reply
+    // timeout rather than finding no owner.
+    //
+    // Store the instance pointer as a dynamic property (PVulkanInstanceProperty)
+    // so the OverlayService constructor can read it and hand it to its
+    // PhosphorSurfaces::SurfaceManager, which calls setVulkanInstance() on each
+    // QQuickWindow it creates.
+    qRegisterMetaType<QVulkanInstance*>();
+    if (const auto unavailable = PlasmaZones::createAndRegisterVulkanInstance(vulkanInstance, app, gpuDevice)) {
+        qCCritical(PlasmaZones::lcDaemon).noquote()
+            << "PlasmaZones requires Vulkan to draw its overlays, and Vulkan is not available."
+            << PlasmaZones::vulkanUnavailableMessage(*unavailable) << "The daemon stops.";
+        notifyVulkanUnavailable(*unavailable);
+        restoreInheritedSignalDispositions();
+        return kExitVulkanUnavailable;
     }
+    qCInfo(PlasmaZones::lcDaemon) << "Vulkan instance created successfully";
 
     // Publish the GPU-preference env var names this process exported (and the
     // ones it cleared, with values) so the spawn sites can scrub and restore

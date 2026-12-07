@@ -113,10 +113,6 @@ set(plasmazones_daemon_SRCS
     rendering/dmabuftextureprovider.h
     rendering/dmabuffencewaiter.cpp
     rendering/dmabuffencewaiter.h
-    # OpenGL-RHI fallback import (EGL dma-buf -> GL texture). Isolated TU so its
-    # epoxy GL/EGL headers don't mix with the Vulkan + Qt RHI headers.
-    rendering/dmabufglimport.cpp
-    rendering/dmabufglimport.h
     host/shellcheatsheetbridge.cpp
     host/shellcheatsheetbridge.h
     host/waylandidlesource.cpp
@@ -205,17 +201,12 @@ target_link_libraries(plasmazonesd PRIVATE Qt6::GuiPrivate Qt6::ShaderToolsPriva
 find_package(Vulkan REQUIRED)
 target_link_libraries(plasmazonesd PRIVATE Vulkan::Vulkan)
 
-# libepoxy: EGL/GL entry points for the OpenGL-RHI dma-buf import fallback
-# (daemon/rendering/dmabufglimport.cpp). Only that TU includes epoxy headers.
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(Epoxy REQUIRED IMPORTED_TARGET epoxy)
-target_link_libraries(plasmazonesd PRIVATE PkgConfig::Epoxy)
-
-# Keep the epoxy TU out of the Unity (jumbo) build: epoxy/gl.h must be the
-# first GL include and refuses to coexist with GL/gl.h, which jumbo-grouping
-# with the Vulkan + Qt RHI sources would pull in. Standalone TU keeps its
-# EGL/GL headers fully isolated.
-set_source_files_properties(rendering/dmabufglimport.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+# The daemon renders its Qt Quick windows through Vulkan only (QVulkanInstance
+# and the Vulkan RHI), so a Qt built without Vulkan cannot build it.
+if(NOT QT_FEATURE_vulkan)
+    message(FATAL_ERROR "plasmazonesd renders through Vulkan only, and this Qt was built without Vulkan support. "
+                        "Use a Qt built with Vulkan, and install the Vulkan headers before Qt is found.")
+endif()
 
 install(TARGETS plasmazonesd DESTINATION ${KDE_INSTALL_BINDIR})
 # The embedded Phosphor libraries that it links are installed with it.

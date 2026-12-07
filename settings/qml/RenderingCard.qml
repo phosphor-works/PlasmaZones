@@ -8,15 +8,15 @@ import org.kde.kirigami as Kirigami
 import org.plasmazones.settings
 
 /**
- * The Rendering section of the General page: the GPU and the graphics API
- * that plasmazonesd renders with. It is a section of the plasmazones module
+ * The Rendering section of the General page: the GPU that plasmazonesd
+ * renders with. The daemon always renders through Vulkan. It is a section of the plasmazones module
  * on a page of the placement module (settings/modules/plasmazones.json,
  * extension "rendering"), so its strings are in the catalog of that module.
  */
 SettingsCard {
     id: root
 
-    /// The ConfigPage of the General page, for the options of the backend picker.
+    /// The ConfigPage of the General page.
     required property QtObject controller
     /// The `rendering` part (HostRendering): the startup snapshots and the GPU list.
     required property QtObject rendering
@@ -66,32 +66,6 @@ SettingsCard {
             }
         }
 
-        SettingsRow {
-            title: i18n("Rendering backend")
-            description: i18n("Graphics API used for overlay rendering")
-            searchAnchor: "renderingBackend"
-
-            WideComboBox {
-                enabled: !root.daemon.running
-                Accessible.name: i18n("Rendering backend")
-                // One list of {text, value} pairs rather than two
-                // parallel arrays that have to stay index-aligned.
-                textRole: "text"
-                valueRole: "value"
-                model: root.controller.options("renderingBackend")
-                storedValue: hostSettings.renderingBackend
-                // Same open-popup guard and display revert as the
-                // device combo above.
-                onActivated: {
-                    if (root.daemon.running) {
-                        revertToStoredValue();
-                        return;
-                    }
-                    hostSettings.renderingBackend = currentValue;
-                }
-            }
-        }
-
         Kirigami.InlineMessage {
             Layout.fillWidth: true
             // Match SettingsRow's horizontal inset so the banner lines
@@ -101,7 +75,7 @@ SettingsCard {
             Layout.rightMargin: Kirigami.Units.largeSpacing
             type: Kirigami.MessageType.Information
             text: root.daemon.running ? i18n("Stop the daemon to change rendering settings.") : i18n("Rendering changes take effect the next time the daemon starts.")
-            visible: root.daemon.running || hostSettings.renderingBackend !== root.rendering.startupRenderingBackend || hostSettings.gpuDevice !== root.rendering.startupGpuDevice
+            visible: root.daemon.running || hostSettings.gpuDevice !== root.rendering.startupGpuDevice
         }
     }
 }

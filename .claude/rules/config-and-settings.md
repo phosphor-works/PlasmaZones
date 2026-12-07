@@ -43,7 +43,7 @@ A bump of `ConfigSchemaVersion` is the only place migrations belong:
 - Every config group and key string comes from a `ConfigDefaults::` accessor (`snappingBehaviorGroup()`,
   `enabledKey()`), never an inline `QStringLiteral("...")`. Version 2 groups are dot paths matching the UI (for example
   `"Snapping.Behavior.ZoneSpan"`).
-- Host-only KWin and `plasmazonesd` settings (per-output desktop consent, stock shortcut takeover, Rendering API/GPU,
+- Host-only KWin and `plasmazonesd` settings (per-output desktop consent, stock shortcut takeover, Rendering GPU,
   Focused animation mode) live in `libs/plasmazones-core/src/common/hostsettings.{h,cpp}` via `HostSettingsExtension`
   and `HostSettings::registerWith` (called on daemon `init()`). `EditorController` keeps editor-only settings.
 - Use the `plasmazones:add-setting` skill to add an engine setting across all six files in `phosphor-engine-libs`.

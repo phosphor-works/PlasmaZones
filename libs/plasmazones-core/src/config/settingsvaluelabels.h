@@ -81,8 +81,7 @@ struct ValueDescriptor
 ///
 /// Lookups are by (group, key) because a token's meaning is key-local: "float"
 /// is "Float on drag" for the tiling drag behaviour and "Float excess" for its
-/// overflow behaviour, and "auto" is "Auto" for the zone-selector size but
-/// "Automatic" for the rendering backend. A token table keyed on the token
+/// overflow behaviour. A token table keyed on the token
 /// alone would collapse those.
 namespace SettingsValueLabels {
 

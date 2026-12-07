@@ -59,8 +59,9 @@
   # The dma-buf thumbnail daemon path hard-requires the Vulkan SDK via
   # find_package(Vulkan REQUIRED) in plasmazones/src/CMakeLists.txt (dmabuftextureprovider.cpp
   # includes <vulkan/vulkan.h> unconditionally), so a daemon build without these
-  # headers fails at configure time. (Qt's separate QVulkanInstance render backend
-  # is still QT_CONFIG(vulkan)-guarded/optional — a distinct concern from this SDK.)
+  # headers fails at configure time. The daemon also renders through Qt's Vulkan
+  # RHI only, so it needs a Qt built with Vulkan (QT_FEATURE_vulkan, which the
+  # configure checks), as nixpkgs' qtbase is.
   vulkan-headers,
 
   # -- Caller-supplied source --

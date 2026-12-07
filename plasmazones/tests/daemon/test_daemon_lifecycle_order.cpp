@@ -25,11 +25,9 @@
  *    desktop chords, which needs the shortcut Registry still alive, and a
  *    restore sent after the bus name is free could hand the chords back to
  *    KWin underneath a successor that already took them.
- *  - main() reads the rendering backend only after
- *    ConfigMigration::ensureJsonConfig(), and before the Daemon builds the
- *    first QQuickWindow. A v1 config.json holds the backend under a key the
- *    v1→v2 step renames, so a read ahead of the migration ran the migrating
- *    start on the default backend (test_configmigration has the data side).
+ *  - main() selects Vulkan before the Daemon builds the first QQuickWindow,
+ *    and stops with a status the unit does not restart when Vulkan is not
+ *    available.
  *  - The exit status main() uses for a session it does not serve is listed in
  *    RestartPreventExitStatus= of plasmazones.service and of the units the
  *    Nix and Home Manager modules declare, so systemd neither restarts the
@@ -177,24 +175,30 @@ private Q_SLOTS:
                  "Daemon no longer connects servicesClosing to withdrawFromBus with Qt::DirectConnection");
     }
 
-    void mainReadsTheBackendAfterTheMigration()
+    // The daemon renders through Vulkan only. createAndRegisterVulkanInstance()
+    // selects the Vulkan RHI, which Qt requires before the Daemon builds the
+    // first QQuickWindow, and main() stops with kExitVulkanUnavailable when it
+    // fails. That status is kExitSessionNotServed, which
+    // sessionNotServedStatusIsNotRestarted ties to RestartPreventExitStatus=.
+    void mainSelectsVulkanBeforeTheDaemon()
     {
         const QString source = readSource(QStringLiteral("/plasmazones/src/main.cpp"));
         QVERIFY2(!source.isEmpty(), "could not read daemon/main.cpp");
         const QString mainBody = functionBody(source, QStringLiteral("int main(int argc, char* argv[])"));
         QVERIFY2(!mainBody.isEmpty(), "main() not found in daemon/main.cpp");
 
-        const qsizetype migrateAt = mainBody.indexOf(QStringLiteral("ConfigMigration::ensureJsonConfig()"));
-        const qsizetype backendReadAt = mainBody.indexOf(QStringLiteral("readRenderingConfigFromDisk().backend"));
-        const qsizetype probeAt = mainBody.indexOf(QStringLiteral("probeAndSetGraphicsApi("));
+        const qsizetype vulkanAt = mainBody.indexOf(QStringLiteral("createAndRegisterVulkanInstance("));
+        const qsizetype exitAt = mainBody.indexOf(QStringLiteral("return kExitVulkanUnavailable;"));
         const qsizetype daemonAt = mainBody.indexOf(QStringLiteral("Daemon daemon;"));
-        QVERIFY2(migrateAt >= 0, "main() no longer calls ConfigMigration::ensureJsonConfig()");
-        QVERIFY2(backendReadAt >= 0, "main() no longer reads readRenderingConfigFromDisk().backend");
-        QVERIFY2(probeAt >= 0, "main() no longer calls probeAndSetGraphicsApi(");
+        QVERIFY2(vulkanAt >= 0, "main() no longer calls createAndRegisterVulkanInstance(");
+        QVERIFY2(exitAt >= 0, "main() no longer stops with kExitVulkanUnavailable without Vulkan");
         QVERIFY2(daemonAt >= 0, "main() no longer constructs `Daemon daemon;`");
-        QVERIFY2(migrateAt < backendReadAt, "main() must read the rendering backend after ensureJsonConfig()");
-        QVERIFY2(migrateAt < probeAt, "main() must choose the graphics API after ensureJsonConfig()");
-        QVERIFY2(probeAt < daemonAt, "main() must choose the graphics API before the Daemon builds a QQuickWindow");
+        QVERIFY2(vulkanAt < daemonAt, "main() must select Vulkan before the Daemon builds a QQuickWindow");
+        QVERIFY2(exitAt < daemonAt, "main() must stop before the Daemon when Vulkan is not available");
+        QVERIFY2(!mainBody.contains(QStringLiteral("OpenGL")), "the daemon must not select an OpenGL backend");
+
+        QVERIFY2(source.contains(QStringLiteral("constexpr int kExitVulkanUnavailable = kExitSessionNotServed;")),
+                 "kExitVulkanUnavailable must be the status the unit does not restart");
     }
 
     void sessionNotServedStatusIsNotRestarted()

@@ -1134,6 +1134,7 @@ private Q_SLOTS:
 
     void isMachineScopedKey_coversHardwareAndConsentOnly()
     {
+        const QString otherRenderingKey = QStringLiteral("OtherKey");
         QVERIFY(Settings::isMachineScopedKey(HostSettings::renderingGroup(), HostSettings::gpuKey()));
         QVERIFY(Settings::isMachineScopedKey(ConfigDefaults::workspacesBehaviorGroup(),
                                              HostSettings::manageKWinPerOutputKey()));
@@ -1141,7 +1142,8 @@ private Q_SLOTS:
         QVERIFY(!Settings::isMachineScopedKey(ConfigDefaults::workspacesBehaviorGroup(),
                                               HostSettings::rebindKWinDesktopShortcutsKey()));
         QVERIFY(!Settings::isMachineScopedKey(ConfigDefaults::workspacesBehaviorGroup(), ConfigDefaults::enabledKey()));
-        QVERIFY(!Settings::isMachineScopedKey(HostSettings::renderingGroup(), HostSettings::backendKey()));
+        // Only the GPU key of the Rendering group is machine-scoped.
+        QVERIFY(!Settings::isMachineScopedKey(HostSettings::renderingGroup(), otherRenderingKey));
         // The predicate is per group: the same key name elsewhere is not it.
         QVERIFY(!Settings::isMachineScopedKey(ConfigDefaults::workspacesNamedGroup(),
                                               HostSettings::manageKWinPerOutputKey()));
@@ -1149,7 +1151,7 @@ private Q_SLOTS:
         QJsonObject blob{
             {HostSettings::renderingGroup(),
              QJsonObject{{HostSettings::gpuKey(), QStringLiteral("10de:1e84")},
-                         {HostSettings::backendKey(), QStringLiteral("vulkan")}}},
+                         {otherRenderingKey, QStringLiteral("value")}}},
             {ConfigDefaults::workspacesBehaviorGroup(),
              QJsonObject{{HostSettings::manageKWinPerOutputKey(), true},
                          {HostSettings::rebindKWinDesktopShortcutsKey(), false}}},
@@ -1158,7 +1160,7 @@ private Q_SLOTS:
         const QJsonObject rendering = blob.value(HostSettings::renderingGroup()).toObject();
         const QJsonObject workspaces = blob.value(ConfigDefaults::workspacesBehaviorGroup()).toObject();
         QVERIFY(!rendering.contains(HostSettings::gpuKey()));
-        QVERIFY(rendering.contains(HostSettings::backendKey()));
+        QVERIFY(rendering.contains(otherRenderingKey));
         QVERIFY(!workspaces.contains(HostSettings::manageKWinPerOutputKey()));
         QVERIFY(workspaces.contains(HostSettings::rebindKWinDesktopShortcutsKey()));
     }

@@ -25,6 +25,25 @@ The slashes are necessary. They put the parser into regex mode. One entry covers
 settings app. The "Blur all except matching" setting is the important part. In the default mode, the list is a list
 of windows to blur, not a list of exclusions.
 
+## The service stops and says that it requires Vulkan
+
+The PlasmaZones service draws its overlays through Vulkan only. When the computer has no usable Vulkan driver, the
+service shows the notification "PlasmaZones cannot start" and stops. systemd does not start it again. The journal has
+the reason:
+
+```bash
+journalctl --user -u plasmazones -b | grep -i vulkan
+```
+
+1. Install the Vulkan loader of your distribution (`vulkan-icd-loader` on Arch, `vulkan-loader` on Fedora,
+   `libvulkan1` on Debian and Ubuntu).
+2. Install the Vulkan driver for your GPU (`vulkan-radeon`, `vulkan-intel` or `nvidia-utils` on Arch,
+   `mesa-vulkan-drivers` on Fedora, Debian and Ubuntu).
+3. If you upgraded the GPU driver, restart the computer. The driver must match the loaded kernel module.
+4. Log out and log in again.
+
+`vulkaninfo --summary` (from `vulkan-tools`) lists the Vulkan devices. The service needs at least one.
+
 ## Attach a support report to a bug
 
 When you file a bug, attach a support report:

@@ -7,14 +7,11 @@
 
 #include <QDir>
 #include <QFile>
-#include <QLibrary>
 #include <QQuickWindow>
 #include <QSGRendererInterface>
 #include <QStringList>
 #include <QVarLengthArray>
-#if QT_CONFIG(vulkan)
 #include <QVulkanFunctions>
-#endif
 
 // Logging note: this TU compiles only into the daemon, and logs under lcCore
 // rather than the overlay category because GPU selection is core-level and
@@ -110,35 +107,7 @@ QVariantMap clearedGpuPreferenceVariables()
     return g_clearedGpuVars;
 }
 
-bool probeAndSetGraphicsApi(const QString& backend)
-{
-    if (backend == QLatin1String("vulkan")) {
-#if QT_CONFIG(vulkan)
-        QLibrary vulkanLib(QStringLiteral("vulkan"), 1);
-        bool vulkanLibAvailable = vulkanLib.load();
-        if (!vulkanLibAvailable) {
-            vulkanLib.setFileName(QStringLiteral("vulkan"));
-            vulkanLibAvailable = vulkanLib.load();
-        }
-        if (vulkanLibAvailable) {
-            QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
-            return true;
-        }
-        QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
-        return false;
-#else
-        QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
-        return false;
-#endif
-    }
-    if (backend == QLatin1String("opengl")) {
-        QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
-    }
-    // "auto" → let Qt choose (default behavior)
-    return false;
-}
-
-void applyOpenGlGpuPreference(const QString& gpuDevice)
+void applyGpuPreferenceEnvironment(const QString& gpuDevice)
 {
     uint32_t vendorId = 0;
     uint32_t deviceId = 0;
@@ -161,16 +130,16 @@ void applyOpenGlGpuPreference(const QString& gpuDevice)
                           << "not found among DRM render nodes — leaving the driver's default choice";
         return;
     }
-    // GL has no device-selection API on Linux; the choice belongs to the
-    // driver loader, and the two loaders speak different variables.
-    // Recent Mesa (AMD / Intel / nouveau+NVK) honors
-    // DRI_PRIME=vendor_id:device_id (hex, no 0x). The proprietary NVIDIA
+    // The driver stacks speak different variables. Recent Mesa (AMD / Intel /
+    // nouveau+NVK) honors DRI_PRIME=vendor_id:device_id (hex, no 0x), in its
+    // device-select Vulkan layer and in its GL loader. The proprietary NVIDIA
     // stack ignores DRI_PRIME and instead offloads via
-    // __NV_PRIME_RENDER_OFFLOAD plus the GLX vendor pick for XWayland/GLX
-    // contexts. The EGL side of a Wayland session may additionally involve
-    // glvnd's __EGL_VENDOR_LIBRARY_FILENAMES, which is NOT exported here: its
-    // value is a distro-specific ICD manifest path, and exporting a wrong
-    // path breaks EGL entirely, so NVIDIA-on-pure-Wayland offload is left to
+    // __NV_PRIME_RENDER_OFFLOAD (its Vulkan layer reads it) plus the GLX
+    // vendor pick for XWayland/GLX contexts. The EGL side of a Wayland
+    // session may additionally involve glvnd's
+    // __EGL_VENDOR_LIBRARY_FILENAMES, which is NOT exported here: its value
+    // is a distro-specific ICD manifest path, and exporting a wrong path
+    // breaks EGL entirely, so NVIDIA-on-pure-Wayland offload is left to
     // the driver stack's own defaults. Exporting both loader sides below is
     // safe — each loader only reads its own variables — so the selected GPU
     // wins whichever driver stack owns it.
@@ -183,8 +152,7 @@ void applyOpenGlGpuPreference(const QString& gpuDevice)
                 exportGpuVar("__GLX_VENDOR_LIBRARY_NAME", "nvidia");
             }
         }
-        qCInfo(lcCore) << "OpenGL GPU preference applied: DRI_PRIME =" << gpuDevice
-                       << "(with NVIDIA PRIME render offload)";
+        qCInfo(lcCore) << "GPU preference applied: DRI_PRIME =" << gpuDevice << "(with NVIDIA PRIME render offload)";
     } else {
         // A session-wide NVIDIA offload (hybrid-laptop wrapper scripts export
         // __NV_PRIME_RENDER_OFFLOAD=1 globally) would override the pin and
@@ -198,18 +166,34 @@ void applyOpenGlGpuPreference(const QString& gpuDevice)
             qunsetenv("__NV_PRIME_RENDER_OFFLOAD");
             qCInfo(lcCore) << "Cleared inherited __NV_PRIME_RENDER_OFFLOAD — the configured GPU is not NVIDIA";
         }
-        qCInfo(lcCore) << "OpenGL GPU preference applied: DRI_PRIME =" << gpuDevice;
+        qCInfo(lcCore) << "GPU preference applied: DRI_PRIME =" << gpuDevice;
     }
 }
 
-#if QT_CONFIG(vulkan)
-bool createAndRegisterVulkanInstance(QVulkanInstance& vulkanInstance, QGuiApplication& app, const QString& gpuDevice)
+QString vulkanUnavailableMessage(VulkanUnavailable reason)
 {
+    switch (reason) {
+    case VulkanUnavailable::NoInstance:
+        return QStringLiteral("Could not create a Vulkan instance: the Vulkan loader or a Vulkan driver is missing.");
+    case VulkanUnavailable::NoDevice:
+        return QStringLiteral(
+            "The Vulkan driver found no usable GPU. Check that a Vulkan driver for this GPU is installed, and restart "
+            "after a driver upgrade so that the driver matches the loaded kernel module.");
+    }
+    return {};
+}
+
+std::optional<VulkanUnavailable> createAndRegisterVulkanInstance(QVulkanInstance& vulkanInstance, QGuiApplication& app,
+                                                                 const QString& gpuDevice)
+{
+    // The daemon renders through Vulkan only. Qt requires the choice before
+    // the first QQuickWindow, and the Daemon makes that window after this.
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
+
     vulkanInstance.setApiVersion(PVulkanApiVersion);
     vulkanInstance.setExtensions(vulkanInstance.extensions() << QByteArrayLiteral("VK_EXT_swapchain_colorspace"));
     if (!vulkanInstance.create()) {
-        QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
-        return false;
+        return VulkanUnavailable::NoInstance;
     }
 
     // A successful create() is NOT sufficient: vkCreateInstance only loads the
@@ -219,9 +203,9 @@ bool createAndRegisterVulkanInstance(QVulkanInstance& vulkanInstance, QGuiApplic
     // instance is created, but vkEnumeratePhysicalDevices returns
     // VK_ERROR_INITIALIZATION_FAILED / zero devices. If we proceed, QRhi
     // discovers this only at scenegraph init on the render thread, where
-    // QQuickWindow treats it as a qFatal — aborting the whole process and
-    // crash-looping the daemon under systemd. Probe for a usable physical
-    // device here, while we can still cleanly fall back to OpenGL.
+    // QQuickWindow treats it as a qFatal, which aborts the whole process.
+    // Probe for a usable physical device here, so that main() can stop with
+    // a clear message.
     QVulkanFunctions* functions = vulkanInstance.functions();
     uint32_t physicalDeviceCount = 0;
     const VkResult enumResult = functions
@@ -229,8 +213,7 @@ bool createAndRegisterVulkanInstance(QVulkanInstance& vulkanInstance, QGuiApplic
         : VK_ERROR_INITIALIZATION_FAILED;
     if (enumResult != VK_SUCCESS || physicalDeviceCount == 0) {
         vulkanInstance.destroy();
-        QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
-        return false;
+        return VulkanUnavailable::NoDevice;
     }
 
     // Pin the configured GPU by index. Qt's Vulkan RHI reads
@@ -292,8 +275,7 @@ bool createAndRegisterVulkanInstance(QVulkanInstance& vulkanInstance, QGuiApplic
     }
 
     app.setProperty(PVulkanInstanceProperty, QVariant::fromValue(&vulkanInstance));
-    return true;
+    return std::nullopt;
 }
-#endif
 
 } // namespace PlasmaZones

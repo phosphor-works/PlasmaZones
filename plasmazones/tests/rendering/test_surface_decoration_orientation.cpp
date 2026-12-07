@@ -3,20 +3,21 @@
 
 /**
  * @file test_surface_decoration_orientation.cpp
- * @brief Surface-decoration chain renders upright on OpenGL (GPU-gated).
+ * @brief Surface-decoration chain renders upright on Vulkan (GPU-gated).
  *
  * Regression guard for the per-render-target NDC Y-flip: a multi-stage
  * decoration chain folds through ShaderEffectSource taps (stage k renders
  * INTO a texture target that stage k+1 samples), and applying the
- * direct-to-window Y-flip on those passes rendered every 2+ pack chain
- * upside down on OpenGL. The test forces QSG_RHI_BACKEND=opengl, replicates
+ * direct-to-window Y-flip on those passes once rendered every 2+ pack chain
+ * upside down. The daemon renders through Vulkan only, so the test forces
+ * QSG_RHI_BACKEND=vulkan, the backend the daemon uses, replicates
  * SurfaceDecoration.qml's capture/stage fold over a red-top/blue-bottom
  * gradient card with the bundled border+shadow packs, grabs the window, and
  * asserts the gradient is upright: a wrong per-target flip on either pass
  * (the tap's texture render or the final direct draw) lands blue on top.
  *
- * OPT-IN: this test connects to the LIVE session (it must — an offscreen GL
- * grab returns a uniform placeholder and proves nothing), and mapping a real
+ * OPT-IN: this test connects to the LIVE session (it must — the offscreen
+ * QPA has no Vulkan surface, and a grab there proves nothing), and mapping a real
  * window has side effects on a developer machine: the installed KWin effect
  * reacts to the new window with D-Bus calls to org.phosphor_works.Placement, whose
  * activation service file spawns the installed plasmazonesd (and from there
@@ -36,12 +37,12 @@
  * opted-in run that must clean up after itself therefore has to invoke this
  * binary directly rather than through ctest. CI containers have the inverse
  * problem: a display and
- * a GL context exist, so every environment gate passes, but the shader
+ * a Vulkan device can exist, so every environment gate passes, but the shader
  * pipeline never becomes ready and the grab stays a uniform placeholder,
  * failing the assert without testing anything. So the live run requires
  * PLASMAZONES_GPU_TESTS=1; without it the test exits with the ctest
  * SKIP_RETURN_CODE before QGuiApplication. When opted in, in-test gates
- * (no GL context, wrong backend, no grab, chain never renders in either
+ * (no Vulkan device, wrong backend, no grab, chain never renders in either
  * orientation) QSKIP, which qExec reports as a green run — a regression is
  * only declared on the flip's actual signature (blue on top).
  */
@@ -52,12 +53,12 @@
 #include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QImage>
-#include <QOffscreenSurface>
-#include <QOpenGLContext>
 #include <QProcess>
 #include <QQmlContext>
 #include <QQuickView>
 #include <QSGRendererInterface>
+#include <QVulkanFunctions>
+#include <QVulkanInstance>
 #include <QSet>
 #include <QTemporaryDir>
 #include <QTest>
@@ -250,7 +251,7 @@ private Q_SLOTS:
     /// frame arrives upright with the bug fully present. Fixing the length at
     /// two therefore left every even-tap-count chain unguarded, and a user
     /// chaining three packs is ordinary rather than exotic.
-    void testChainRendersUprightOnOpenGL_data()
+    void testChainRendersUprightOnVulkan_data()
     {
         QTest::addColumn<int>("stageCount");
         QTest::newRow("one stage (direct draw only)") << 1;
@@ -258,27 +259,28 @@ private Q_SLOTS:
         QTest::newRow("three stages (two taps, even parity)") << 3;
     }
 
-    void testChainRendersUprightOnOpenGL()
+    void testChainRendersUprightOnVulkan()
     {
         QFETCH(int, stageCount);
 
-        // GPU gate: probe a real GL context before any QQuickView exists — a
-        // scene-graph init failure is fatal inside Qt, so this is the only
-        // safe skip point for headless/software environments.
+        // GPU gate: probe a Vulkan instance with a physical device before any
+        // QQuickView exists — a scene-graph init failure is fatal inside Qt,
+        // so this is the only safe skip point for environments without
+        // Vulkan. The daemon's main() makes the same check.
         {
-            QOpenGLContext probe;
+            QVulkanInstance probe;
             if (!probe.create()) {
                 m_environmentSkipped = true;
-                QSKIP("No OpenGL context available in this environment");
+                QSKIP("No Vulkan instance available in this environment");
             }
-            QOffscreenSurface surface;
-            surface.setFormat(probe.format());
-            surface.create();
-            if (!surface.isValid() || !probe.makeCurrent(&surface)) {
+            uint32_t deviceCount = 0;
+            QVulkanFunctions* functions = probe.functions();
+            if (!functions
+                || functions->vkEnumeratePhysicalDevices(probe.vkInstance(), &deviceCount, nullptr) != VK_SUCCESS
+                || deviceCount == 0) {
                 m_environmentSkipped = true;
-                QSKIP("OpenGL context cannot be made current in this environment");
+                QSKIP("No Vulkan device available in this environment");
             }
-            probe.doneCurrent();
         }
 
         // The pinned packs, loaded from their source tree exactly as the
@@ -350,8 +352,9 @@ private Q_SLOTS:
             QSKIP("Window never exposed (no compositor reachable)");
         }
 
-        // The whole point is the OpenGL path; if Qt fell back to another
-        // backend despite QSG_RHI_BACKEND=opengl, the run proves nothing.
+        // The whole point is the daemon's Vulkan path; if Qt fell back to
+        // another backend despite QSG_RHI_BACKEND=vulkan, the run proves
+        // nothing.
         // A never-materializing renderer interface is an environment gate
         // like the others on this init path, so it skips rather than fails.
         for (int waited = 0; view.rendererInterface() == nullptr && waited < 5000; waited += 100)
@@ -360,9 +363,9 @@ private Q_SLOTS:
             m_environmentSkipped = true;
             QSKIP("Scene graph renderer interface never materialized");
         }
-        if (view.rendererInterface()->graphicsApi() != QSGRendererInterface::OpenGLRhi) {
+        if (view.rendererInterface()->graphicsApi() != QSGRendererInterface::VulkanRhi) {
             m_environmentSkipped = true;
-            QSKIP("Scene graph is not running on the OpenGL RHI backend");
+            QSKIP("Scene graph is not running on the Vulkan RHI backend");
         }
 
         // Channel-dominance beats exact colors — the border pack rounds
@@ -372,7 +375,7 @@ private Q_SLOTS:
         // NEITHER means the chain hasn't rendered — still settling, or an
         // environment whose shader pipeline never becomes ready and leaves
         // the placeholder gray in place (observed in CI containers, where a
-        // display and GL context exist but shader compilation never
+        // display and Vulkan device exist but shader compilation never
         // completes). Only the flipped signature is a verdict.
         const auto samples = [](const QImage& frame) {
             return std::pair{frame.pixelColor(frame.width() / 2, frame.height() / 4),
@@ -435,14 +438,14 @@ int main(int argc, char** argv)
     // Live-session runs are OPT-IN (see the header comment): mapping a real
     // window makes the installed KWin effect D-Bus-activate the installed
     // plasmazonesd on a developer machine, and CI containers pass every
-    // display/GL gate yet never compile the shaders. Exit with the ctest
+    // display/GPU gate yet never compile the shaders. Exit with the ctest
     // SKIP_RETURN_CODE (see the target's test property) unless the developer
     // explicitly asked for the live run.
     if (qEnvironmentVariableIntValue("PLASMAZONES_GPU_TESTS") == 0) {
         fprintf(stderr, "SKIP: live-session GPU test — set PLASMAZONES_GPU_TESTS=1 to run it\n");
         return 77;
     }
-    // A GL scene graph needs a real display server: under the offscreen QPA
+    // A Vulkan scene graph needs a real display server: under the offscreen QPA
     // (which the shared ctest environment forces for isolation) the window
     // renders nothing and grabWindow returns a uniform placeholder — the
     // asserts would fail without testing anything. Exit with the ctest
@@ -458,9 +461,9 @@ int main(int argc, char** argv)
         return 77;
     }
     qunsetenv("QT_QPA_PLATFORM");
-    // Must precede QGuiApplication: the flip regression is OpenGL-specific
-    // (Vulkan never flips), so the scene graph is pinned to GL for this test.
-    qputenv("QSG_RHI_BACKEND", QByteArrayLiteral("opengl"));
+    // Must precede QGuiApplication: the daemon renders through Vulkan only, so
+    // the scene graph is pinned to Vulkan for this test.
+    qputenv("QSG_RHI_BACKEND", QByteArrayLiteral("vulkan"));
     QGuiApplication app(argc, argv);
     // Snapshot the session bus before any window maps so the reaper can tell
     // which PlasmaZones services THIS run activates (header comment, OPT-IN
@@ -470,7 +473,7 @@ int main(int argc, char** argv)
     QTEST_SET_MAIN_SOURCE_PATH
     const int rc = QTest::qExec(&tc, argc, argv);
     // A QSKIP inside a slot leaves qExec at 0, which ctest reports as Passed —
-    // so a machine with no GL context, the wrong RHI backend, or a scene that
+    // so a machine with no Vulkan device, the wrong RHI backend, or a scene that
     // never rendered looked like coverage rather than an untested environment.
     // SKIP_RETURN_CODE only covered the two gates in main() above. Report the
     // in-slot environment skips the same way.

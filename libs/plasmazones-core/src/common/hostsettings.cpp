@@ -67,12 +67,6 @@ void appendHostSchema(PhosphorConfig::Schema& schema)
     // Each key coerces on read and write, so a hand-edited config cannot
     // persist a value startup would act on.
     schema.groups[HostSettings::renderingGroup()] = {
-        {HostSettings::backendKey(), HostSettings::defaultRenderingBackend(), QMetaType::QString,
-         QStringLiteral("Graphics API used for overlay rendering."),
-         [](const QVariant& v) {
-             return QVariant(HostSettings::normalizeRenderingBackend(v.toString()));
-         },
-         tokenChoices(HostSettings::renderingBackendOptions())},
         // A free string, not a token enum: the legal values are the machine's
         // GPUs, so there are no declared choices (the picker enumerates DRM
         // render nodes at runtime).
@@ -100,13 +94,6 @@ bool isHostMachineScopedKey(const QString& group, const QString& key)
 QList<HostEnumLabels> hostEnumLabels()
 {
     return {
-        {HostSettings::renderingGroup(),
-         HostSettings::backendKey(),
-         {
-             {QStringLiteral("auto"), PhosphorI18n::tr("Automatic")},
-             {QStringLiteral("vulkan"), PhosphorI18n::tr("Vulkan")},
-             {QStringLiteral("opengl"), PhosphorI18n::tr("OpenGL")},
-         }},
         {ConfigDefaults::animationsGroup(),
          HostSettings::focusedModeKey(),
          {
@@ -154,9 +141,7 @@ HostSettings::HostSettings(Settings* settings, QObject* parent)
 {
     connect(m_settings, &Settings::hostValueChanged, this, [this](const QString& group, const QString& key) {
         if (group == renderingGroup()) {
-            if (key == backendKey()) {
-                Q_EMIT renderingBackendChanged();
-            } else if (key == gpuKey()) {
+            if (key == gpuKey()) {
                 Q_EMIT gpuDeviceChanged();
             }
         } else if (group == ConfigDefaults::workspacesBehaviorGroup()) {
@@ -176,19 +161,6 @@ void HostSettings::registerWith(SettingsService* service)
     // A malformed token is refused at the boundary rather than coerced: the
     // schema's coercion would store the default and setSetting would report a
     // write that never happened. The bus carries only {key, type}, no choices.
-    service->registerHostSetting(
-        QStringLiteral("renderingBackend"), QStringLiteral("string"), renderingGroup(), backendKey(),
-        [this]() {
-            return QVariant(renderingBackend());
-        },
-        [this](const QVariant& value) {
-            const QString requested = value.toString().toLower().trimmed();
-            if (!renderingBackendOptions().contains(requested)) {
-                return false;
-            }
-            setRenderingBackend(requested);
-            return true;
-        });
     // Only "auto" or a well-formed vendor:device pair, in any case or
     // whitespace variation that normalizes to itself.
     service->registerHostSetting(
@@ -206,8 +178,8 @@ void HostSettings::registerWith(SettingsService* service)
             return true;
         });
     // The KWin effect reads this to choose when and where the Focused
-    // animation plays. An unknown token is refused like the backend token
-    // above.
+    // animation plays. An unknown token is refused, as the GPU value above
+    // is.
     service->registerHostSetting(
         QStringLiteral("animationFocusedMode"), QStringLiteral("string"), ConfigDefaults::animationsGroup(),
         focusedModeKey(),
@@ -264,16 +236,6 @@ void HostSettings::setAnimationFocusedMode(const QString& mode)
     m_settings->setHostValue(ConfigDefaults::animationsGroup(), focusedModeKey(), mode);
 }
 
-QString HostSettings::renderingBackend() const
-{
-    return m_settings->hostValue(renderingGroup(), backendKey()).toString();
-}
-
-void HostSettings::setRenderingBackend(const QString& backend)
-{
-    m_settings->setHostValue(renderingGroup(), backendKey(), backend);
-}
-
 QString HostSettings::gpuDevice() const
 {
     return m_settings->hostValue(renderingGroup(), gpuKey()).toString();
@@ -289,11 +251,6 @@ QString HostSettings::renderingGroup()
     return QStringLiteral("Rendering");
 }
 
-QString HostSettings::backendKey()
-{
-    return QStringLiteral("Backend");
-}
-
 QString HostSettings::gpuKey()
 {
     return QStringLiteral("Gpu");
@@ -302,27 +259,6 @@ QString HostSettings::gpuKey()
 QString HostSettings::focusedModeKey()
 {
     return QStringLiteral("FocusedMode");
-}
-
-QString HostSettings::defaultRenderingBackend()
-{
-    return QStringLiteral("auto");
-}
-
-const QStringList& HostSettings::renderingBackendOptions()
-{
-    static const QStringList options = {
-        QStringLiteral("auto"),
-        QStringLiteral("vulkan"),
-        QStringLiteral("opengl"),
-    };
-    return options;
-}
-
-QString HostSettings::normalizeRenderingBackend(const QString& raw)
-{
-    const QString normalized = raw.toLower().trimmed();
-    return renderingBackendOptions().contains(normalized) ? normalized : defaultRenderingBackend();
 }
 
 QString HostSettings::defaultFocusedMode()
@@ -369,9 +305,9 @@ QString HostSettings::normalizeGpuDevice(const QString& raw)
 
 HostSettings::RenderingBootConfig HostSettings::readRenderingConfigFromDisk()
 {
-    // Only the Rendering group is needed, so no backend is built (which would
-    // parse and track the whole file), and the file is parsed once for both.
-    RenderingBootConfig out{defaultRenderingBackend(), defaultGpuDevice()};
+    // Only the Rendering group is needed, so no config backend is built
+    // (which would parse and track the whole file).
+    RenderingBootConfig out{defaultGpuDevice()};
     QFile file(ConfigDefaults::configFilePath());
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         return out;
@@ -382,9 +318,6 @@ HostSettings::RenderingBootConfig HostSettings::readRenderingConfigFromDisk()
         return out;
     }
     const QJsonObject rendering = doc.object().value(renderingGroup()).toObject();
-    if (rendering.contains(backendKey())) {
-        out.backend = normalizeRenderingBackend(rendering.value(backendKey()).toString(defaultRenderingBackend()));
-    }
     if (rendering.contains(gpuKey())) {
         out.gpuDevice = normalizeGpuDevice(rendering.value(gpuKey()).toString(defaultGpuDevice()));
     }

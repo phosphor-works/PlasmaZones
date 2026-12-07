@@ -7,9 +7,9 @@
  *        the startup snapshots that keep the "restart required" message up.
  *
  * The section is the `plasmazones` part of the General page: it reads
- * HostSettings, which choose how plasmazonesd renders. The cases pin the
- * rows of the GPU picker, the row of a stored device that is not present,
- * and when the startup snapshots move.
+ * HostSettings, which choose the GPU plasmazonesd renders on. The cases pin
+ * the rows of the GPU picker, the row of a stored device that is not present,
+ * and when the startup snapshot moves.
  */
 
 #include "common/engineruntimenamespace.h"
@@ -39,17 +39,6 @@ QString rowValue(const QVariant& row)
 QString rowText(const QVariant& row)
 {
     return row.toMap().value(QStringLiteral("text")).toString();
-}
-
-/// A backend that differs from @p current.
-QString otherBackend(const QString& current)
-{
-    for (const QString& backend : HostSettings::renderingBackendOptions()) {
-        if (backend != current) {
-            return backend;
-        }
-    }
-    return current;
 }
 
 } // namespace
@@ -101,30 +90,25 @@ private Q_SLOTS:
         QCOMPARE(rendering.availableGpus().size(), presentRows);
     }
 
-    /// The snapshots are the values at construction. An edit does not move
-    /// them. A rebaseline takes the current values and announces it once,
-    /// and a rebaseline with nothing changed announces nothing.
+    /// The snapshot is the value at construction. An edit does not move it.
+    /// A rebaseline takes the current value and announces it once, and a
+    /// rebaseline with nothing changed announces nothing.
     void snapshots_moveOnlyOnARebaseline()
     {
         IsolatedConfigGuard guard;
         Settings settings(nullptr, nullptr);
         HostSettings host(&settings);
-        const QString startBackend = host.renderingBackend();
+        const QString startGpu = host.gpuDevice();
         HostRendering rendering(host);
-        QCOMPARE(rendering.startupRenderingBackend(), startBackend);
-        QCOMPARE(rendering.startupGpuDevice(), host.gpuDevice());
+        QCOMPARE(rendering.startupGpuDevice(), startGpu);
         QSignalSpy rebased(&rendering, &HostRendering::startupSnapshotsChanged);
 
-        const QString edited = otherBackend(startBackend);
-        QVERIFY(edited != startBackend);
-        host.setRenderingBackend(edited);
         host.setGpuDevice(kAbsentDevice);
-        QCOMPARE(rendering.startupRenderingBackend(), startBackend);
+        QCOMPARE(rendering.startupGpuDevice(), startGpu);
         QCOMPARE(rebased.count(), 0);
 
         rendering.rebaselineStartupSnapshots();
         QCOMPARE(rebased.count(), 1);
-        QCOMPARE(rendering.startupRenderingBackend(), edited);
         QCOMPARE(rendering.startupGpuDevice(), kAbsentDevice);
 
         rendering.rebaselineStartupSnapshots();

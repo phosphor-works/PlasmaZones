@@ -67,9 +67,6 @@
         "MinimumZoneSizePx": 120,
         "PollIntervalMs": 50
     },
-    "Rendering": {
-        "Backend": "vulkan"
-    },
     "Shaders": {
         "Audio": {
             "Bars": 48,
@@ -199,5 +196,5 @@
         "HideTitleBars": true,
         "ShowBorder": true
     },
-    "_version": 9
+    "_version": 10
 }

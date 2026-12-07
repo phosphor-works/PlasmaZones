@@ -44,8 +44,7 @@ QString readQml(const char* relativePath)
 }
 
 /// The anchors of the pickers that take their options from the page.
-const char* const kChoiceAnchors[] = {"renderingBackend", "audioChannelMode", "audioInputMethod", "osdStyle",
-                                      "overlayDisplayMode"};
+const char* const kChoiceAnchors[] = {"audioChannelMode", "audioInputMethod", "osdStyle", "overlayDisplayMode"};
 
 } // namespace
 
@@ -59,7 +58,6 @@ private Q_SLOTS:
     {
         using CD = ConfigDefaults;
         const KeySet old{
-            {HostSettings::renderingGroup(), HostSettings::backendKey()},
             {HostSettings::renderingGroup(), HostSettings::gpuKey()},
             {CD::shadersGroup(), CD::frameRateKey()},
             {CD::shadersAudioGroup(), CD::enabledKey()},

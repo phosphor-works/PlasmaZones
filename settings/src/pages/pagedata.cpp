@@ -311,7 +311,6 @@ const QList<PhosphorControl::ConfigEntry>& generalPageEntries()
         const QString effects = CD::snappingEffectsGroup();
         return Entries{
             {QStringLiteral("gpuDevice"), HostSettings::renderingGroup(), HostSettings::gpuKey(), rendering},
-            {QStringLiteral("renderingBackend"), HostSettings::renderingGroup(), HostSettings::backendKey(), rendering},
             {QStringLiteral("frameRate"), CD::shadersGroup(), CD::frameRateKey(), shaderEffects},
             {QStringLiteral("audioSpectrumEnabled"), audio, CD::enabledKey(), spectrum},
             {QStringLiteral("spectrumBars"), audio, CD::barsKey(), spectrum},

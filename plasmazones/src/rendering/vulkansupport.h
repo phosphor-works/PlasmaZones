@@ -5,18 +5,16 @@
 
 #include "common/engineruntimenamespace.h"
 
-#include <QtGui/qtguiglobal.h> // Ensure QT_CONFIG(vulkan)/QT_FEATURE_vulkan is defined regardless of include order
-
 #include <QVersionNumber>
-
-#if QT_CONFIG(vulkan)
 #include <QVulkanInstance>
+
 Q_DECLARE_METATYPE(QVulkanInstance*)
-#endif
 
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
+
+#include <optional>
 
 class QGuiApplication;
 
@@ -32,47 +30,31 @@ inline constexpr const char* PVulkanInstanceProperty = "_p_vulkanInstance";
 inline const QVersionNumber PVulkanApiVersion = QVersionNumber(1, 1);
 
 /**
- * Probe Vulkan availability. Sets the graphics API and returns true if Vulkan
- * should be used. Call BEFORE the first QQuickWindow is constructed, which is
- * the only ordering QQuickWindow::setGraphicsApi() requires. It may run
- * before or after QGuiApplication: the daemon calls it after the app object
- * exists, once ConfigMigration::ensureJsonConfig() has brought the backend
- * key to its current name.
+ * Apply the Rendering.Gpu preference through the driver loaders' environment.
+ * Call BEFORE QGuiApplication construction, so that every loader that the
+ * platform plugin opens sees it.
  *
- * @param backend  Normalized rendering backend string ("vulkan", "opengl", "auto")
- * @return true if Vulkan was selected and library loaded; false otherwise
- */
-bool probeAndSetGraphicsApi(const QString& backend);
-
-/**
- * Apply the Rendering.Gpu preference for the OpenGL path. Call BEFORE
- * QGuiApplication construction — Mesa reads DRI_PRIME when the EGL/DRI
- * screen is first opened, which happens during platform init.
+ * Sets DRI_PRIME to the configured "vendor:device" hex pair, after it
+ * verifies the pair against the machine's DRM render nodes (a stale pin
+ * warns and leaves the driver default instead of exporting a dead tag).
+ * Mesa's device-select Vulkan layer reads DRI_PRIME and puts that device
+ * first. When the selected vendor is NVIDIA, it also exports the proprietary
+ * stack's equivalents (__NV_PRIME_RENDER_OFFLOAD, which NVIDIA's Vulkan layer
+ * reads, and the GLX vendor pick), because that stack ignores DRI_PRIME. When
+ * the vendor is NOT NVIDIA, it clears an inherited session-wide
+ * __NV_PRIME_RENDER_OFFLOAD, so that it cannot override the pin. No-op when
+ * the preference is "auto" or DRI_PRIME is already set in the environment (a
+ * pre-set value outranks the config).
  *
- * Sets DRI_PRIME to the configured "vendor:device" hex pair, which recent
- * Mesa (AMD / Intel / nouveau+NVK) resolves to the matching render node,
- * after verifying the pair against the machine's DRM render nodes (a stale
- * pin warns and leaves the driver default instead of exporting a dead tag).
- * When the selected vendor is NVIDIA, also exports the proprietary stack's
- * equivalents (__NV_PRIME_RENDER_OFFLOAD and the GLX vendor pick), since
- * that loader ignores DRI_PRIME; when it is NOT NVIDIA, an inherited
- * session-wide __NV_PRIME_RENDER_OFFLOAD is cleared so it cannot override
- * the pin. No-op when the preference is "auto" or DRI_PRIME is already set
- * in the environment (a pre-set value outranks the config).
- *
- * Applied on the Vulkan path too, deliberately: DRI_PRIME primarily steers
- * the GL loader, and covers the case where Vulkan falls back to OpenGL.
- * Called by the daemon main only. The standalone settings app deliberately
- * applies neither the backend nor the GPU pin, so its in-app shader preview is
- * advisory rather than daemon-identical. The editor dropped this TU along with
- * the in-editor shader preview that was its only consumer.
- * (Whether Mesa's Vulkan WSI also consults DRI_PRIME for presentation on
- * hybrid setups is driver-version-dependent; the exported pair names the
- * same device the Vulkan pin selects, so the two cannot disagree.)
+ * createAndRegisterVulkanInstance() then pins the same device by index. The
+ * index comes from an enumeration of this process, which these variables
+ * already order, so the two picks cannot disagree. Called by the daemon main
+ * only. The standalone settings app applies no GPU pin, so its in-app shader
+ * preview is advisory rather than daemon-identical.
  *
  * @param gpuDevice  Normalized preference ("auto" or "vendor:device" hex)
  */
-void applyOpenGlGpuPreference(const QString& gpuDevice);
+void applyGpuPreferenceEnvironment(const QString& gpuDevice);
 
 /**
  * Environment variable NAMES this process exported for the GPU preference
@@ -99,29 +81,43 @@ QStringList exportedGpuPreferenceVariables();
  */
 QVariantMap clearedGpuPreferenceVariables();
 
+/// Why createAndRegisterVulkanInstance() could not give the daemon a Vulkan
+/// instance.
+enum class VulkanUnavailable {
+    /// vkCreateInstance failed: no Vulkan loader, or no driver (ICD) for it.
+    NoInstance,
+    /// The instance exists but has no usable physical device: no Vulkan
+    /// driver for this GPU, or a driver whose version does not match the
+    /// loaded kernel module (a driver upgrade without a reboot).
+    NoDevice,
+};
+
+/// One sentence for the log and the notification: what failed, for @p reason.
+QString vulkanUnavailableMessage(VulkanUnavailable reason);
+
 /**
- * Create and register QVulkanInstance AFTER QGuiApplication construction.
- * Sets the instance as a dynamic property on the app for OverlayService retrieval.
+ * Select the Vulkan RHI and create and register the QVulkanInstance, AFTER
+ * QGuiApplication construction and BEFORE the first QQuickWindow. The daemon
+ * renders through Vulkan only. Sets the instance as a dynamic property on the
+ * app for OverlayService retrieval.
+ *
+ * The instance must have an enumerable physical device. Without one, QRhi
+ * finds out only at scene-graph init on the render thread, where QQuickWindow
+ * calls qFatal. This check lets main() stop with a clear message instead.
  *
  * When @p gpuDevice is not "auto", the physical devices are enumerated and
  * the one matching the "vendor:device" hex pair is pinned by exporting
  * QT_VK_PHYSICAL_DEVICE_INDEX before any QQuickWindow initializes its
  * scenegraph (Qt's Vulkan RHI honors that variable at device selection). A
  * preference with no matching device logs a warning and leaves Qt's default
- * choice; an index already present in the environment outranks the config.
- *
- * Only reached when probeAndSetGraphicsApi selected Vulkan, i.e. when the
- * configured backend is explicitly "vulkan". With Backend at "auto" the
- * Vulkan half of the GPU pin does not apply (Qt may still resolve the RHI to
- * Vulkan on its own, unpinned); only the DRI_PRIME half is in effect then.
+ * choice. An index already present in the environment outranks the config.
  *
  * @param vulkanInstance  Pre-allocated QVulkanInstance (must outlive the app)
  * @param app             The running QGuiApplication
  * @param gpuDevice       Normalized Rendering.Gpu preference ("auto" or "vendor:device" hex)
- * @return true if Vulkan instance was created successfully
+ * @return no value on success, else the reason that Vulkan is not available
  */
-#if QT_CONFIG(vulkan)
-bool createAndRegisterVulkanInstance(QVulkanInstance& vulkanInstance, QGuiApplication& app, const QString& gpuDevice);
-#endif
+std::optional<VulkanUnavailable> createAndRegisterVulkanInstance(QVulkanInstance& vulkanInstance, QGuiApplication& app,
+                                                                 const QString& gpuDevice);
 
 } // namespace PlasmaZones

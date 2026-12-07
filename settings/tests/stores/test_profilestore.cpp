@@ -877,7 +877,10 @@ private Q_SLOTS:
         // JSON-encoded string with the native value in place, and touches no
         // key that is absent, so a sparse delta keeps every inherit-from-parent
         // gap (see olderProfileV8FileMakesStructuredStringsNative).
-        QCOMPARE(ConfigSchemaVersion, 9);
+        // v10 qualifies: migrateV9ToV10 only removes Rendering.Backend, and
+        // the Rendering group when the key was all it held, and adds nothing
+        // (see olderProfileV9FileDropsRenderingBackend).
+        QCOMPARE(ConfigSchemaVersion, 10);
     }
 
     // The two below are FIXTURE HELPERS, not tests, and they live in a private
@@ -1049,6 +1052,35 @@ private Q_SLOTS:
         QVERIFY2(triggers.isArray(), "the v8 profile's string-encoded trigger list was not made native");
         QCOMPARE(triggers.toArray().size(), 1);
         QCOMPARE(triggers.toArray().first().toObject().value(QStringLiteral("modifier")).toInt(), 2);
+    }
+
+    /// A v9 profile that chose a rendering backend loads without it: the
+    /// daemon renders through Vulkan only, and migrateV9ToV10 removes the
+    /// key. The rest of the delta still applies.
+    void olderProfileV9FileDropsRenderingBackend()
+    {
+        const QUuid id = QUuid::createUuid();
+        QJsonObject delta;
+        delta.insert(QStringLiteral("Rendering"), QJsonObject{{QStringLiteral("Backend"), QStringLiteral("opengl")}});
+        delta.insert(QStringLiteral("Animations"),
+                     QJsonObject{{QStringLiteral("Profile"), QJsonObject{{QStringLiteral("duration"), 300}}}});
+        QVERIFY(writeProfileFileFixture(id, 9, delta));
+
+        auto config = makeCurrentVersionConfig();
+        config.defaultConfig = []() {
+            QJsonObject defaults = baseDefaults();
+            defaults[QStringLiteral("Animations")] = QJsonObject{{QStringLiteral("Profile"), QJsonObject()}};
+            defaults[QStringLiteral("_version")] = ConfigSchemaVersion;
+            return defaults;
+        };
+        ProfileStore store(config);
+        QVERIFY(store.activateProfile(id.toString()));
+
+        QVERIFY2(!m_lastApplied.value(QStringLiteral("Rendering")).toObject().contains(QStringLiteral("Backend")),
+                 "the v9 profile's Rendering/Backend survived the migration");
+        const QJsonValue profile =
+            m_lastApplied.value(QStringLiteral("Animations")).toObject().value(QStringLiteral("Profile"));
+        QCOMPARE(profile.toObject().value(QStringLiteral("duration")).toInt(), 300);
     }
 
     /// A settings profile must never acquire the LOADING machine's own
