@@ -15,6 +15,7 @@
 #include "../metadataloader.h"
 #include "../pointerdriver.h"
 #include "../renderer.h"
+#include "privatexdisplay.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -238,11 +239,16 @@ private:
 
 int main(int argc, char** argv)
 {
-    // The ctest environment forces the offscreen QPA, which has no GL context
-    // on most machines. With PLASMAZONES_GPU_TESTS=1 and a display server, the
-    // test uses that display instead, as test_surface_decoration_orientation
-    // does. Point it at a nested KWin session, never at the live desktop. The
-    // render stays offscreen and maps no window.
+    // The renderer draws through Vulkan, which the offscreen QPA that ctest
+    // forces cannot start. Under ctest the test runs on a private X server
+    // from xvfb-run (privatexdisplay.h). With PLASMAZONES_GPU_TESTS=1 and a
+    // display server, the test uses that display instead, as
+    // test_surface_decoration_orientation does. Point it at a nested KWin
+    // session, never at the live desktop. The render stays offscreen and
+    // maps no window.
+    if (const int status = TestSupport::runOnPrivateXDisplay(argc, argv); status >= 0) {
+        return status;
+    }
     if (qEnvironmentVariableIntValue("PLASMAZONES_GPU_TESTS") == 1
         && (!qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") || !qEnvironmentVariableIsEmpty("DISPLAY"))) {
         qunsetenv("QT_QPA_PLATFORM");

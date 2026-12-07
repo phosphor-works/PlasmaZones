@@ -80,9 +80,15 @@ cmake --build build --target plasmazones-shader-render
 
 It links `Qt6::Quick`, `PhosphorRendering`, `PhosphorShaders`, `PhosphorWayland`, `PhosphorAudio`,
 `PhosphorPointer`, and `PhosphorZoneRendering` of phosphor-libs (the zone entry scaffold that the daemon uses to
-assemble packs). For headless CI, it works under software Vulkan
-(`VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json)`). As an alternative, use OpenGL with
-`QSG_RHI_BACKEND=opengl`.
+assemble packs). It renders through Vulkan, the only backend of the daemon. With no GPU, it works under software
+Vulkan (`VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json)`). The offscreen platform plugin cannot make a
+Vulkan instance, so with no display, run the tool under `xvfb-run -a` with `QT_QPA_PLATFORM=xcb`.
+`QSG_RHI_BACKEND=opengl` renders through OpenGL, which the daemon does not use.
+
+`test_shader_render_vulkan_validation` renders every pinned zone overlay, animation and pointer pack for two frames
+under the Khronos validation layer, and fails on any validation error or warning. It also checks that a Vulkan render
+comes out upright. It and `test_shader_render_pointer_trail` run on a private X server from `xvfb-run`. Without a
+Vulkan device, without the layer (`vulkan-validation-layers`) or without `xvfb-run`, they are skipped.
 
 ## Output formats
 

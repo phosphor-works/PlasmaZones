@@ -35,6 +35,8 @@
 #include <private/qquickshadereffectsource_p.h>
 #include <QSGRendererInterface>
 #include <QStandardPaths>
+#include <QVersionNumber>
+#include <QVulkanInstance>
 
 // std::memcpy below. It used to arrive transitively through
 // ZoneShaderCommon.h, which no longer includes <cstring>.
@@ -395,9 +397,8 @@ QString resolveZoneVertexShader(const QString& metadataVertexPath, const QString
     return QString();
 }
 
-// Flip a QImage vertically.  RHI texture readback delivers rows
-// bottom-up; we need top-down for normal image consumers and the
-// ffmpeg pipe.
+// Flip a QImage vertically. An OpenGL texture readback delivers rows
+// bottom-up; image consumers and the ffmpeg pipe need them top-down.
 QImage flipVertical(const QImage& src)
 {
     QImage flipped(src.size(), src.format());
@@ -411,19 +412,48 @@ QImage flipVertical(const QImage& src)
 
 // ── Helpers extracted from Renderer::render ────────────────────────────────
 
+/// Vulkan by default, the backend plasmazonesd renders with, so a render
+/// shows what the daemon draws. QSG_RHI_BACKEND picks another one.
 QSGRendererInterface::GraphicsApi pickGraphicsApi()
 {
     const QByteArray backend = qgetenv("QSG_RHI_BACKEND").toLower();
-    if (backend == "vulkan")
-        return QSGRendererInterface::VulkanRhi;
+    if (backend == "opengl")
+        return QSGRendererInterface::OpenGLRhi;
     if (backend == "metal")
         return QSGRendererInterface::MetalRhi;
     if (backend == "d3d11" || backend == "d3d")
         return QSGRendererInterface::Direct3D11Rhi;
-    if (!backend.isEmpty() && backend != "opengl") {
-        qCWarning(lcRenderer) << "unknown QSG_RHI_BACKEND=" << backend << "— falling back to OpenGL";
+    if (!backend.isEmpty() && backend != "vulkan") {
+        qCWarning(lcRenderer) << "unknown QSG_RHI_BACKEND=" << backend << "— using Vulkan";
     }
-    return QSGRendererInterface::OpenGLRhi;
+    return QSGRendererInterface::VulkanRhi;
+}
+
+/// QQuickRenderControl takes the Vulkan instance of its window from the
+/// application: unlike an on-screen QQuickWindow, it does not create one.
+/// With QSG_RHI_DEBUG_LAYER=1 the instance loads the Khronos validation
+/// layer, and Qt logs each validation message as "vkDebug:". Returns false
+/// when the instance cannot be created. Does nothing for another backend.
+bool prepareVulkanInstance(QVulkanInstance& instance, QQuickWindow& window)
+{
+    if (QQuickWindow::graphicsApi() != QSGRendererInterface::VulkanRhi) {
+        return true;
+    }
+    // Vulkan 1.1, as plasmazonesd asks for (PVulkanApiVersion in
+    // plasmazones/src/rendering/vulkansupport.h). With the 1.0 default, QRhi
+    // enables VK_EXT_device_fault without the properties2 functions it needs,
+    // and the SPIR-V that qsb bakes declares capabilities that a 1.0 instance
+    // does not cover: the validation layer reports both.
+    instance.setApiVersion(QVersionNumber(1, 1));
+    if (qEnvironmentVariableIntValue("QSG_RHI_DEBUG_LAYER")) {
+        instance.setLayers({QByteArrayLiteral("VK_LAYER_KHRONOS_validation")});
+    }
+    if (!instance.create()) {
+        qCWarning(lcRenderer) << "could not create a Vulkan instance:" << instance.errorCode();
+        return false;
+    }
+    window.setVulkanInstance(&instance);
+    return true;
 }
 
 /// Owns the QRhi resources backing the offscreen render target. RAII via
@@ -553,7 +583,9 @@ QImage captureFrame(QQuickRenderControl* control, QRhi* rhi, QRhiTexture* colorT
     }
     QImage frame(reinterpret_cast<const uchar*>(readbackResult.data.constData()), physicalSize.width(),
                  physicalSize.height(), physicalSize.width() * 4, QImage::Format_RGBA8888);
-    return flipVertical(frame);
+    // OpenGL reads the rows back bottom-up, Vulkan top-down. Copy, so the
+    // frame no longer points into readbackResult.
+    return rhi->isYUpInFramebuffer() ? flipVertical(frame) : frame.copy();
 }
 
 /// Sync, render and read back frame @p i of the scene. The event queue is
@@ -601,11 +633,12 @@ int renderAnimationLeg(const RenderOptions& opts, QQuickRenderControl* control, 
         if (frame.isNull()) {
             return 1;
         }
-        // One more flip, as for a pointer render: the shader item samples its
-        // source and writes its output with y opposite to the zone path, so the
-        // window comes out upside down without it. The last frame of a show leg
-        // is the plain window, which shows the title bar at the top with it.
-        if (!opts.sink->writeFrame(flipVertical(frame))) {
+        // One more flip on OpenGL only: there the shader item samples its
+        // source and writes its output with y opposite to the zone path, so
+        // the window comes out upside down without it. On Vulkan the frame is
+        // already upright. The last frame of a show leg is the plain window,
+        // which shows the title bar at the top on both backends.
+        if (!opts.sink->writeFrame(rhi->isYUpInFramebuffer() ? flipVertical(frame) : frame)) {
             qCWarning(lcRenderer) << "sink rejected frame" << i;
             return 1;
         }
@@ -630,9 +663,11 @@ bool Renderer::graphicsAvailable()
         return false;
     }
     QQuickWindow::setGraphicsApi(pickGraphicsApi());
+    // Declared before the window, so it outlives it.
+    QVulkanInstance vulkanInstance;
     auto control = std::make_unique<QQuickRenderControl>();
     auto window = std::make_unique<QQuickWindow>(control.get());
-    return control->initialize() && window->rhi() != nullptr;
+    return prepareVulkanInstance(vulkanInstance, *window) && control->initialize() && window->rhi() != nullptr;
 }
 
 int Renderer::render(const RenderOptions& opts)
@@ -653,8 +688,13 @@ int Renderer::render(const RenderOptions& opts)
     // Pick the RHI backend BEFORE the QQuickWindow is constructed.
     QQuickWindow::setGraphicsApi(pickGraphicsApi());
 
+    // Declared before the window, so it outlives it.
+    QVulkanInstance vulkanInstance;
     auto control = std::make_unique<QQuickRenderControl>();
     auto window = std::make_unique<QQuickWindow>(control.get());
+    if (!prepareVulkanInstance(vulkanInstance, *window)) {
+        return 1;
+    }
 
     // Demo background: a subtle Plasma-Breeze-dark grey so the shaders'
     // alpha channel reads as something other than the file viewer's
@@ -670,7 +710,7 @@ int Renderer::render(const RenderOptions& opts)
     // a valid pointer to use for the offscreen target.
     if (!control->initialize()) {
         qCWarning(lcRenderer) << "QQuickRenderControl::initialize() failed —"
-                              << "check that a GL-capable display session is available";
+                              << "check that the platform plugin and the graphics driver support the backend";
         return 1;
     }
 

@@ -173,15 +173,13 @@ QString defaultLayoutDir()
 
 int main(int argc, char* argv[])
 {
-    // No forced QT_QPA_PLATFORM — the offscreen platform plugin
-    // doesn't provide an RHI-compatible surface, so
-    // QQuickRenderControl::initialize() fails under it.  Run under
-    // the ambient session instead (Wayland, X11, or a headless
-    // platform like minimal/eglfs-kms that the user sets via
-    // environment).  The QQuickWindow we create is never shown,
-    // so an interactive session isn't bothered.  For CI support,
-    // future work is to set up an offscreen QRhi texture target
-    // explicitly via QQuickRenderTarget::fromRhiRenderTarget().
+    // No forced QT_QPA_PLATFORM: the offscreen platform plugin cannot
+    // make a Vulkan instance, so QQuickRenderControl::initialize() fails
+    // under it. Run under the ambient session (Wayland or X11), or under
+    // xvfb-run with QT_QPA_PLATFORM=xcb where there is none, as the render
+    // tests do. The QQuickWindow is never shown, and the frames go to a
+    // texture target (QQuickRenderTarget::fromRhiRenderTarget), so an
+    // interactive session is not bothered.
 
     QGuiApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("plasmazones-shader-render"));

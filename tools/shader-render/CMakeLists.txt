@@ -154,8 +154,8 @@ if(BUILD_TESTING)
     )
 
     # Renders the pinned windtrail pointer pack through the whole tool (every
-    # source but main.cpp) and checks how its trail ends. It needs a graphics
-    # API for QQuickRenderControl, and exits with 77 (skipped) without one.
+    # source but main.cpp) and checks how its trail ends. It needs Vulkan for
+    # QQuickRenderControl, and exits with 77 (skipped) without it.
     set(_pz_sr_lib_srcs ${shader_render_SRCS})
     list(REMOVE_ITEM _pz_sr_lib_srcs main.cpp)
     add_executable(test_shader_render_pointer_trail
@@ -175,13 +175,39 @@ if(BUILD_TESTING)
     )
     set_tests_properties(test_shader_render_pointer_trail PROPERTIES SKIP_RETURN_CODE 77)
 
+    # Renders every pinned zone overlay, animation and pointer pack on Vulkan,
+    # the daemon's only backend, under the Khronos validation layer, and fails
+    # on any validation error or warning. Qt logs each one as "vkDebug:", and
+    # the layer prints "Validation Error" or "Validation Warning" itself when
+    # no messenger takes the message. Exits with 77 (skipped) without a Vulkan
+    # device, without the layer (vulkan-validation-layers) or without xvfb-run.
+    add_executable(test_shader_render_vulkan_validation
+        tests/test_vulkan_validation_render.cpp
+        ${_pz_sr_lib_srcs})
+    set_target_properties(test_shader_render_vulkan_validation PROPERTIES AUTOMOC ON)
+    target_link_libraries(test_shader_render_vulkan_validation PRIVATE
+        Qt6::Test
+        $<TARGET_PROPERTY:plasmazones-shader-render,LINK_LIBRARIES>)
+    target_compile_definitions(test_shader_render_vulkan_validation PRIVATE
+        $<TARGET_PROPERTY:plasmazones-shader-render,COMPILE_DEFINITIONS>)
+    target_compile_features(test_shader_render_vulkan_validation PRIVATE cxx_std_20)
+    add_test(
+        NAME test_shader_render_vulkan_validation
+        COMMAND test_shader_render_vulkan_validation
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    )
+    set_tests_properties(test_shader_render_vulkan_validation PROPERTIES
+        SKIP_RETURN_CODE 77
+        FAIL_REGULAR_EXPRESSION "vkDebug:;Validation Error;Validation Warning"
+        TIMEOUT 600)
+
     # These targets live outside plasmazones/tests, whose directory-scoped
     # sweep does not reach them, so they get the isolation here. The helper
     # gives each target its private bus and its own XDG home. Add to its
     # environment with phosphor_append_test_environment, never with a SET.
     include(${PHOSPHOR_LIBS_CMAKE_DIR}/PhosphorTestIsolation.cmake)
     foreach(_pz_sr_test test_shader_render_layoutloader test_shader_render_metadataloader
-            test_shader_render_pointer_trail)
+            test_shader_render_pointer_trail test_shader_render_vulkan_validation)
         phosphor_apply_test_isolation(${_pz_sr_test})
         # APPEND, never a bare SET — a SET here would drop the XDG sandbox the
         # call above just installed.
@@ -190,4 +216,20 @@ if(BUILD_TESTING)
         # the other library test groups.
         set_tests_properties(${_pz_sr_test} PROPERTIES LABELS "shaderrender")
     endforeach()
+    # The offscreen QPA cannot make a Vulkan instance, so the two render tests
+    # start themselves again under a private X server from xvfb-run, inside
+    # the private bus of the isolation, and use the xcb QPA
+    # (tests/privatexdisplay.h). They never connect to the display of the
+    # session that runs ctest.
+    find_program(PLASMAZONES_XVFB_RUN xvfb-run)
+    # xvfb-run -a picks the first display number that has no lock file, so two
+    # of them that start together can pick the same one, and the second
+    # server dies with the first. The lock keeps the two render tests apart,
+    # which also keeps them from sharing the GPU.
+    if(PLASMAZONES_XVFB_RUN)
+        foreach(_pz_sr_test test_shader_render_pointer_trail test_shader_render_vulkan_validation)
+            phosphor_append_test_environment(${_pz_sr_test} "PLASMAZONES_XVFB_RUN=${PLASMAZONES_XVFB_RUN}")
+            set_tests_properties(${_pz_sr_test} PROPERTIES RESOURCE_LOCK gpu)
+        endforeach()
+    endif()
 endif()
