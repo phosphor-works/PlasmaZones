@@ -1,0 +1,96 @@
+<!-- SPDX-FileCopyrightText: 2026 Phosphor Works Team -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+# Development reference
+
+This page documents PlasmaZones' conventions checker, pinned sibling repositories and release packaging workflows.
+Developers and maintainers read it when changing dependencies, recipes, bundled data or repository rules.
+
+## Conventions checker
+
+`tools/check-conventions.py` enforces the repository rules that a script can check by inspection. It runs on
+pre-commit for staged files (`--staged`) and in CI for the whole tree.
+
+```bash
+python3 tools/check-conventions.py              # the whole tree
+python3 tools/check-conventions.py --list-rules
+python3 tools/check-conventions.py --selftest
+```
+
+| Rule area | What it checks |
+| --- | --- |
+| Licenses | The SPDX headers and the license split |
+| C++ | `PhosphorI18n::tr()` in place of `i18n()`, and `ConfigDefaults::` accessors in place of inline config paths |
+| QML | `.pragma library` in the first 128 bytes of a `.js` library (`js-pragma`) |
+| Text | The controlled-English writing rules on reachable user-facing text |
+| Packaging | The DEP-5 copyright file (`dep5`), recipe archive pins (`dep-pins`, in `tools/conventions_dep_pins.py`) and recipe text (`recipe-prose`) |
+| Shader packs | Consistent descriptions for chain-resolved shader parameters across packs (`tools/conventions_shared_text.py`) |
+
+- The `dep5`, `dep-pins` and `recipe-prose` rules read `plasmazones/` in the packaging repository from
+  `PLASMAZONES_PACKAGING_DIR`, else `../packaging`. A whole-tree run without either reports a finding. Pre-commit runs
+  skip these rules, and CI checks out the packaging branch of the same name when one exists.
+- The prose rules reach `plasmazones/data/**/*.json`, `whatsnew.json`, `tr()` and `i18n()`, settings schema
+  descriptions, `.desktop` files, AppStream metadata, the Nix recipe, workflows, packaging recipes, shader pack and
+  curve metadata (`pack-data-prose`), bundled layouts, scrolling templates and algorithms (`engine-data-prose`), and
+  `CHANGELOG.md` entries.
+- Any tracked path that a rule cannot read as text produces an `[unreadable]` finding with the errno. `--rules` does
+  not disable this check.
+
+## Pinned sibling repositories
+
+PlasmaZones pins `phosphor-libs`, `phosphor-engine-libs`, `phosphor-components`, `phosphor-shader-packs`, the branding
+release and glslang in `cmake/PlasmaZonesDependencies.cmake`. CPM fetches them into `.cache/cpm` and adds the C++
+libraries as subprojects (`plasmazones_add_phosphor_libs()`, then `plasmazones_add_phosphor_engine_libs()`).
+PlasmaZones installs its embedded library copy under `lib/phosphor-works/plasmazones` (`PHOSPHOR_EMBED_APP`).
+
+### Local checkouts and pin bumps
+
+| Repository | CMake override | Script override | CMake directory variables |
+| --- | --- | --- | --- |
+| `phosphor-libs` | `-DCPM_phosphor-libs_SOURCE=<abs path>` or `-DPHOSPHOR_LIBS_GIT_REF=<ref>` | `PHOSPHOR_LIBS_DIR=<checkout>` | `${phosphor-libs_SOURCE_DIR}`, `${phosphor-libs_BINARY_DIR}`, `${PHOSPHOR_LIBS_CMAKE_DIR}` |
+| `phosphor-engine-libs` | `-DCPM_phosphor-engine-libs_SOURCE=<abs path>` or `-DPHOSPHOR_ENGINE_LIBS_GIT_REF=<ref>` | `PHOSPHOR_ENGINE_LIBS_DIR=<checkout>` | `${phosphor-engine-libs_SOURCE_DIR}`, `${phosphor-engine-libs_BINARY_DIR}` |
+| `phosphor-shader-packs` | Pin move in `cmake/PlasmaZonesDependencies.cmake` | `PHOSPHOR_SHADER_PACKS_DIR=<checkout>` | `${PHOSPHOR_<FAMILY>_PACKS_DIR}`, `${PHOSPHOR_CURVES_DIR}` |
+
+- After a library or pack pull request merges, move its commit, URL, file name and SHA-256 together in
+  `cmake/PlasmaZonesDependencies.cmake` and update the same archive in every recipe that `dep-pins` checks
+  (`workspace/tools/change pin`). `dep-pins` also flags moved Luau or jsoncons archives and unreferenced archives.
+- Scripts that inspect pinned trees without a build (`validate-json-schemas.py`, `dep-pins`, `pack-data-prose`,
+  `engine-data-prose`) unpack archives into `.cache/` via `tools/pinned_phosphor_libs.py` and
+  `tools/pinned_shader_packs.py` unless the matching `PHOSPHOR_*_DIR` environment variable is set.
+- `${PHOSPHOR_LIBS_CMAKE_DIR}` is on `CMAKE_MODULE_PATH` and provides `PhosphorTestIsolation` and `PhosphorTestPch`.
+- `phosphor-engine-libs` installs bundled layouts, algorithms and scrolling templates (`P_ENGINE_DATA_DIR` in tests)
+  and builds `phosphor-pack-validate`, which PlasmaZones installs.
+- `phosphor_install_shader_packs()` installs packs and curves under `share/phosphor-works/`. User copies live in
+  `~/.local/share/phosphor-works/`. Each program calls `PhosphorSurfaceShaders::setSurfacePackDataSubdir()` with
+  `${PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR}` at startup.
+
+### Nix and KDE Frameworks builds
+
+- The Nix package builds the pinned `phosphor-libs` as its own derivation (`nix/phosphor-libs.nix`) and links it with
+  `-DPHOSPHOR_LIBS_INSTALLED=ON`, so Qt loads the layer-shell plugin from Qt's plugin path with no embedded copy.
+  `phosphor-engine-libs` and `phosphor-components` still build in-tree. Add any new `phosphor-libs` package that
+  PlasmaZones links to `PLASMAZONES_PHOSPHOR_PACKAGES` in `cmake/PlasmaZonesDependencies.cmake`.
+- `PLASMAZONES_USE_KDE_FRAMEWORKS=OFF` is the portable build. It disables the KWin effect, the KCM and dynamic
+  workspaces while keeping KF6 `Kirigami` for the settings app. With `ON`, the build also needs `KCMUtils`,
+  `GlobalAccel`, `ColorScheme` and `Config`. `Activities` is optional in both builds (`phosphor-workspaces` looks it
+  up). Replaceable backends are `PhosphorConfig::IBackend`, `PhosphorShortcuts::IBackend` and `IWallpaperProvider`.
+
+## Releases and packaging
+
+- Arch, Debian, RPM and OBS recipes, `plasmazones-release.yml`, and `plasmazones-rebuild-watch.yml` live in
+  [phosphor-works/packaging](https://github.com/phosphor-works/packaging) (`plasmazones/` and `.github/workflows/`,
+  checked out as `../packaging`).
+- Pushing a `v*` tag triggers `.github/workflows/release-dispatch.yml`, which runs the release workflow in `packaging`
+  to build packages and publish the GitHub release.
+- The COPR webhook clones this repository at each tag and runs `.copr/Makefile`, which reads the RPM spec from
+  `packaging`.
+- The Nix recipe and modules live in `nix/` beside `flake.nix`.
+- A change that touches both PlasmaZones and `packaging` uses one branch name in both repositories. Each repository's
+  CI checks out the matching branch of the other when one exists.
+
+## See also
+
+- [Build and install](BUILD.md)
+- [D-Bus API](DBUS.md)
+- [Dynamic per-monitor workspaces](dynamic-workspaces.md)
+- [Kirigami color rules](kirigami-color-map.md)

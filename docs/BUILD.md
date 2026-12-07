@@ -33,7 +33,9 @@ keeps them in `.cache/cpm`, which every build directory shares. For a build with
 | `PLASMAZONES_BUILD_TOOLS` | `OFF` | Builds the developer tools in `tools/`. |
 | `PLASMAZONES_INSTALL_SHADER_RENDER_TOOL` | `OFF` | Installs `plasmazones-shader-render`. Only with `PLASMAZONES_BUILD_TOOLS`. |
 | `PLASMAZONES_INSTALL_SHADER_PACKS` | `ON` | Installs the shader packs and curves. A distribution that packages phosphor-shader-packs turns it off. |
+| `PLASMAZONES_UNITY_BUILD` | `ON` | In a superbuild, builds this tree and its added libraries as unity. As the top-level project, use `CMAKE_UNITY_BUILD`. |
 | `PLASMAZONES_ENABLE_LTO` | `ON` | Uses link-time optimization in a `Release` build. |
+| `ENABLE_PCH` | `ON` | Uses precompiled headers. The libraries read the same option. |
 | `BUILD_TESTING` | `OFF` | Builds the tests. The presets turn it on. |
 
 ## Test

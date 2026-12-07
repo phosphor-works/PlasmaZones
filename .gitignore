@@ -330,10 +330,13 @@ PlasmaZones.wiki/
 # -----------------------------------------------------------------------------
 # Claude Code
 # -----------------------------------------------------------------------------
-# .claude/ is ignored except settings.json, which enables the phosphor-works
-# plugins. The skills, agents and hooks are in the workspace repo's plugins.
+# .claude/ is ignored except settings.json (which enables the phosphor-works
+# plugins) and path-scoped rules under rules/. The skills, agents and hooks
+# live in the workspace repo's plugins.
 .claude/*
 !.claude/settings.json
+!.claude/rules/
+!.claude/rules/*.md
 .mcp.json
 
 
