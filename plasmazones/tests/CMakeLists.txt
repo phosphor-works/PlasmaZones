@@ -961,6 +961,17 @@ target_link_libraries(test_unified_layout_controller_none
             PhosphorZones::PhosphorZones PhosphorLayoutApi::PhosphorLayoutApi)
 add_test(NAME test_unified_layout_controller_none COMMAND test_unified_layout_controller_none)
 
+# The picker, quick-slot and cycle presses with "Layout switches: This session
+# only" (workspace#138): what each press stores in a LayoutSwitchScope, with
+# the setting on and off, and that an apply outside a scope is saved.
+add_executable(test_unified_layout_controller_session
+    daemon/test_unified_layout_controller_session.cpp
+)
+target_link_libraries(test_unified_layout_controller_session
+    PRIVATE pz_test_unified_layout_controller Qt6::Test Qt6::Core Qt6::Gui plasmazones_core
+            PhosphorZones::PhosphorZones PhosphorLayoutApi::PhosphorLayoutApi)
+add_test(NAME test_unified_layout_controller_session COMMAND test_unified_layout_controller_session)
+
 # Shortcut teardown contract (discussion #851): unregisterShortcuts() must not
 # purge persistent bindings from the backend, and parking a switched-off
 # family must go through IBackend::suspendShortcut, which releases the grab
