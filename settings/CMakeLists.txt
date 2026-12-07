@@ -419,16 +419,22 @@ if(Qt6LinguistTools_FOUND AND Python3_Interpreter_FOUND AND TARGET update-ts)
             endif()
         endforeach()
         file(GLOB _pz_part_ts CONFIGURE_DEPENDS "${_pz_ts_dir}/${_pz_catalog}_*.ts")
+        # lupdate writes work copies. update-ts, which runs after this target,
+        # merges the real message changes of every catalog back with
+        # tools/ts-update.py (cmake/PhosphorTranslations.cmake says why).
+        phosphor_ts_work_files(_pz_part_work ${_pz_part_ts})
         set(_pz_list "${_pz_stub_dir}/settings-${_pz_part}.txt")
         list(APPEND _pz_update
             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/qml-i18n-stubs.py
                 --source-root ${PROJECT_SOURCE_DIR} --out-dir ${_pz_stub_dir} --list ${_pz_list} ${_pz_part_qml}
+            COMMAND ${Python3_EXECUTABLE} ${PHOSPHOR_TS_UPDATE_TOOL} prepare --work-dir ${PHOSPHOR_TS_WORK_DIR}
+                ${_pz_part_ts}
             COMMAND Qt6::lupdate -no-obsolete
                 -I ${PROJECT_SOURCE_DIR}/libs/plasmazones-core/src
                 -I ${CMAKE_CURRENT_SOURCE_DIR}/src
                 -I ${phosphor-libs_SOURCE_DIR}/libs/phosphor-control/include
                 ${_pz_part_cpp} ${_pz_part_extra} "@${_pz_list}"
-                -ts ${_pz_part_ts})
+                -ts ${_pz_part_work})
     endforeach()
     add_custom_target(update-ts-settings
         COMMAND ${CMAKE_COMMAND} -E rm -rf ${_pz_stub_dir}
