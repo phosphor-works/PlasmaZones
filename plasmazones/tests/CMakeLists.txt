@@ -735,6 +735,11 @@ target_link_libraries(test_migration_v8_to_v9
     PRIVATE Qt6::Test Qt6::Core Qt6::Gui plasmazones_core PhosphorRules::PhosphorRules)
 add_test(NAME test_migration_v8_to_v9 COMMAND test_migration_v8_to_v9)
 
+# v9→v10: the retired rendering backend key is removed from config.json.
+add_executable(test_migration_v9_to_v10 config/migrations/test_migration_v9_to_v10.cpp)
+target_link_libraries(test_migration_v9_to_v10 PRIVATE Qt6::Test Qt6::Core plasmazones_core)
+add_test(NAME test_migration_v9_to_v10 COMMAND test_migration_v9_to_v10)
+
 # Retired provider-default rule pruned from rules.json (finalizeV4Conversion cleanup).
 add_executable(test_provider_default_cleanup config/test_provider_default_cleanup.cpp)
 target_link_libraries(test_provider_default_cleanup
@@ -2467,13 +2472,14 @@ add_test(NAME test_decoration_manager COMMAND test_decoration_manager)
 
 # GPU-gated orientation guard for the per-render-target NDC Y-flip: renders a
 # two-stage surface-decoration chain (border + shadow via ShaderEffectSource
-# taps, mirroring SurfaceDecoration.qml) on a forced OpenGL scene graph and
+# taps, mirroring SurfaceDecoration.qml) on a forced Vulkan scene graph, the
+# daemon's only backend, and
 # asserts the sampled card content is upright. OPT-IN: it only runs with
 # PLASMAZONES_GPU_TESTS=1 in the environment, because it must present on the
-# LIVE session (its custom main drops the forced offscreen QPA — an offscreen
-# GL grab returns a uniform placeholder and proves nothing) and mapping a real
+# LIVE session (its custom main drops the forced offscreen QPA — the offscreen
+# QPA has no Vulkan surface, so a grab there proves nothing) and mapping a real
 # window D-Bus-activates the installed plasmazonesd via the KWin effect on a
-# developer machine, while CI containers pass the display/GL gates yet never
+# developer machine, while CI containers pass the display/GPU gates yet never
 # get a ready shader pipeline. Without the opt-in it exits as Skipped.
 add_executable(test_surface_decoration_orientation
     rendering/test_surface_decoration_orientation.cpp

@@ -387,9 +387,9 @@ private Q_SLOTS:
         QCOMPARE(SettingsValueLabels::displayText(CD::snappingZoneSelectorGroup(), CD::layoutModeKey(), 0),
                  QStringLiteral("Grid"));
         // A token-valued key resolves the same way.
-        QCOMPARE(SettingsValueLabels::displayText(HostSettings::renderingGroup(), HostSettings::backendKey(),
-                                                  QStringLiteral("opengl")),
-                 QStringLiteral("OpenGL"));
+        QCOMPARE(SettingsValueLabels::displayText(ConfigDefaults::animationsGroup(), HostSettings::focusedModeKey(),
+                                                  QStringLiteral("covered")),
+                 QStringLiteral("When the window was covered"));
     }
 
     /// A value outside the declared set yields nothing, so the view shows the

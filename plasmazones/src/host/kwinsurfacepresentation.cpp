@@ -41,13 +41,11 @@ ISurfacePresentationHost::RenderBackend KWinSurfacePresentation::renderBackend()
     RenderBackend backend;
     // The app's cache directory (~/.cache/phosphor-works/plasmazones).
     backend.pipelineCachePath = PhosphorPaths::appCacheDir() + QStringLiteral("/pipeline.cache");
-#if QT_CONFIG(vulkan)
     // main() made the instance (createAndRegisterVulkanInstance) and parked it
     // on the application object.
     if (qApp) {
         backend.vulkanInstance = qApp->property(PVulkanInstanceProperty).value<QVulkanInstance*>();
     }
-#endif
     backend.vulkanApiVersion = PVulkanApiVersion;
     // Zero-copy dma-buf thumbnail import needs these device extensions enabled
     // on the overlay windows' QRhi Vulkan device; without them

@@ -49,14 +49,14 @@ private Q_SLOTS:
     }
 
     /// A write of a HostSettings key reaches the sink. These keys have no
-    /// Q_PROPERTY on Settings: before the fix, a change of the GPU, the
-    /// rendering backend or a Workspaces host switch marked no page dirty.
+    /// Q_PROPERTY on Settings: before the fix, a change of the GPU or a
+    /// Workspaces host switch marked no page dirty.
     void hostEdit_reachesTheSink_data()
     {
         QTest::addColumn<QString>("which");
         QTest::newRow("rebind KWin shortcuts") << QStringLiteral("rebind");
         QTest::newRow("KWin consent") << QStringLiteral("consent");
-        QTest::newRow("rendering backend") << QStringLiteral("backend");
+        QTest::newRow("rendering device") << QStringLiteral("gpu");
         QTest::newRow("Focused animation mode") << QStringLiteral("focused");
     }
     void hostEdit_reachesTheSink()
@@ -78,8 +78,8 @@ private Q_SLOTS:
                                              ? QStringLiteral("revealed")
                                              : QStringLiteral("always"));
         } else {
-            host.setRenderingBackend(host.renderingBackend() == QLatin1String("opengl") ? QStringLiteral("vulkan")
-                                                                                        : QStringLiteral("opengl"));
+            host.setGpuDevice(host.gpuDevice() == HostSettings::defaultGpuDevice() ? QStringLiteral("1002:73bf")
+                                                                                   : HostSettings::defaultGpuDevice());
         }
 
         QCOMPARE(spy.count(), 1);

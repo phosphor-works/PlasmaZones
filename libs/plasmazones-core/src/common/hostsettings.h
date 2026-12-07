@@ -50,10 +50,10 @@ PLASMAZONES_EXPORT void initPlasmaZonesHost();
  *    kwinrc key). It is a one-shot latch that the daemon clears once it has
  *    used it, and it is machine-scoped. The group also holds the takeover of
  *    KWin's stock desktop-switch shortcuts while dynamic workspaces run.
- *  - In PlasmaZones' own Rendering group, the graphics API plasmazonesd draws
- *    its overlays with and the GPU it draws them on (machine-scoped). Both are
- *    read before QGuiApplication exists (readRenderingConfigFromDisk), so a
- *    change takes effect on the daemon's next start.
+ *  - In PlasmaZones' own Rendering group, the GPU plasmazonesd draws its
+ *    overlays on (machine-scoped). It is read before QGuiApplication exists
+ *    (readRenderingConfigFromDisk), so a change takes effect on the daemon's
+ *    next start. The daemon always draws through Vulkan.
  *  - In the engine's Animations group, when the KWin effect plays the
  *    Focused animation and on which part of the window. It plays on every
  *    focus change, only when a window comes to the front over one that
@@ -70,7 +70,6 @@ class PLASMAZONES_EXPORT HostSettings : public QObject
                    setWorkspacesManageKWinPerOutput NOTIFY workspacesManageKWinPerOutputChanged)
     Q_PROPERTY(bool workspacesRebindKWinShortcuts READ workspacesRebindKWinShortcuts WRITE
                    setWorkspacesRebindKWinShortcuts NOTIFY workspacesRebindKWinShortcutsChanged)
-    Q_PROPERTY(QString renderingBackend READ renderingBackend WRITE setRenderingBackend NOTIFY renderingBackendChanged)
     Q_PROPERTY(QString gpuDevice READ gpuDevice WRITE setGpuDevice NOTIFY gpuDeviceChanged)
     Q_PROPERTY(QString animationFocusedMode READ animationFocusedMode WRITE setAnimationFocusedMode NOTIFY
                    animationFocusedModeChanged)
@@ -91,10 +90,6 @@ public:
     void setWorkspacesManageKWinPerOutput(bool consented);
     bool workspacesRebindKWinShortcuts() const;
     void setWorkspacesRebindKWinShortcuts(bool takeOver);
-    /// One of renderingBackendOptions(); the schema coerces anything else to
-    /// the default.
-    QString renderingBackend() const;
-    void setRenderingBackend(const QString& backend);
     /// "auto" or a "vendor:device" hex PCI pair; the schema coerces anything
     /// else to "auto".
     QString gpuDevice() const;
@@ -108,19 +103,12 @@ public:
     /// The keys, in ConfigDefaults::workspacesBehaviorGroup().
     static QString manageKWinPerOutputKey();
     static QString rebindKWinDesktopShortcutsKey();
-    /// PlasmaZones' Rendering group and its keys.
+    /// PlasmaZones' Rendering group and its key.
     static QString renderingGroup();
-    static QString backendKey();
     static QString gpuKey();
     /// The key, in ConfigDefaults::animationsGroup().
     static QString focusedModeKey();
 
-    /// "auto": Qt picks the graphics API.
-    static QString defaultRenderingBackend();
-    /// The legal backend tokens, in the order pickers offer them. The words
-    /// for them are SettingsValueLabels'.
-    static const QStringList& renderingBackendOptions();
-    static QString normalizeRenderingBackend(const QString& raw);
     /// "always": the Focused animation plays on every focus change, as it did
     /// before the setting existed.
     static QString defaultFocusedMode();
@@ -140,17 +128,14 @@ public:
     /// a string DRI_PRIME or the Vulkan matcher cannot parse.
     static QString normalizeGpuDevice(const QString& raw);
 
-    /// The Rendering group read straight from config.json, without a backend
-    /// or a QCoreApplication: plasmazonesd pins its GPU and graphics API
-    /// before QGuiApplication exists. An absent, unreadable or unparseable
-    /// file, or a missing key (the stored form of the default), gives the
-    /// default; the legacy INI is migration input only and is never read.
-    /// A v1 config.json keeps its backend under Rendering/RenderingBackend,
-    /// so read the backend after ConfigMigration::ensureJsonConfig(). The GPU
-    /// pin is in no migration and can be read before it.
+    /// The Rendering group read straight from config.json, without a config
+    /// backend or a QCoreApplication: plasmazonesd pins its GPU before
+    /// QGuiApplication exists. An absent, unreadable or unparseable file, or
+    /// a missing key (the stored form of the default), gives the default; the
+    /// legacy INI is migration input only and is never read. The GPU pin is
+    /// in no migration and can be read before it.
     struct RenderingBootConfig
     {
-        QString backend;
         QString gpuDevice;
     };
     static RenderingBootConfig readRenderingConfigFromDisk();
@@ -158,7 +143,6 @@ public:
 Q_SIGNALS:
     void workspacesManageKWinPerOutputChanged();
     void workspacesRebindKWinShortcutsChanged();
-    void renderingBackendChanged();
     void gpuDeviceChanged();
     void animationFocusedModeChanged();
 

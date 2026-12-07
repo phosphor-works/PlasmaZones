@@ -17,10 +17,9 @@ HostRendering::HostRendering(HostSettings& settings, QObject* parent)
     : QObject(parent)
     , m_settings(settings)
 {
-    // Snapshot current backend + GPU so the QML "restart required" message
+    // Snapshot the current GPU so the QML "restart required" message
     // survives page recreation. Re-baselined on daemon restart via
     // rebaselineStartupSnapshots().
-    m_startupRenderingBackend = settings.renderingBackend();
     m_startupGpuDevice = settings.gpuDevice();
 
     // One sysfs + pci.ids enumeration per process: the device set only
@@ -71,12 +70,10 @@ void HostRendering::rebuildAvailableGpus()
 
 void HostRendering::rebaselineStartupSnapshots()
 {
-    const QString backend = m_settings.renderingBackend();
     const QString gpu = m_settings.gpuDevice();
-    if (backend == m_startupRenderingBackend && gpu == m_startupGpuDevice) {
+    if (gpu == m_startupGpuDevice) {
         return;
     }
-    m_startupRenderingBackend = backend;
     m_startupGpuDevice = gpu;
     Q_EMIT startupSnapshotsChanged();
 }

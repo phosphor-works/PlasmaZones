@@ -121,7 +121,10 @@ namespace PlasmaZones {
 ///     before the store went native) is rewritten as the object or array it
 ///     encodes, so PhosphorConfig::Store reads structured keys natively only
 ///     (see migrateV8ToV9).
-inline constexpr int ConfigSchemaVersion = 9;
+/// v10: Rendering.Backend is retired, because plasmazonesd renders through
+///     Vulkan only. The key goes, and the Rendering group with it when the key
+///     was all it held (see migrateV9ToV10).
+inline constexpr int ConfigSchemaVersion = 10;
 
 class PLASMAZONES_EXPORT ConfigMigration
 {
@@ -438,6 +441,13 @@ public:
     /// the malformed blob it is). Pure config → config, so it is correct for a
     /// sparse profile delta too. Stamps `_version = 9`.
     static void migrateV8ToV9(QJsonObject& root);
+
+    /// v9 → v10: the rendering backend choice is retired.
+    ///
+    /// Removes Rendering.Backend, and the Rendering group when the key was all
+    /// it held. Rendering.Gpu and every other key stay. Pure config → config,
+    /// so it is correct for a sparse profile delta too. Stamps `_version = 10`.
+    static void migrateV9ToV10(QJsonObject& root);
 
     /// Prune the retired provider-default catch-all assignment rule from
     /// rules.json. Runs from @ref finalizeV4Conversion's idempotent cleanup

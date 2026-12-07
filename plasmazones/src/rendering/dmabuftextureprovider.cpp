@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "dmabuftextureprovider.h"
-#include "dmabufglimport.h"
 #include <PhosphorEngineRuntime/ThumbnailUrl.h>
 #include <PhosphorEngineRuntime/Logging.h>
 #include <PhosphorProtocol/ServiceConstants.h>
@@ -346,8 +345,8 @@ public:
     {
         delete m_texture; // wrapper over the imported native texture (does not own it)
         if (m_releaseImport) {
-            // Frees the backend import resources on the render thread: the
-            // Vulkan VkImage/VkDeviceMemory, or the GL texture + EGLImage.
+            // Frees the import resources on the render thread: the Vulkan
+            // VkImage/VkDeviceMemory.
             // With the producer's handle already gone this is what frees the
             // buffer itself.
             m_releaseImport();
@@ -450,60 +449,36 @@ public:
             return nullptr;
         }
 
-        // Import the dma-buf into a native texture per RHI backend, capturing a
-        // backend-specific release into the QSGTexture. The rest (the RHI
-        // wrapper, QSGTexture wrap) is backend-agnostic. The Vulkan importer lives
-        // inline in this TU deliberately — unlike the GL importer
-        // (dmabufglimport.cpp), which is split out because epoxy's EGL/GL
-        // headers cannot coexist with Qt's RHI headers, Vulkan headers have
-        // no such conflict, so a mirrored split would be structure without a
-        // motive.
-        quint64 nativeObject = 0;
-        int nativeLayout = 0;
-        std::function<void()> release;
+        // Import the dma-buf into a Vulkan image, capturing its release into
+        // the QSGTexture. The daemon renders through Vulkan only, so any other
+        // backend is a window this import cannot serve.
         const QSGRendererInterface::GraphicsApi api = rif->graphicsApi();
-        if (api == QSGRendererInterface::Vulkan) {
-            QVulkanInstance* inst = window->vulkanInstance();
-            auto* devicePtr = static_cast<VkDevice*>(rif->getResource(window, QSGRendererInterface::DeviceResource));
-            if (!inst || !devicePtr || *devicePtr == VK_NULL_HANDLE) {
-                qCWarning(lcOverlay) << "dmabuf import: Vulkan instance/device unavailable from the window";
-                return nullptr;
-            }
-            // Physical device is optional (used only to prefer DEVICE_LOCAL
-            // memory); a null resource degrades to lowest-set-bit selection.
-            auto* physDevPtr =
-                static_cast<VkPhysicalDevice*>(rif->getResource(window, QSGRendererInterface::PhysicalDeviceResource));
-            const VkPhysicalDevice physDev = physDevPtr ? *physDevPtr : VK_NULL_HANDLE;
-            const ImportedImage imported = importDmabuf(*devicePtr, physDev, inst, m_desc, fmt.vkFormat);
-            if (!imported.valid()) {
-                return nullptr;
-            }
-            nativeObject = reinterpret_cast<quint64>(imported.image);
-            nativeLayout = static_cast<int>(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-            release = [imported]() {
-                destroyImported(imported);
-            };
-        } else if (api == QSGRendererInterface::OpenGL) {
-            // NOTE: the GL release lambda (glDeleteTextures + eglDestroyImageKHR)
-            // assumes a current GL context at QSGTexture destruction time. Qt's
-            // GL-on-RHI scene graph destroys textures on the render thread with
-            // the context current in the common paths; scene-graph invalidation
-            // during window teardown is the unverified edge. If GL-backend
-            // thumbnails ever leak at teardown, route the release through
-            // QQuickWindow::scheduleRenderJob(..., BeforeSynchronizingStage).
-            GlDmabufImport gl = importDmabufToGlTexture(m_desc);
-            if (!gl.ok) {
-                return nullptr;
-            }
-            nativeObject = static_cast<quint64>(gl.textureId);
-            nativeLayout = 0;
-            release = std::move(gl.release);
-        } else {
+        if (api != QSGRendererInterface::Vulkan) {
             qCWarning(lcOverlay) << "dmabuf import: unsupported RHI backend" << int(api)
                                  << "(candidate falls back to its icon; the producer is NOT re-engaged — see the"
                                  << "class comment on DmabufTextureProvider)";
             return nullptr;
         }
+        QVulkanInstance* inst = window->vulkanInstance();
+        auto* devicePtr = static_cast<VkDevice*>(rif->getResource(window, QSGRendererInterface::DeviceResource));
+        if (!inst || !devicePtr || *devicePtr == VK_NULL_HANDLE) {
+            qCWarning(lcOverlay) << "dmabuf import: Vulkan instance/device unavailable from the window";
+            return nullptr;
+        }
+        // Physical device is optional (used only to prefer DEVICE_LOCAL
+        // memory); a null resource degrades to lowest-set-bit selection.
+        auto* physDevPtr =
+            static_cast<VkPhysicalDevice*>(rif->getResource(window, QSGRendererInterface::PhysicalDeviceResource));
+        const VkPhysicalDevice physDev = physDevPtr ? *physDevPtr : VK_NULL_HANDLE;
+        const ImportedImage imported = importDmabuf(*devicePtr, physDev, inst, m_desc, fmt.vkFormat);
+        if (!imported.valid()) {
+            return nullptr;
+        }
+        const auto nativeObject = reinterpret_cast<quint64>(imported.image);
+        const int nativeLayout = static_cast<int>(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        const std::function<void()> release = [imported]() {
+            destroyImported(imported);
+        };
 
         const QSize size(m_desc.width, m_desc.height);
         // Wrap the imported native texture for sampling. It aliases the
@@ -535,7 +510,7 @@ public:
                 << "import " << size.width() << "x" << size.height() << " backend=" << int(api)
                 << " import=" << importTimer.nsecsElapsed() / 1000 << "us";
         }
-        return new DmabufQsgTexture(texture, std::move(release), size, fmt.hasAlpha);
+        return new DmabufQsgTexture(texture, release, size, fmt.hasAlpha);
     }
 
 private:

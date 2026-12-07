@@ -18,7 +18,7 @@ class ModuleLabels;
  *
  * Page entries come from the registry (title and breadcrumb). The modules add
  * the synonyms of their pages (so "opacity" finds an "Appearance" page) and
- * their section and setting anchors (so "rendering backend" lands on that row
+ * their section and setting anchors (so "rendering device" lands on that row
  * and reveals it), from their metadata (ModuleLabels). The app itself adds its
  * actions. Dynamic content (rules, shaders and others) comes separately,
  * through ISearchProvider.

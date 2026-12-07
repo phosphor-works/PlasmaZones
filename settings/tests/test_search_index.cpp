@@ -220,8 +220,7 @@ private Q_SLOTS:
                  static_cast<int>(SearchEntry::Kind::Section));
         QVERIFY(!app.find(QStringLiteral("Rendering device"), QStringLiteral("general"), QStringLiteral("gpuDevice"))
                      .isEmpty());
-        QVERIFY(!app.find(QStringLiteral("opengl"), QStringLiteral("general"), QStringLiteral("renderingBackend"))
-                     .isEmpty());
+        QVERIFY(!app.find(QStringLiteral("vulkan"), QStringLiteral("general"), QStringLiteral("gpuDevice")).isEmpty());
         QVERIFY(!app.find(QStringLiteral("Applet Popup Shown"), QStringLiteral("animations-shell"),
                           QStringLiteral("shell.appletPopup.show"))
                      .isEmpty());

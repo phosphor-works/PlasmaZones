@@ -35,13 +35,11 @@ namespace PlasmaZones {
  * (on the render thread) imports the dma-buf into a GPU texture, copies it into
  * an owned texture, and exposes it as a QSGTexture — no read-back, no re-upload.
  *
- * RHI backends: Vulkan (the daemon's default, via VK_EXT_external_memory_dma_buf)
- * and OpenGL (via EGL_EXT_image_dma_buf_import; see dmabufglimport). The two
- * backends differ on ONE class of descriptor: a modifier-less buffer with a
- * padded stride or non-zero offset imports fine on GL (the EGL attribute
- * list carries stride/offset explicitly) but is REJECTED by the Vulkan
- * importer, whose implicit-LINEAR layout cannot express either. Any other
- * backend — and any import failure — yields no texture. NOTE this failure is
+ * RHI backend: Vulkan, the daemon's only one (via
+ * VK_EXT_external_memory_dma_buf). A modifier-less buffer with a padded
+ * stride or non-zero offset is REJECTED by the importer, whose
+ * implicit-LINEAR layout cannot express either. Any import failure yields
+ * no texture. NOTE this failure is
  * NOT communicated back to the producer: the D-Bus reply (accepted=true) was
  * sent when the descriptor was STORED, long before the render-thread import
  * runs, so the producer will not re-capture. The QML consumer must therefore

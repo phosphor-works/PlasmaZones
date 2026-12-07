@@ -366,16 +366,19 @@ private Q_SLOTS:
         QVERIFY(ConfigMigration::ensureJsonConfig());
 
         QJsonObject root = readJsonConfig(ConfigDefaults::configFilePath());
-        // RenderingBackend should be under "Rendering" group as "Backend"
-        QJsonObject rendering = root.value(QStringLiteral("Rendering")).toObject();
-        QCOMPARE(rendering.value(QStringLiteral("Backend")).toString(), QStringLiteral("vulkan"));
+        // migrateV1ToV2 moves the root RenderingBackend to Rendering.Backend,
+        // and migrateV9ToV10 retires it: the daemon renders through Vulkan
+        // only. Neither spelling may remain.
+        QVERIFY(!root.contains(QStringLiteral("RenderingBackend")));
+        QVERIFY(!root.value(QStringLiteral("Rendering")).toObject().contains(QStringLiteral("Backend")));
     }
 
     void testMigrateRenderingBackendFromGeneralGroup()
     {
         IsolatedConfigGuard guard;
         // QSettings maps [General]/RenderingBackend identically to ungrouped
-        // RenderingBackend. Both must end up under the "Rendering" group.
+        // RenderingBackend. migrateV1ToV2 moves both to the "Rendering" group,
+        // and migrateV9ToV10 retires the key there.
         writeIniFile(ConfigMigration::legacyConfigFilePath(),
                      QStringLiteral("[General]\n"
                                     "RenderingBackend=vulkan\n"
@@ -387,7 +390,7 @@ private Q_SLOTS:
 
         QJsonObject root = readJsonConfig(ConfigDefaults::configFilePath());
         QJsonObject rendering = root.value(QStringLiteral("Rendering")).toObject();
-        QCOMPARE(rendering.value(QStringLiteral("Backend")).toString(), QStringLiteral("vulkan"));
+        QVERIFY(!rendering.contains(QStringLiteral("Backend")));
 
         // Must NOT be under General
         QJsonObject general = root.value(QStringLiteral("General")).toObject();
@@ -395,46 +398,21 @@ private Q_SLOTS:
                  "RenderingBackend should not remain under General after migration");
     }
 
-    // The daemon's boot-time read of the rendering backend sees a v1
-    // config.json's choice only once ensureJsonConfig() has run. A v1 JSON
-    // holds it as Rendering.RenderingBackend, which readRenderingConfigFromDisk
-    // does not read, and it reads nothing but the migrated JSON.
-    // daemon/main.cpp therefore reads the backend after the migration
-    // (test_daemon_lifecycle_order pins that order). The first QCOMPARE is the
-    // reason for that order; the second fails if the v1→v2 step stops carrying
-    // the key to Rendering.Backend.
-    void testRenderingBootReadSeesV1JsonBackendOnlyAfterMigration()
-    {
-        IsolatedConfigGuard guard;
-        QDir().mkpath(QFileInfo(ConfigDefaults::configFilePath()).absolutePath());
-        QFile f(ConfigDefaults::configFilePath());
-        QVERIFY(f.open(QIODevice::WriteOnly));
-        f.write("{\"_version\":1,\"Rendering\":{\"RenderingBackend\":\"vulkan\"}}");
-        f.close();
-
-        QCOMPARE(HostSettings::readRenderingConfigFromDisk().backend, HostSettings::defaultRenderingBackend());
-
-        QVERIFY(ConfigMigration::ensureJsonConfig());
-
-        QCOMPARE(HostSettings::readRenderingConfigFromDisk().backend, QStringLiteral("vulkan"));
-    }
-
-    // config.json stores the default backend as an ABSENT key, so a config
-    // without Rendering/Backend means "default", never "look elsewhere". A
-    // legacy plasmazonesrc left beside it (a restored backup, a second
-    // install, a failed rename) is migration input only, and must not
-    // override the default on every start. Fails if readRenderingConfigFromDisk
-    // regains its fallback to the legacy INI.
+    // config.json stores the default GPU as an ABSENT key, so a config
+    // without Rendering/Gpu means "default", never "look elsewhere". A legacy
+    // plasmazonesrc left beside it (a restored backup, a second install, a
+    // failed rename) is migration input only. Fails if
+    // readRenderingConfigFromDisk gains a fallback to the legacy INI.
     void testRenderingBootReadIgnoresLegacyIniBesideJson()
     {
         IsolatedConfigGuard guard;
-        writeIniFile(ConfigMigration::legacyConfigFilePath(), QStringLiteral("RenderingBackend=vulkan\n"));
+        writeIniFile(ConfigMigration::legacyConfigFilePath(), QStringLiteral("[Rendering]\nGpu=1002:73bf\n"));
         QVERIFY(QFile::exists(ConfigMigration::legacyConfigFilePath()));
 
         // Before any config.json exists: still the default.
-        QCOMPARE(HostSettings::readRenderingConfigFromDisk().backend, HostSettings::defaultRenderingBackend());
+        QCOMPARE(HostSettings::readRenderingConfigFromDisk().gpuDevice, HostSettings::defaultGpuDevice());
 
-        // A current-version config.json with no Rendering/Backend key.
+        // A current-version config.json with no Rendering/Gpu key.
         QDir().mkpath(QFileInfo(ConfigDefaults::configFilePath()).absolutePath());
         QFile f(ConfigDefaults::configFilePath());
         QVERIFY(f.open(QIODevice::WriteOnly));
@@ -442,8 +420,22 @@ private Q_SLOTS:
         f.close();
         QVERIFY(QFile::exists(ConfigMigration::legacyConfigFilePath()));
 
-        QCOMPARE(HostSettings::readRenderingConfigFromDisk().backend, HostSettings::defaultRenderingBackend());
-        QVERIFY(HostSettings::defaultRenderingBackend() != QLatin1String("vulkan"));
+        QCOMPARE(HostSettings::readRenderingConfigFromDisk().gpuDevice, HostSettings::defaultGpuDevice());
+    }
+
+    // The boot read normalizes the stored GPU pin, as the schema does.
+    void testRenderingBootReadNormalizesGpu()
+    {
+        IsolatedConfigGuard guard;
+        QDir().mkpath(QFileInfo(ConfigDefaults::configFilePath()).absolutePath());
+        QFile f(ConfigDefaults::configFilePath());
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QStringLiteral("{\"_version\":%1,\"Rendering\":{\"Gpu\":\" 1002:73BF \"}}")
+                    .arg(PlasmaZones::ConfigSchemaVersion)
+                    .toUtf8());
+        f.close();
+
+        QCOMPARE(HostSettings::readRenderingConfigFromDisk().gpuDevice, QStringLiteral("1002:73bf"));
     }
 
     // v1 kept the zone-span chord as a single ZoneSpanModifier scalar beside
@@ -1081,7 +1073,6 @@ private Q_SLOTS:
         //
         // Some root keys live outside the schema by design:
         //   - Updates: managed outside Settings.
-        //   - Rendering.Backend: declared in the schema. Verify.
         QSet<QString> produced;
         QStringList stack; // path prefix as dot-path segments
         std::function<void(const QJsonObject&)> collect = [&](const QJsonObject& obj) {
