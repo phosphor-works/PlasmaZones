@@ -86,11 +86,12 @@ endfunction()
 # every directory of this tree, so a tests folder that forgets the isolation
 # fails here too. Call it last in the root CMakeLists.txt.
 function(plasmazones_check_test_isolation)
-    # Tests that are not Qt Test targets: ECM's AppStream check, and the
+    # Tests that are not Qt Test targets: ECM's AppStream check, the
     # shader_validate_* gates, which set their XDG sandbox by hand and never
-    # touch D-Bus.
+    # touch D-Bus, and test_ts_update, a Python test that writes only to its
+    # own temporary directory.
     set(_pz_no_launcher appstreamtest shader_validate_bundled shader_validate_animations
-                        shader_validate_surface shader_validate_pointer)
+                        shader_validate_surface shader_validate_pointer test_ts_update)
     set(_pz_dirs "${PROJECT_SOURCE_DIR}")
     set(_pz_bad "")
     while(_pz_dirs)

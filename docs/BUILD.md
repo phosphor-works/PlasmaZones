@@ -96,7 +96,12 @@ users see, extract the strings:
 cmake --build build --target update-ts
 ```
 
-This command runs `lupdate` and updates `plasmazones/data/translations/*.ts`. Commit the results. The build
+This command runs `lupdate` on work copies in `build/ts-work/`. Then `tools/ts-update.py` changes the committed
+catalogs in `plasmazones/data/translations/` only where a message changed: it adds new messages, removes messages
+that no source has any more, and updates the translator comments. A string that moves to another context or catalog keeps its translation.
+Messages that stay keep their locations, because
+the locations of the pinned libraries and of the build directory are different on each machine. Review the catalog
+diff, and commit it. A wave of removed messages that you did not expect means that `lupdate` missed a source. The build
 compiles the `.ts` files to `.qm` files and installs them. [The translations README](../plasmazones/data/translations/README.md)
 tells translators how to add a language.
 

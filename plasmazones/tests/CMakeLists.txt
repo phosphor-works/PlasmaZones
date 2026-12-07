@@ -1076,6 +1076,13 @@ target_link_libraries(test_placement_host_descriptor PRIVATE PhosphorConfig::Pho
                                                              PhosphorProtocol::PhosphorProtocol)
 target_compile_definitions(test_placement_host_descriptor PRIVATE "P_SOURCE_DIR=\"${PROJECT_SOURCE_DIR}\"")
 
+# tools/ts-update.py, the merge step of update-ts: a catalog takes only real
+# message changes, never the machine-dependent locations of a lupdate run.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME test_ts_update COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/test_ts_update.py)
+endif()
+
 # The other direction of the same contract. validate-json-schemas.py checks DATA
 # against the shader schemas; nothing checked the schemas' own numeric bounds
 # against the C++ constants they are meant to track, so every pass-budget or

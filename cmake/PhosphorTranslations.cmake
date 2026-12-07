@@ -131,7 +131,38 @@ set(RUNTIME_TRANSLATION_TS_FILES ${_runtime_ts_files})
 # --- update-ts target ---
 # PhosphorI18n::tr() uses Q_DECLARE_TR_FUNCTIONS(plasmazones), so lupdate
 # recognizes the C++ side natively. QML goes through the stub step first.
+#
+# lupdate never writes the committed catalogs directly. It writes work copies
+# in ${PHOSPHOR_TS_WORK_DIR}, and tools/ts-update.py merges only the real
+# message changes back (added and removed messages, changed comments). The
+# locations of the sources outside this tree (the pinned libraries, the build
+# directory) depend on the machine, so a direct run rewrote thousands of
+# locations and hid the change. See that tool for the merge rules.
 find_package(Python3 COMPONENTS Interpreter QUIET)
+set(PHOSPHOR_TS_WORK_DIR "${CMAKE_BINARY_DIR}/ts-work")
+set(PHOSPHOR_TS_UPDATE_TOOL "${PROJECT_SOURCE_DIR}/tools/ts-update.py")
+# phosphor_ts_work_files(OUT_VAR CATALOG...): the work copy of each catalog.
+function(phosphor_ts_work_files out_var)
+    set(_work "")
+    foreach(_ts IN LISTS ARGN)
+        get_filename_component(_name "${_ts}" NAME)
+        list(APPEND _work "${PHOSPHOR_TS_WORK_DIR}/${_name}")
+    endforeach()
+    set(${out_var} ${_work} PARENT_SCOPE)
+endfunction()
+# The arguments of `ts-update.py merge` that name the trees outside this one.
+set(PHOSPHOR_TS_MERGE_ARGS
+    --work-dir ${PHOSPHOR_TS_WORK_DIR}
+    --source-dir ${PROJECT_SOURCE_DIR}
+    --build-dir ${CMAKE_BINARY_DIR}
+    --root "phosphor-engine-libs=${phosphor-engine-libs_SOURCE_DIR}"
+    --root "phosphor-libs=${phosphor-libs_SOURCE_DIR}")
+phosphor_ts_work_files(_all_ts_work ${_all_ts_files})
+# Every catalog, the ones of the settings app included: the merge runs once over
+# all of them, so a string that moved from one catalog to another keeps its
+# translation (update-ts-settings, a dependency, prepares and extracts those).
+file(GLOB _every_ts_file CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/plasmazones/data/translations/*.ts")
+phosphor_ts_work_files(_runtime_ts_work ${_runtime_ts_files})
 if(Qt6LinguistTools_FOUND AND Python3_Interpreter_FOUND)
     # The stub list is only known after the script runs, so lupdate is pointed
     # at the whole stub tree via the @list file the script writes.
@@ -143,6 +174,8 @@ if(Qt6LinguistTools_FOUND AND Python3_Interpreter_FOUND)
             --out-dir ${_qml_stub_dir}
             --list ${_qml_stub_dir}/stubs.txt
             ${PLASMAZONES_I18N_QML}
+        COMMAND ${Python3_EXECUTABLE} ${PHOSPHOR_TS_UPDATE_TOOL} prepare --work-dir ${PHOSPHOR_TS_WORK_DIR}
+            ${_all_ts_files} ${_runtime_ts_files}
         # -no-obsolete: drop `type="vanished"` / `type="obsolete"` entries for
         # sources that no longer exist. Without it every rename leaves its old
         # string behind in all seven catalogs forever, and a routine refresh
@@ -167,17 +200,25 @@ if(Qt6LinguistTools_FOUND AND Python3_Interpreter_FOUND)
             ${PLASMAZONES_I18N_SOURCES}
             ${PLASMAZONES_I18N_QML_QSTR}
             "@${_qml_stub_dir}/stubs.txt"
-            -ts ${_all_ts_files}
-        # The engine runtime's catalog, from its own sources only.
+            -ts ${_all_ts_work}
+        # The engine runtime's catalog, from its own sources only. Its include
+        # directory is on the path so lupdate reads the
+        # Q_DECLARE_TR_FUNCTIONS(PhosphorEngineRuntime) of RuntimeI18n.h.
+        # Without it lupdate files every RuntimeI18n::tr() string under a
+        # "RuntimeI18n" context that the runtime never looks up.
         COMMAND Qt6::lupdate
             -no-obsolete
+            -I ${phosphor-engine-libs_SOURCE_DIR}/libs/phosphor-engine-runtime/include
             -I ${PROJECT_SOURCE_DIR}/plasmazones/src
             -I ${PROJECT_SOURCE_DIR}/libs/plasmazones-core/src
             -I ${PROJECT_SOURCE_DIR}/settings/src
             -I ${PROJECT_SOURCE_DIR}/editor/src
             ${PHOSPHOR_ENGINE_RUNTIME_I18N_SOURCES}
-            -ts ${_runtime_ts_files}
+            -ts ${_runtime_ts_work}
+        COMMAND ${Python3_EXECUTABLE} ${PHOSPHOR_TS_UPDATE_TOOL} merge ${PHOSPHOR_TS_MERGE_ARGS}
+            ${_every_ts_file}
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        VERBATIM
     )
 elseif(Qt6LinguistTools_FOUND)
     add_custom_target(update-ts
