@@ -274,7 +274,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         </method>
         <!-- Per-virtual-desktop layout assignment methods -->
         <method name="getLayoutForScreenDesktop">
-            <annotation name="org.gtk.GDBus.DocString" value="Get layout for a specific screen and virtual desktop (1-based). Falls through to the global default layout when that context has no assignment, INCLUDING when the default is suppressed for it, so it can report a layout where getActiveLayoutsForScreens omits the screen and getScreenStates reports none. Callers wanting the suppression-aware resolved value must use one of those instead. A Snapping context explicitly set to no layout (the reserved word &quot;none&quot; in its assignment) answers empty rather than the default: the opt-out beats the fallback."/>
+            <annotation name="org.gtk.GDBus.DocString" value="Get layout for a specific screen and virtual desktop (1-based), resolved under the current activity, so an assignment or a session-only layout switch on that activity counts. getLayoutForScreenDesktopActivity names another activity. Falls through to the global default layout when that context has no assignment, INCLUDING when the default is suppressed for it, so it can report a layout where getActiveLayoutsForScreens omits the screen and getScreenStates reports none. Callers wanting the suppression-aware resolved value must use one of those instead. A Snapping context explicitly set to no layout (the reserved word &quot;none&quot; in its assignment) answers empty rather than the default: the opt-out beats the fallback."/>
             <arg name="screenId" type="s" direction="in">
                 <annotation name="org.gtk.GDBus.DocString" value="Stable screen id in manufacturer:model:serial form, as returned by getAvailableScreenIds. A connector name (e.g. DP-1) is also accepted and resolved to the stable id."/>
             </arg>
@@ -319,19 +319,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
             </arg>
         </method>
         <method name="getModeForScreenDesktop">
-            <annotation name="org.gtk.GDBus.DocString" value="Get the current mode (0=Snapping, 1=Autotile, 2=Scrolling) for a screen/desktop."/>
+            <annotation name="org.gtk.GDBus.DocString" value="Get the current mode (0=Snapping, 1=Autotile, 2=Scrolling) for a screen/desktop, resolved under the current activity, so an assignment or a session-only layout switch on that activity counts."/>
             <arg name="screenId" type="s" direction="in"/>
             <arg name="virtualDesktop" type="i" direction="in"/>
             <arg name="mode" type="i" direction="out"/>
         </method>
         <method name="getSnappingLayoutForScreenDesktop">
-            <annotation name="org.gtk.GDBus.DocString" value="Get the snapping layout UUID for a screen/desktop (regardless of current mode). A raw slot read: a context explicitly set to no layout answers the reserved word &quot;none&quot;, including when that opt-out is dormant, preserved across a mode toggle."/>
+            <annotation name="org.gtk.GDBus.DocString" value="Get the snapping layout UUID for a screen/desktop (regardless of current mode), resolved under the current activity. A raw slot read: a context explicitly set to no layout answers the reserved word &quot;none&quot;, including when that opt-out is dormant, preserved across a mode toggle."/>
             <arg name="screenId" type="s" direction="in"/>
             <arg name="virtualDesktop" type="i" direction="in"/>
             <arg name="layoutId" type="s" direction="out"/>
         </method>
         <method name="getTilingAlgorithmForScreenDesktop">
-            <annotation name="org.gtk.GDBus.DocString" value="Get the tiling algorithm ID for a screen/desktop (regardless of current mode). A raw slot read: a context explicitly set to no algorithm answers the reserved word &quot;none&quot;, including when that opt-out is dormant, preserved across a mode toggle."/>
+            <annotation name="org.gtk.GDBus.DocString" value="Get the tiling algorithm ID for a screen/desktop (regardless of current mode), resolved under the current activity. A raw slot read: a context explicitly set to no algorithm answers the reserved word &quot;none&quot;, including when that opt-out is dormant, preserved across a mode toggle."/>
             <arg name="screenId" type="s" direction="in"/>
             <arg name="virtualDesktop" type="i" direction="in"/>
             <arg name="algorithm" type="s" direction="out"/>
